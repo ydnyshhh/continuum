@@ -33,6 +33,9 @@ packages = ["src/continuum"]
 [tool.hatch.build.targets.wheel.force-include]
 "uv.lock" = "continuum/_uv.lock"
 
+[tool.hatch.build.targets.wheel.hooks.custom]
+path = "scripts/normalize_wheel.py"
+
 [tool.hatch.build.targets.sdist]
 exclude = ["/docs/architecture/evidence/m13/native-sample.tar.gz"]
 include = [

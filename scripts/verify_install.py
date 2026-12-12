@@ -25,7 +25,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ARCHITECTURE_EVIDENCE = Path("docs/architecture/evidence")
 RESEARCH_EVIDENCE = Path("docs/research/experiments/m16")
 LOCAL_VM_EVIDENCE = ARCHITECTURE_EVIDENCE / "m13/native-sample.tar.gz"
-V2_TYPING_MARKER = Path("continuum/v2/py.typed")
+TYPING_MARKERS = (Path("continuum/v2/py.typed"), Path("continuum/execution/py.typed"))
 DOWNSTREAM_CONSUMER = Path("tests/fixtures/m19_consumer")
 REQUIRED_SOURCE_EVIDENCE = (
     ARCHITECTURE_EVIDENCE / "m7/codex-report.json",
@@ -136,9 +136,10 @@ def verify_wheel_payload(wheel: Path, source_root: Path = ROOT) -> None:
     }
     if "continuum/backends/_vm_guest.S" not in required:
         raise RuntimeError("repository-owned VM guest source is required for the native fixture")
-    if not (source / V2_TYPING_MARKER).is_file():
-        raise RuntimeError("scoped v2 typing marker is missing from source")
-    required[V2_TYPING_MARKER.as_posix()] = source / V2_TYPING_MARKER
+    for marker in TYPING_MARKERS:
+        if not (source / marker).is_file():
+            raise RuntimeError(f"scoped typing marker is missing from source: {marker.as_posix()}")
+        required[marker.as_posix()] = source / marker
     required["continuum/_uv.lock"] = source_root / "uv.lock"
     metadata = f"{distribution}.dist-info"
     record = f"{metadata}/RECORD"
@@ -431,6 +432,7 @@ def verify_installed_downstream(python: str, work: Path, dist: Path) -> None:
     run("uv", "pip", "install", "--no-deps", "--python", python, str(wheel), cwd=work)
     run("uv", "pip", "check", "--python", python, cwd=work)
     run(python, "-I", "-m", "m19_consumer.conformance", cwd=work)
+    run(python, "-I", "-m", "m19_consumer.runtime_conformance", cwd=work)
 
     pyright = (sys.executable, "-m", "pyright", "--project", str(consumer), "--pythonpath", python)
     run(*pyright, cwd=work)

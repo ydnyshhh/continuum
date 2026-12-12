@@ -22,6 +22,10 @@
 | M17 Public release | BLOCKED | Local and hosted gates passed for the reviewed revision. Owner decisions and the approved candidate remain pending |
 | M18 Baseline audit and compatibility freeze | VERIFIED | Exact Windows and Ubuntu gates, measured coverage, v1 historical reader corpus and scoped capability evidence |
 | M19 Generic execution contracts | VERIFIED | Reviewed typed records and registry. Both independent domains, detached typing and the historical corpus passed the Windows and Ubuntu gates. |
+| M20 Generic local runtime and consistent cuts | IMPLEMENTED_UNVERIFIED | Depends on M19. Reviewed local lifecycle, capture and restore, branch lineage and frozen evaluation. Exact-revision platform and install gates pending. |
+| M21 Public SDK and CLI | NOT_STARTED | Depends on verified M19 and M20. |
+| M22 Streaming artifacts and portable evidence | NOT_STARTED | Depends on verified M20. |
+| M23 Generic provider and evaluator adapters | NOT_STARTED | Depends on verified M20 and M21. |
 
 The initial audit found an empty workspace with no Git metadata, license, dependency lock or prior tests. The source specification is revision 0.1 dated 2026-12-12. Public licensing and publication require owner review.
 
