@@ -70,7 +70,8 @@ def write_canonical_object(value: object, *, max_bytes: int) -> bytes:
     return data
 
 
-def read_canonical_object(data: bytes, *, max_bytes: int) -> dict[str, object]:
+def read_json_object(data: bytes, *, max_bytes: int) -> dict[str, object]:
+    """Read a bounded UTF-8 object before checking representation or domain fields."""
     check_size(data, max_bytes)
     _check_depth(data)
     parsed: object = json.loads(
@@ -78,7 +79,11 @@ def read_canonical_object(data: bytes, *, max_bytes: int) -> dict[str, object]:
     )
     if not isinstance(parsed, dict):
         raise ValueError("expected a JSON object")
-    result = cast(dict[str, object], parsed)
+    return cast(dict[str, object], parsed)
+
+
+def read_canonical_object(data: bytes, *, max_bytes: int) -> dict[str, object]:
+    result = read_json_object(data, max_bytes=max_bytes)
     if _json_bytes(result) != data:
         raise ValueError("expected canonical UTF-8 JSON")
     return result

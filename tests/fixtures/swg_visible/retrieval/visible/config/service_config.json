@@ -1,0 +1,9 @@
+{
+  "base_url": "https://svc.internal/v1",
+  "cohort_limit": 50,
+  "enable_shadow_mode": false,
+  "region": "us-east-1",
+  "retry_attempts": 1,
+  "service_name": "ledger-sync",
+  "timeout_seconds": 30
+}

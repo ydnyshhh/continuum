@@ -1,0 +1,3 @@
+# The upstream CSV generator emits CRLF in its public string representation.
+**/visible/** -text
+**/visible/**/*.csv whitespace=cr-at-eol
