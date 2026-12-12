@@ -11,7 +11,7 @@
 | M6 Inspect and Verifiers | VERIFIED | Pinned public SDKs, frozen-state score parity and fresh offline extra install |
 | M7 Native harnesses | VERIFIED | Real offline native forks with Codex T0–T2 and Claude T0–T1 |
 | M8 Research analysis | VERIFIED | Audited raw comparisons, exact-value fixture and clean-install conformance |
-| M9 Fidelity validation | NOT_STARTED | M3 and M8 gates |
+| M9 Fidelity validation | VERIFIED | Durable probe evidence, logical replay divergence and R2 pilots on two backends |
 | M10 Container backend | NOT_STARTED | M4 and M9 gates |
 | M11 Distributed execution | NOT_STARTED | M4, M9 and M10 gates |
 | M12 Composite and browser | NOT_STARTED | M9 and M10 gates |
@@ -128,3 +128,12 @@ Windows verification covers schema generation, parsing and protocol contracts. N
 - On Ubuntu 24.04 WSL2 with CPython 3.12.11 and uv 0.11.4, the independent analysis gate passed **12 tests in 2.19 s** and reproduced the default fixture's 48 states, 18,432 outcomes, Q error and zero negative-control effects. The WSL verification wrapper exited successfully.
 
 The analysis scope covers fixed binary rewards, explicit sampled designs and complete-case root aggregates. Observed R0 effects concern the synthetic fixture and its oracle. [Research method, results and limitations](../research/m8-analysis.md)
+
+## M9 verification on 2026-12-12
+
+- Windows 11 AMD64, CPython 3.12.11 and uv 0.7.15. The focused validation, checkpoint, offline-run, job and provider suites passed **73 tests in 62.43 s**, including 16 new validation cases. The complete native Windows suite through M9 passed **267 tests in 62.85 s**, with zero skips. Ruff, strict Pyright on the changed runtime and validation modules, and the whitespace check passed.
+- `python -m continuum.validation r2 --output .verification/m9-r2-verified` passed **30 positive restores and 18 negative controls per backend** on Windows. There were zero false acceptances, false rejections and sibling mismatches. The valid logical replay matched both recorded actions and its frozen terminal. An altered request stopped at event sequence 4 before the divergent effect. Independent Windows runs reproduced the gate and replayed the retained M2 logical experiment.
+- Independent Ubuntu 24.04 WSL2 with CPython 3.12.11 and uv 0.11.4 passed **16 validation tests in 3.73 s**, then reproduced the positive, negative, sibling and replay checks with the default R2 pilot. The pilot records platform, declared components, and restore and probe latency distributions for each backend.
+- A fresh locked offline wheel install passed `python -I -m continuum.validation r2 --trials 2 --control-repeats 1 --output installed-pilot` and `python -I -m continuum.validation replay --run installed-pilot/logical --output installed-replay` outside the source tree.
+
+Required probes gate scoring in the opt-in serial execution path. The behavioral probe runs on a disposable clone, and the published receipt binds each attempt to its evidence. Historical effect replay is limited to the registered serial logical fixture. [R2 method, commands and evidence](../research/m9-fidelity.md) · [ADR 0022](adr/0022-restore-probes-and-logical-replay.md)

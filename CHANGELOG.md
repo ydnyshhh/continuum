@@ -8,3 +8,5 @@
 - Added locked Python 3.12 tooling and reproducible wheel and source distribution checks.
 - Added file-level workspace storage, a verified local reference graph, pin-aware collection and copy-forward migration of M2 state artifacts.
 - Added durable local jobs with fenced retries, action reservations, bounded workers, cooperative cancellation, and an artifact-backed audit.
+- Added the local model-provider fixture, pinned SWG import, Inspect AI and Verifiers evaluation adapters, and verified native harness tiers.
+- Added fixed comparison analysis, independently sampled confirmation, restore probes, and logical historical effect replay.

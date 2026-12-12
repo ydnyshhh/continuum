@@ -222,6 +222,7 @@ def run_branch(
     attempt_id: str | None = None,
     results: CheckpointStore | None = None,
     checkpoint: Callable[[BranchPhase | None, int], None] | None = None,
+    before_restore: Callable[[str], None] | None = None,
 ) -> Outcome:
     """Execute one treatment using isolated state and an optional fenced controller."""
     rollout_id = rollout_identity(plan, arm, repeat)
@@ -236,6 +237,8 @@ def run_branch(
     if checkpoint is not None:
         checkpoint("RESTORING", 0)
     try:
+        if before_restore is not None:
+            before_restore(attempt_id)
         branch = restore(store, plan.checkpoint_id, backend, policy)
     except ArtifactWriteError:
         raise
@@ -337,6 +340,8 @@ def execute_plan(
     policy: Policy,
     evaluator: Evaluator,
     ledger: Ledger,
+    *,
+    before_restore: Callable[[str], None] | None = None,
 ) -> tuple[Outcome, ...]:
     manifest = store.read_checkpoint(plan.checkpoint_id)
     verify_plan(store, manifest, plan)
@@ -348,7 +353,17 @@ def execute_plan(
     outcomes: list[Outcome] = []
     for arm in plan.arms:
         for repeat in range(plan.repeats):
-            outcome = run_branch(store, plan, arm, repeat, budget, backend, policy, evaluator)
+            outcome = run_branch(
+                store,
+                plan,
+                arm,
+                repeat,
+                budget,
+                backend,
+                policy,
+                evaluator,
+                before_restore=before_restore,
+            )
             record_outcome_events(ledger, outcome)
             outcomes.append(outcome)
     return tuple(outcomes)
