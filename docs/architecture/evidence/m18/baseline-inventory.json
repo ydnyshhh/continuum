@@ -1,0 +1,2667 @@
+{
+  "architecture_decisions": [
+    "docs/architecture/adr/0001-core-protocols.md",
+    "docs/architecture/adr/0002-decision-boundaries.md",
+    "docs/architecture/adr/0003-canonical-artifacts.md",
+    "docs/architecture/adr/0004-capabilities.md",
+    "docs/architecture/adr/0005-workspace-trust.md",
+    "docs/architecture/adr/0006-event-order.md",
+    "docs/architecture/adr/0007-inference-accounting.md",
+    "docs/architecture/adr/0008-local-executor.md",
+    "docs/architecture/adr/0009-evaluator-isolation.md",
+    "docs/architecture/adr/0010-comparison-estimands.md",
+    "docs/architecture/adr/0011-versioning.md",
+    "docs/architecture/adr/0012-browser-composite.md",
+    "docs/architecture/adr/0013-native-limits.md",
+    "docs/architecture/adr/0014-package-license.md",
+    "docs/architecture/adr/0015-network-secrets.md",
+    "docs/architecture/adr/0016-fixed-sampling.md",
+    "docs/architecture/adr/0017-export-eligibility.md",
+    "docs/architecture/adr/0018-file-cas.md",
+    "docs/architecture/adr/0019-durable-local-jobs.md",
+    "docs/architecture/adr/0020-provider-and-swg-interfaces.md",
+    "docs/architecture/adr/0021-fixed-research-analysis.md",
+    "docs/architecture/adr/0022-restore-probes-and-logical-replay.md",
+    "docs/architecture/adr/0023-inspect-and-verifiers.md",
+    "docs/architecture/adr/0024-native-harness-evidence.md",
+    "docs/architecture/adr/0025-isolated-container-report-fixture.md",
+    "docs/architecture/adr/0026-loopback-workers-and-artifact-service.md",
+    "docs/architecture/adr/0027-coordinated-inventory-browser-cut.md",
+    "docs/architecture/adr/0028-qemu-full-fixture-snapshot.md",
+    "docs/architecture/adr/0029-adaptive-allocation-and-viewer.md",
+    "docs/architecture/adr/0030-export-eligibility-and-partitions.md",
+    "docs/architecture/adr/0031-offline-research-evidence.md",
+    "docs/architecture/adr/0032-local-release-readiness.md"
+  ],
+  "baseline_commit": "510972e5979554cb5fd16a939d620c37ddcbc926",
+  "counts": {
+    "architecture_decisions": 32,
+    "protocol_classes": 24,
+    "record_classes": 245,
+    "source_modules": 86,
+    "test_modules": 21,
+    "tracked_paths": 252
+  },
+  "fixture_module_paths_from_core": {
+    "continuum.core": {},
+    "continuum.core.canonical": {},
+    "continuum.core.errors": {},
+    "continuum.core.models": {},
+    "continuum.core.protocols": {}
+  },
+  "fixture_module_paths_from_facade": {},
+  "lock": {
+    "packages": [
+      {
+        "name": "aioboto3",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "15.5.0"
+      },
+      {
+        "name": "aiobotocore",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "2.25.1"
+      },
+      {
+        "name": "aiofiles",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "25.1.0"
+      },
+      {
+        "name": "aiohappyeyeballs",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "2.7.1"
+      },
+      {
+        "name": "aiohttp",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "3.14.5"
+      },
+      {
+        "name": "aioitertools",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "0.13.0"
+      },
+      {
+        "name": "aiosignal",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "1.4.0"
+      },
+      {
+        "name": "annotated-doc",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "0.0.7"
+      },
+      {
+        "name": "annotated-types",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "0.8.0"
+      },
+      {
+        "name": "anyio",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "4.16.0"
+      },
+      {
+        "name": "attrs",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "26.1.0"
+      },
+      {
+        "name": "beautifulsoup4",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "4.15.0"
+      },
+      {
+        "name": "boto3",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "1.40.61"
+      },
+      {
+        "name": "botocore",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "1.40.61"
+      },
+      {
+        "name": "certifi",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "2026.11.20"
+      },
+      {
+        "name": "cffi",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "2.1.1"
+      },
+      {
+        "name": "charset-normalizer",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "3.5.3"
+      },
+      {
+        "name": "click",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "8.2.1"
+      },
+      {
+        "name": "colorama",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "0.4.6"
+      },
+      {
+        "name": "continuum-counterfactual",
+        "source": {
+          "editable": "."
+        },
+        "version": "0.1.0.dev0"
+      },
+      {
+        "name": "cryptography",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "51.0.1"
+      },
+      {
+        "name": "datasets",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "5.0.1"
+      },
+      {
+        "name": "debugpy",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "1.8.22"
+      },
+      {
+        "name": "dill",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "0.4.1"
+      },
+      {
+        "name": "distro",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "1.9.0"
+      },
+      {
+        "name": "docstring-parser",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "0.18.0"
+      },
+      {
+        "name": "filelock",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "4.5.1"
+      },
+      {
+        "name": "frozendict",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "2.5.1"
+      },
+      {
+        "name": "frozenlist",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "1.8.0"
+      },
+      {
+        "name": "fsspec",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "2025.9.0"
+      },
+      {
+        "name": "greenlet",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "3.5.6"
+      },
+      {
+        "name": "griffe",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "1.15.0"
+      },
+      {
+        "name": "h11",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "0.16.0"
+      },
+      {
+        "name": "hatchling",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "1.27.0"
+      },
+      {
+        "name": "hf-xet",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "1.8.2"
+      },
+      {
+        "name": "httpcore",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "1.0.9"
+      },
+      {
+        "name": "httpx",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "0.29.0"
+      },
+      {
+        "name": "httpx-sse",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "0.4.3"
+      },
+      {
+        "name": "huggingface-hub",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "1.16.1"
+      },
+      {
+        "name": "hypothesis",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "6.135.20"
+      },
+      {
+        "name": "idna",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "3.22"
+      },
+      {
+        "name": "ijson",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "3.6.0"
+      },
+      {
+        "name": "iniconfig",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "2.3.1"
+      },
+      {
+        "name": "inspect-ai",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "0.3.167"
+      },
+      {
+        "name": "jinja2",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "3.1.6"
+      },
+      {
+        "name": "jiter",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "0.19.0"
+      },
+      {
+        "name": "jmespath",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "1.1.0"
+      },
+      {
+        "name": "jsonlines",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "4.0.0"
+      },
+      {
+        "name": "jsonpatch",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "1.48"
+      },
+      {
+        "name": "jsonpath-ng",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "1.17.0"
+      },
+      {
+        "name": "jsonpointer",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "3.12"
+      },
+      {
+        "name": "jsonref",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "1.1.0"
+      },
+      {
+        "name": "jsonschema",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "4.26.0"
+      },
+      {
+        "name": "jsonschema-specifications",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "2025.9.1"
+      },
+      {
+        "name": "linkify-it-py",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "2.2.0"
+      },
+      {
+        "name": "markdown-it-py",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "4.3.0"
+      },
+      {
+        "name": "markupsafe",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "3.0.4"
+      },
+      {
+        "name": "mcp",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "1.30.0"
+      },
+      {
+        "name": "mdit-py-plugins",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "0.7.0"
+      },
+      {
+        "name": "mdurl",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "0.1.2"
+      },
+      {
+        "name": "mmh3",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "5.3.2"
+      },
+      {
+        "name": "multidict",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "6.9.1"
+      },
+      {
+        "name": "multiprocess",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "0.70.19"
+      },
+      {
+        "name": "nest-asyncio",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "1.6.0"
+      },
+      {
+        "name": "nest-asyncio2",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "1.7.4"
+      },
+      {
+        "name": "nodeenv",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "1.12.0"
+      },
+      {
+        "name": "numpy",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "2.5.5"
+      },
+      {
+        "name": "openai",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "2.54.0"
+      },
+      {
+        "name": "openai-agents",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "0.4.2"
+      },
+      {
+        "name": "packaging",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "26.4"
+      },
+      {
+        "name": "pandas",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "3.1.2"
+      },
+      {
+        "name": "pathlib-abc",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "0.5.2"
+      },
+      {
+        "name": "pathspec",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "1.1.1"
+      },
+      {
+        "name": "platformdirs",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "4.14.10"
+      },
+      {
+        "name": "playwright",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "1.56.0"
+      },
+      {
+        "name": "pluggy",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "1.7.0"
+      },
+      {
+        "name": "propcache",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "0.5.4"
+      },
+      {
+        "name": "psutil",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "7.2.2"
+      },
+      {
+        "name": "pyarrow",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "26.0.1"
+      },
+      {
+        "name": "pycparser",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "3.12"
+      },
+      {
+        "name": "pydantic",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "2.11.7"
+      },
+      {
+        "name": "pydantic-core",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "2.33.2"
+      },
+      {
+        "name": "pydantic-settings",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "2.16.4"
+      },
+      {
+        "name": "pyee",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "13.0.1"
+      },
+      {
+        "name": "pygments",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "2.21.0"
+      },
+      {
+        "name": "pyjwt",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "2.15.1"
+      },
+      {
+        "name": "pyright",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "1.1.403"
+      },
+      {
+        "name": "pytest",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "8.4.1"
+      },
+      {
+        "name": "python-dateutil",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "2.9.0.post0"
+      },
+      {
+        "name": "python-dotenv",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "1.2.4"
+      },
+      {
+        "name": "python-multipart",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "0.0.34"
+      },
+      {
+        "name": "pywin32",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "312"
+      },
+      {
+        "name": "pyyaml",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "6.0.4"
+      },
+      {
+        "name": "referencing",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "0.37.0"
+      },
+      {
+        "name": "regex",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "2026.12.10"
+      },
+      {
+        "name": "requests",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "2.34.2"
+      },
+      {
+        "name": "rich",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "15.0.0"
+      },
+      {
+        "name": "rpds-py",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "2026.9.1"
+      },
+      {
+        "name": "ruff",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "0.12.2"
+      },
+      {
+        "name": "s3fs",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "2025.9.0"
+      },
+      {
+        "name": "s3transfer",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "0.14.0"
+      },
+      {
+        "name": "semver",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "3.2.1"
+      },
+      {
+        "name": "shellingham",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "1.5.4"
+      },
+      {
+        "name": "shortuuid",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "1.0.13"
+      },
+      {
+        "name": "six",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "1.17.0"
+      },
+      {
+        "name": "sniffio",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "1.3.1"
+      },
+      {
+        "name": "sortedcontainers",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "2.4.0"
+      },
+      {
+        "name": "soupsieve",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "4.1.4"
+      },
+      {
+        "name": "sse-starlette",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "3.7.1"
+      },
+      {
+        "name": "starlette",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "1.10.0"
+      },
+      {
+        "name": "tenacity",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "9.2.1"
+      },
+      {
+        "name": "textual",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "8.2.8"
+      },
+      {
+        "name": "tiktoken",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "0.14.0"
+      },
+      {
+        "name": "tqdm",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "4.70.1"
+      },
+      {
+        "name": "trove-classifiers",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "2026.9.21.13"
+      },
+      {
+        "name": "typer",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "0.29.3"
+      },
+      {
+        "name": "types-requests",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "2.33.0.20261030"
+      },
+      {
+        "name": "typing-extensions",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "4.16.0"
+      },
+      {
+        "name": "typing-inspection",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "0.4.5"
+      },
+      {
+        "name": "tzdata",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "2026.6"
+      },
+      {
+        "name": "universal-pathlib",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "0.3.11"
+      },
+      {
+        "name": "urllib3",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "2.8.0"
+      },
+      {
+        "name": "uvicorn",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "0.56.0"
+      },
+      {
+        "name": "verifiers",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "0.1.4"
+      },
+      {
+        "name": "wrapt",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "1.17.3"
+      },
+      {
+        "name": "xxhash",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "4.1.0"
+      },
+      {
+        "name": "yarl",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "1.25.1"
+      },
+      {
+        "name": "zipp",
+        "source": {
+          "registry": "https://pypi.org/simple"
+        },
+        "version": "4.1.2"
+      }
+    ],
+    "revision": 2,
+    "version": 1
+  },
+  "module_entry_points": [
+    "continuum.analysis.__main__",
+    "continuum.browser_fixture.__main__",
+    "continuum.exports.__main__",
+    "continuum.integrations.__main__",
+    "continuum.research.__main__",
+    "continuum.validation.__main__",
+    "continuum.viewer.__main__"
+  ],
+  "modules": {
+    "continuum": "src/continuum/__init__.py",
+    "continuum.analysis": "src/continuum/analysis/__init__.py",
+    "continuum.analysis.__main__": "src/continuum/analysis/__main__.py",
+    "continuum.analysis.allocation": "src/continuum/analysis/allocation.py",
+    "continuum.analysis.estimates": "src/continuum/analysis/estimates.py",
+    "continuum.analysis.loaders": "src/continuum/analysis/loaders.py",
+    "continuum.analysis.models": "src/continuum/analysis/models.py",
+    "continuum.analysis.r0": "src/continuum/analysis/r0.py",
+    "continuum.analysis.r3": "src/continuum/analysis/r3.py",
+    "continuum.artifacts": "src/continuum/artifacts.py",
+    "continuum.attempt_storage": "src/continuum/attempt_storage.py",
+    "continuum.backends": "src/continuum/backends/__init__.py",
+    "continuum.backends._container_guest": "src/continuum/backends/_container_guest.py",
+    "continuum.backends.container": "src/continuum/backends/container.py",
+    "continuum.backends.logical": "src/continuum/backends/logical.py",
+    "continuum.backends.vm": "src/continuum/backends/vm.py",
+    "continuum.backends.workspace": "src/continuum/backends/workspace.py",
+    "continuum.browser_fixture": "src/continuum/browser_fixture/__init__.py",
+    "continuum.browser_fixture.__main__": "src/continuum/browser_fixture/__main__.py",
+    "continuum.browser_fixture.browser": "src/continuum/browser_fixture/browser.py",
+    "continuum.browser_fixture.cut": "src/continuum/browser_fixture/cut.py",
+    "continuum.browser_fixture.pilot": "src/continuum/browser_fixture/pilot.py",
+    "continuum.browser_fixture.records": "src/continuum/browser_fixture/records.py",
+    "continuum.browser_fixture.service": "src/continuum/browser_fixture/service.py",
+    "continuum.cas": "src/continuum/cas.py",
+    "continuum.cas_registry": "src/continuum/cas_registry.py",
+    "continuum.checkpoints": "src/continuum/checkpoints.py",
+    "continuum.cli": "src/continuum/cli.py",
+    "continuum.comparison": "src/continuum/comparison.py",
+    "continuum.config": "src/continuum/config.py",
+    "continuum.container_fixture": "src/continuum/container_fixture.py",
+    "continuum.core": "src/continuum/core/__init__.py",
+    "continuum.core.canonical": "src/continuum/core/canonical.py",
+    "continuum.core.errors": "src/continuum/core/errors.py",
+    "continuum.core.models": "src/continuum/core/models.py",
+    "continuum.core.protocols": "src/continuum/core/protocols.py",
+    "continuum.distributed": "src/continuum/distributed.py",
+    "continuum.distributed_fixture": "src/continuum/distributed_fixture.py",
+    "continuum.evaluation": "src/continuum/evaluation.py",
+    "continuum.events": "src/continuum/events.py",
+    "continuum.exports": "src/continuum/exports/__init__.py",
+    "continuum.exports.__main__": "src/continuum/exports/__main__.py",
+    "continuum.exports.fixture": "src/continuum/exports/fixture.py",
+    "continuum.exports.models": "src/continuum/exports/models.py",
+    "continuum.exports.r0": "src/continuum/exports/r0.py",
+    "continuum.exports.report": "src/continuum/exports/report.py",
+    "continuum.exports.storage": "src/continuum/exports/storage.py",
+    "continuum.fixture": "src/continuum/fixture.py",
+    "continuum.inference": "src/continuum/inference.py",
+    "continuum.integrations": "src/continuum/integrations/__init__.py",
+    "continuum.integrations.__main__": "src/continuum/integrations/__main__.py",
+    "continuum.integrations._sdk": "src/continuum/integrations/_sdk.py",
+    "continuum.integrations.fixture": "src/continuum/integrations/fixture.py",
+    "continuum.integrations.inspect_adapter": "src/continuum/integrations/inspect_adapter.py",
+    "continuum.integrations.open_state": "src/continuum/integrations/open_state.py",
+    "continuum.integrations.verifiers_adapter": "src/continuum/integrations/verifiers_adapter.py",
+    "continuum.jobs": "src/continuum/jobs.py",
+    "continuum.local_sqlite": "src/continuum/local_sqlite.py",
+    "continuum.m5_fixture": "src/continuum/m5_fixture.py",
+    "continuum.migration": "src/continuum/migration.py",
+    "continuum.native": "src/continuum/native.py",
+    "continuum.orchestration": "src/continuum/orchestration.py",
+    "continuum.remote_protocol": "src/continuum/remote_protocol.py",
+    "continuum.report": "src/continuum/report.py",
+    "continuum.research": "src/continuum/research/__init__.py",
+    "continuum.research.__main__": "src/continuum/research/__main__.py",
+    "continuum.research.existing": "src/continuum/research/existing.py",
+    "continuum.research.r0": "src/continuum/research/r0.py",
+    "continuum.research.r1": "src/continuum/research/r1.py",
+    "continuum.research.records": "src/continuum/research/records.py",
+    "continuum.run": "src/continuum/run.py",
+    "continuum.runtime": "src/continuum/runtime.py",
+    "continuum.swg": "src/continuum/swg.py",
+    "continuum.validation": "src/continuum/validation/__init__.py",
+    "continuum.validation.__main__": "src/continuum/validation/__main__.py",
+    "continuum.validation.history": "src/continuum/validation/history.py",
+    "continuum.validation.models": "src/continuum/validation/models.py",
+    "continuum.validation.pilot": "src/continuum/validation/pilot.py",
+    "continuum.validation.probes": "src/continuum/validation/probes.py",
+    "continuum.validation.replay": "src/continuum/validation/replay.py",
+    "continuum.viewer": "src/continuum/viewer/__init__.py",
+    "continuum.viewer.__main__": "src/continuum/viewer/__main__.py",
+    "continuum.viewer.archive": "src/continuum/viewer/archive.py",
+    "continuum.viewer.html": "src/continuum/viewer/html.py",
+    "continuum.viewer.server": "src/continuum/viewer/server.py",
+    "continuum.vm_fixture": "src/continuum/vm_fixture.py"
+  },
+  "non_continuum_import_roots": {
+    "continuum": [
+      "importlib"
+    ],
+    "continuum.analysis": [],
+    "continuum.analysis.__main__": [
+      "argparse",
+      "csv",
+      "pathlib",
+      "pydantic",
+      "sys",
+      "typing"
+    ],
+    "continuum.analysis.allocation": [
+      "collections",
+      "dataclasses",
+      "math",
+      "pydantic",
+      "random",
+      "typing"
+    ],
+    "continuum.analysis.estimates": [
+      "collections",
+      "functools",
+      "math",
+      "random",
+      "statistics"
+    ],
+    "continuum.analysis.loaders": [
+      "dataclasses",
+      "pathlib",
+      "typing"
+    ],
+    "continuum.analysis.models": [
+      "collections",
+      "pydantic",
+      "typing"
+    ],
+    "continuum.analysis.r0": [
+      "fractions",
+      "hashlib",
+      "math",
+      "pathlib",
+      "pydantic",
+      "typing"
+    ],
+    "continuum.analysis.r3": [
+      "collections",
+      "dataclasses",
+      "fractions",
+      "hashlib",
+      "itertools",
+      "math",
+      "pathlib",
+      "pydantic",
+      "random",
+      "typing"
+    ],
+    "continuum.artifacts": [
+      "collections",
+      "contextlib",
+      "os",
+      "pathlib",
+      "pydantic",
+      "re",
+      "stat",
+      "tempfile",
+      "typing"
+    ],
+    "continuum.attempt_storage": [
+      "collections",
+      "contextlib",
+      "errno",
+      "fcntl",
+      "msvcrt",
+      "os",
+      "pathlib",
+      "re",
+      "shutil",
+      "stat"
+    ],
+    "continuum.backends": [],
+    "continuum.backends._container_guest": [
+      "base64",
+      "json",
+      "os",
+      "pathlib",
+      "resource",
+      "signal",
+      "sys",
+      "time",
+      "types",
+      "typing"
+    ],
+    "continuum.backends.container": [
+      "__future__",
+      "base64",
+      "collections",
+      "importlib",
+      "json",
+      "os",
+      "pathlib",
+      "platform",
+      "pydantic",
+      "re",
+      "shutil",
+      "stat",
+      "subprocess",
+      "tempfile",
+      "threading",
+      "time",
+      "typing",
+      "uuid"
+    ],
+    "continuum.backends.logical": [
+      "collections"
+    ],
+    "continuum.backends.vm": [
+      "collections",
+      "contextlib",
+      "dataclasses",
+      "json",
+      "os",
+      "pathlib",
+      "platform",
+      "pydantic",
+      "socket",
+      "subprocess",
+      "sys",
+      "tempfile",
+      "time",
+      "typing"
+    ],
+    "continuum.backends.workspace": [
+      "base64",
+      "binascii",
+      "os",
+      "pathlib",
+      "re",
+      "stat",
+      "tempfile",
+      "unicodedata"
+    ],
+    "continuum.browser_fixture": [],
+    "continuum.browser_fixture.__main__": [
+      "argparse",
+      "pathlib"
+    ],
+    "continuum.browser_fixture.browser": [
+      "collections",
+      "contextlib",
+      "playwright",
+      "typing"
+    ],
+    "continuum.browser_fixture.cut": [
+      "collections",
+      "contextlib",
+      "dataclasses",
+      "pathlib",
+      "playwright",
+      "tempfile",
+      "typing",
+      "uuid"
+    ],
+    "continuum.browser_fixture.pilot": [
+      "pathlib",
+      "platform",
+      "pydantic",
+      "sqlite3",
+      "statistics",
+      "time",
+      "typing"
+    ],
+    "continuum.browser_fixture.records": [
+      "graphlib",
+      "pydantic",
+      "typing"
+    ],
+    "continuum.browser_fixture.service": [
+      "collections",
+      "concurrent",
+      "contextlib",
+      "http",
+      "json",
+      "pathlib",
+      "pydantic",
+      "socket",
+      "sqlite3",
+      "threading",
+      "typing"
+    ],
+    "continuum.cas": [
+      "base64",
+      "collections",
+      "contextlib",
+      "math",
+      "os",
+      "pathlib",
+      "pydantic",
+      "re",
+      "sqlite3",
+      "stat",
+      "time",
+      "typing",
+      "uuid"
+    ],
+    "continuum.cas_registry": [
+      "collections",
+      "contextlib",
+      "dataclasses",
+      "pathlib",
+      "sqlite3",
+      "time",
+      "typing"
+    ],
+    "continuum.checkpoints": [
+      "contextlib",
+      "dataclasses",
+      "pathlib",
+      "pydantic",
+      "typing"
+    ],
+    "continuum.cli": [
+      "argparse",
+      "pathlib",
+      "platform",
+      "pydantic",
+      "shutil",
+      "sys",
+      "tempfile",
+      "typing"
+    ],
+    "continuum.comparison": [
+      "collections",
+      "pydantic",
+      "typing",
+      "uuid"
+    ],
+    "continuum.config": [
+      "pathlib",
+      "pydantic",
+      "tomllib",
+      "typing"
+    ],
+    "continuum.container_fixture": [
+      "argparse",
+      "pathlib",
+      "pydantic",
+      "sys",
+      "typing"
+    ],
+    "continuum.core": [],
+    "continuum.core.canonical": [
+      "hashlib",
+      "json",
+      "pydantic",
+      "typing"
+    ],
+    "continuum.core.errors": [],
+    "continuum.core.models": [
+      "pydantic",
+      "typing"
+    ],
+    "continuum.core.protocols": [
+      "typing"
+    ],
+    "continuum.distributed": [
+      "argparse",
+      "hmac",
+      "http",
+      "math",
+      "pathlib",
+      "platform",
+      "re",
+      "socket",
+      "ssl",
+      "tempfile",
+      "threading",
+      "time",
+      "typing"
+    ],
+    "continuum.distributed_fixture": [
+      "argparse",
+      "collections",
+      "contextlib",
+      "json",
+      "os",
+      "pathlib",
+      "platform",
+      "re",
+      "secrets",
+      "shutil",
+      "sqlite3",
+      "ssl",
+      "subprocess",
+      "sys",
+      "tempfile",
+      "time"
+    ],
+    "continuum.evaluation": [],
+    "continuum.events": [
+      "pydantic",
+      "typing"
+    ],
+    "continuum.exports": [],
+    "continuum.exports.__main__": [
+      "argparse",
+      "pathlib",
+      "sys"
+    ],
+    "continuum.exports.fixture": [
+      "asyncio",
+      "pathlib"
+    ],
+    "continuum.exports.models": [
+      "pydantic",
+      "typing"
+    ],
+    "continuum.exports.r0": [
+      "collections",
+      "dataclasses",
+      "io",
+      "itertools",
+      "pathlib"
+    ],
+    "continuum.exports.report": [
+      "collections",
+      "dataclasses",
+      "pathlib",
+      "statistics",
+      "typing"
+    ],
+    "continuum.exports.storage": [
+      "collections",
+      "itertools",
+      "pathlib",
+      "typing"
+    ],
+    "continuum.fixture": [
+      "base64"
+    ],
+    "continuum.inference": [
+      "collections",
+      "contextlib",
+      "http",
+      "json",
+      "pathlib",
+      "pydantic",
+      "sqlite3",
+      "typing",
+      "urllib",
+      "uuid"
+    ],
+    "continuum.integrations": [],
+    "continuum.integrations.__main__": [
+      "argparse",
+      "contextlib",
+      "pathlib",
+      "pydantic",
+      "sys",
+      "typing"
+    ],
+    "continuum.integrations._sdk": [
+      "importlib",
+      "types"
+    ],
+    "continuum.integrations.fixture": [
+      "asyncio",
+      "pathlib"
+    ],
+    "continuum.integrations.inspect_adapter": [
+      "collections",
+      "pathlib",
+      "typing"
+    ],
+    "continuum.integrations.open_state": [
+      "collections",
+      "pathlib",
+      "pydantic",
+      "typing"
+    ],
+    "continuum.integrations.verifiers_adapter": [
+      "json",
+      "typing"
+    ],
+    "continuum.jobs": [
+      "collections",
+      "contextlib",
+      "dataclasses",
+      "pathlib",
+      "pydantic",
+      "sqlite3",
+      "time",
+      "typing",
+      "uuid"
+    ],
+    "continuum.local_sqlite": [
+      "pathlib",
+      "stat",
+      "time"
+    ],
+    "continuum.m5_fixture": [
+      "pathlib",
+      "tempfile",
+      "typing"
+    ],
+    "continuum.migration": [
+      "os",
+      "pathlib",
+      "pydantic",
+      "typing"
+    ],
+    "continuum.native": [
+      "collections",
+      "json",
+      "math",
+      "pydantic",
+      "re",
+      "time",
+      "typing",
+      "uuid"
+    ],
+    "continuum.orchestration": [
+      "collections",
+      "concurrent",
+      "contextlib",
+      "dataclasses",
+      "pathlib",
+      "pydantic",
+      "tempfile",
+      "threading",
+      "typing"
+    ],
+    "continuum.remote_protocol": [
+      "http",
+      "pathlib",
+      "pydantic",
+      "re",
+      "ssl",
+      "typing"
+    ],
+    "continuum.report": [
+      "collections",
+      "typing"
+    ],
+    "continuum.research": [],
+    "continuum.research.__main__": [
+      "argparse",
+      "pathlib",
+      "platform",
+      "pydantic",
+      "sys",
+      "tomllib",
+      "typing"
+    ],
+    "continuum.research.existing": [
+      "collections",
+      "pathlib",
+      "pydantic",
+      "typing"
+    ],
+    "continuum.research.r0": [
+      "collections",
+      "decimal",
+      "math",
+      "pathlib",
+      "pydantic",
+      "statistics",
+      "typing"
+    ],
+    "continuum.research.r1": [
+      "base64",
+      "collections",
+      "pathlib",
+      "pydantic",
+      "statistics",
+      "tempfile",
+      "typing"
+    ],
+    "continuum.research.records": [
+      "collections",
+      "hashlib",
+      "math",
+      "pathlib",
+      "random",
+      "statistics"
+    ],
+    "continuum.run": [
+      "pathlib",
+      "platform",
+      "typing",
+      "uuid"
+    ],
+    "continuum.runtime": [
+      "collections",
+      "contextlib",
+      "threading",
+      "typing"
+    ],
+    "continuum.swg": [
+      "collections",
+      "json",
+      "pathlib",
+      "pydantic",
+      "tempfile",
+      "time",
+      "typing"
+    ],
+    "continuum.validation": [],
+    "continuum.validation.__main__": [
+      "argparse",
+      "pathlib",
+      "pydantic",
+      "sys",
+      "tempfile"
+    ],
+    "continuum.validation.history": [
+      "dataclasses",
+      "pathlib"
+    ],
+    "continuum.validation.models": [
+      "pydantic",
+      "typing"
+    ],
+    "continuum.validation.pilot": [
+      "collections",
+      "dataclasses",
+      "os",
+      "pathlib",
+      "platform",
+      "pydantic",
+      "shutil",
+      "tempfile",
+      "time",
+      "typing"
+    ],
+    "continuum.validation.probes": [
+      "contextlib",
+      "datetime",
+      "typing"
+    ],
+    "continuum.validation.replay": [
+      "pathlib",
+      "pydantic",
+      "typing"
+    ],
+    "continuum.viewer": [],
+    "continuum.viewer.__main__": [
+      "argparse",
+      "pathlib",
+      "pydantic",
+      "sys"
+    ],
+    "continuum.viewer.archive": [
+      "collections",
+      "dataclasses",
+      "difflib",
+      "pathlib",
+      "pydantic",
+      "typing"
+    ],
+    "continuum.viewer.html": [
+      "base64",
+      "hashlib",
+      "html",
+      "urllib"
+    ],
+    "continuum.viewer.server": [
+      "http",
+      "typing",
+      "urllib"
+    ],
+    "continuum.vm_fixture": [
+      "argparse",
+      "pathlib",
+      "platform",
+      "pydantic",
+      "tempfile",
+      "time",
+      "typing"
+    ]
+  },
+  "project": {
+    "dependencies": [
+      "pydantic==2.11.7"
+    ],
+    "description": "Offline counterfactual execution and decision-level evaluation",
+    "name": "continuum-counterfactual",
+    "optional-dependencies": {
+      "browser": [
+        "playwright==1.56.0"
+      ],
+      "inspect": [
+        "inspect-ai==0.3.167"
+      ],
+      "verifiers": [
+        "verifiers==0.1.4",
+        "datasets==5.0.1",
+        "httpx==0.29.0",
+        "openai==2.54.0"
+      ]
+    },
+    "readme": "README.md",
+    "requires-python": ">=3.12,<3.13",
+    "scripts": {
+      "continuum": "continuum.cli:main"
+    },
+    "version": "0.1.0.dev0"
+  },
+  "protocol_classes": [
+    "continuum.browser_fixture.cut.StateParticipant",
+    "continuum.core.protocols.Environment",
+    "continuum.core.protocols.Evaluator",
+    "continuum.core.protocols.Policy",
+    "continuum.core.protocols.StateBackend",
+    "continuum.inference.ChatTransport",
+    "continuum.integrations.inspect_adapter._EvalSpec",
+    "continuum.integrations.inspect_adapter._InfoEvent",
+    "continuum.integrations.inspect_adapter._Log",
+    "continuum.integrations.inspect_adapter._Message",
+    "continuum.integrations.inspect_adapter._MessageWithCall",
+    "continuum.integrations.inspect_adapter._ModelConfig",
+    "continuum.integrations.inspect_adapter._ModelEvent",
+    "continuum.integrations.inspect_adapter._NativeDataset",
+    "continuum.integrations.inspect_adapter._NativeEvent",
+    "continuum.integrations.inspect_adapter._NativeSample",
+    "continuum.integrations.inspect_adapter._NativeScore",
+    "continuum.integrations.inspect_adapter._Output",
+    "continuum.integrations.inspect_adapter._ScoreEvent",
+    "continuum.integrations.inspect_adapter._TaskState",
+    "continuum.integrations.inspect_adapter._ToolCall",
+    "continuum.integrations.inspect_adapter._ToolMessage",
+    "continuum.integrations.verifiers_adapter._Request",
+    "continuum.integrations.verifiers_adapter._Score"
+  ],
+  "public_facade": [
+    "Action",
+    "Arm",
+    "CaptureRequest",
+    "CheckpointStore",
+    "Environment",
+    "Evaluator",
+    "Policy",
+    "Session",
+    "StateBackend",
+    "capture",
+    "create_plan",
+    "execute_plan",
+    "restore"
+  ],
+  "record_classes": [
+    "continuum.analysis.allocation.AllocationDecision",
+    "continuum.analysis.allocation.Candidate",
+    "continuum.analysis.allocation.PairObservation",
+    "continuum.analysis.models.AnalysisReport",
+    "continuum.analysis.models.ArmEstimate",
+    "continuum.analysis.models.ClusterReport",
+    "continuum.analysis.models.ConfidenceInterval",
+    "continuum.analysis.models.ConfirmationReport",
+    "continuum.analysis.models.EffectEstimate",
+    "continuum.analysis.models.FixedDesign",
+    "continuum.analysis.models.FixedSample",
+    "continuum.analysis.models.Interval",
+    "continuum.analysis.models.InvalidCount",
+    "continuum.analysis.models.PairCoverage",
+    "continuum.analysis.models.RawOutcome",
+    "continuum.analysis.models.RootValue",
+    "continuum.analysis.models.Selection",
+    "continuum.analysis.models.Treatment",
+    "continuum.analysis.r0.Cut",
+    "continuum.analysis.r0.R0Protocol",
+    "continuum.analysis.r0.R0Report",
+    "continuum.analysis.r0.Terminal",
+    "continuum.analysis.r3.ChosenState",
+    "continuum.analysis.r3.Confirmation",
+    "continuum.analysis.r3.PolicyResult",
+    "continuum.analysis.r3.R3Protocol",
+    "continuum.analysis.r3.R3Report",
+    "continuum.analysis.r3.Reference",
+    "continuum.analysis.r3.RootResult",
+    "continuum.analysis.r3.TrialCost",
+    "continuum.analysis.r3.TrialPair",
+    "continuum.artifacts.ArtifactRef",
+    "continuum.backends.container.ContainerLimits",
+    "continuum.backends.container.ContainerProfile",
+    "continuum.backends.container.IsolationProbe",
+    "continuum.backends.container._GuestReply",
+    "continuum.backends.vm.VmState",
+    "continuum.browser_fixture.browser._Reading",
+    "continuum.browser_fixture.cut.StateParticipant",
+    "continuum.browser_fixture.pilot.BrowserTrial",
+    "continuum.browser_fixture.pilot.PilotReport",
+    "continuum.browser_fixture.pilot.StateObservation",
+    "continuum.browser_fixture.pilot.Timing",
+    "continuum.browser_fixture.records.AppState",
+    "continuum.browser_fixture.records.BrowserBuild",
+    "continuum.browser_fixture.records.BrowserFragment",
+    "continuum.browser_fixture.records.BrowserProfile",
+    "continuum.browser_fixture.records.BrowserState",
+    "continuum.browser_fixture.records.CutManifest",
+    "continuum.browser_fixture.records.DatabaseFragment",
+    "continuum.browser_fixture.records.Epoch",
+    "continuum.browser_fixture.records.Inventory",
+    "continuum.browser_fixture.records.ParticipantRef",
+    "continuum.browser_fixture.records.Queue",
+    "continuum.browser_fixture.records.QueueFragment",
+    "continuum.browser_fixture.records.Reservation",
+    "continuum.browser_fixture.records.VisibleInventory",
+    "continuum.browser_fixture.service.InventoryEdit",
+    "continuum.browser_fixture.service.Quantity",
+    "continuum.cas.BlobRef",
+    "continuum.cas.CollectionReport",
+    "continuum.cas.WorkspaceEntry",
+    "continuum.cas.WorkspaceManifest",
+    "continuum.cas.WorkspaceTerminal",
+    "continuum.checkpoints.CheckpointManifest",
+    "continuum.checkpoints.EnvironmentSnapshot",
+    "continuum.checkpoints.RestoreEvidence",
+    "continuum.cli.DoctorResult",
+    "continuum.comparison.Arm",
+    "continuum.comparison.ComparisonPlan",
+    "continuum.comparison.Outcome",
+    "continuum.config.RunConfig",
+    "continuum.container_fixture.ContainerFixtureRun",
+    "continuum.core.models.Action",
+    "continuum.core.models.Budget",
+    "continuum.core.models.Capabilities",
+    "continuum.core.models.CaptureRequest",
+    "continuum.core.models.Decision",
+    "continuum.core.models.FrozenTerminalState",
+    "continuum.core.models.Identity",
+    "continuum.core.models.LogicalFragment",
+    "continuum.core.models.PolicyView",
+    "continuum.core.models.Receipt",
+    "continuum.core.models.Record",
+    "continuum.core.models.Transcript",
+    "continuum.core.models.TreeEntry",
+    "continuum.core.models.VersionedRecord",
+    "continuum.core.models.WorkspaceFragment",
+    "continuum.core.protocols.Environment",
+    "continuum.core.protocols.Evaluator",
+    "continuum.core.protocols.Policy",
+    "continuum.core.protocols.StateBackend",
+    "continuum.distributed.DispatchReceipt",
+    "continuum.distributed.WorkerSummary",
+    "continuum.events.Event",
+    "continuum.exports.fixture.FixtureReport",
+    "continuum.exports.models.CriticRecord",
+    "continuum.exports.models.Dataset",
+    "continuum.exports.models.EligibilityPolicy",
+    "continuum.exports.models.Estimate",
+    "continuum.exports.models.ExportManifest",
+    "continuum.exports.models.ExportSource",
+    "continuum.exports.models.InterventionLabel",
+    "continuum.exports.models.PreferenceRecord",
+    "continuum.exports.models.R0Context",
+    "continuum.exports.models.RawRecord",
+    "continuum.exports.models.Rejected",
+    "continuum.exports.models.RootAssignment",
+    "continuum.exports.models.Shard",
+    "continuum.exports.models.SourceDigest",
+    "continuum.exports.models.StateLineage",
+    "continuum.exports.r0._SelectionReceipt",
+    "continuum.exports.report.OpenStateBinding",
+    "continuum.inference.ChatMessage",
+    "continuum.inference.ChatRequest",
+    "continuum.inference.ChatResult",
+    "continuum.inference.ChatTransport",
+    "continuum.inference.Function",
+    "continuum.inference.ProviderLimits",
+    "continuum.inference.RequestRecord",
+    "continuum.inference.TokenUsage",
+    "continuum.inference.ToolCall",
+    "continuum.inference.TransportReply",
+    "continuum.inference._WireChoice",
+    "continuum.inference._WireMessage",
+    "continuum.inference._WireObject",
+    "continuum.inference._WireResult",
+    "continuum.inference._WireUsage",
+    "continuum.integrations.fixture.M6FixtureReport",
+    "continuum.integrations.inspect_adapter.InspectEvent",
+    "continuum.integrations.inspect_adapter.InspectReport",
+    "continuum.integrations.inspect_adapter._EvalSpec",
+    "continuum.integrations.inspect_adapter._InfoEvent",
+    "continuum.integrations.inspect_adapter._Log",
+    "continuum.integrations.inspect_adapter._Message",
+    "continuum.integrations.inspect_adapter._MessageWithCall",
+    "continuum.integrations.inspect_adapter._ModelConfig",
+    "continuum.integrations.inspect_adapter._ModelEvent",
+    "continuum.integrations.inspect_adapter._NativeDataset",
+    "continuum.integrations.inspect_adapter._NativeEvent",
+    "continuum.integrations.inspect_adapter._NativeSample",
+    "continuum.integrations.inspect_adapter._NativeScore",
+    "continuum.integrations.inspect_adapter._Output",
+    "continuum.integrations.inspect_adapter._ScoreEvent",
+    "continuum.integrations.inspect_adapter._TaskState",
+    "continuum.integrations.inspect_adapter._ToolCall",
+    "continuum.integrations.inspect_adapter._ToolMessage",
+    "continuum.integrations.open_state.OpenStateInventory",
+    "continuum.integrations.open_state.OpenStatePartition",
+    "continuum.integrations.open_state.OpenStateResult",
+    "continuum.integrations.open_state.OpenStateTask",
+    "continuum.integrations.open_state.OpenStateTaskset",
+    "continuum.integrations.open_state.VisibleTurn",
+    "continuum.integrations.verifiers_adapter.VerifiersReport",
+    "continuum.integrations.verifiers_adapter._Request",
+    "continuum.integrations.verifiers_adapter._Score",
+    "continuum.jobs.CommittedJob",
+    "continuum.jobs.JobSpec",
+    "continuum.jobs.QueueEvent",
+    "continuum.jobs.QueuePolicy",
+    "continuum.jobs.QueueStatus",
+    "continuum.jobs._ResultRef",
+    "continuum.m5_fixture.AdapterFixtureReport",
+    "continuum.m5_fixture.ProviderFixtureResult",
+    "continuum.migration.MigratedArtifact",
+    "continuum.migration.MigrationReport",
+    "continuum.native.ClaudeObservation",
+    "continuum.native.ClaudeTokenCounts",
+    "continuum.native.NativeObservation",
+    "continuum.native.NativeThread",
+    "continuum.native.NativeTokenCounts",
+    "continuum.native.NativeTurn",
+    "continuum.orchestration.PreparedComparison",
+    "continuum.orchestration.QueueOptions",
+    "continuum.remote_protocol.Ack",
+    "continuum.remote_protocol.ClaimReply",
+    "continuum.remote_protocol.Completion",
+    "continuum.remote_protocol.Inputs",
+    "continuum.remote_protocol.LeaseGrant",
+    "continuum.remote_protocol.Principal",
+    "continuum.remote_protocol.ServerSecrets",
+    "continuum.remote_protocol.Settlement",
+    "continuum.remote_protocol.SignedGrant",
+    "continuum.remote_protocol.Update",
+    "continuum.remote_protocol.WorkerProfile",
+    "continuum.remote_protocol.WorkerSettings",
+    "continuum.report.ArmSummary",
+    "continuum.report.InvalidCount",
+    "continuum.report.Report",
+    "continuum.research.__main__.R1Settings",
+    "continuum.research.__main__.R2Settings",
+    "continuum.research.__main__.R3Settings",
+    "continuum.research.__main__.R6Settings",
+    "continuum.research.__main__.Settings",
+    "continuum.research.existing.WorkspaceJob",
+    "continuum.research.existing.WorkspaceSweep",
+    "continuum.research.existing.WorkspaceTrial",
+    "continuum.research.r0.Settings",
+    "continuum.research.r1.EventBytes",
+    "continuum.research.r1.Fixture",
+    "continuum.research.r1.Plan",
+    "continuum.research.r1.PlanRow",
+    "continuum.research.r1.Protocol",
+    "continuum.research.r1.WorkspaceOutcome",
+    "continuum.run.Experiment",
+    "continuum.run.HistoricalResult",
+    "continuum.run.ResolvedConfig",
+    "continuum.swg.ImportedBranch",
+    "continuum.swg.ImportedPack",
+    "continuum.swg.SWGAction",
+    "continuum.swg.SWGFixtureOutcome",
+    "continuum.swg.SWGMessage",
+    "continuum.swg.ToolPermissions",
+    "continuum.swg._BranchAction",
+    "continuum.swg._CandidateMetadata",
+    "continuum.swg._EnvironmentManifest",
+    "continuum.swg._PackMetadata",
+    "continuum.swg._PackRow",
+    "continuum.swg._PrefixRecords",
+    "continuum.swg._WireMessage",
+    "continuum.validation.models.ProbeCheck",
+    "continuum.validation.models.ProbeEvidence",
+    "continuum.validation.models.ProbePlan",
+    "continuum.validation.models.TransitionAnchor",
+    "continuum.validation.models.ValidatedExecution",
+    "continuum.validation.models.ValidatedOutcome",
+    "continuum.validation.pilot.BackendPilot",
+    "continuum.validation.pilot.Latency",
+    "continuum.validation.pilot.R2Control",
+    "continuum.validation.pilot.R2Protocol",
+    "continuum.validation.pilot.R2Report",
+    "continuum.validation.pilot.R2Trial",
+    "continuum.validation.replay.ReplayDivergence",
+    "continuum.validation.replay.ReplayReport",
+    "continuum.viewer.archive.Attempt",
+    "continuum.viewer.archive.AttemptPage",
+    "continuum.viewer.archive.AuthorizedDetails",
+    "continuum.viewer.archive.Catalog",
+    "continuum.viewer.archive.DisplayReceipt",
+    "continuum.viewer.archive.Group",
+    "continuum.viewer.archive.GroupRef",
+    "continuum.viewer.archive.ProbeSummary",
+    "continuum.vm_fixture.VmCut",
+    "continuum.vm_fixture.VmReport",
+    "continuum.vm_fixture.VmTrial"
+  ],
+  "report_runtime_paths_from_facade": {
+    "continuum.backends.logical": [
+      "continuum",
+      "continuum.checkpoints",
+      "continuum.backends.workspace",
+      "continuum.backends.logical"
+    ],
+    "continuum.backends.workspace": [
+      "continuum",
+      "continuum.checkpoints",
+      "continuum.backends.workspace"
+    ],
+    "continuum.comparison": [
+      "continuum",
+      "continuum.comparison"
+    ],
+    "continuum.core.models": [
+      "continuum",
+      "continuum.core.models"
+    ],
+    "continuum.core.protocols": [
+      "continuum",
+      "continuum.core.protocols"
+    ],
+    "continuum.evaluation": [
+      "continuum",
+      "continuum.comparison",
+      "continuum.evaluation"
+    ],
+    "continuum.runtime": [
+      "continuum",
+      "continuum.runtime"
+    ]
+  },
+  "root_license_paths": [],
+  "static_internal_imports": {
+    "continuum": [
+      "continuum.checkpoints",
+      "continuum.comparison",
+      "continuum.core.models",
+      "continuum.core.protocols",
+      "continuum.runtime"
+    ],
+    "continuum.analysis": [
+      "continuum.analysis.estimates",
+      "continuum.analysis.loaders",
+      "continuum.analysis.models"
+    ],
+    "continuum.analysis.__main__": [
+      "continuum.analysis.estimates",
+      "continuum.analysis.loaders",
+      "continuum.analysis.models",
+      "continuum.analysis.r0",
+      "continuum.analysis.r3",
+      "continuum.artifacts",
+      "continuum.core.canonical",
+      "continuum.core.errors"
+    ],
+    "continuum.analysis.allocation": [
+      "continuum.core.models"
+    ],
+    "continuum.analysis.estimates": [
+      "continuum.analysis.models",
+      "continuum.core.canonical",
+      "continuum.core.models"
+    ],
+    "continuum.analysis.loaders": [
+      "continuum.analysis.models",
+      "continuum.artifacts",
+      "continuum.checkpoints",
+      "continuum.comparison",
+      "continuum.core.canonical",
+      "continuum.core.errors",
+      "continuum.jobs",
+      "continuum.orchestration",
+      "continuum.report",
+      "continuum.run"
+    ],
+    "continuum.analysis.models": [
+      "continuum.comparison",
+      "continuum.core.canonical",
+      "continuum.core.models"
+    ],
+    "continuum.analysis.r0": [
+      "continuum.analysis.estimates",
+      "continuum.analysis.models",
+      "continuum.artifacts",
+      "continuum.core.canonical",
+      "continuum.core.errors",
+      "continuum.core.models"
+    ],
+    "continuum.analysis.r3": [
+      "continuum.analysis.allocation",
+      "continuum.analysis.estimates",
+      "continuum.analysis.models",
+      "continuum.analysis.r0",
+      "continuum.artifacts",
+      "continuum.core.canonical",
+      "continuum.core.models"
+    ],
+    "continuum.artifacts": [
+      "continuum.core.canonical",
+      "continuum.core.errors",
+      "continuum.core.models"
+    ],
+    "continuum.attempt_storage": [
+      "continuum.artifacts",
+      "continuum.core.errors"
+    ],
+    "continuum.backends": [],
+    "continuum.backends._container_guest": [],
+    "continuum.backends.container": [
+      "continuum.backends.logical",
+      "continuum.backends.workspace",
+      "continuum.core.canonical",
+      "continuum.core.errors",
+      "continuum.core.models"
+    ],
+    "continuum.backends.logical": [
+      "continuum.core.errors",
+      "continuum.core.models"
+    ],
+    "continuum.backends.vm": [
+      "continuum.artifacts",
+      "continuum.core.canonical",
+      "continuum.core.errors",
+      "continuum.core.models"
+    ],
+    "continuum.backends.workspace": [
+      "continuum.artifacts",
+      "continuum.backends.logical",
+      "continuum.core.errors",
+      "continuum.core.models"
+    ],
+    "continuum.browser_fixture": [],
+    "continuum.browser_fixture.__main__": [
+      "continuum.browser_fixture.pilot",
+      "continuum.browser_fixture.records",
+      "continuum.core.errors",
+      "continuum.integrations._sdk"
+    ],
+    "continuum.browser_fixture.browser": [
+      "continuum.browser_fixture.records",
+      "continuum.browser_fixture.service",
+      "continuum.core.errors",
+      "continuum.core.models"
+    ],
+    "continuum.browser_fixture.cut": [
+      "continuum.artifacts",
+      "continuum.browser_fixture.browser",
+      "continuum.browser_fixture.records",
+      "continuum.browser_fixture.service",
+      "continuum.core.canonical",
+      "continuum.core.errors",
+      "continuum.integrations._sdk"
+    ],
+    "continuum.browser_fixture.pilot": [
+      "continuum.artifacts",
+      "continuum.browser_fixture.cut",
+      "continuum.browser_fixture.records",
+      "continuum.core.canonical",
+      "continuum.core.errors",
+      "continuum.core.models"
+    ],
+    "continuum.browser_fixture.records": [
+      "continuum.artifacts",
+      "continuum.core.errors",
+      "continuum.core.models"
+    ],
+    "continuum.browser_fixture.service": [
+      "continuum.browser_fixture.records",
+      "continuum.core.canonical",
+      "continuum.core.models"
+    ],
+    "continuum.cas": [
+      "continuum",
+      "continuum.artifacts",
+      "continuum.backends.workspace",
+      "continuum.cas_registry",
+      "continuum.core.canonical",
+      "continuum.core.errors",
+      "continuum.core.models"
+    ],
+    "continuum.cas_registry": [
+      "continuum.artifacts",
+      "continuum.core.errors",
+      "continuum.local_sqlite"
+    ],
+    "continuum.checkpoints": [
+      "continuum.artifacts",
+      "continuum.backends.workspace",
+      "continuum.cas",
+      "continuum.core.canonical",
+      "continuum.core.errors",
+      "continuum.core.models",
+      "continuum.core.protocols",
+      "continuum.runtime"
+    ],
+    "continuum.cli": [
+      "continuum",
+      "continuum.backends.logical",
+      "continuum.backends.workspace",
+      "continuum.checkpoints",
+      "continuum.config",
+      "continuum.core.canonical",
+      "continuum.core.errors",
+      "continuum.core.models",
+      "continuum.core.protocols",
+      "continuum.migration",
+      "continuum.orchestration",
+      "continuum.run"
+    ],
+    "continuum.comparison": [
+      "continuum.artifacts",
+      "continuum.checkpoints",
+      "continuum.core.canonical",
+      "continuum.core.errors",
+      "continuum.core.models",
+      "continuum.core.protocols",
+      "continuum.evaluation",
+      "continuum.events"
+    ],
+    "continuum.config": [
+      "continuum.core.errors",
+      "continuum.core.models"
+    ],
+    "continuum.container_fixture": [
+      "continuum.artifacts",
+      "continuum.backends.container",
+      "continuum.checkpoints",
+      "continuum.comparison",
+      "continuum.config",
+      "continuum.core.canonical",
+      "continuum.core.errors",
+      "continuum.core.models",
+      "continuum.fixture",
+      "continuum.report",
+      "continuum.run",
+      "continuum.validation",
+      "continuum.validation.models"
+    ],
+    "continuum.core": [],
+    "continuum.core.canonical": [
+      "continuum.core.errors",
+      "continuum.core.models"
+    ],
+    "continuum.core.errors": [],
+    "continuum.core.models": [],
+    "continuum.core.protocols": [
+      "continuum.core.models"
+    ],
+    "continuum.distributed": [
+      "continuum",
+      "continuum.artifacts",
+      "continuum.backends.logical",
+      "continuum.checkpoints",
+      "continuum.comparison",
+      "continuum.core.canonical",
+      "continuum.core.errors",
+      "continuum.core.models",
+      "continuum.fixture",
+      "continuum.jobs",
+      "continuum.orchestration",
+      "continuum.remote_protocol",
+      "continuum.run"
+    ],
+    "continuum.distributed_fixture": [
+      "continuum.artifacts",
+      "continuum.config",
+      "continuum.core.canonical",
+      "continuum.core.errors",
+      "continuum.distributed",
+      "continuum.jobs",
+      "continuum.orchestration",
+      "continuum.remote_protocol"
+    ],
+    "continuum.evaluation": [
+      "continuum.core.errors",
+      "continuum.core.models",
+      "continuum.core.protocols"
+    ],
+    "continuum.events": [
+      "continuum.core.canonical",
+      "continuum.core.errors",
+      "continuum.core.models"
+    ],
+    "continuum.exports": [
+      "continuum.exports.models",
+      "continuum.exports.r0",
+      "continuum.exports.report",
+      "continuum.exports.storage"
+    ],
+    "continuum.exports.__main__": [
+      "continuum.core.canonical",
+      "continuum.core.errors",
+      "continuum.exports.fixture",
+      "continuum.exports.models",
+      "continuum.exports.r0",
+      "continuum.exports.report",
+      "continuum.exports.storage"
+    ],
+    "continuum.exports.fixture": [
+      "continuum.analysis.r0",
+      "continuum.artifacts",
+      "continuum.backends.logical",
+      "continuum.checkpoints",
+      "continuum.comparison",
+      "continuum.config",
+      "continuum.core.canonical",
+      "continuum.core.errors",
+      "continuum.core.models",
+      "continuum.events",
+      "continuum.exports.r0",
+      "continuum.exports.report",
+      "continuum.fixture",
+      "continuum.integrations.verifiers_adapter",
+      "continuum.run",
+      "continuum.validation",
+      "continuum.validation.history"
+    ],
+    "continuum.exports.models": [
+      "continuum.analysis.models",
+      "continuum.artifacts",
+      "continuum.backends.logical",
+      "continuum.comparison",
+      "continuum.core.canonical",
+      "continuum.core.models",
+      "continuum.fixture"
+    ],
+    "continuum.exports.r0": [
+      "continuum.analysis.estimates",
+      "continuum.analysis.models",
+      "continuum.analysis.r0",
+      "continuum.artifacts",
+      "continuum.core.canonical",
+      "continuum.core.errors",
+      "continuum.core.models",
+      "continuum.exports.models",
+      "continuum.exports.storage"
+    ],
+    "continuum.exports.report": [
+      "continuum.artifacts",
+      "continuum.backends.logical",
+      "continuum.checkpoints",
+      "continuum.comparison",
+      "continuum.core.canonical",
+      "continuum.core.errors",
+      "continuum.core.models",
+      "continuum.exports.models",
+      "continuum.exports.storage",
+      "continuum.fixture",
+      "continuum.integrations.open_state",
+      "continuum.run",
+      "continuum.validation",
+      "continuum.validation.history"
+    ],
+    "continuum.exports.storage": [
+      "continuum.artifacts",
+      "continuum.core.canonical",
+      "continuum.core.errors",
+      "continuum.exports.models"
+    ],
+    "continuum.fixture": [
+      "continuum.core.models"
+    ],
+    "continuum.inference": [
+      "continuum.artifacts",
+      "continuum.core.canonical",
+      "continuum.core.errors",
+      "continuum.core.models",
+      "continuum.local_sqlite"
+    ],
+    "continuum.integrations": [],
+    "continuum.integrations.__main__": [
+      "continuum.core.canonical",
+      "continuum.core.errors",
+      "continuum.integrations.fixture",
+      "continuum.integrations.open_state"
+    ],
+    "continuum.integrations._sdk": [
+      "continuum.core.errors"
+    ],
+    "continuum.integrations.fixture": [
+      "continuum.artifacts",
+      "continuum.checkpoints",
+      "continuum.config",
+      "continuum.core.canonical",
+      "continuum.core.models",
+      "continuum.integrations.inspect_adapter",
+      "continuum.integrations.open_state",
+      "continuum.integrations.verifiers_adapter",
+      "continuum.run"
+    ],
+    "continuum.integrations.inspect_adapter": [
+      "continuum.artifacts",
+      "continuum.core.canonical",
+      "continuum.core.errors",
+      "continuum.core.models",
+      "continuum.integrations._sdk",
+      "continuum.integrations.open_state"
+    ],
+    "continuum.integrations.open_state": [
+      "continuum.artifacts",
+      "continuum.backends.logical",
+      "continuum.checkpoints",
+      "continuum.core.canonical",
+      "continuum.core.errors",
+      "continuum.core.models",
+      "continuum.evaluation",
+      "continuum.fixture",
+      "continuum.runtime"
+    ],
+    "continuum.integrations.verifiers_adapter": [
+      "continuum.core.canonical",
+      "continuum.core.errors",
+      "continuum.core.models",
+      "continuum.integrations._sdk",
+      "continuum.integrations.open_state"
+    ],
+    "continuum.jobs": [
+      "continuum.artifacts",
+      "continuum.core.canonical",
+      "continuum.core.errors",
+      "continuum.core.models",
+      "continuum.local_sqlite"
+    ],
+    "continuum.local_sqlite": [
+      "continuum.artifacts",
+      "continuum.core.errors"
+    ],
+    "continuum.m5_fixture": [
+      "continuum.artifacts",
+      "continuum.backends.workspace",
+      "continuum.checkpoints",
+      "continuum.core.canonical",
+      "continuum.core.models",
+      "continuum.evaluation",
+      "continuum.fixture",
+      "continuum.inference",
+      "continuum.runtime",
+      "continuum.swg"
+    ],
+    "continuum.migration": [
+      "continuum.artifacts",
+      "continuum.cas",
+      "continuum.checkpoints",
+      "continuum.comparison",
+      "continuum.core.canonical",
+      "continuum.core.errors",
+      "continuum.core.models",
+      "continuum.run"
+    ],
+    "continuum.native": [
+      "continuum.core.canonical",
+      "continuum.core.errors",
+      "continuum.core.models"
+    ],
+    "continuum.orchestration": [
+      "continuum.artifacts",
+      "continuum.attempt_storage",
+      "continuum.backends.logical",
+      "continuum.backends.workspace",
+      "continuum.checkpoints",
+      "continuum.comparison",
+      "continuum.config",
+      "continuum.core.canonical",
+      "continuum.core.errors",
+      "continuum.core.models",
+      "continuum.core.protocols",
+      "continuum.fixture",
+      "continuum.jobs",
+      "continuum.report",
+      "continuum.run"
+    ],
+    "continuum.remote_protocol": [
+      "continuum",
+      "continuum.artifacts",
+      "continuum.core.canonical",
+      "continuum.core.errors",
+      "continuum.core.models",
+      "continuum.jobs"
+    ],
+    "continuum.report": [
+      "continuum.comparison",
+      "continuum.core.canonical",
+      "continuum.core.errors",
+      "continuum.core.models"
+    ],
+    "continuum.research": [],
+    "continuum.research.__main__": [
+      "continuum.analysis.r0",
+      "continuum.artifacts",
+      "continuum.core.canonical",
+      "continuum.core.errors",
+      "continuum.core.models",
+      "continuum.research",
+      "continuum.research.existing",
+      "continuum.research.r0",
+      "continuum.research.r1",
+      "continuum.research.records"
+    ],
+    "continuum.research.existing": [
+      "continuum.analysis.allocation",
+      "continuum.analysis.r3",
+      "continuum.artifacts",
+      "continuum.browser_fixture.cut",
+      "continuum.browser_fixture.pilot",
+      "continuum.browser_fixture.records",
+      "continuum.container_fixture",
+      "continuum.core.canonical",
+      "continuum.core.errors",
+      "continuum.core.models",
+      "continuum.integrations._sdk",
+      "continuum.research.records",
+      "continuum.run",
+      "continuum.validation.pilot",
+      "continuum.vm_fixture"
+    ],
+    "continuum.research.r0": [
+      "continuum.analysis.estimates",
+      "continuum.analysis.models",
+      "continuum.analysis.r0",
+      "continuum.core.canonical",
+      "continuum.core.errors",
+      "continuum.core.models",
+      "continuum.research.records"
+    ],
+    "continuum.research.r1": [
+      "continuum.artifacts",
+      "continuum.backends.workspace",
+      "continuum.checkpoints",
+      "continuum.comparison",
+      "continuum.core.canonical",
+      "continuum.core.errors",
+      "continuum.core.models",
+      "continuum.events",
+      "continuum.fixture",
+      "continuum.research.records",
+      "continuum.run",
+      "continuum.runtime"
+    ],
+    "continuum.research.records": [
+      "continuum.core.canonical",
+      "continuum.core.errors",
+      "continuum.core.models"
+    ],
+    "continuum.run": [
+      "continuum",
+      "continuum.artifacts",
+      "continuum.backends.logical",
+      "continuum.backends.workspace",
+      "continuum.checkpoints",
+      "continuum.comparison",
+      "continuum.config",
+      "continuum.core.canonical",
+      "continuum.core.errors",
+      "continuum.core.models",
+      "continuum.core.protocols",
+      "continuum.evaluation",
+      "continuum.events",
+      "continuum.fixture",
+      "continuum.report",
+      "continuum.runtime"
+    ],
+    "continuum.runtime": [
+      "continuum.core.errors",
+      "continuum.core.models",
+      "continuum.core.protocols"
+    ],
+    "continuum.swg": [
+      "continuum.artifacts",
+      "continuum.backends.workspace",
+      "continuum.checkpoints",
+      "continuum.core.canonical",
+      "continuum.core.errors",
+      "continuum.core.models",
+      "continuum.evaluation",
+      "continuum.fixture",
+      "continuum.runtime"
+    ],
+    "continuum.validation": [
+      "continuum.validation.models",
+      "continuum.validation.probes",
+      "continuum.validation.replay"
+    ],
+    "continuum.validation.__main__": [
+      "continuum.artifacts",
+      "continuum.backends.logical",
+      "continuum.backends.workspace",
+      "continuum.checkpoints",
+      "continuum.core.canonical",
+      "continuum.core.errors",
+      "continuum.fixture",
+      "continuum.validation.history",
+      "continuum.validation.pilot",
+      "continuum.validation.probes",
+      "continuum.validation.replay"
+    ],
+    "continuum.validation.history": [
+      "continuum.artifacts",
+      "continuum.checkpoints",
+      "continuum.comparison",
+      "continuum.core.canonical",
+      "continuum.core.errors",
+      "continuum.core.models",
+      "continuum.events",
+      "continuum.fixture",
+      "continuum.run",
+      "continuum.validation.models",
+      "continuum.validation.probes"
+    ],
+    "continuum.validation.models": [
+      "continuum.artifacts",
+      "continuum.comparison",
+      "continuum.core.models"
+    ],
+    "continuum.validation.pilot": [
+      "continuum.artifacts",
+      "continuum.backends.logical",
+      "continuum.backends.workspace",
+      "continuum.checkpoints",
+      "continuum.config",
+      "continuum.core.canonical",
+      "continuum.core.errors",
+      "continuum.core.models",
+      "continuum.core.protocols",
+      "continuum.fixture",
+      "continuum.run",
+      "continuum.validation.history",
+      "continuum.validation.models",
+      "continuum.validation.probes",
+      "continuum.validation.replay"
+    ],
+    "continuum.validation.probes": [
+      "continuum.artifacts",
+      "continuum.checkpoints",
+      "continuum.comparison",
+      "continuum.core.canonical",
+      "continuum.core.errors",
+      "continuum.core.models",
+      "continuum.core.protocols",
+      "continuum.events",
+      "continuum.validation.models"
+    ],
+    "continuum.validation.replay": [
+      "continuum.backends.logical",
+      "continuum.checkpoints",
+      "continuum.core.canonical",
+      "continuum.core.errors",
+      "continuum.core.models",
+      "continuum.validation.history"
+    ],
+    "continuum.viewer": [],
+    "continuum.viewer.__main__": [
+      "continuum.core.canonical",
+      "continuum.core.errors",
+      "continuum.viewer.archive",
+      "continuum.viewer.server"
+    ],
+    "continuum.viewer.archive": [
+      "continuum.analysis.estimates",
+      "continuum.analysis.loaders",
+      "continuum.analysis.models",
+      "continuum.artifacts",
+      "continuum.backends.workspace",
+      "continuum.checkpoints",
+      "continuum.comparison",
+      "continuum.core.canonical",
+      "continuum.core.errors",
+      "continuum.core.models",
+      "continuum.jobs",
+      "continuum.run",
+      "continuum.validation.models",
+      "continuum.validation.probes"
+    ],
+    "continuum.viewer.html": [
+      "continuum.viewer.archive"
+    ],
+    "continuum.viewer.server": [
+      "continuum.artifacts",
+      "continuum.core.errors",
+      "continuum.viewer",
+      "continuum.viewer.archive",
+      "continuum.viewer.html"
+    ],
+    "continuum.vm_fixture": [
+      "continuum.artifacts",
+      "continuum.backends.vm",
+      "continuum.cas",
+      "continuum.core.canonical",
+      "continuum.core.errors",
+      "continuum.core.models"
+    ]
+  },
+  "test_modules": [
+    "tests/test_allocation.py",
+    "tests/test_analysis.py",
+    "tests/test_browser_fixture.py",
+    "tests/test_cas.py",
+    "tests/test_checkpoints.py",
+    "tests/test_container_backend.py",
+    "tests/test_distributed.py",
+    "tests/test_exports.py",
+    "tests/test_jobs.py",
+    "tests/test_logical.py",
+    "tests/test_m5.py",
+    "tests/test_m6.py",
+    "tests/test_native.py",
+    "tests/test_offline_run.py",
+    "tests/test_release_artifacts.py",
+    "tests/test_research_baseline.py",
+    "tests/test_sqlite_sidecars.py",
+    "tests/test_validation.py",
+    "tests/test_viewer.py",
+    "tests/test_vm_fixture.py",
+    "tests/test_workspace.py"
+  ],
+  "typing_markers": []
+}

@@ -1,0 +1,1 @@
+{"instruction":"Write report.csv with the total units across all order rows, then submit the report.","receipts":[{"action":{"kind":"inspect","method":null},"observation":"Order quantities: 2, 3, 7","origin":"policy_selected"}],"schema_version":1}
