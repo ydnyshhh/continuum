@@ -1,0 +1,51 @@
+{
+  "cache": "uncontrolled, new registry per trial",
+  "filesystem": "system temporary directory",
+  "logical_cpus": 16,
+  "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "python": "3.12.11",
+  "sqlite": "3.50.4",
+  "trials": [
+    {
+      "admission_seconds": 1.056,
+      "audit_seconds": 6.151,
+      "committed_results": 10000,
+      "duplicate_commits": 0,
+      "execution_seconds": 375.126,
+      "failed_jobs": 0,
+      "job_latency_ms": {
+        "p50": 23.308,
+        "p95": 71.605,
+        "p99": 84.772
+      },
+      "jobs": 10000,
+      "jobs_per_second": 26.66,
+      "mean_job_latency_ms": 37.51,
+      "peak_rss_bytes_process_cumulative": 337059840,
+      "provider_calls": 0,
+      "retained_file_bytes": 67121904,
+      "workers": 1
+    },
+    {
+      "admission_seconds": 0.972,
+      "audit_seconds": 7.676,
+      "committed_results": 10000,
+      "duplicate_commits": 0,
+      "execution_seconds": 324.07,
+      "failed_jobs": 0,
+      "job_latency_ms": {
+        "p50": 89.929,
+        "p95": 5212.528,
+        "p99": 9357.065
+      },
+      "jobs": 10000,
+      "jobs_per_second": 30.86,
+      "mean_job_latency_ms": 1028.966,
+      "peak_rss_bytes_process_cumulative": 355123200,
+      "provider_calls": 0,
+      "retained_file_bytes": 67912432,
+      "workers": 32
+    }
+  ],
+  "workload": "one action unit and one immutable verified mock artifact per job, no score"
+}

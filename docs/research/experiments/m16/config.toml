@@ -1,0 +1,25 @@
+schema_version = 1
+
+[r0]
+seed = 8279
+roots = 50
+prefixes = [2, 4, 8, 16, 32, 64]
+bootstrap_repeats = 1000
+max_q_mae = 0.10
+
+[r1]
+discovery_repeats = 4
+reference_repeats = 24
+bootstrap_repeats = 1000
+seed = 3127
+
+[r2]
+required_declared_restore_trials = 30
+
+[r3]
+protocol_digest = "sha256:66beaf74e6f3466774d14590379c8b7cc0c96d1f41dde264b7b948bf2eb3b7f0"
+reference_digest = "sha256:f8dc2a876d94302f7f5568243d98d8d768aecd83c6c0576823177f6a88805247"
+
+[r6]
+workspace_jobs = 128
+workspace_workers = [1, 4, 8, 16, 32]

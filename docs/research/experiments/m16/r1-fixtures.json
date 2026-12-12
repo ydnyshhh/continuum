@@ -1,0 +1,14 @@
+[
+  {"name":"paper","partition":"development","quantities":[2,4,6],"expected":12},
+  {"name":"clips","partition":"development","quantities":[0,1,2],"expected":3},
+  {"name":"chalk","partition":"development","quantities":[1,7],"expected":8},
+  {"name":"boxes","partition":"development","quantities":[1,1,1,1],"expected":4},
+  {"name":"tape","partition":"held_out","quantities":[0,0,4],"expected":4},
+  {"name":"labels","partition":"held_out","quantities":[11,0,3,5],"expected":19},
+  {"name":"folders","partition":"held_out","quantities":[3,0],"expected":3},
+  {"name":"pads","partition":"held_out","quantities":[9,9,9],"expected":27},
+  {"name":"pens","partition":"held_out","quantities":[0,2,0,2],"expected":4},
+  {"name":"pencils","partition":"held_out","quantities":[1,2,3,4,5],"expected":15},
+  {"name":"dividers","partition":"held_out","quantities":[0,0,0],"expected":0},
+  {"name":"binders","partition":"held_out","quantities":[12,80,0],"expected":92}
+]

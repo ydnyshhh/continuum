@@ -57,6 +57,7 @@ The base runtime operates on trusted offline fixtures. Workspace checkpoints cov
 - [Public contracts and records](docs/architecture/contracts.md)
 - [Milestone tracker and verification evidence](docs/architecture/milestones.md)
 - [Known limitations](docs/architecture/limitations.md)
+- [Research references](docs/research/related-work.md)
 - [Contributor workflow](CONTRIBUTING.md)
 
 The provisional local distribution is `continuum-counterfactual`. License selection and public distribution are pending owner review.
