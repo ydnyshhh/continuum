@@ -41,7 +41,7 @@ Use `jobs status` to inspect attempts and the action budget, `jobs resume` to re
 |---|---|
 | Provider and task import | Local Chat Completions fixture, token-usage coverage, and pinned Synthetic Workspace Gym report fixtures. [M5 guide](docs/architecture/m5-adapters.md) |
 | Evaluation SDKs | Pinned Inspect AI and Verifiers evaluation of a declared logical decision state. [M6 guide](docs/architecture/m6-integrations.md) |
-| Native agents | Codex App Server observation, session forks, and paired declared workspace restore. Claude Code observation and session forks. [Verified versions and platforms](docs/architecture/m7-native-harnesses.md) |
+| Native agents | Pinned Codex App Server and Claude Code executables with mocked model responses. Both cover observation and session forks. Codex also covers paired declared workspace restore. [Verified versions and platforms](docs/architecture/m7-native-harnesses.md) |
 | Analysis and fidelity | Exact-value logical experiments, audited comparisons, restore probes, and historical effect replay for the registered logical fixture. [Analysis](docs/research/m8-analysis.md) · [Fidelity](docs/research/m9-fidelity.md) |
 | Adaptive allocation and viewer | Fixed-budget offline policy comparisons and a bounded read-only trajectory viewer over audited results. [R3 and viewer guide](docs/research/m14-allocation-and-viewer.md) |
 | Isolated execution | Pinned Linux Docker reconstruction, trusted TLS worker processes on one host, and a synchronized Windows Chromium, SQLite and queue fixture. [Containers](docs/architecture/m10-container-fixture.md) · [Workers](docs/architecture/m11-distributed-execution.md) · [Browser](docs/architecture/m12-browser-fixture.md) |
@@ -55,7 +55,9 @@ The base runtime operates on trusted offline fixtures. Workspace checkpoints cov
 - [Implementation guide](docs/architecture/implementation.md)
 - [Design and correctness invariants](DESIGN.md)
 - [Public contracts and records](docs/architecture/contracts.md)
-- [Versioned local release and support matrix](docs/architecture/release-0.1.0.dev0.md)
+- [Local release readiness](docs/architecture/release-0.1.0.dev0.md)
+- [Capability support and verification matrix](docs/support-matrix.md)
+- [Historical artifact compatibility](docs/compatibility.md)
 - [Milestone tracker and verification evidence](docs/architecture/milestones.md)
 - [Known limitations](docs/architecture/limitations.md)
 - [Research references](docs/research/related-work.md)

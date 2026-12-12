@@ -1,0 +1,1937 @@
+{
+  "schema_version": 1,
+  "baseline_commit": "510972e5979554cb5fd16a939d620c37ddcbc926",
+  "report_local_date": "2026-12-13",
+  "time_zone": "Asia/Calcutta",
+  "measurement_conditions": "One measurement per command on each host, with the dependency cache already populated. Windows and its WSL2 guest share one machine and some verification time overlapped. These are baselines, not an SLA or cross-platform performance ranking.",
+  "source_method": "git archive of the exact baseline commit into independent temporary snapshots, Windows local volume and Ubuntu ext4",
+  "platforms": {
+    "windows": {
+      "name": "Windows 11 amd64",
+      "provisioned_optional_dependencies": [
+        "browser",
+        "inspect",
+        "verifiers"
+      ],
+      "profile_setup": "uv sync --locked --offline --python 3.12.11 --extra browser --extra inspect --extra verifiers",
+      "profile_flags": [
+        "CONTINUUM_TEST_BROWSER=1",
+        "PLAYWRIGHT_BROWSERS_PATH=<existing pinned Chromium native binaries>",
+        "CONTINUUM_VM_EVIDENCE_ARCHIVE=<existing private sample; audit only>"
+      ],
+      "versions": [
+        "uv 0.7.15 (4ed9c5791 2025-06-25)",
+        "Python 3.12.11",
+        "OpenSSL 3.3.1 4 Jun 2024 (Library: OpenSSL 3.3.1 4 Jun 2024)",
+        "v18.12.1"
+      ],
+      "tests": {
+        "passed": 393,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 5,
+        "skip_reasons": {
+          "requires explicit Linux Docker conformance with the cached pinned fixture image": 3,
+          "set CONTINUUM_QEMU_ROOT to the verified Ubuntu extraction usr directory": 2
+        },
+        "pytest_summary": "393 passed, 5 skipped, 6 warnings in 373.29s (0:06:13)",
+        "warning_messages": [
+          "DeprecationWarning: The 'initial' parameter is deprecated, use 'multiplier' instead"
+        ],
+        "raw_junit": {
+          "retained_under_m18_evidence": "audit-windows/pytest.xml",
+          "bytes": 53630,
+          "sha256": "f9ea04e687294d90928d48fafd5ca4be3ff3cfa9e549abb43d2ce7edb8c2d837"
+        }
+      },
+      "quality_and_install_gate": {
+        "ruff": {
+          "command": "uv run --offline --no-sync ruff check .",
+          "elapsed_seconds": 1.157,
+          "status": 0,
+          "peak_sampled_tree_rss_bytes": 59625472,
+          "peak_sampled_process_rss_bytes": 39079936,
+          "rss_sample_interval_seconds": 0.05,
+          "rss_samples": 12,
+          "rss_semantics": "Sampled resident bytes across the process tree. Shared pages may be counted repeatedly; short peaks between samples may be missed.",
+          "platform": "Windows-11-10.0.26300-SP0",
+          "logical_cpus": 16,
+          "host_memory_bytes": 14877257728,
+          "python_version": "3.12.11",
+          "psutil_version": "7.2.2",
+          "raw_output": {
+            "retained_under_m18_evidence": "audit-windows/ruff.log",
+            "bytes": 19,
+            "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+          }
+        },
+        "ruff-format": {
+          "command": "uv run --offline --no-sync ruff format --check .",
+          "elapsed_seconds": 0.359,
+          "status": 0,
+          "peak_sampled_tree_rss_bytes": 58380288,
+          "peak_sampled_process_rss_bytes": 37789696,
+          "rss_sample_interval_seconds": 0.05,
+          "rss_samples": 3,
+          "rss_semantics": "Sampled resident bytes across the process tree. Shared pages may be counted repeatedly; short peaks between samples may be missed.",
+          "platform": "Windows-11-10.0.26300-SP0",
+          "logical_cpus": 16,
+          "host_memory_bytes": 14877257728,
+          "python_version": "3.12.11",
+          "psutil_version": "7.2.2",
+          "raw_output": {
+            "retained_under_m18_evidence": "audit-windows/ruff-format.log",
+            "bytes": 28,
+            "sha256": "2fcba2071ad461b6c9a1655f5f7af639c36f5ea07efd65ca7e56a9a0fa53b912"
+          }
+        },
+        "pyright": {
+          "command": "uv run --offline --no-sync pyright",
+          "elapsed_seconds": 25.906,
+          "status": 0,
+          "peak_sampled_tree_rss_bytes": 459374592,
+          "peak_sampled_process_rss_bytes": 397774848,
+          "rss_sample_interval_seconds": 0.05,
+          "rss_samples": 271,
+          "rss_semantics": "Sampled resident bytes across the process tree. Shared pages may be counted repeatedly; short peaks between samples may be missed.",
+          "platform": "Windows-11-10.0.26300-SP0",
+          "logical_cpus": 16,
+          "host_memory_bytes": 14877257728,
+          "python_version": "3.12.11",
+          "psutil_version": "7.2.2",
+          "raw_output": {
+            "retained_under_m18_evidence": "audit-windows/pyright.log",
+            "bytes": 38,
+            "sha256": "1d044deee37a17d52f4dd31d7de6ebd21c68eb5d08e8b3b0822f58940a3392bb"
+          }
+        },
+        "pytest": {
+          "command": "uv run --offline --no-sync pytest -q -rs --junitxml=<report>",
+          "elapsed_seconds": 388.047,
+          "status": 0,
+          "peak_sampled_tree_rss_bytes": 630935552,
+          "peak_sampled_process_rss_bytes": 321789952,
+          "rss_sample_interval_seconds": 0.05,
+          "rss_samples": 4545,
+          "rss_semantics": "Sampled resident bytes across the process tree. Shared pages may be counted repeatedly; short peaks between samples may be missed.",
+          "platform": "Windows-11-10.0.26300-SP0",
+          "logical_cpus": 16,
+          "host_memory_bytes": 14877257728,
+          "python_version": "3.12.11",
+          "psutil_version": "7.2.2",
+          "raw_output": {
+            "retained_under_m18_evidence": "audit-windows/pytest.log",
+            "bytes": 2113,
+            "sha256": "5792d3ff1642e2f148d1eb105d3bda03f1ea80d84b91c86e07d8dc3d3737b0d0"
+          }
+        },
+        "verify-install": {
+          "command": "uv run --offline --no-sync python scripts/verify_install.py",
+          "elapsed_seconds": 36.875,
+          "status": 0,
+          "peak_sampled_tree_rss_bytes": 113123328,
+          "peak_sampled_process_rss_bytes": 48201728,
+          "rss_sample_interval_seconds": 0.05,
+          "rss_samples": 413,
+          "rss_semantics": "Sampled resident bytes across the process tree. Shared pages may be counted repeatedly; short peaks between samples may be missed.",
+          "platform": "Windows-11-10.0.26300-SP0",
+          "logical_cpus": 16,
+          "host_memory_bytes": 14877257728,
+          "python_version": "3.12.11",
+          "psutil_version": "7.2.2",
+          "raw_output": {
+            "retained_under_m18_evidence": "audit-windows/verify-install.log",
+            "bytes": 2044,
+            "sha256": "9a06850090de38280e0e20a0ca38581e1ecd592d4c680cad898e80c81d0707b9"
+          }
+        }
+      },
+      "install_gate_hashes_and_sample_note": [
+        "Installed auditor verified the explicitly supplied local native sample.",
+        "Reproducible source distribution continuum_counterfactual-0.1.0.dev0.tar.gz fdd8b83952c46dbb6ef3de8bc2c4bfc0b3568bb57b6e436b6475dbd020ffc438",
+        "Reproducible wheel continuum_counterfactual-0.1.0.dev0-py3-none-any.whl 0664365b2b6f7ef0b8ca88951b3e27350af6b692b159525605a89000c93c1c8e"
+      ],
+      "package_and_sample_measurements": {
+        "wheel-and-sdist-build": {
+          "command": "uv build --offline --no-build-isolation --python <baseline Python> --out-dir <dist>",
+          "elapsed_seconds": 2.079,
+          "status": 0,
+          "peak_sampled_tree_rss_bytes": 55595008,
+          "peak_sampled_process_rss_bytes": 27500544,
+          "rss_sample_interval_seconds": 0.05,
+          "rss_samples": 27,
+          "rss_semantics": "Sampled resident bytes across the process tree. Shared pages may be counted repeatedly; short peaks between samples may be missed.",
+          "platform": "Windows-11-10.0.26300-SP0",
+          "logical_cpus": 16,
+          "host_memory_bytes": 14877257728,
+          "python_version": "3.12.11",
+          "psutil_version": "7.2.2",
+          "raw_output": {
+            "retained_under_m18_evidence": "audit-package-windows/wheel-and-sdist-build.log",
+            "bytes": 343,
+            "sha256": "8bc86a87bb5582ca68b9c0081734ce87e231313b41a8c507e7a6e6176f2d3e6f"
+          }
+        },
+        "fresh-runtime-install": {
+          "command": [
+            "UV_PROJECT_ENVIRONMENT=<fresh-env> uv sync --locked --offline --no-dev --no-install-project --python 3.12.11",
+            "uv pip install --offline --no-deps --python <fresh-env Python> <built wheel>",
+            "uv pip check --python <fresh-env Python>"
+          ],
+          "elapsed_seconds": 1.515,
+          "status": 0,
+          "peak_sampled_tree_rss_bytes": 66662400,
+          "peak_sampled_process_rss_bytes": 30871552,
+          "rss_sample_interval_seconds": 0.05,
+          "rss_samples": 17,
+          "rss_semantics": "Sampled resident bytes across the process tree. Shared pages may be counted repeatedly; short peaks between samples may be missed.",
+          "platform": "Windows-11-10.0.26300-SP0",
+          "logical_cpus": 16,
+          "host_memory_bytes": 14877257728,
+          "python_version": "3.12.11",
+          "psutil_version": "7.2.2",
+          "raw_output": {
+            "retained_under_m18_evidence": "audit-package-windows/fresh-runtime-install.log",
+            "bytes": 853,
+            "sha256": "b415340a2c1952d46ccdca4cba102416910d1a7fbd3e6da4caea68c66fc21648"
+          }
+        },
+        "workspace-demo": {
+          "command": "<installed continuum> demo --offline --backend workspace --output <fresh run>",
+          "elapsed_seconds": 7.578,
+          "status": 0,
+          "peak_sampled_tree_rss_bytes": 59363328,
+          "peak_sampled_process_rss_bytes": 48091136,
+          "rss_sample_interval_seconds": 0.05,
+          "rss_samples": 77,
+          "rss_semantics": "Sampled resident bytes across the process tree. Shared pages may be counted repeatedly; short peaks between samples may be missed.",
+          "platform": "Windows-11-10.0.26300-SP0",
+          "logical_cpus": 16,
+          "host_memory_bytes": 14877257728,
+          "python_version": "3.12.11",
+          "psutil_version": "7.2.2",
+          "raw_output": {
+            "retained_under_m18_evidence": "audit-package-windows/workspace-demo.log",
+            "bytes": 1444,
+            "sha256": "10f37e7be03afe1b8b84fc00b0a9ef75658ab25ebad39c5966257643437de959"
+          }
+        },
+        "workspace-audit": {
+          "command": "<installed continuum> compare --experiment <run experiment ID> --run <run> --format json",
+          "elapsed_seconds": 2.14,
+          "status": 0,
+          "peak_sampled_tree_rss_bytes": 48889856,
+          "peak_sampled_process_rss_bytes": 37625856,
+          "rss_sample_interval_seconds": 0.05,
+          "rss_samples": 23,
+          "rss_semantics": "Sampled resident bytes across the process tree. Shared pages may be counted repeatedly; short peaks between samples may be missed.",
+          "platform": "Windows-11-10.0.26300-SP0",
+          "logical_cpus": 16,
+          "host_memory_bytes": 14877257728,
+          "python_version": "3.12.11",
+          "psutil_version": "7.2.2",
+          "raw_output": {
+            "retained_under_m18_evidence": "audit-package-windows/workspace-audit.log",
+            "bytes": 1444,
+            "sha256": "10f37e7be03afe1b8b84fc00b0a9ef75658ab25ebad39c5966257643437de959"
+          }
+        },
+        "logical-demo": {
+          "command": "<installed continuum> demo --offline --backend logical --output <fresh run>",
+          "elapsed_seconds": 2.375,
+          "status": 0,
+          "peak_sampled_tree_rss_bytes": 53215232,
+          "peak_sampled_process_rss_bytes": 41934848,
+          "rss_sample_interval_seconds": 0.05,
+          "rss_samples": 26,
+          "rss_semantics": "Sampled resident bytes across the process tree. Shared pages may be counted repeatedly; short peaks between samples may be missed.",
+          "platform": "Windows-11-10.0.26300-SP0",
+          "logical_cpus": 16,
+          "host_memory_bytes": 14877257728,
+          "python_version": "3.12.11",
+          "psutil_version": "7.2.2",
+          "raw_output": {
+            "retained_under_m18_evidence": "audit-package-windows/logical-demo.log",
+            "bytes": 1444,
+            "sha256": "e18f88c9319b900ef15fb36f07c0122781800ee59e218b3bf90e89558b0bc80a"
+          }
+        },
+        "logical-audit": {
+          "command": "<installed continuum> compare --experiment <run experiment ID> --run <run> --format json",
+          "elapsed_seconds": 1.578,
+          "status": 0,
+          "peak_sampled_tree_rss_bytes": 48607232,
+          "peak_sampled_process_rss_bytes": 37326848,
+          "rss_sample_interval_seconds": 0.05,
+          "rss_samples": 18,
+          "rss_semantics": "Sampled resident bytes across the process tree. Shared pages may be counted repeatedly; short peaks between samples may be missed.",
+          "platform": "Windows-11-10.0.26300-SP0",
+          "logical_cpus": 16,
+          "host_memory_bytes": 14877257728,
+          "python_version": "3.12.11",
+          "psutil_version": "7.2.2",
+          "raw_output": {
+            "retained_under_m18_evidence": "audit-package-windows/logical-audit.log",
+            "bytes": 1444,
+            "sha256": "e18f88c9319b900ef15fb36f07c0122781800ee59e218b3bf90e89558b0bc80a"
+          }
+        }
+      },
+      "measured_artifact_sizes": {
+        "install_boundary": "New environment with cached locked runtime dependency sync, wheel install with --no-deps, then pip check; fresh environment but populated dependency cache. Build and demos measured separately. UV_LINK_MODE=copy.",
+        "size_semantics": "Regular file lengths, excluding directory allocation, symlink targets and OS metadata.",
+        "distributions": {
+          "continuum_counterfactual-0.1.0.dev0-py3-none-any.whl": {
+            "bytes": 305977,
+            "sha256": "0664365b2b6f7ef0b8ca88951b3e27350af6b692b159525605a89000c93c1c8e"
+          },
+          "continuum_counterfactual-0.1.0.dev0.tar.gz": {
+            "bytes": 592423,
+            "sha256": "fdd8b83952c46dbb6ef3de8bc2c4bfc0b3568bb57b6e436b6475dbd020ffc438"
+          }
+        },
+        "fresh_environment_file_count": 339,
+        "fresh_environment_file_total_bytes": 10685711,
+        "fixture_samples": {
+          "workspace": {
+            "regular_file_count": 23,
+            "regular_file_total_bytes": 72420,
+            "per_file_bytes": {
+              "artifacts/sha256/37/37286ba5dda6c4e033771d6d46667d6e013230bc753f49338664e3be5d0ef17c": 247,
+              "artifacts/sha256/42/42744a2e620197beb43ed91912574a518225eb769a8625d0864f1e469b55cb00": 42,
+              "artifacts/sha256/7c/7c002023a2cc019b659fa61b7e336a12798602290e918775a9e550fcb41f82f5": 521,
+              "artifacts/sha256/f1/f1d01947df95a688bd87161414d0787550dfc39192bf8238bfc9a76a1647262b": 494,
+              "artifacts/sha256/fc/fcb8affbbca82a994ac454320d921e557a797df15e308d84d8cfc1e707dde693": 139,
+              "cas/manifests/sha256/1a/1a15525a7704d00379c552e2f454c75e9c224a0d428c2b7c6f466cb43a6fa5ae": 792,
+              "cas/manifests/sha256/3f/3fa67df7b2619b82f50009b00b41719f27c320f6183fcd3b14526def0c1f6a12": 791,
+              "cas/manifests/sha256/55/55ec9946738f8ca3b74c940d9a469ee193f5d3df9a6485ce06e30bea700e2707": 495,
+              "cas/manifests/sha256/5f/5f5b5c83beb4c5ef2a20479a78ad4dc324e5b610b18909fbb03d168fd0e65527": 791,
+              "cas/manifests/sha256/7f/7f22aa9bf887d198dc0b0857daa6dbda8b9739f899734ebed01baf48cad8649b": 772,
+              "cas/manifests/sha256/9a/9a809f3a0ba3bc82c90f333716867f452343ecea40b62ec1d28f6b2a694d2fe4": 495,
+              "cas/manifests/sha256/cf/cf21b3ca50656f77f89f0660e7be639561a470bf9ffdb8d5914eaed4a72a2ec1": 300,
+              "cas/registry.sqlite3": 28672,
+              "checkpoints/bb0384e6e3d93c475d5157a97003682f14dbbc443cac2206c6421f9b56ce7498/manifest.json": 1366,
+              "events.jsonl": 23163,
+              "experiment.json": 833,
+              "objects/sha256/23/231f2b5dde1069866f1023396b08fdc4c9aa2e051401174a388ade9daf4879f8": 14,
+              "objects/sha256/4a/4a73da6371070665851a2ffe9c97cbc4af8e5a49a347c2600b0b3469b7cb79d0": 15,
+              "objects/sha256/b1/b1760f585c72e7ac08026eaaca6bc1dfc8b3e0048eb5ceb0d3018df99f7329b8": 15,
+              "outcomes.jsonl": 9394,
+              "plans/comparison.json": 1132,
+              "report.json": 1442,
+              "resolved_config.json": 495
+            },
+            "experiment_id": "exp_bf498d7104714bf2b4b3b4cc4c49260b",
+            "valid_outcomes": 8,
+            "invalid_outcomes": 0,
+            "tested_regret": 1.0,
+            "matching_offline_audit": true
+          },
+          "logical": {
+            "regular_file_count": 17,
+            "regular_file_total_bytes": 42274,
+            "per_file_bytes": {
+              "artifacts/sha256/2b/2b7fe5bbb438e88fafebaf42e3514cfd9488e061975c7cf1aef2cec4debcdc2f": 717,
+              "artifacts/sha256/37/37286ba5dda6c4e033771d6d46667d6e013230bc753f49338664e3be5d0ef17c": 247,
+              "artifacts/sha256/39/3921d7bd32e036d7eb2d01a432d3c7102adc2baff1e5b973481f10c4ed62c865": 517,
+              "artifacts/sha256/42/42744a2e620197beb43ed91912574a518225eb769a8625d0864f1e469b55cb00": 42,
+              "artifacts/sha256/67/67f66240867a79d57b1d8edfb949ee706f88c9ca69887caf2f43c4e6246d6fa4": 152,
+              "artifacts/sha256/6b/6b05ca77048073dbde3f944b36967a39800261806d48bb49db4cf0897e4518d2": 685,
+              "artifacts/sha256/8e/8ee5f63ca34defc37222ebe3808b40f6323b09f3cb83adc0f91b7593a498a8bb": 496,
+              "artifacts/sha256/a3/a30baa1f9cbaeae7760ca9c98d7b43c18e7dab8fd2b38213ddb565bcb9122c72": 717,
+              "artifacts/sha256/dc/dc392f0f0183d6f76c39b7b7c509ce6247b972d352f780eb9027a8d63276540e": 719,
+              "artifacts/sha256/fc/fcb8affbbca82a994ac454320d921e557a797df15e308d84d8cfc1e707dde693": 139,
+              "checkpoints/0504df23051d99e528e1d605677002f6ebb108b2aa1ffe7bdde4cd0bdf9c3511/manifest.json": 1370,
+              "events.jsonl": 23163,
+              "experiment.json": 833,
+              "outcomes.jsonl": 9410,
+              "plans/comparison.json": 1132,
+              "report.json": 1442,
+              "resolved_config.json": 493
+            },
+            "experiment_id": "exp_41bb75400974424a8918d220095952d9",
+            "valid_outcomes": 8,
+            "invalid_outcomes": 0,
+            "tested_regret": 1.0,
+            "matching_offline_audit": true
+          }
+        },
+        "fresh_environment_symlink_count": 0
+      }
+    },
+    "ubuntu": {
+      "name": "Ubuntu 24.04.4 WSL2 amd64",
+      "provisioned_optional_dependencies": [
+        "browser",
+        "inspect",
+        "verifiers"
+      ],
+      "profile_setup": "uv sync --locked --offline --python 3.12.11 --extra browser --extra inspect --extra verifiers",
+      "profile_flags": [
+        "CONTINUUM_DOCKER_CONFORMANCE=1",
+        "CONTINUUM_QEMU_ROOT=<verified M13 extraction>",
+        "CONTINUUM_TEST_BROWSER=0",
+        "CONTINUUM_VM_EVIDENCE_ARCHIVE=<existing private sample; audit only>"
+      ],
+      "versions": [
+        "PRETTY_NAME=\"Ubuntu 24.04.4 LTS\"",
+        "filesystem ext4",
+        "uv 0.11.4 (x86_64-unknown-linux-gnu)",
+        "Python 3.12.11",
+        "OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024)",
+        "v22.16.0",
+        "Docker 29.8.2",
+        "Pinned QEMU extraction available (M13)"
+      ],
+      "tests": {
+        "passed": 392,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 6,
+        "skip_reasons": {
+          "set CONTINUUM_TEST_BROWSER=1 after installing the pinned Chromium shell": 6
+        },
+        "pytest_summary": "392 passed, 6 skipped, 6 warnings in 234.36s (0:03:54)",
+        "warning_messages": [
+          "DeprecationWarning: The 'initial' parameter is deprecated, use 'multiplier' instead"
+        ],
+        "raw_junit": {
+          "retained_under_m18_evidence": "audit-ubuntu-final/pytest.xml",
+          "bytes": 53718,
+          "sha256": "cc5734ac13c212c3f2754f57c7195c2afe8c401ef894188074adb94bee7e7e09"
+        }
+      },
+      "quality_and_install_gate": {
+        "ruff": {
+          "command": "uv run --offline --no-sync ruff check .",
+          "elapsed_seconds": 0.164,
+          "status": 0,
+          "peak_sampled_tree_rss_bytes": 42881024,
+          "peak_sampled_process_rss_bytes": 30228480,
+          "rss_sample_interval_seconds": 0.05,
+          "rss_samples": 3,
+          "rss_semantics": "Sampled resident bytes across the process tree. Shared pages may be counted repeatedly; short peaks between samples may be missed.",
+          "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+          "logical_cpus": 16,
+          "host_memory_bytes": 8327655424,
+          "python_version": "3.12.11",
+          "psutil_version": "7.2.2",
+          "raw_output": {
+            "retained_under_m18_evidence": "audit-ubuntu-final/ruff.log",
+            "bytes": 19,
+            "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+          }
+        },
+        "ruff-format": {
+          "command": "uv run --offline --no-sync ruff format --check .",
+          "elapsed_seconds": 0.1067,
+          "status": 0,
+          "peak_sampled_tree_rss_bytes": 30310400,
+          "peak_sampled_process_rss_bytes": 30310400,
+          "rss_sample_interval_seconds": 0.05,
+          "rss_samples": 2,
+          "rss_semantics": "Sampled resident bytes across the process tree. Shared pages may be counted repeatedly; short peaks between samples may be missed.",
+          "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+          "logical_cpus": 16,
+          "host_memory_bytes": 8327655424,
+          "python_version": "3.12.11",
+          "psutil_version": "7.2.2",
+          "raw_output": {
+            "retained_under_m18_evidence": "audit-ubuntu-final/ruff-format.log",
+            "bytes": 28,
+            "sha256": "2fcba2071ad461b6c9a1655f5f7af639c36f5ea07efd65ca7e56a9a0fa53b912"
+          }
+        },
+        "pyright": {
+          "command": "uv run --offline --no-sync pyright",
+          "elapsed_seconds": 15.1601,
+          "status": 0,
+          "peak_sampled_tree_rss_bytes": 475070464,
+          "peak_sampled_process_rss_bytes": 419934208,
+          "rss_sample_interval_seconds": 0.05,
+          "rss_samples": 288,
+          "rss_semantics": "Sampled resident bytes across the process tree. Shared pages may be counted repeatedly; short peaks between samples may be missed.",
+          "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+          "logical_cpus": 16,
+          "host_memory_bytes": 8327655424,
+          "python_version": "3.12.11",
+          "psutil_version": "7.2.2",
+          "raw_output": {
+            "retained_under_m18_evidence": "audit-ubuntu-final/pyright.log",
+            "bytes": 38,
+            "sha256": "1d044deee37a17d52f4dd31d7de6ebd21c68eb5d08e8b3b0822f58940a3392bb"
+          }
+        },
+        "pytest": {
+          "command": "uv run --offline --no-sync pytest -q -rs --junitxml=<report>",
+          "elapsed_seconds": 239.7549,
+          "status": 0,
+          "peak_sampled_tree_rss_bytes": 457379840,
+          "peak_sampled_process_rss_bytes": 370577408,
+          "rss_sample_interval_seconds": 0.05,
+          "rss_samples": 4525,
+          "rss_semantics": "Sampled resident bytes across the process tree. Shared pages may be counted repeatedly; short peaks between samples may be missed.",
+          "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+          "logical_cpus": 16,
+          "host_memory_bytes": 8327655424,
+          "python_version": "3.12.11",
+          "psutil_version": "7.2.2",
+          "raw_output": {
+            "retained_under_m18_evidence": "audit-ubuntu-final/pytest.log",
+            "bytes": 2180,
+            "sha256": "0b8d5898f86d7c5a6bca0978784449a668040d4b1cb110ca639d747be1c26cdc"
+          }
+        },
+        "verify-install": {
+          "command": "uv run --offline --no-sync python scripts/verify_install.py",
+          "elapsed_seconds": 21.3486,
+          "status": 0,
+          "peak_sampled_tree_rss_bytes": 119709696,
+          "peak_sampled_process_rss_bytes": 50536448,
+          "rss_sample_interval_seconds": 0.05,
+          "rss_samples": 402,
+          "rss_semantics": "Sampled resident bytes across the process tree. Shared pages may be counted repeatedly; short peaks between samples may be missed.",
+          "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+          "logical_cpus": 16,
+          "host_memory_bytes": 8327655424,
+          "python_version": "3.12.11",
+          "psutil_version": "7.2.2",
+          "raw_output": {
+            "retained_under_m18_evidence": "audit-ubuntu-final/verify-install.log",
+            "bytes": 1995,
+            "sha256": "978e2eddd3dc04fcf254ddf7fd83c7989be32a00d09fed0648bf3e1e91573f1f"
+          }
+        }
+      },
+      "install_gate_hashes_and_sample_note": [
+        "Installed auditor verified the explicitly supplied local native sample.",
+        "Reproducible source distribution continuum_counterfactual-0.1.0.dev0.tar.gz fdd8b83952c46dbb6ef3de8bc2c4bfc0b3568bb57b6e436b6475dbd020ffc438",
+        "Reproducible wheel continuum_counterfactual-0.1.0.dev0-py3-none-any.whl f36176d6e776efeea7636f623f546ef07cc26e605f3cf736ae94010071094f9a"
+      ],
+      "package_and_sample_measurements": {
+        "wheel-and-sdist-build": {
+          "command": "uv build --offline --no-build-isolation --python <baseline Python> --out-dir <dist>",
+          "elapsed_seconds": 2.1843,
+          "status": 0,
+          "peak_sampled_tree_rss_bytes": 68317184,
+          "peak_sampled_process_rss_bytes": 42262528,
+          "rss_sample_interval_seconds": 0.05,
+          "rss_samples": 41,
+          "rss_semantics": "Sampled resident bytes across the process tree. Shared pages may be counted repeatedly; short peaks between samples may be missed.",
+          "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+          "logical_cpus": 16,
+          "host_memory_bytes": 8327655424,
+          "python_version": "3.12.11",
+          "psutil_version": "7.2.2",
+          "raw_output": {
+            "retained_under_m18_evidence": "audit-package-ubuntu-ext4/wheel-and-sdist-build.log",
+            "bytes": 309,
+            "sha256": "92d84644e9f3fcd55c7b120a8fbed7c12ddc9c0635aefbe689cac8f27575b418"
+          }
+        },
+        "fresh-runtime-install": {
+          "command": [
+            "UV_PROJECT_ENVIRONMENT=<fresh-env> uv sync --locked --offline --no-dev --no-install-project --python 3.12.11",
+            "uv pip install --offline --no-deps --python <fresh-env Python> <built wheel>",
+            "uv pip check --python <fresh-env Python>"
+          ],
+          "elapsed_seconds": 1.1721,
+          "status": 0,
+          "peak_sampled_tree_rss_bytes": 66371584,
+          "peak_sampled_process_rss_bytes": 51527680,
+          "rss_sample_interval_seconds": 0.05,
+          "rss_samples": 22,
+          "rss_semantics": "Sampled resident bytes across the process tree. Shared pages may be counted repeatedly; short peaks between samples may be missed.",
+          "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+          "logical_cpus": 16,
+          "host_memory_bytes": 8327655424,
+          "python_version": "3.12.11",
+          "psutil_version": "7.2.2",
+          "raw_output": {
+            "retained_under_m18_evidence": "audit-package-ubuntu-ext4/fresh-runtime-install.log",
+            "bytes": 784,
+            "sha256": "4457bee96dabc983bd018b263c3318b0dbdc6c8e04c37ea0d0a5717da3afca66"
+          }
+        },
+        "workspace-demo": {
+          "command": "<installed continuum> demo --offline --backend workspace --output <fresh run>",
+          "elapsed_seconds": 2.2089,
+          "status": 0,
+          "peak_sampled_tree_rss_bytes": 40099840,
+          "peak_sampled_process_rss_bytes": 40099840,
+          "rss_sample_interval_seconds": 0.05,
+          "rss_samples": 41,
+          "rss_semantics": "Sampled resident bytes across the process tree. Shared pages may be counted repeatedly; short peaks between samples may be missed.",
+          "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+          "logical_cpus": 16,
+          "host_memory_bytes": 8327655424,
+          "python_version": "3.12.11",
+          "psutil_version": "7.2.2",
+          "raw_output": {
+            "retained_under_m18_evidence": "audit-package-ubuntu-ext4/workspace-demo.log",
+            "bytes": 1443,
+            "sha256": "2ec59d6a7c3c5724dad65bd88408fcf1b49df95bd65b49e16ad3eaf44b4178e4"
+          }
+        },
+        "workspace-audit": {
+          "command": "<installed continuum> compare --experiment <run experiment ID> --run <run> --format json",
+          "elapsed_seconds": 0.4744,
+          "status": 0,
+          "peak_sampled_tree_rss_bytes": 38363136,
+          "peak_sampled_process_rss_bytes": 38363136,
+          "rss_sample_interval_seconds": 0.05,
+          "rss_samples": 9,
+          "rss_semantics": "Sampled resident bytes across the process tree. Shared pages may be counted repeatedly; short peaks between samples may be missed.",
+          "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+          "logical_cpus": 16,
+          "host_memory_bytes": 8327655424,
+          "python_version": "3.12.11",
+          "psutil_version": "7.2.2",
+          "raw_output": {
+            "retained_under_m18_evidence": "audit-package-ubuntu-ext4/workspace-audit.log",
+            "bytes": 1443,
+            "sha256": "2ec59d6a7c3c5724dad65bd88408fcf1b49df95bd65b49e16ad3eaf44b4178e4"
+          }
+        },
+        "logical-demo": {
+          "command": "<installed continuum> demo --offline --backend logical --output <fresh run>",
+          "elapsed_seconds": 0.5213,
+          "status": 0,
+          "peak_sampled_tree_rss_bytes": 37425152,
+          "peak_sampled_process_rss_bytes": 37425152,
+          "rss_sample_interval_seconds": 0.05,
+          "rss_samples": 10,
+          "rss_semantics": "Sampled resident bytes across the process tree. Shared pages may be counted repeatedly; short peaks between samples may be missed.",
+          "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+          "logical_cpus": 16,
+          "host_memory_bytes": 8327655424,
+          "python_version": "3.12.11",
+          "psutil_version": "7.2.2",
+          "raw_output": {
+            "retained_under_m18_evidence": "audit-package-ubuntu-ext4/logical-demo.log",
+            "bytes": 1443,
+            "sha256": "afd6df396e2a5d6ef2e76b4ff5b0a3266cd196e93c6e00a7bcc73ea3b83723da"
+          }
+        },
+        "logical-audit": {
+          "command": "<installed continuum> compare --experiment <run experiment ID> --run <run> --format json",
+          "elapsed_seconds": 0.6894,
+          "status": 0,
+          "peak_sampled_tree_rss_bytes": 36896768,
+          "peak_sampled_process_rss_bytes": 36896768,
+          "rss_sample_interval_seconds": 0.05,
+          "rss_samples": 13,
+          "rss_semantics": "Sampled resident bytes across the process tree. Shared pages may be counted repeatedly; short peaks between samples may be missed.",
+          "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+          "logical_cpus": 16,
+          "host_memory_bytes": 8327655424,
+          "python_version": "3.12.11",
+          "psutil_version": "7.2.2",
+          "raw_output": {
+            "retained_under_m18_evidence": "audit-package-ubuntu-ext4/logical-audit.log",
+            "bytes": 1443,
+            "sha256": "afd6df396e2a5d6ef2e76b4ff5b0a3266cd196e93c6e00a7bcc73ea3b83723da"
+          }
+        }
+      },
+      "measured_artifact_sizes": {
+        "install_boundary": "New environment with cached locked runtime dependency sync, wheel install with --no-deps, then pip check; fresh environment but populated dependency cache. Build and demos measured separately. UV_LINK_MODE=copy.",
+        "size_semantics": "Regular file lengths, excluding directory allocation, symlink targets and OS metadata.",
+        "distributions": {
+          "continuum_counterfactual-0.1.0.dev0.tar.gz": {
+            "bytes": 592423,
+            "sha256": "fdd8b83952c46dbb6ef3de8bc2c4bfc0b3568bb57b6e436b6475dbd020ffc438"
+          },
+          "continuum_counterfactual-0.1.0.dev0-py3-none-any.whl": {
+            "bytes": 305977,
+            "sha256": "f36176d6e776efeea7636f623f546ef07cc26e605f3cf736ae94010071094f9a"
+          }
+        },
+        "fresh_environment_file_count": 337,
+        "fresh_environment_file_total_bytes": 9601382,
+        "fixture_samples": {
+          "workspace": {
+            "regular_file_count": 23,
+            "regular_file_total_bytes": 72456,
+            "per_file_bytes": {
+              "artifacts/sha256/27/274493b038e089bea22fe6c1b23e3eb829fbae6f68963fadca708e95b716b6b4": 521,
+              "artifacts/sha256/37/37286ba5dda6c4e033771d6d46667d6e013230bc753f49338664e3be5d0ef17c": 247,
+              "artifacts/sha256/42/42744a2e620197beb43ed91912574a518225eb769a8625d0864f1e469b55cb00": 42,
+              "artifacts/sha256/5b/5bd7e684c095f40219ab7e7388ba3cfe412911face3932175b848d65a07d4802": 494,
+              "artifacts/sha256/fc/fcb8affbbca82a994ac454320d921e557a797df15e308d84d8cfc1e707dde693": 139,
+              "cas/manifests/sha256/1a/1a15525a7704d00379c552e2f454c75e9c224a0d428c2b7c6f466cb43a6fa5ae": 792,
+              "cas/manifests/sha256/3f/3fa67df7b2619b82f50009b00b41719f27c320f6183fcd3b14526def0c1f6a12": 791,
+              "cas/manifests/sha256/55/55ec9946738f8ca3b74c940d9a469ee193f5d3df9a6485ce06e30bea700e2707": 495,
+              "cas/manifests/sha256/5f/5f5b5c83beb4c5ef2a20479a78ad4dc324e5b610b18909fbb03d168fd0e65527": 791,
+              "cas/manifests/sha256/7f/7f22aa9bf887d198dc0b0857daa6dbda8b9739f899734ebed01baf48cad8649b": 772,
+              "cas/manifests/sha256/9a/9a809f3a0ba3bc82c90f333716867f452343ecea40b62ec1d28f6b2a694d2fe4": 495,
+              "cas/manifests/sha256/cf/cf21b3ca50656f77f89f0660e7be639561a470bf9ffdb8d5914eaed4a72a2ec1": 300,
+              "cas/registry.sqlite3": 28672,
+              "checkpoints/e40e429159ab469835be74142c3cebf2c2a82d4d7bd6f42952fd7bd9b62e66a6/manifest.json": 1366,
+              "events.jsonl": 23163,
+              "experiment.json": 833,
+              "objects/sha256/23/231f2b5dde1069866f1023396b08fdc4c9aa2e051401174a388ade9daf4879f8": 14,
+              "objects/sha256/4a/4a73da6371070665851a2ffe9c97cbc4af8e5a49a347c2600b0b3469b7cb79d0": 15,
+              "objects/sha256/b1/b1760f585c72e7ac08026eaaca6bc1dfc8b3e0048eb5ceb0d3018df99f7329b8": 15,
+              "outcomes.jsonl": 9394,
+              "plans/comparison.json": 1132,
+              "report.json": 1442,
+              "resolved_config.json": 531
+            },
+            "experiment_id": "exp_ee649def7d7743929e6116a6ee31c03b",
+            "valid_outcomes": 8,
+            "invalid_outcomes": 0,
+            "tested_regret": 1.0,
+            "matching_offline_audit": true
+          },
+          "logical": {
+            "regular_file_count": 17,
+            "regular_file_total_bytes": 42310,
+            "per_file_bytes": {
+              "artifacts/sha256/2b/2b7fe5bbb438e88fafebaf42e3514cfd9488e061975c7cf1aef2cec4debcdc2f": 717,
+              "artifacts/sha256/37/37286ba5dda6c4e033771d6d46667d6e013230bc753f49338664e3be5d0ef17c": 247,
+              "artifacts/sha256/42/42744a2e620197beb43ed91912574a518225eb769a8625d0864f1e469b55cb00": 42,
+              "artifacts/sha256/67/67f66240867a79d57b1d8edfb949ee706f88c9ca69887caf2f43c4e6246d6fa4": 152,
+              "artifacts/sha256/6b/6b05ca77048073dbde3f944b36967a39800261806d48bb49db4cf0897e4518d2": 685,
+              "artifacts/sha256/a3/a30baa1f9cbaeae7760ca9c98d7b43c18e7dab8fd2b38213ddb565bcb9122c72": 717,
+              "artifacts/sha256/dc/dc392f0f0183d6f76c39b7b7c509ce6247b972d352f780eb9027a8d63276540e": 719,
+              "artifacts/sha256/e9/e935bf05f43ac35f819e70aa8f71dcd35ac4a2156eff7d2f4eaaa91201cf233c": 517,
+              "artifacts/sha256/f0/f00a3146a32057eda256fdc7d9c2c77b9a978e1602c3a434422cd7ba8d6d8a8d": 496,
+              "artifacts/sha256/fc/fcb8affbbca82a994ac454320d921e557a797df15e308d84d8cfc1e707dde693": 139,
+              "checkpoints/789541280f4cd9d140c3b9ee9dd0647aa25648f5af49394aad41294de332e466/manifest.json": 1370,
+              "events.jsonl": 23163,
+              "experiment.json": 833,
+              "outcomes.jsonl": 9410,
+              "plans/comparison.json": 1132,
+              "report.json": 1442,
+              "resolved_config.json": 529
+            },
+            "experiment_id": "exp_c5bfa3726918403b9326f5cd6810dedd",
+            "valid_outcomes": 8,
+            "invalid_outcomes": 0,
+            "tested_regret": 1.0,
+            "matching_offline_audit": true
+          }
+        },
+        "fresh_environment_symlink_count": 4
+      }
+    }
+  },
+  "coverage": {
+    "ubuntu": {
+      "coverage_version": "7.10.7",
+      "branch_coverage": true,
+      "scope": "continuum production source in the pytest interpreter and its threads; independently launched subprocess Python is not instrumented",
+      "test_status": 0,
+      "totals": {
+        "covered_lines": 8192,
+        "num_statements": 10313,
+        "percent_covered": 76.17130024006815,
+        "percent_covered_display": "76",
+        "missing_lines": 2121,
+        "excluded_lines": 40,
+        "num_branches": 2600,
+        "num_partial_branches": 536,
+        "covered_branches": 1644,
+        "missing_branches": 956
+      },
+      "critical_files": {
+        "artifacts.py": {
+          "covered_lines": 121,
+          "num_statements": 136,
+          "percent_covered": 84.48275862068965,
+          "percent_covered_display": "84",
+          "missing_lines": 15,
+          "excluded_lines": 0,
+          "num_branches": 38,
+          "num_partial_branches": 10,
+          "covered_branches": 26,
+          "missing_branches": 12
+        },
+        "cas.py": {
+          "covered_lines": 270,
+          "num_statements": 293,
+          "percent_covered": 89.03394255874673,
+          "percent_covered_display": "89",
+          "missing_lines": 23,
+          "excluded_lines": 0,
+          "num_branches": 90,
+          "num_partial_branches": 19,
+          "covered_branches": 71,
+          "missing_branches": 19
+        },
+        "cas_registry.py": {
+          "covered_lines": 97,
+          "num_statements": 110,
+          "percent_covered": 85.5072463768116,
+          "percent_covered_display": "86",
+          "missing_lines": 13,
+          "excluded_lines": 0,
+          "num_branches": 28,
+          "num_partial_branches": 5,
+          "covered_branches": 21,
+          "missing_branches": 7
+        },
+        "checkpoints.py": {
+          "covered_lines": 146,
+          "num_statements": 153,
+          "percent_covered": 92.74611398963731,
+          "percent_covered_display": "93",
+          "missing_lines": 7,
+          "excluded_lines": 0,
+          "num_branches": 40,
+          "num_partial_branches": 7,
+          "covered_branches": 33,
+          "missing_branches": 7
+        },
+        "comparison.py": {
+          "covered_lines": 173,
+          "num_statements": 197,
+          "percent_covered": 84.01486988847584,
+          "percent_covered_display": "84",
+          "missing_lines": 24,
+          "excluded_lines": 0,
+          "num_branches": 72,
+          "num_partial_branches": 17,
+          "covered_branches": 53,
+          "missing_branches": 19
+        },
+        "core/models.py": {
+          "covered_lines": 106,
+          "num_statements": 114,
+          "percent_covered": 88.05970149253731,
+          "percent_covered_display": "88",
+          "missing_lines": 8,
+          "excluded_lines": 0,
+          "num_branches": 20,
+          "num_partial_branches": 8,
+          "covered_branches": 12,
+          "missing_branches": 8
+        },
+        "core/protocols.py": {
+          "covered_lines": 6,
+          "num_statements": 6,
+          "percent_covered": 100.0,
+          "percent_covered_display": "100",
+          "missing_lines": 0,
+          "excluded_lines": 26,
+          "num_branches": 0,
+          "num_partial_branches": 0,
+          "covered_branches": 0,
+          "missing_branches": 0
+        },
+        "events.py": {
+          "covered_lines": 40,
+          "num_statements": 41,
+          "percent_covered": 95.91836734693878,
+          "percent_covered_display": "96",
+          "missing_lines": 1,
+          "excluded_lines": 0,
+          "num_branches": 8,
+          "num_partial_branches": 1,
+          "covered_branches": 7,
+          "missing_branches": 1
+        },
+        "jobs.py": {
+          "covered_lines": 280,
+          "num_statements": 302,
+          "percent_covered": 89.03743315508021,
+          "percent_covered_display": "89",
+          "missing_lines": 22,
+          "excluded_lines": 0,
+          "num_branches": 72,
+          "num_partial_branches": 19,
+          "covered_branches": 53,
+          "missing_branches": 19
+        },
+        "orchestration.py": {
+          "covered_lines": 198,
+          "num_statements": 225,
+          "percent_covered": 84.22939068100358,
+          "percent_covered_display": "84",
+          "missing_lines": 27,
+          "excluded_lines": 0,
+          "num_branches": 54,
+          "num_partial_branches": 17,
+          "covered_branches": 37,
+          "missing_branches": 17
+        },
+        "runtime.py": {
+          "covered_lines": 107,
+          "num_statements": 118,
+          "percent_covered": 88.8157894736842,
+          "percent_covered_display": "89",
+          "missing_lines": 11,
+          "excluded_lines": 0,
+          "num_branches": 34,
+          "num_partial_branches": 6,
+          "covered_branches": 28,
+          "missing_branches": 6
+        }
+      },
+      "branch_only_percent": 63.23076923076923,
+      "line_only_percent": 79.4337244254824,
+      "command": "<baseline Python> -m coverage run --rcfile=<branch/source config> -m pytest -q -rs",
+      "coverage_config": "[run]\nbranch = True\nsource = continuum\n",
+      "coverage_artifact": {
+        "retained_under_m18_evidence": "audit-coverage-ubuntu/coverage.json",
+        "bytes": 747218,
+        "sha256": "f9b9086d13da5112be7291716cc4ee6fcd0034187bdbb8452f749089538172e4"
+      },
+      "raw_tests": {
+        "retained_under_m18_evidence": "audit-coverage-ubuntu/coverage-tests.log",
+        "bytes": 2082,
+        "sha256": "2a43ba76d72e785a9b5c683b4b9fad7c603b0ae2af9549a0577b09daa99c9cac"
+      },
+      "per_file_counts": {
+        "src/continuum/__init__.py": {
+          "covered_lines": 8,
+          "num_statements": 8,
+          "percent_covered": 100.0,
+          "percent_covered_display": "100",
+          "missing_lines": 0,
+          "excluded_lines": 0,
+          "num_branches": 0,
+          "num_partial_branches": 0,
+          "covered_branches": 0,
+          "missing_branches": 0
+        },
+        "src/continuum/analysis/__init__.py": {
+          "covered_lines": 4,
+          "num_statements": 4,
+          "percent_covered": 100.0,
+          "percent_covered_display": "100",
+          "missing_lines": 0,
+          "excluded_lines": 0,
+          "num_branches": 0,
+          "num_partial_branches": 0,
+          "covered_branches": 0,
+          "missing_branches": 0
+        },
+        "src/continuum/analysis/__main__.py": {
+          "covered_lines": 57,
+          "num_statements": 65,
+          "percent_covered": 86.07594936708861,
+          "percent_covered_display": "86",
+          "missing_lines": 8,
+          "excluded_lines": 0,
+          "num_branches": 14,
+          "num_partial_branches": 3,
+          "covered_branches": 11,
+          "missing_branches": 3
+        },
+        "src/continuum/analysis/allocation.py": {
+          "covered_lines": 96,
+          "num_statements": 98,
+          "percent_covered": 96.09375,
+          "percent_covered_display": "96",
+          "missing_lines": 2,
+          "excluded_lines": 0,
+          "num_branches": 30,
+          "num_partial_branches": 3,
+          "covered_branches": 27,
+          "missing_branches": 3
+        },
+        "src/continuum/analysis/estimates.py": {
+          "covered_lines": 172,
+          "num_statements": 178,
+          "percent_covered": 94.62809917355372,
+          "percent_covered_display": "95",
+          "missing_lines": 6,
+          "excluded_lines": 0,
+          "num_branches": 64,
+          "num_partial_branches": 7,
+          "covered_branches": 57,
+          "missing_branches": 7
+        },
+        "src/continuum/analysis/loaders.py": {
+          "covered_lines": 67,
+          "num_statements": 73,
+          "percent_covered": 87.35632183908046,
+          "percent_covered_display": "87",
+          "missing_lines": 6,
+          "excluded_lines": 0,
+          "num_branches": 14,
+          "num_partial_branches": 5,
+          "covered_branches": 9,
+          "missing_branches": 5
+        },
+        "src/continuum/analysis/models.py": {
+          "covered_lines": 167,
+          "num_statements": 173,
+          "percent_covered": 93.84615384615384,
+          "percent_covered_display": "94",
+          "missing_lines": 6,
+          "excluded_lines": 0,
+          "num_branches": 22,
+          "num_partial_branches": 6,
+          "covered_branches": 16,
+          "missing_branches": 6
+        },
+        "src/continuum/analysis/r0.py": {
+          "covered_lines": 122,
+          "num_statements": 126,
+          "percent_covered": 94.5945945945946,
+          "percent_covered_display": "95",
+          "missing_lines": 4,
+          "excluded_lines": 0,
+          "num_branches": 22,
+          "num_partial_branches": 4,
+          "covered_branches": 18,
+          "missing_branches": 4
+        },
+        "src/continuum/analysis/r3.py": {
+          "covered_lines": 315,
+          "num_statements": 330,
+          "percent_covered": 93.19371727748691,
+          "percent_covered_display": "93",
+          "missing_lines": 15,
+          "excluded_lines": 0,
+          "num_branches": 52,
+          "num_partial_branches": 5,
+          "covered_branches": 41,
+          "missing_branches": 11
+        },
+        "src/continuum/artifacts.py": {
+          "covered_lines": 121,
+          "num_statements": 136,
+          "percent_covered": 84.48275862068965,
+          "percent_covered_display": "84",
+          "missing_lines": 15,
+          "excluded_lines": 0,
+          "num_branches": 38,
+          "num_partial_branches": 10,
+          "covered_branches": 26,
+          "missing_branches": 12
+        },
+        "src/continuum/attempt_storage.py": {
+          "covered_lines": 53,
+          "num_statements": 61,
+          "percent_covered": 80.72289156626506,
+          "percent_covered_display": "81",
+          "missing_lines": 8,
+          "excluded_lines": 0,
+          "num_branches": 22,
+          "num_partial_branches": 8,
+          "covered_branches": 14,
+          "missing_branches": 8
+        },
+        "src/continuum/backends/__init__.py": {
+          "covered_lines": 0,
+          "num_statements": 0,
+          "percent_covered": 100.0,
+          "percent_covered_display": "100",
+          "missing_lines": 0,
+          "excluded_lines": 0,
+          "num_branches": 0,
+          "num_partial_branches": 0,
+          "covered_branches": 0,
+          "missing_branches": 0
+        },
+        "src/continuum/backends/_container_guest.py": {
+          "covered_lines": 0,
+          "num_statements": 96,
+          "percent_covered": 0.0,
+          "percent_covered_display": "0",
+          "missing_lines": 96,
+          "excluded_lines": 0,
+          "num_branches": 42,
+          "num_partial_branches": 0,
+          "covered_branches": 0,
+          "missing_branches": 42
+        },
+        "src/continuum/backends/container.py": {
+          "covered_lines": 293,
+          "num_statements": 345,
+          "percent_covered": 80.31319910514542,
+          "percent_covered_display": "80",
+          "missing_lines": 52,
+          "excluded_lines": 0,
+          "num_branches": 102,
+          "num_partial_branches": 34,
+          "covered_branches": 66,
+          "missing_branches": 36
+        },
+        "src/continuum/backends/logical.py": {
+          "covered_lines": 41,
+          "num_statements": 43,
+          "percent_covered": 90.9090909090909,
+          "percent_covered_display": "91",
+          "missing_lines": 2,
+          "excluded_lines": 0,
+          "num_branches": 12,
+          "num_partial_branches": 3,
+          "covered_branches": 9,
+          "missing_branches": 3
+        },
+        "src/continuum/backends/vm.py": {
+          "covered_lines": 233,
+          "num_statements": 288,
+          "percent_covered": 76.34408602150538,
+          "percent_covered_display": "76",
+          "missing_lines": 55,
+          "excluded_lines": 0,
+          "num_branches": 84,
+          "num_partial_branches": 31,
+          "covered_branches": 51,
+          "missing_branches": 33
+        },
+        "src/continuum/backends/workspace.py": {
+          "covered_lines": 187,
+          "num_statements": 193,
+          "percent_covered": 96.16858237547893,
+          "percent_covered_display": "96",
+          "missing_lines": 6,
+          "excluded_lines": 0,
+          "num_branches": 68,
+          "num_partial_branches": 4,
+          "covered_branches": 64,
+          "missing_branches": 4
+        },
+        "src/continuum/browser_fixture/__init__.py": {
+          "covered_lines": 0,
+          "num_statements": 0,
+          "percent_covered": 100.0,
+          "percent_covered_display": "100",
+          "missing_lines": 0,
+          "excluded_lines": 0,
+          "num_branches": 0,
+          "num_partial_branches": 0,
+          "covered_branches": 0,
+          "missing_branches": 0
+        },
+        "src/continuum/browser_fixture/__main__.py": {
+          "covered_lines": 0,
+          "num_statements": 20,
+          "percent_covered": 0.0,
+          "percent_covered_display": "0",
+          "missing_lines": 20,
+          "excluded_lines": 0,
+          "num_branches": 2,
+          "num_partial_branches": 0,
+          "covered_branches": 0,
+          "missing_branches": 2
+        },
+        "src/continuum/browser_fixture/browser.py": {
+          "covered_lines": 0,
+          "num_statements": 86,
+          "percent_covered": 0.0,
+          "percent_covered_display": "0",
+          "missing_lines": 86,
+          "excluded_lines": 0,
+          "num_branches": 20,
+          "num_partial_branches": 0,
+          "covered_branches": 0,
+          "missing_branches": 20
+        },
+        "src/continuum/browser_fixture/cut.py": {
+          "covered_lines": 0,
+          "num_statements": 166,
+          "percent_covered": 0.0,
+          "percent_covered_display": "0",
+          "missing_lines": 166,
+          "excluded_lines": 8,
+          "num_branches": 30,
+          "num_partial_branches": 0,
+          "covered_branches": 0,
+          "missing_branches": 30
+        },
+        "src/continuum/browser_fixture/pilot.py": {
+          "covered_lines": 0,
+          "num_statements": 139,
+          "percent_covered": 0.0,
+          "percent_covered_display": "0",
+          "missing_lines": 139,
+          "excluded_lines": 0,
+          "num_branches": 8,
+          "num_partial_branches": 0,
+          "covered_branches": 0,
+          "missing_branches": 8
+        },
+        "src/continuum/browser_fixture/records.py": {
+          "covered_lines": 94,
+          "num_statements": 109,
+          "percent_covered": 77.6,
+          "percent_covered_display": "78",
+          "missing_lines": 15,
+          "excluded_lines": 0,
+          "num_branches": 16,
+          "num_partial_branches": 1,
+          "covered_branches": 3,
+          "missing_branches": 13
+        },
+        "src/continuum/browser_fixture/service.py": {
+          "covered_lines": 67,
+          "num_statements": 249,
+          "percent_covered": 22.40802675585284,
+          "percent_covered_display": "22",
+          "missing_lines": 182,
+          "excluded_lines": 0,
+          "num_branches": 50,
+          "num_partial_branches": 0,
+          "covered_branches": 0,
+          "missing_branches": 50
+        },
+        "src/continuum/cas.py": {
+          "covered_lines": 270,
+          "num_statements": 293,
+          "percent_covered": 89.03394255874673,
+          "percent_covered_display": "89",
+          "missing_lines": 23,
+          "excluded_lines": 0,
+          "num_branches": 90,
+          "num_partial_branches": 19,
+          "covered_branches": 71,
+          "missing_branches": 19
+        },
+        "src/continuum/cas_registry.py": {
+          "covered_lines": 97,
+          "num_statements": 110,
+          "percent_covered": 85.5072463768116,
+          "percent_covered_display": "86",
+          "missing_lines": 13,
+          "excluded_lines": 0,
+          "num_branches": 28,
+          "num_partial_branches": 5,
+          "covered_branches": 21,
+          "missing_branches": 7
+        },
+        "src/continuum/checkpoints.py": {
+          "covered_lines": 146,
+          "num_statements": 153,
+          "percent_covered": 92.74611398963731,
+          "percent_covered_display": "93",
+          "missing_lines": 7,
+          "excluded_lines": 0,
+          "num_branches": 40,
+          "num_partial_branches": 7,
+          "covered_branches": 33,
+          "missing_branches": 7
+        },
+        "src/continuum/cli.py": {
+          "covered_lines": 116,
+          "num_statements": 162,
+          "percent_covered": 67.67676767676768,
+          "percent_covered_display": "68",
+          "missing_lines": 46,
+          "excluded_lines": 0,
+          "num_branches": 36,
+          "num_partial_branches": 8,
+          "covered_branches": 18,
+          "missing_branches": 18
+        },
+        "src/continuum/comparison.py": {
+          "covered_lines": 173,
+          "num_statements": 197,
+          "percent_covered": 84.01486988847584,
+          "percent_covered_display": "84",
+          "missing_lines": 24,
+          "excluded_lines": 0,
+          "num_branches": 72,
+          "num_partial_branches": 17,
+          "covered_branches": 53,
+          "missing_branches": 19
+        },
+        "src/continuum/config.py": {
+          "covered_lines": 34,
+          "num_statements": 35,
+          "percent_covered": 95.34883720930233,
+          "percent_covered_display": "95",
+          "missing_lines": 1,
+          "excluded_lines": 0,
+          "num_branches": 8,
+          "num_partial_branches": 1,
+          "covered_branches": 7,
+          "missing_branches": 1
+        },
+        "src/continuum/container_fixture.py": {
+          "covered_lines": 74,
+          "num_statements": 107,
+          "percent_covered": 64.56692913385827,
+          "percent_covered_display": "65",
+          "missing_lines": 33,
+          "excluded_lines": 0,
+          "num_branches": 20,
+          "num_partial_branches": 6,
+          "covered_branches": 8,
+          "missing_branches": 12
+        },
+        "src/continuum/core/__init__.py": {
+          "covered_lines": 0,
+          "num_statements": 0,
+          "percent_covered": 100.0,
+          "percent_covered_display": "100",
+          "missing_lines": 0,
+          "excluded_lines": 0,
+          "num_branches": 0,
+          "num_partial_branches": 0,
+          "covered_branches": 0,
+          "missing_branches": 0
+        },
+        "src/continuum/core/canonical.py": {
+          "covered_lines": 35,
+          "num_statements": 37,
+          "percent_covered": 93.61702127659575,
+          "percent_covered_display": "94",
+          "missing_lines": 2,
+          "excluded_lines": 0,
+          "num_branches": 10,
+          "num_partial_branches": 1,
+          "covered_branches": 9,
+          "missing_branches": 1
+        },
+        "src/continuum/core/errors.py": {
+          "covered_lines": 29,
+          "num_statements": 29,
+          "percent_covered": 100.0,
+          "percent_covered_display": "100",
+          "missing_lines": 0,
+          "excluded_lines": 0,
+          "num_branches": 0,
+          "num_partial_branches": 0,
+          "covered_branches": 0,
+          "missing_branches": 0
+        },
+        "src/continuum/core/models.py": {
+          "covered_lines": 106,
+          "num_statements": 114,
+          "percent_covered": 88.05970149253731,
+          "percent_covered_display": "88",
+          "missing_lines": 8,
+          "excluded_lines": 0,
+          "num_branches": 20,
+          "num_partial_branches": 8,
+          "covered_branches": 12,
+          "missing_branches": 8
+        },
+        "src/continuum/core/protocols.py": {
+          "covered_lines": 6,
+          "num_statements": 6,
+          "percent_covered": 100.0,
+          "percent_covered_display": "100",
+          "missing_lines": 0,
+          "excluded_lines": 26,
+          "num_branches": 0,
+          "num_partial_branches": 0,
+          "covered_branches": 0,
+          "missing_branches": 0
+        },
+        "src/continuum/distributed.py": {
+          "covered_lines": 81,
+          "num_statements": 419,
+          "percent_covered": 15.270018621973929,
+          "percent_covered_display": "15",
+          "missing_lines": 338,
+          "excluded_lines": 0,
+          "num_branches": 118,
+          "num_partial_branches": 1,
+          "covered_branches": 1,
+          "missing_branches": 117
+        },
+        "src/continuum/distributed_fixture.py": {
+          "covered_lines": 135,
+          "num_statements": 164,
+          "percent_covered": 77.94117647058823,
+          "percent_covered_display": "78",
+          "missing_lines": 29,
+          "excluded_lines": 0,
+          "num_branches": 40,
+          "num_partial_branches": 12,
+          "covered_branches": 24,
+          "missing_branches": 16
+        },
+        "src/continuum/evaluation.py": {
+          "covered_lines": 10,
+          "num_statements": 11,
+          "percent_covered": 84.61538461538461,
+          "percent_covered_display": "85",
+          "missing_lines": 1,
+          "excluded_lines": 0,
+          "num_branches": 2,
+          "num_partial_branches": 1,
+          "covered_branches": 1,
+          "missing_branches": 1
+        },
+        "src/continuum/events.py": {
+          "covered_lines": 40,
+          "num_statements": 41,
+          "percent_covered": 95.91836734693878,
+          "percent_covered_display": "96",
+          "missing_lines": 1,
+          "excluded_lines": 0,
+          "num_branches": 8,
+          "num_partial_branches": 1,
+          "covered_branches": 7,
+          "missing_branches": 1
+        },
+        "src/continuum/exports/__init__.py": {
+          "covered_lines": 5,
+          "num_statements": 5,
+          "percent_covered": 100.0,
+          "percent_covered_display": "100",
+          "missing_lines": 0,
+          "excluded_lines": 0,
+          "num_branches": 0,
+          "num_partial_branches": 0,
+          "covered_branches": 0,
+          "missing_branches": 0
+        },
+        "src/continuum/exports/__main__.py": {
+          "covered_lines": 43,
+          "num_statements": 54,
+          "percent_covered": 74.28571428571429,
+          "percent_covered_display": "74",
+          "missing_lines": 11,
+          "excluded_lines": 0,
+          "num_branches": 16,
+          "num_partial_branches": 7,
+          "covered_branches": 9,
+          "missing_branches": 7
+        },
+        "src/continuum/exports/fixture.py": {
+          "covered_lines": 26,
+          "num_statements": 52,
+          "percent_covered": 43.333333333333336,
+          "percent_covered_display": "43",
+          "missing_lines": 26,
+          "excluded_lines": 0,
+          "num_branches": 8,
+          "num_partial_branches": 0,
+          "covered_branches": 0,
+          "missing_branches": 8
+        },
+        "src/continuum/exports/models.py": {
+          "covered_lines": 182,
+          "num_statements": 195,
+          "percent_covered": 88.646288209607,
+          "percent_covered_display": "89",
+          "missing_lines": 13,
+          "excluded_lines": 0,
+          "num_branches": 34,
+          "num_partial_branches": 13,
+          "covered_branches": 21,
+          "missing_branches": 13
+        },
+        "src/continuum/exports/r0.py": {
+          "covered_lines": 130,
+          "num_statements": 133,
+          "percent_covered": 95.90643274853801,
+          "percent_covered_display": "96",
+          "missing_lines": 3,
+          "excluded_lines": 0,
+          "num_branches": 38,
+          "num_partial_branches": 4,
+          "covered_branches": 34,
+          "missing_branches": 4
+        },
+        "src/continuum/exports/report.py": {
+          "covered_lines": 112,
+          "num_statements": 118,
+          "percent_covered": 91.89189189189189,
+          "percent_covered_display": "92",
+          "missing_lines": 6,
+          "excluded_lines": 0,
+          "num_branches": 30,
+          "num_partial_branches": 6,
+          "covered_branches": 24,
+          "missing_branches": 6
+        },
+        "src/continuum/exports/storage.py": {
+          "covered_lines": 79,
+          "num_statements": 84,
+          "percent_covered": 90.76923076923077,
+          "percent_covered_display": "91",
+          "missing_lines": 5,
+          "excluded_lines": 0,
+          "num_branches": 46,
+          "num_partial_branches": 7,
+          "covered_branches": 39,
+          "missing_branches": 7
+        },
+        "src/continuum/fixture.py": {
+          "covered_lines": 24,
+          "num_statements": 24,
+          "percent_covered": 100.0,
+          "percent_covered_display": "100",
+          "missing_lines": 0,
+          "excluded_lines": 0,
+          "num_branches": 10,
+          "num_partial_branches": 0,
+          "covered_branches": 10,
+          "missing_branches": 0
+        },
+        "src/continuum/inference.py": {
+          "covered_lines": 361,
+          "num_statements": 393,
+          "percent_covered": 88.25831702544032,
+          "percent_covered_display": "88",
+          "missing_lines": 32,
+          "excluded_lines": 6,
+          "num_branches": 118,
+          "num_partial_branches": 28,
+          "covered_branches": 90,
+          "missing_branches": 28
+        },
+        "src/continuum/integrations/__init__.py": {
+          "covered_lines": 0,
+          "num_statements": 0,
+          "percent_covered": 100.0,
+          "percent_covered_display": "100",
+          "missing_lines": 0,
+          "excluded_lines": 0,
+          "num_branches": 0,
+          "num_partial_branches": 0,
+          "covered_branches": 0,
+          "missing_branches": 0
+        },
+        "src/continuum/integrations/__main__.py": {
+          "covered_lines": 0,
+          "num_statements": 25,
+          "percent_covered": 0.0,
+          "percent_covered_display": "0",
+          "missing_lines": 25,
+          "excluded_lines": 0,
+          "num_branches": 2,
+          "num_partial_branches": 0,
+          "covered_branches": 0,
+          "missing_branches": 2
+        },
+        "src/continuum/integrations/_sdk.py": {
+          "covered_lines": 13,
+          "num_statements": 18,
+          "percent_covered": 70.0,
+          "percent_covered_display": "70",
+          "missing_lines": 5,
+          "excluded_lines": 0,
+          "num_branches": 2,
+          "num_partial_branches": 1,
+          "covered_branches": 1,
+          "missing_branches": 1
+        },
+        "src/continuum/integrations/fixture.py": {
+          "covered_lines": 31,
+          "num_statements": 31,
+          "percent_covered": 100.0,
+          "percent_covered_display": "100",
+          "missing_lines": 0,
+          "excluded_lines": 0,
+          "num_branches": 0,
+          "num_partial_branches": 0,
+          "covered_branches": 0,
+          "missing_branches": 0
+        },
+        "src/continuum/integrations/inspect_adapter.py": {
+          "covered_lines": 173,
+          "num_statements": 188,
+          "percent_covered": 87.06896551724138,
+          "percent_covered_display": "87",
+          "missing_lines": 15,
+          "excluded_lines": 0,
+          "num_branches": 44,
+          "num_partial_branches": 15,
+          "covered_branches": 29,
+          "missing_branches": 15
+        },
+        "src/continuum/integrations/open_state.py": {
+          "covered_lines": 135,
+          "num_statements": 139,
+          "percent_covered": 95.0920245398773,
+          "percent_covered_display": "95",
+          "missing_lines": 4,
+          "excluded_lines": 0,
+          "num_branches": 24,
+          "num_partial_branches": 4,
+          "covered_branches": 20,
+          "missing_branches": 4
+        },
+        "src/continuum/integrations/verifiers_adapter.py": {
+          "covered_lines": 99,
+          "num_statements": 108,
+          "percent_covered": 87.14285714285714,
+          "percent_covered_display": "87",
+          "missing_lines": 9,
+          "excluded_lines": 0,
+          "num_branches": 32,
+          "num_partial_branches": 9,
+          "covered_branches": 23,
+          "missing_branches": 9
+        },
+        "src/continuum/jobs.py": {
+          "covered_lines": 280,
+          "num_statements": 302,
+          "percent_covered": 89.03743315508021,
+          "percent_covered_display": "89",
+          "missing_lines": 22,
+          "excluded_lines": 0,
+          "num_branches": 72,
+          "num_partial_branches": 19,
+          "covered_branches": 53,
+          "missing_branches": 19
+        },
+        "src/continuum/local_sqlite.py": {
+          "covered_lines": 19,
+          "num_statements": 19,
+          "percent_covered": 100.0,
+          "percent_covered_display": "100",
+          "missing_lines": 0,
+          "excluded_lines": 0,
+          "num_branches": 8,
+          "num_partial_branches": 0,
+          "covered_branches": 8,
+          "missing_branches": 0
+        },
+        "src/continuum/m5_fixture.py": {
+          "covered_lines": 78,
+          "num_statements": 78,
+          "percent_covered": 100.0,
+          "percent_covered_display": "100",
+          "missing_lines": 0,
+          "excluded_lines": 0,
+          "num_branches": 2,
+          "num_partial_branches": 0,
+          "covered_branches": 2,
+          "missing_branches": 0
+        },
+        "src/continuum/migration.py": {
+          "covered_lines": 70,
+          "num_statements": 80,
+          "percent_covered": 81.48148148148148,
+          "percent_covered_display": "81",
+          "missing_lines": 10,
+          "excluded_lines": 0,
+          "num_branches": 28,
+          "num_partial_branches": 10,
+          "covered_branches": 18,
+          "missing_branches": 10
+        },
+        "src/continuum/native.py": {
+          "covered_lines": 311,
+          "num_statements": 359,
+          "percent_covered": 81.70974155069582,
+          "percent_covered_display": "82",
+          "missing_lines": 48,
+          "excluded_lines": 0,
+          "num_branches": 144,
+          "num_partial_branches": 36,
+          "covered_branches": 100,
+          "missing_branches": 44
+        },
+        "src/continuum/orchestration.py": {
+          "covered_lines": 198,
+          "num_statements": 225,
+          "percent_covered": 84.22939068100358,
+          "percent_covered_display": "84",
+          "missing_lines": 27,
+          "excluded_lines": 0,
+          "num_branches": 54,
+          "num_partial_branches": 17,
+          "covered_branches": 37,
+          "missing_branches": 17
+        },
+        "src/continuum/remote_protocol.py": {
+          "covered_lines": 125,
+          "num_statements": 133,
+          "percent_covered": 91.19496855345912,
+          "percent_covered_display": "91",
+          "missing_lines": 8,
+          "excluded_lines": 0,
+          "num_branches": 26,
+          "num_partial_branches": 6,
+          "covered_branches": 20,
+          "missing_branches": 6
+        },
+        "src/continuum/report.py": {
+          "covered_lines": 62,
+          "num_statements": 64,
+          "percent_covered": 95.1219512195122,
+          "percent_covered_display": "95",
+          "missing_lines": 2,
+          "excluded_lines": 0,
+          "num_branches": 18,
+          "num_partial_branches": 2,
+          "covered_branches": 16,
+          "missing_branches": 2
+        },
+        "src/continuum/research/__init__.py": {
+          "covered_lines": 0,
+          "num_statements": 0,
+          "percent_covered": 100.0,
+          "percent_covered_display": "100",
+          "missing_lines": 0,
+          "excluded_lines": 0,
+          "num_branches": 0,
+          "num_partial_branches": 0,
+          "covered_branches": 0,
+          "missing_branches": 0
+        },
+        "src/continuum/research/__main__.py": {
+          "covered_lines": 0,
+          "num_statements": 113,
+          "percent_covered": 0.0,
+          "percent_covered_display": "0",
+          "missing_lines": 113,
+          "excluded_lines": 0,
+          "num_branches": 30,
+          "num_partial_branches": 0,
+          "covered_branches": 0,
+          "missing_branches": 30
+        },
+        "src/continuum/research/existing.py": {
+          "covered_lines": 67,
+          "num_statements": 152,
+          "percent_covered": 37.37864077669903,
+          "percent_covered_display": "37",
+          "missing_lines": 85,
+          "excluded_lines": 0,
+          "num_branches": 54,
+          "num_partial_branches": 4,
+          "covered_branches": 10,
+          "missing_branches": 44
+        },
+        "src/continuum/research/r0.py": {
+          "covered_lines": 139,
+          "num_statements": 150,
+          "percent_covered": 88.77551020408163,
+          "percent_covered_display": "89",
+          "missing_lines": 11,
+          "excluded_lines": 0,
+          "num_branches": 46,
+          "num_partial_branches": 11,
+          "covered_branches": 35,
+          "missing_branches": 11
+        },
+        "src/continuum/research/r1.py": {
+          "covered_lines": 215,
+          "num_statements": 231,
+          "percent_covered": 89.07849829351535,
+          "percent_covered_display": "89",
+          "missing_lines": 16,
+          "excluded_lines": 0,
+          "num_branches": 62,
+          "num_partial_branches": 14,
+          "covered_branches": 46,
+          "missing_branches": 16
+        },
+        "src/continuum/research/records.py": {
+          "covered_lines": 27,
+          "num_statements": 29,
+          "percent_covered": 89.1891891891892,
+          "percent_covered_display": "89",
+          "missing_lines": 2,
+          "excluded_lines": 0,
+          "num_branches": 8,
+          "num_partial_branches": 2,
+          "covered_branches": 6,
+          "missing_branches": 2
+        },
+        "src/continuum/run.py": {
+          "covered_lines": 188,
+          "num_statements": 208,
+          "percent_covered": 85.76923076923077,
+          "percent_covered_display": "86",
+          "missing_lines": 20,
+          "excluded_lines": 0,
+          "num_branches": 52,
+          "num_partial_branches": 17,
+          "covered_branches": 35,
+          "missing_branches": 17
+        },
+        "src/continuum/runtime.py": {
+          "covered_lines": 107,
+          "num_statements": 118,
+          "percent_covered": 88.8157894736842,
+          "percent_covered_display": "89",
+          "missing_lines": 11,
+          "excluded_lines": 0,
+          "num_branches": 34,
+          "num_partial_branches": 6,
+          "covered_branches": 28,
+          "missing_branches": 6
+        },
+        "src/continuum/swg.py": {
+          "covered_lines": 355,
+          "num_statements": 385,
+          "percent_covered": 88.07157057654075,
+          "percent_covered_display": "88",
+          "missing_lines": 30,
+          "excluded_lines": 0,
+          "num_branches": 118,
+          "num_partial_branches": 30,
+          "covered_branches": 88,
+          "missing_branches": 30
+        },
+        "src/continuum/validation/__init__.py": {
+          "covered_lines": 4,
+          "num_statements": 4,
+          "percent_covered": 100.0,
+          "percent_covered_display": "100",
+          "missing_lines": 0,
+          "excluded_lines": 0,
+          "num_branches": 0,
+          "num_partial_branches": 0,
+          "covered_branches": 0,
+          "missing_branches": 0
+        },
+        "src/continuum/validation/__main__.py": {
+          "covered_lines": 52,
+          "num_statements": 60,
+          "percent_covered": 84.28571428571429,
+          "percent_covered_display": "84",
+          "missing_lines": 8,
+          "excluded_lines": 0,
+          "num_branches": 10,
+          "num_partial_branches": 3,
+          "covered_branches": 7,
+          "missing_branches": 3
+        },
+        "src/continuum/validation/history.py": {
+          "covered_lines": 60,
+          "num_statements": 65,
+          "percent_covered": 87.01298701298701,
+          "percent_covered_display": "87",
+          "missing_lines": 5,
+          "excluded_lines": 0,
+          "num_branches": 12,
+          "num_partial_branches": 5,
+          "covered_branches": 7,
+          "missing_branches": 5
+        },
+        "src/continuum/validation/models.py": {
+          "covered_lines": 58,
+          "num_statements": 62,
+          "percent_covered": 88.57142857142857,
+          "percent_covered_display": "89",
+          "missing_lines": 4,
+          "excluded_lines": 0,
+          "num_branches": 8,
+          "num_partial_branches": 4,
+          "covered_branches": 4,
+          "missing_branches": 4
+        },
+        "src/continuum/validation/pilot.py": {
+          "covered_lines": 177,
+          "num_statements": 179,
+          "percent_covered": 98.37837837837837,
+          "percent_covered_display": "98",
+          "missing_lines": 2,
+          "excluded_lines": 0,
+          "num_branches": 6,
+          "num_partial_branches": 1,
+          "covered_branches": 5,
+          "missing_branches": 1
+        },
+        "src/continuum/validation/probes.py": {
+          "covered_lines": 119,
+          "num_statements": 133,
+          "percent_covered": 87.13450292397661,
+          "percent_covered_display": "87",
+          "missing_lines": 14,
+          "excluded_lines": 0,
+          "num_branches": 38,
+          "num_partial_branches": 8,
+          "covered_branches": 30,
+          "missing_branches": 8
+        },
+        "src/continuum/validation/replay.py": {
+          "covered_lines": 63,
+          "num_statements": 69,
+          "percent_covered": 90.36144578313252,
+          "percent_covered_display": "90",
+          "missing_lines": 6,
+          "excluded_lines": 0,
+          "num_branches": 14,
+          "num_partial_branches": 2,
+          "covered_branches": 12,
+          "missing_branches": 2
+        },
+        "src/continuum/viewer/__init__.py": {
+          "covered_lines": 0,
+          "num_statements": 0,
+          "percent_covered": 100.0,
+          "percent_covered_display": "100",
+          "missing_lines": 0,
+          "excluded_lines": 0,
+          "num_branches": 0,
+          "num_partial_branches": 0,
+          "covered_branches": 0,
+          "missing_branches": 0
+        },
+        "src/continuum/viewer/__main__.py": {
+          "covered_lines": 0,
+          "num_statements": 47,
+          "percent_covered": 0.0,
+          "percent_covered_display": "0",
+          "missing_lines": 47,
+          "excluded_lines": 0,
+          "num_branches": 8,
+          "num_partial_branches": 0,
+          "covered_branches": 0,
+          "missing_branches": 8
+        },
+        "src/continuum/viewer/archive.py": {
+          "covered_lines": 220,
+          "num_statements": 237,
+          "percent_covered": 88.85017421602788,
+          "percent_covered_display": "89",
+          "missing_lines": 17,
+          "excluded_lines": 0,
+          "num_branches": 50,
+          "num_partial_branches": 15,
+          "covered_branches": 35,
+          "missing_branches": 15
+        },
+        "src/continuum/viewer/html.py": {
+          "covered_lines": 91,
+          "num_statements": 93,
+          "percent_covered": 95.1219512195122,
+          "percent_covered_display": "95",
+          "missing_lines": 2,
+          "excluded_lines": 0,
+          "num_branches": 30,
+          "num_partial_branches": 4,
+          "covered_branches": 26,
+          "missing_branches": 4
+        },
+        "src/continuum/viewer/server.py": {
+          "covered_lines": 96,
+          "num_statements": 106,
+          "percent_covered": 86.95652173913044,
+          "percent_covered_display": "87",
+          "missing_lines": 10,
+          "excluded_lines": 0,
+          "num_branches": 32,
+          "num_partial_branches": 8,
+          "covered_branches": 24,
+          "missing_branches": 8
+        },
+        "src/continuum/vm_fixture.py": {
+          "covered_lines": 149,
+          "num_statements": 181,
+          "percent_covered": 78.4688995215311,
+          "percent_covered_display": "78",
+          "missing_lines": 32,
+          "excluded_lines": 0,
+          "num_branches": 28,
+          "num_partial_branches": 7,
+          "covered_branches": 15,
+          "missing_branches": 13
+        }
+      }
+    }
+  },
+  "coverage_wheel_provenance": [
+    {
+      "version": "7.10.7",
+      "sha256": "f51328ffe987aecf6d09f3cd9d979face89a617eacdaea43e7b3080777f647ba",
+      "source": "https://files.pythonhosted.org/packages/ca/f3/3bf7905288b45b075918d372498f1cf845b5b579b723c8fd17168018d5f5/coverage-7.10.7-cp312-cp312-win_amd64.whl",
+      "filename": "coverage-7.10.7-cp312-cp312-win_amd64.whl"
+    },
+    {
+      "version": "7.10.7",
+      "sha256": "314f2c326ded3f4b09be11bc282eb2fc861184bc95748ae67b360ac962770be7",
+      "source": "https://files.pythonhosted.org/packages/a6/90/a64aaacab3b37a17aaedd83e8000142561a29eb262cede42d94a67f7556b/coverage-7.10.7-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl",
+      "filename": "coverage-7.10.7-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl"
+    }
+  ],
+  "external_inference_policy": "Synthetic fixture inputs, offline UV cache and offline SDK flags. No paid model calls."
+}
