@@ -1,0 +1,9 @@
+# Implementation boundaries
+
+- Trust the host process, installed Python components, run output parent and fixture owner. Use disposable synthetic inputs. Source and output trees must have no external concurrent writers.
+- The workspace guarantee covers one declared root with portable relative names, regular file bytes and directory topology. The tree is limited to 4 MiB of file bytes and 1,024 entries. Paths allow at most 24 components and 240 Unicode code points, with a 200 UTF-8 byte limit per component. Links, junctions, reparse points, cross-filesystem entries, device names and ambiguous names fail validation. Modes, extended metadata, timestamps, process state, services and external state are outside the boundary.
+- The local policy and evaluator are trusted code in the same process. Their input interfaces enforce visibility for the bundled fixture. Process sandboxing, hostile plugin isolation and automatic secret discovery require future milestones.
+- Storage uses immutable per-record artifacts and entire tree snapshots. Named files and artifact records are bounded at 8 MiB. Windows publication uses exclusive rename, and POSIX publication requires local hard-link support. Neither directory durability after power loss nor recovery of an interrupted run is guaranteed. Durable registry, garbage collection, file-level deduplication, schema migrations and signed attestations are future work.
+- Usage covers fixture actions only. Execution is serial per comparison. No external provider admission, wall-time quota, distributed execution or operational retries are supported.
+- The worked experiment is deterministic, small and diagnostic. Its estimates describe the registered fixture versions and comparison protocol. Confidence intervals, adaptive sampling and population inference are outside the slice.
+- Verification covers Windows 11 AMD64 with CPython 3.12.11. The POSIX publication path and Ubuntu CI job remain unverified in this workspace.

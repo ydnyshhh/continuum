@@ -1,0 +1,8 @@
+schema_version = 1
+fixture = "report-repair-v1"
+backend = "workspace"
+repeats = 2
+max_actions = 3
+external_effects = "fixture_only"
+max_model_calls = 0
+max_cost_microusd = 0

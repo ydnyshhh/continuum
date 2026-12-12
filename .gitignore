@@ -1,0 +1,9 @@
+.venv/
+.uv-cache/
+.pytest_cache/
+.ruff_cache/
+.hypothesis/
+.verification/
+__pycache__/
+dist/
+runs/

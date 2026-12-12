@@ -1,0 +1,54 @@
+[build-system]
+requires = ["hatchling==1.27.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "continuum-counterfactual"
+version = "0.1.0.dev0"
+description = "Offline counterfactual execution and decision-level evaluation"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = ["pydantic==2.11.7"]
+
+[project.scripts]
+continuum = "continuum.cli:main"
+
+[dependency-groups]
+dev = [
+    "hatchling==1.27.0",
+    "hypothesis==6.135.20",
+    "pyright==1.1.403",
+    "pytest==8.4.1",
+    "ruff==0.12.2",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/continuum"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"uv.lock" = "continuum/_uv.lock"
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "/src", "/tests", "/docs", "/examples", "/scripts",
+    "/*.md", "/.python-version", "/pyproject.toml", "/uv.lock",
+]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+extend-exclude = [".uv-cache", ".verification", "runs"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.pyright]
+include = ["src"]
+pythonVersion = "3.12"
+typeCheckingMode = "strict"
+venvPath = "."
+venv = ".venv"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-config --strict-markers"
