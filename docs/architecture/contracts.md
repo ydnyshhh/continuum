@@ -5,11 +5,12 @@ This contract applies to the local `continuum-counterfactual 0.1.0.dev0` develop
 | Surface | Contract for this build |
 | --- | --- |
 | Python facade | `Action`, `Arm`, `CaptureRequest`, `CheckpointStore`, `Environment`, `Evaluator`, `Policy`, `Session`, `StateBackend`, `capture`, `create_plan`, `execute_plan`, `restore` |
+| Versioned Python contracts | `continuum.v1` aliases the original APIs and readers. `continuum.v2` provides independent domain records, typed codecs and validation. [V2 contracts](v2-contracts.md) |
 | Base CLI | `continuum --version`, `doctor`, `demo`, `compare`, `artifacts gc`, `artifacts migrate-m2`, `artifacts verify-migration`, `jobs schedule`, `jobs status`, `jobs resume`, `jobs cancel`, `jobs report` |
 | Specialized commands | Documented fixture and research module entry points. Their accepted inputs, outputs and host prerequisites are defined in the individual guides. |
 | Source-only harness launchers | The native Codex and Claude Code smoke scripts live in the checkout and sdist. |
 
-Use `continuum.__version__` for the installed distribution version. Deep module paths used by fixtures, tests and internal composition may change between development builds. The repository runs strict Pyright on its own source. Downstream typing is outside the packaged contract.
+Use `continuum.__version__` for the installed distribution version. Deep module paths used by fixtures, tests and internal composition may change between development builds. The v2 public namespace has an installed-wheel downstream typing gate. The repository also runs strict Pyright on its own source.
 
 ## Protocols
 
@@ -27,7 +28,7 @@ The base TOML configuration accepts `schema_version = 1`, `backend = "logical"` 
 
 ## Persisted schemas
 
-Continuum's versioned records in this build carry `schema_version: 1`. Nested values, SDK records and backend binary objects follow their own enclosing format. Namespace, record type and version select the reader together. Readers verify digest and declared size before decoding referenced bytes. Canonical JSON uses compact keys in Unicode code-point sort order and preserves code points without normalization. Unicode surrogate strings, duplicate keys and nonfinite numbers are invalid. SHA-256 content identity detects changes to bound bytes. Trust in the source and the expected root digest remains necessary.
+The original runtime's persisted records carry `schema_version: 1`. V2 records have their own bounded wire format. Nested values, SDK records and backend binary objects follow their enclosing format. Namespace, record type and version select the reader together. Readers verify digest and declared size before decoding referenced bytes. Canonical JSON uses compact keys in Unicode code-point sort order and preserves code points without normalization. Unicode surrogate strings, duplicate keys and nonfinite numbers are invalid. SHA-256 content identity detects changes to bound bytes. Trust in the source and the expected root digest remains necessary. [V2 wire format](v2-contracts.md#wire-format-and-identities)
 
 | Record | Semantic fields |
 |---|---|
