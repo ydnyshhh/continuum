@@ -12,7 +12,7 @@
 | M7 Native harnesses | VERIFIED | Real offline native forks with Codex T0–T2 and Claude T0–T1 |
 | M8 Research analysis | VERIFIED | Audited raw comparisons, exact-value fixture and clean-install conformance |
 | M9 Fidelity validation | VERIFIED | Durable probe evidence, logical replay divergence and R2 pilots on two backends |
-| M10 Container backend | NOT_STARTED | M4 and M9 gates |
+| M10 Container backend | VERIFIED | Real pinned Linux Docker fixtures, isolation quotas, teardown and audit |
 | M11 Distributed execution | NOT_STARTED | M4, M9 and M10 gates |
 | M12 Composite and browser | NOT_STARTED | M9 and M10 gates |
 | M13 VM and other backends | NOT_STARTED | Applicable M9–M12 gates |
@@ -137,3 +137,11 @@ The analysis scope covers fixed binary rewards, explicit sampled designs and com
 - A fresh locked offline wheel install passed `python -I -m continuum.validation r2 --trials 2 --control-repeats 1 --output installed-pilot` and `python -I -m continuum.validation replay --run installed-pilot/logical --output installed-replay` outside the source tree.
 
 Required probes gate scoring in the opt-in serial execution path. The behavioral probe runs on a disposable clone, and the published receipt binds each attempt to its evidence. Historical effect replay is limited to the registered serial logical fixture. [R2 method, commands and evidence](../research/m9-fidelity.md) · [ADR 0022](adr/0022-restore-probes-and-logical-replay.md)
+
+## M10 verification on 2026-12-12
+
+- Ubuntu 24.04 WSL2, Linux AMD64, CPython 3.12.11 and Docker **29.8.2** with cgroup v2. `CONTINUUM_DOCKER_CONFORMANCE=1 pytest -q tests/test_container_backend.py` passed **six tests in 67.22 s**, including guest timeout, interrupted active-container teardown, scoped orphan reclaim, and workspace sibling independence. The portable Windows suite passed three and skipped the three Linux execution cases. Ruff and strict Pyright passed.
+- The cached Python image and the selected AMD64 manifest were pinned and checked. Live evidence verified 0.5 CPU, 64 MiB memory, no swap, 16 PIDs, 64 KiB workspace tmpfs, 1 KiB per-file limit, UID/GID 65534, read-only root, loopback alone, dropped capabilities, seccomp and no new privileges. The fixture passes two declared CSV files over bounded stdin. It reconstructs file state in a new guest process for each action.
+- `python -m continuum.container_fixture run --output .verification/m10-container-run` produced **eight valid and zero invalid outcomes** in about **39.5 s**. Original-action mean 0, alternative mean 1, both control means 0, and tested regret 1. The retained experiment is `exp_c2bd97ab17614628a999700e5c0e1485`. An independent Windows `python -m continuum.container_fixture audit --run .verification/m10-container-run` reproduced the report from the retained evidence without executing a container.
+- A fresh offline no-dev WSL wheel install passed `uv pip check`, the live isolation probe, and audit outside the checkout. Docker Desktop was initially stopped and was started for this gate. Its Linux engine remains running for dependent milestones. An abrupt controller kill can leave an unpublished host stage or an unstarted container eligible for scoped reclaim. [Fixture commands and exact limits](m10-container-fixture.md) · [ADR 0025](adr/0025-isolated-container-report-fixture.md)
+- A separate Windows regression through M10 with the pinned Inspect/Verifiers extras passed **314 tests in 78.69 s**, with the three Linux-only container cases skipped and the six known upstream Inspect warnings. The skipped container cases ran in the separate Linux gate.
