@@ -5,7 +5,7 @@
 | M0 Contract | VERIFIED | Design, ADRs, threat model and locked 3.12 package import |
 | M1 Logical core | VERIFIED | Logical conformance, deterministic golden fixture and strict type checking |
 | M2 Local runtime | VERIFIED | Native workspace conformance, audited demo and clean offline wheel install |
-| M3 Artifact store | NOT_STARTED | M2 gate |
+| M3 Artifact store | VERIFIED | File CAS, process-crash and GC conformance, M2 migration and measured bytes |
 | M4 Local orchestration | NOT_STARTED | M3 gate |
 | M5 Custom provider and SWG | NOT_STARTED | M4 gate |
 | M6 Inspect and Verifiers | NOT_STARTED | M5 gate |
@@ -26,6 +26,7 @@ The initial audit found an empty workspace with no Git metadata, license, depend
 M0 verification on Windows 11 AMD64 with CPython 3.12.11 and uv 0.7.15 resolved 21 packages with `uv lock`, installed with `uv sync --locked` and imported version `0.1.0.dev0` with `uv run --no-sync python -c "import continuum; print(continuum.__version__)"`. The ADRs document the provisional naming decision and the public contract is available for owner review.
 
 M1 verification used the locked venv executables. The initial `pytest -q tests/test_logical.py` gate passed 12 tests, `ruff check src tests` passed, and `pyright` reported zero errors and warnings. The golden test independently asserts a historical score of 0, a forced replacement score of 1, exact visible history and distinct action origins. The final suite adds a first-admission intervention test and 60 generated logical action sequences.
+
 
 ## Implementation sequence
 
@@ -56,4 +57,21 @@ uv run --offline --no-sync python scripts/verify_install.py
 - The documented `uv run --locked --no-dev continuum demo --offline` quickstart also passed in a separate fresh project environment with the dependency cache already populated. It took **2.92 s** including environment creation and produced eight valid outcomes.
 - The retained [demo report](../../runs/demo/report.json) belongs to experiment `exp_35d38a52a64543f5b86f80ec2da453be`. Historical score 0, original-action mean 0, sum alternative mean 1, open and no-op control means 0, and tested regret 1. There were two repeats per arm, eight valid outcomes and zero invalid outcomes. Demo and audit JSON matched exactly. This single run took **2.76 s** to produce and **1.31 s** to audit, and wrote 17 files totaling 42,727 bytes. These observations describe the fixture and host.
 
-Windows is the verified platform. The configured Ubuntu CI job and POSIX publication path await a hosted run. The [implementation boundaries](limitations.md) describe the trusted fixture, declared state, storage and statistical scope. M3 remains the next milestone for file-level CAS, durability and lifecycle work. Public licensing and distribution approval remain open.
+The [initial hosted run](https://github.com/ydnyshhh/continuum/actions/runs/48988540008) stopped during Python setup on both runners. GitHub's Python tool cache lacked CPython 3.12.11 for Ubuntu 26.04 and Windows 2025. The revised workflow installs the pinned interpreter through uv. Hosted conformance remains unverified.
+
+The checked-in M2 commit `1e4836a` also passed **170 tests in 5.14 s** with zero skips on Ubuntu 24.04 under WSL2, on the Linux filesystem. CPython 3.12.11 and uv 0.11.4 ran `uv python install 3.12.11`, `uv sync --locked --python 3.12.11`, offline Ruff checks, `uv run --offline --no-sync pytest -q`, and `uv run --offline --no-sync python scripts/verify_install.py`. This verified POSIX hard-link publication and the offline installed CLI on that host. Strict type checking was verified on Windows. The [implementation boundaries](limitations.md) describe the trusted fixture, declared state, storage and statistical scope. Public licensing and distribution approval remain open.
+
+A second Ubuntu preflight used uv 0.7.15, CPython 3.12.11 and a fresh cache. It reproduced a package-cache miss in the old install verifier, which tried to resolve exported requirements offline. The revised verifier syncs the existing lock directly to a separate environment with `--no-dev --no-install-project` and installs the built wheel there. The same cold-cache preflight then passed **170 tests in 6.65 s** and reproduced the offline installed report.
+
+## M3 implementation plan
+
+Implement a file-level content-addressed workspace format with typed manifests and descriptor verification. Preserve reads of v1 checkpoints and terminal artifacts. Verify atomic publication and restore before exposing a checkpoint, retain the reference graph needed to protect current and pinned data, and implement a dry-run-first collection path. Test round trips, corrupted and missing references, interrupted publication, concurrent pins and reclamation. Report measured logical and stored bytes on the same fixture for the original and deduplicated formats.
+
+## M3 verification on 2026-12-12
+
+- Windows 11 AMD64, CPython 3.12.11, SQLite 3.47.1 and uv 0.7.15. The focused `pytest -q tests/test_cas.py tests/test_checkpoints.py tests/test_offline_run.py` gate passed **38 tests in 36.73 s**. The final native `uv run --offline --no-sync pytest -q` gate with an isolated Windows base temp passed **188 tests in 31.98 s with zero skips**. Ruff and strict Pyright passed.
+- An independent Ubuntu 24.04 WSL2 snapshot on the Linux filesystem used CPython 3.12.11 and uv 0.11.4. Locked offline sync, both Ruff checks, `pytest -q` with **188 passed in 14.60 s and zero skips**, and the reproducible build and clean-install audit passed after the migration guard. The same install gate passed independently on Windows.
+- An independent Windows CLI smoke reproduced the report of the retained M2 experiment `exp_35d38a52a64543f5b86f80ec2da453be`, migrated five state artifacts to a fresh bundle, and verified that all 17 original file hashes stayed identical. A fresh M3 workspace run produced eight valid outcomes and matched its audited report. Its zero-grace GC dry run found no collection candidates.
+- `uv run --offline --no-sync python scripts/measure_cas.py --branches 20 --base-bytes 1048576` verified 21 equivalent snapshots with 22,020,768 logical file bytes. Retained file bytes were **29,366,127 inline and 1,112,996 with CAS**, including the 53,248-byte catalog. The reduction was **96.2%** in this single fixture. [Method and measurements](implementation.md)
+
+The gate covers interrupted local processes, pin and publication races, verified reads, and additive migration. Copy the complete quiescent run directory including its catalog as one unit. OS power-loss durability and whole-run stage resumption remain outside the supported boundary. [ADR 0018](adr/0018-file-cas.md)

@@ -21,9 +21,11 @@ uv run --offline --no-sync continuum compare --experiment $experiment --run runs
 
 The audit reads the committed evidence, checks recorded rewards against frozen terminal states, and reconstructs the report without starting new continuations. Each demo needs a fresh output path. Choose `--backend logical` for an in-memory fixture or provide the [example TOML](examples/quickstart/report-repair.toml).
 
+Workspace runs reuse identical file content across their checkpoints and terminals. The local CLI can inspect detached artifacts or derive a separate CAS bundle from an audited M2 run. [Collection and migration](docs/architecture/implementation.md#collection-and-migration)
+
 ## Scope
 
-The workspace backend covers declared portable paths, regular file bytes, and directory topology. The execution boundary is a trusted Python process with a fixed fixture tool set. The supported checkpoint is a quiescent point immediately before a proposed action. Full process state, external services, and native agent integrations are outside the declared state.
+The base runtime operates on trusted offline fixtures. Workspace checkpoints cover declared portable paths, regular file bytes and directory topology at a quiescent decision boundary. The specialized fixtures have their own declared state and verified platform scopes. Arbitrary process and external service restoration remain unsupported.
 
 - [Implementation guide](docs/architecture/implementation.md)
 - [Design and correctness invariants](DESIGN.md)

@@ -36,7 +36,7 @@ def test_golden_run_binds_artifacts_and_treatment_provenance(tmp_path, backend):
         ("open", 0, 0),
         ("noop", 0, 0),
     ]
-    assert {item.name for item in root.iterdir()} == {
+    expected_paths = {
         "experiment.json",
         "resolved_config.json",
         "events.jsonl",
@@ -46,10 +46,15 @@ def test_golden_run_binds_artifacts_and_treatment_provenance(tmp_path, backend):
         "report.json",
         "artifacts",
     }
+    if backend == "workspace":
+        expected_paths.update({"cas", "objects"})
+    assert {item.name for item in root.iterdir()} == expected_paths
 
     store = CheckpointStore(root)
     experiment = decode(Experiment, (root / "experiment.json").read_bytes())
     manifest = store.read_checkpoint(report.checkpoint_id)
+    if backend == "workspace":
+        assert manifest.environment.schema_name == "WorkspaceManifest"
     assert store.get(Budget, manifest.budget).remaining_actions == 2
     prefix = store.get(Transcript, manifest.transcript)
     assert len(prefix.receipts) == 1
@@ -77,6 +82,8 @@ def test_golden_run_binds_artifacts_and_treatment_provenance(tmp_path, backend):
         assert outcome.receipts[0].origin == origins[outcome.arm]
         assert outcome.receipts[1].action.kind == "submit"
         terminal = store.get(FrozenTerminalState, outcome.terminal)
+        if backend == "workspace":
+            assert outcome.terminal.schema_name == "WorkspaceTerminal"
         assert terminal.budget.remaining_actions == 0
         assert terminal.transcript.receipts == prefix.receipts + outcome.receipts
         if outcome.arm == "noop":

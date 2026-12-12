@@ -9,6 +9,7 @@ import unicodedata
 from pathlib import Path
 from tempfile import TemporaryDirectory, mkstemp
 
+from ..artifacts import is_linklike
 from ..core.errors import ExecutionError, IsolationError, RestoreMismatchError
 from ..core.models import (
     Action,
@@ -27,12 +28,6 @@ _ORDERS = b"quantity\n2\n3\n7\n"
 _DEVICE = re.compile(r"^(?:CON|PRN|AUX|NUL|CONIN\$|CONOUT\$|CLOCK\$|(?:COM|LPT)[0-9¹²³])$")
 _SHORT_ALIAS = re.compile(r"^[^ .]{1,6}~[0-9]+(?:\.[^ .]{1,3})?$")
 _TOOL_FILES = {"orders.csv", "report.csv"}
-
-
-def is_linklike(info: os.stat_result) -> bool:
-    return stat.S_ISLNK(info.st_mode) or bool(
-        (getattr(info, "st_file_attributes", None) or 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT
-    )
 
 
 def _path_key(relative: str) -> str:

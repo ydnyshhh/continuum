@@ -11,7 +11,7 @@ flowchart LR
     Runtime --> Protocols[Core protocols and records]
     Runtime --> State[Backend and session barrier]
     Runtime --> Policy[Scripted policy]
-    Runtime --> Store[Local immutable records]
+    Runtime --> Store[Local records and workspace CAS]
     Runtime --> Score[Frozen terminal evaluator]
     Store --> Audit[Verified comparison reader]
 ```
@@ -27,11 +27,11 @@ Python 3.12 is the initial compatibility target. Pydantic 2.11.7 validates froze
 - Restore reads and verifies versioned content, allocates fresh state, checks equality by recapture, and binds context and budget before exposing the session. Plain restore invokes neither policy transitions nor tools.
 - Forced original and alternative actions are separately labeled external actions. An open control asks the same policy to select again. A legal no-op consumes one action and has no environment effect. Every admitted tool action, including forced actions, consumes one unit. Budget exhaustion freezes a valid terminal state unless an infrastructure error occurred.
 - Scoring occurs on a frozen artifact after cleanup. An evaluation or validation error produces an explicit invalid outcome without reward. Fixed rollout identity is derived from experiment, plan, arm and repeat. Each actual attempt has its own identity.
-- Immutable full-tree payloads and checkpoints precede their references. A completed run publishes once from a sibling stage. The event ledger records one canonical sequence with causal hash links. Audit reopens and verifies artifacts before reconstructing the descriptive comparison.
+- Immutable file payloads precede their workspace manifests and published roots. A local SQLite catalog tracks reachability from permanent roots and active pins. A completed run publishes once from a sibling stage. The event ledger records one canonical sequence with causal hash links. Audit reopens and verifies artifacts before reconstructing the descriptive comparison. [File content and local reference graph](docs/architecture/adr/0018-file-cas.md)
 
 ## Correctness invariants
 
-| Specification | Enforcement at M0–M2 |
+| Specification | Enforcement at M0–M3 |
 |---|---|
 | I1, I2, I12 | Canonical content digests, exclusive writes, verified references and staged publication. Restore leaves parent artifacts read-only. |
 | I3, I14 | Independent backend state and budget per rollout, fixed plan and verified checkpoint binding. |

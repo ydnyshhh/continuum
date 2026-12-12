@@ -19,6 +19,7 @@ from .core.canonical import encode, json_bytes
 from .core.errors import ArtifactIntegrityError, CapabilityError, ConfigError, ContinuumError
 from .core.models import Budget, Capabilities, VersionedRecord
 from .core.protocols import StateBackend
+from .migration import migrate_workspace_artifacts, verify_migrated_artifacts
 from .run import run_demo, verify_run
 
 
@@ -55,6 +56,9 @@ def doctor() -> DoctorResult:
         budget = Budget(remaining_actions=1)
         if store.get(Budget, store.put(budget)) != budget:
             raise CapabilityError("local artifact store did not pass its integrity smoke")
+        probe = b"continuum file CAS probe"
+        if store.cas.get_blob(store.cas.put_blob(probe)) != probe:
+            raise CapabilityError("local file CAS did not pass its integrity smoke")
         return DoctorResult(
             framework_version=__version__,
             python=platform.python_version(),
@@ -81,12 +85,41 @@ def _parser() -> argparse.ArgumentParser:
     compare.add_argument("--experiment", required=True)
     compare.add_argument("--run", type=Path, default=Path("runs/demo"))
     compare.add_argument("--format", choices=("json",), default="json")
+    artifacts = commands.add_parser("artifacts", help="manage local workspace CAS artifacts")
+    artifact_commands = artifacts.add_subparsers(dest="artifact_command", required=True)
+    collect = artifact_commands.add_parser("gc", help="inspect or collect detached CAS objects")
+    collect.add_argument("--run", type=Path, required=True)
+    collect.add_argument("--apply", action="store_true", help="physically delete eligible files")
+    collect.add_argument("--grace-seconds", type=float, default=3600.0)
+    migrate = artifact_commands.add_parser("migrate-m2", help="copy M2 state into a new CAS bundle")
+    migrate.add_argument("--run", type=Path, required=True)
+    migrate.add_argument("--experiment", required=True)
+    migrate.add_argument("--output", type=Path, required=True)
+    verify = artifact_commands.add_parser("verify-migration", help="verify a derived CAS bundle")
+    verify.add_argument("--run", type=Path, required=True)
     return parser
 
 
 def _error(exit_code: int, category: str, message: str) -> int:
     print(json_bytes({"error": category, "message": message}).decode("utf-8"), file=sys.stderr)
     return exit_code
+
+
+def _artifact_command(args: argparse.Namespace) -> VersionedRecord:
+    match args.artifact_command:
+        case "gc":
+            try:
+                return CheckpointStore(args.run).cas.collect(
+                    apply=args.apply, grace_seconds=args.grace_seconds
+                )
+            except ValueError as error:
+                raise ConfigError(str(error)) from error
+        case "migrate-m2":
+            return migrate_workspace_artifacts(args.run, args.experiment, args.output)
+        case "verify-migration":
+            return verify_migrated_artifacts(args.run)
+        case _:
+            raise ConfigError("unknown artifact command")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -100,6 +133,9 @@ def main(argv: list[str] | None = None) -> int:
             else:
                 print(f"Continuum {result.framework_version} · Python {result.python}")
                 print("Offline prerequisites passed for logical and workspace fixtures.")
+            return 0
+        if command == "artifacts":
+            print(encode(_artifact_command(args)).decode("utf-8"))
             return 0
         if command == "demo":
             config = load_config(
