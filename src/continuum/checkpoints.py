@@ -191,6 +191,8 @@ def capture(
     evaluator: Identity,
 ) -> CheckpointManifest:
     """Hold the session barrier until all captured records and their manifest are published."""
+    if getattr(session.policy, "supports_checkpoint", True) is not True:
+        raise CapabilityError("policy requires context outside this checkpoint format")
     if decision.boundary != "before_action":
         raise InvalidBoundaryError("only a before-action decision can be captured")
     capabilities = backend.capabilities
@@ -230,6 +232,8 @@ def restore(
     store: CheckpointStore, checkpoint_id: str, backend: StateBackend, policy: Policy
 ) -> RestoredBranch:
     """Open independent declared state only after recapture and context verification."""
+    if getattr(policy, "supports_checkpoint", True) is not True:
+        raise CapabilityError("policy requires context outside this checkpoint format")
     state = store._load(checkpoint_id)  # pyright: ignore[reportPrivateUsage]
     manifest = state.manifest
     capabilities = backend.capabilities
