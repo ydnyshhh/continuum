@@ -42,7 +42,7 @@ Use `jobs status` to inspect attempts and the action budget, `jobs resume` to re
 | Provider and task import | Local Chat Completions fixture, token-usage coverage, and pinned Synthetic Workspace Gym report fixtures. [M5 guide](docs/architecture/m5-adapters.md) |
 | Evaluation SDKs | Pinned Inspect AI and Verifiers evaluation of a declared logical decision state. [M6 guide](docs/architecture/m6-integrations.md) |
 | Native agents | Codex App Server observation, session forks, and paired declared workspace restore. Claude Code observation and session forks. [Verified versions and platforms](docs/architecture/m7-native-harnesses.md) |
-| Fixed research analysis | Exact-value logical experiments and audited comparisons. [Analysis](docs/research/m8-analysis.md) |
+| Analysis and fidelity | Exact-value logical experiments, audited comparisons, restore probes, and historical effect replay for the registered logical fixture. [Analysis](docs/research/m8-analysis.md) · [Fidelity](docs/research/m9-fidelity.md) |
 
 ## Scope
 
