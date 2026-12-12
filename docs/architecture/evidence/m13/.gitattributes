@@ -1,0 +1,3 @@
+*.json -text
+*.tar.gz -text
+*.tsv text eol=lf
