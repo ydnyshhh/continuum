@@ -35,6 +35,12 @@ uv run --offline --no-sync continuum jobs report --run runs/queued
 
 Use `jobs status` to inspect attempts and the action budget, `jobs resume` to recover after an expired lease, and `jobs cancel` to stop new admission. [Local orchestration and recovery](docs/architecture/implementation.md#local-orchestration)
 
+## Verified integrations and studies
+
+| Area | Verified scope |
+|---|---|
+| Provider and task import | Local Chat Completions fixture, token-usage coverage, and pinned Synthetic Workspace Gym report fixtures. [M5 guide](docs/architecture/m5-adapters.md) |
+
 ## Scope
 
 The base runtime operates on trusted offline fixtures. Workspace checkpoints cover declared portable paths, regular file bytes and directory topology at a quiescent decision boundary. The specialized fixtures have their own declared state and verified platform scopes. Arbitrary process and external service restoration remain unsupported.

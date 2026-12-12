@@ -7,7 +7,7 @@
 | M2 Local runtime | VERIFIED | Native workspace conformance, audited demo and clean offline wheel install |
 | M3 Artifact store | VERIFIED | File CAS, process-crash and GC conformance, M2 migration and measured bytes |
 | M4 Local orchestration | VERIFIED | Durable recovery and 10,000-job trials. Added Windows sidecar race conformance |
-| M5 Custom provider and SWG | NOT_STARTED | M4 gate |
+| M5 Custom provider and SWG | VERIFIED | Local HTTP conformance, audited usage and matched pinned-format SWG continuations |
 | M6 Inspect and Verifiers | NOT_STARTED | M5 gate |
 | M7 Native harnesses | NOT_STARTED | M4–M5 gates |
 | M8 Research analysis | NOT_STARTED | M4 gate |
@@ -92,3 +92,12 @@ The local queue gate covers subprocess death before and after a result commit, s
 M5 and M8 have independent implementation owners and started after M4 passed its initial gate. Their provider and analysis work proceeds independently, with central runtime changes coordinated through the milestone gate.
 
 The added M8 integration test surfaced an intermittent Windows failure while the registry inspected SQLite sidecar metadata under concurrent access. Native probing confirmed that a sidecar filename can disappear while an original Windows file handle remains live. Missing authoritative link counts are a probable trigger of the original error. The M3 and M4 registries now recheck ambiguous metadata within a bounded interval and require a verified private file or confirmed absence. The native Windows combined gate passed **57 tests in 28.48 s with zero skips**, including 14 new sidecar tests, using `pytest -q tests/test_sqlite_sidecars.py tests/test_jobs.py tests/test_cas.py tests/test_analysis.py`. Hardlinks, nonregular files and reparse points remain rejected. Ruff and strict Pyright passed.
+
+## M5 verification on 2026-12-12
+
+- Windows 11 AMD64, CPython 3.12.11 and uv 0.7.15. The focused `pytest -q tests/test_m5.py tests/test_checkpoints.py tests/test_offline_run.py` gate passed **43 tests in 15.24 s**, including 23 new adapter cases. Native full `pytest -q` passed **251 tests in 44.82 s with zero skips**. Ruff lint and format checks and strict Pyright passed.
+- Independent Ubuntu 24.04 WSL2 with CPython 3.12.11 and uv 0.11.4 passed locked offline sync, Ruff lint and format checks, **251 tests in 22.75 s with zero skips**, reproducible package builds and the clean-install gate. Native Windows also passed the expanded clean-install verifier, including installed provider/SWG fixtures and the installed R0 analysis, in addition to serial and scheduled execution.
+- `python scripts/run_m5_fixture.py --output <fresh-directory>` independently reproduced a reward of 1 for the offline provider fixture, with three dispatches, two complete usage records, one missing usage record, and 1,220 tokens of recorded plus reserved exposure. Monetary coverage is unobserved. Credential-free localhost HTTP tests covered success, HTTP 429, and a truncated HTTP 200 response. Hosted inference was outside these runs.
+- The public SWG import used revision `f9b783b2733b70539820b9fabd3fb933ae26614b` and verified three branch environments and 21 declared visible files. In the synthesized pinned-format fixture, two repeats per arm scored original `[0, 0]` and alternative `[1, 1]` in the repair group. The ordinary failure group scored `[0, 0]` in both arms. These scores use Continuum's registered fixture evaluator. [Adapter scope, commands and source provenance](m5-adapters.md)
+
+Provider-context checkpointing, hosted-provider certification and monetary billing guarantees remain outside the verified surface. The SWG importer handles data and the registered report-fixture projection. [ADR 0020](adr/0020-provider-and-swg-interfaces.md)

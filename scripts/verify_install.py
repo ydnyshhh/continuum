@@ -140,6 +140,36 @@ def verify_installed_queue(cli: Path, work: Path) -> None:
     verify_fixture_report(report)
 
 
+def verify_installed_research(python: str, work: Path) -> None:
+    adapters = json.loads(
+        run(
+            python,
+            "-I",
+            "-c",
+            (
+                "from pathlib import Path;"
+                "from continuum.core.canonical import encode;"
+                "from continuum.m5_fixture import run_adapter_fixtures;"
+                "print(encode(run_adapter_fixtures(Path('adapters'))).decode())"
+            ),
+            cwd=work,
+            capture=True,
+        )
+    )
+    provider = adapters["provider"]
+    if (
+        provider["reward"],
+        provider["dispatches"],
+        provider["complete_usage"],
+        provider["missing_usage"],
+        provider["token_exposure"],
+    ) != (1, 3, 2, 1, 1220):
+        raise RuntimeError("the installed provider fixture did not reproduce score and usage")
+    scores = [outcome["reward"] for outcome in adapters["swg_outcomes"]]
+    if not adapters["synthesized_swg_fixture"] or scores != [0, 0, 1, 1, 0, 0, 0, 0]:
+        raise RuntimeError("the installed SWG fixture did not reproduce the matched outcomes")
+
+
 def main() -> None:
     with (
         TemporaryDirectory(prefix=".continuum-install-", dir=ROOT) as scratch,
@@ -187,6 +217,7 @@ def main() -> None:
         cli = bin_dir / f"continuum{suffix}"
         verify_installed_commands(cli, run_cwd)
         verify_installed_queue(cli, run_cwd)
+        verify_installed_research(python, run_cwd)
         print(f"Reproducible source distribution {sdist.name} {first_build[sdist.name]}")
         print(f"Reproducible wheel {wheel.name} {first_build[wheel.name]}")
         print("Fresh offline installation reproduced the committed fixture reports.")
