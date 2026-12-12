@@ -11,3 +11,4 @@
 - Added the local model-provider fixture, pinned SWG import, Inspect AI and Verifiers evaluation adapters, and verified native harness tiers.
 - Added fixed comparison analysis, independently sampled confirmation, restore probes, and logical historical effect replay.
 - Added the pinned Linux container fixture, trusted loopback TLS workers, and synchronized browser, SQLite and queue restore on Windows.
+- Added a tested experimental QEMU guest snapshot fixture and a compatibility matrix for unavailable native backends.
