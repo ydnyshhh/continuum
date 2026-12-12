@@ -1,0 +1,485 @@
+"""Real loopback TLS, separate processes, and failure controls for M11."""
+
+import json
+import shutil
+import ssl
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+import pytest
+
+from continuum.artifacts import ArtifactRef, digest_leaf
+from continuum.config import RunConfig
+from continuum.core.canonical import decode, digest, encode
+from continuum.core.errors import ArtifactIntegrityError, JobCancelled, LeaseLost
+from continuum.distributed import DispatchReceipt, profile
+from continuum.distributed_fixture import (
+    FixtureProcesses,
+    await_file,
+    fixture_processes,
+    generate_certificate,
+    run_fixture,
+    terminate,
+    worker_summary,
+)
+from continuum.jobs import JobRegistry
+from continuum.orchestration import QueueOptions, audit, schedule
+from continuum.remote_protocol import (
+    Ack,
+    ClaimReply,
+    Completion,
+    Principal,
+    Settlement,
+    Update,
+    WorkerRPC,
+    WorkerScopeError,
+    WorkerTransportError,
+)
+
+pytestmark = pytest.mark.skipif(shutil.which("openssl") is None, reason="fixture requires openssl")
+
+
+def test_launcher_tracks_the_interpreter_process_in_the_same_environment(tmp_path):
+    run = tmp_path / "comparison"
+    schedule(run, RunConfig(backend="logical"), QueueOptions(workers=1))
+    with fixture_processes(run, 1) as fixture:
+        directory = fixture.directory
+        probe = fixture.launch(
+            ("-c", "import json, os, sys; print(json.dumps([os.getpid(), sys.prefix]))")
+        )
+        stdout, _ = probe.communicate(timeout=10)
+        pid, prefix = json.loads(stdout)
+        assert probe.returncode == 0
+        assert pid == probe.pid
+        assert Path(prefix) == Path(sys.prefix)
+    assert not directory.exists()
+
+
+def _connect(fixture: FixtureProcesses, index: int, *, artifacts: bool = False) -> WorkerRPC:
+    port = fixture.artifact_port if artifacts else fixture.coordinator_port
+    return WorkerRPC(port, fixture.principals[index], fixture.cert)
+
+
+def _claim(client: WorkerRPC) -> ClaimReply:
+    assignment = client.call("claim", profile(), ClaimReply)
+    assert assignment.grant is not None and assignment.inputs is not None
+    return assignment
+
+
+def _report(run: Path):
+    report = audit(run)
+    assert report.n_valid == 8 and report.n_invalid == 0
+    assert report.historical_original_score == 0 and report.tested_regret == 1
+    assert [arm.mean_reward for arm in report.arms] == [0, 1, 0, 0]
+    return report
+
+
+def test_real_secure_process_fixture_reuses_verified_checkpoint(tmp_path):
+    run = tmp_path / "comparison"
+    result = run_fixture(run, repeats=2, workers=4, timeout=90)
+    _report(run)
+    assert result["committed_jobs"] == 8 and result["duplicates"] == 0
+    assert result["known_action_charges"] == 16 and result["unresolved_actions"] == 0
+    assert result["provider_calls"] == 0
+    assert result["cache_hits"] == result["worker_cache_hits"]
+    assert result["cache_hits"] == 8 - result["workers_with_jobs"]
+    assert result["cache_hits"] >= 4
+    assert result["byte_totals"]["uploaded_payload_bytes"] > 0
+    processes = result["launch_metadata"]
+    assert (
+        len(
+            {
+                processes["coordinator_pid"],
+                processes["artifact_service_pid"],
+                *processes["worker_pids"],
+            }
+        )
+        == 6
+    )
+    for entry in JobRegistry(run).committed():
+        receipt = decode(
+            DispatchReceipt, (run / "remote-dispatch" / f"{entry.attempt_id}.json").read_bytes()
+        )
+        assert receipt.grant.job == entry.job and receipt.profile.backend == "logical"
+
+
+def test_scope_tls_and_input_integrity_fail_closed(tmp_path):
+    run = tmp_path / "comparison"
+    schedule(run, RunConfig(backend="logical"), QueueOptions(workers=2, lease_ms=15_000))
+    with fixture_processes(run, 2) as fixture:
+        good = _connect(fixture, 0)
+        good_artifacts = _connect(fixture, 0, artifacts=True)
+        other = _connect(fixture, 1)
+        other_artifacts = _connect(fixture, 1, artifacts=True)
+        invalid_identity = WorkerRPC(
+            fixture.coordinator_port,
+            Principal(worker="worker-0", token="0" * 64),
+            fixture.cert,
+        )
+        wrong_cert, _, _ = generate_certificate(tmp_path)
+        wrong_peer = WorkerRPC(fixture.coordinator_port, fixture.principals[0], wrong_cert)
+        try:
+            with pytest.raises(WorkerTransportError) as tls:
+                _claim(wrong_peer)
+            assert isinstance(tls.value.__cause__, ssl.SSLCertVerificationError)
+            with pytest.raises(WorkerScopeError):
+                _claim(invalid_identity)
+            with pytest.raises(WorkerScopeError):
+                good.call(
+                    "claim",
+                    profile().model_copy(update={"runtime_version": "different"}),
+                    ClaimReply,
+                )
+            with pytest.raises(ArtifactIntegrityError):
+                good.call(
+                    "claim", profile().model_copy(update={"backend": "workspace"}), ClaimReply
+                )
+            assigned = _claim(good)
+            ref = assigned.inputs.environment
+            leaf = digest_leaf(ref.digest)
+            path = f"/v1/object/{leaf}"
+            data = good_artifacts.request(path, lease=assigned.grant, method="GET", limit=ref.size)
+            assert digest(data) == ref.digest
+            with pytest.raises(WorkerScopeError):
+                other_artifacts.request(path, lease=assigned.grant, method="GET")
+            with pytest.raises(WorkerScopeError):
+                other.call("heartbeat", Update(grant=assigned.grant), Ack)
+            edited_grant = assigned.grant.model_copy(
+                update={
+                    "grant": assigned.grant.grant.model_copy(update={"generation": 2}),
+                }
+            )
+            with pytest.raises(WorkerScopeError):
+                good.call("heartbeat", Update(grant=edited_grant), Ack)
+            with pytest.raises(WorkerScopeError):
+                good_artifacts.request("/v1/object/" + "0" * 64, lease=assigned.grant, method="GET")
+            with pytest.raises(WorkerScopeError):
+                good_artifacts.request(
+                    "/v1/result/Secrets",
+                    lease=assigned.grant,
+                    method="PUT",
+                    body=data,
+                    object_ref=ref,
+                )
+            with pytest.raises(ArtifactIntegrityError):
+                good_artifacts.request(
+                    "/v1/result/Outcome",
+                    lease=assigned.grant,
+                    method="PUT",
+                    body=b"z",
+                    object_ref=ref,
+                )
+            with pytest.raises(ArtifactIntegrityError):
+                good_artifacts.request(
+                    "/v1/result/Outcome",
+                    lease=assigned.grant,
+                    method="PUT",
+                    body=b"z" * (64 * 1024 + 1),
+                    object_ref=ref,
+                )
+            stored = run / "artifacts" / "sha256" / leaf[:2] / leaf
+            stored.write_bytes(b"X" + data[1:])
+            with pytest.raises(ArtifactIntegrityError):
+                good_artifacts.request(path, lease=assigned.grant, method="GET", limit=ref.size)
+            assert JobRegistry(run).status().completed == 0
+            assert not (run / "remote-stage").exists()
+        finally:
+            for client in (
+                good,
+                good_artifacts,
+                other,
+                other_artifacts,
+                invalid_identity,
+                wrong_peer,
+            ):
+                client.close()
+
+
+_HOLD = r"""
+import sys
+from pathlib import Path
+from time import sleep
+from continuum.artifacts import write_immutable_bytes
+from continuum.core.canonical import decode, encode
+from continuum.distributed import profile
+from continuum.remote_protocol import Ack, ClaimReply, Update, WorkerRPC, WorkerSettings
+
+settings, cert, ready = map(Path, sys.argv[1:])
+settings = decode(WorkerSettings, settings.read_bytes())
+client = WorkerRPC(settings.coordinator_port, settings.principal, cert)
+assignment = client.call('claim', profile(), ClaimReply)
+assert assignment.grant is not None
+client.call('advance', Update(grant=assignment.grant, phase='RESTORING'), Ack)
+client.call('heartbeat', Update(grant=assignment.grant), Ack)
+write_immutable_bytes(ready, encode(assignment))
+while True:
+    sleep(0.25)
+    client.call('heartbeat', Update(grant=assignment.grant), Ack)
+"""
+
+
+def test_process_loss_expires_and_retries_without_losing_budget_or_fence(tmp_path):
+    run = tmp_path / "comparison"
+    registry = JobRegistry(run)
+    schedule(run, RunConfig(backend="logical"), QueueOptions(workers=3, lease_ms=3000, retry_ms=20))
+    with fixture_processes(run, 4) as fixture:
+        ready = fixture.directory / "held.json"
+        crashed = fixture.launch(
+            ("-c", _HOLD, str(fixture.settings(0)), str(fixture.cert), str(ready))
+        )
+        first = decode(ClaimReply, await_file(ready, crashed))
+        assert first.grant is not None and first.inputs is not None
+        assert registry.status().reserved_actions == 2
+        crashed.kill()
+        assert crashed.wait(timeout=10) != 0
+        workers = [fixture.launch_worker(index) for index in (1, 2, 3)]
+        assert sum(worker_summary(worker, 90).completed for worker in workers) == 8
+        old_control = _connect(fixture, 0)
+        old_artifacts = _connect(fixture, 0, artifacts=True)
+        replacement = registry.committed()[0]
+        try:
+            with pytest.raises(LeaseLost):
+                old_control.call("heartbeat", Update(grant=first.grant), Ack)
+            with pytest.raises(LeaseLost):
+                old_control.call(
+                    "commit", Completion(grant=first.grant, result=replacement.result), Ack
+                )
+            with pytest.raises(LeaseLost):
+                old_artifacts.request(
+                    "/v1/object/" + digest_leaf(first.inputs.budget.digest),
+                    lease=first.grant,
+                    method="GET",
+                )
+            with pytest.raises(LeaseLost):
+                old_artifacts.request(
+                    "/v1/result/Outcome",
+                    lease=first.grant,
+                    method="PUT",
+                    body=b"{}",
+                    object_ref=replacement.result,
+                )
+        finally:
+            old_control.close()
+            old_artifacts.close()
+    _report(run)
+    state = registry.status()
+    assert (
+        state.attempts,
+        state.spent_actions,
+        state.reserved_actions,
+        state.unresolved_actions,
+    ) == (9, 16, 0, 2)
+    events = registry.verify_events()
+    assert any(
+        event.kind == "heartbeat" and event.attempt_id == first.grant.grant.attempt_id
+        for event in events
+    )
+    history = [event for event in events if event.rollout_id == first.grant.grant.job.rollout_id]
+    assert [event.generation for event in history if event.kind == "leased"] == [1, 2]
+    assert sum(event.kind == "lease_expired" and event.unresolved == 2 for event in history) == 1
+    assert replacement.attempt_id != first.grant.grant.attempt_id
+
+
+def test_remote_claims_race_for_last_budget_and_cancel(tmp_path):
+    run = tmp_path / "comparison"
+    registry = JobRegistry(run)
+    schedule(
+        run,
+        RunConfig(backend="logical"),
+        QueueOptions(
+            workers=4,
+            action_cap=16,
+            lease_ms=15_000,
+            retry_ms=0,
+        ),
+    )
+    with fixture_processes(run, 4) as fixture:
+        clients = [_connect(fixture, index) for index in range(4)]
+        try:
+            for _ in range(7):
+                assignment = _claim(clients[0])
+                clients[0].call("fail", Settlement(grant=assignment.grant), Ack)
+            with ThreadPoolExecutor(max_workers=4) as pool:
+                result = list(
+                    pool.map(lambda client: client.call("claim", profile(), ClaimReply), clients)
+                )
+            active = [
+                (client, item.grant)
+                for client, item in zip(clients, result, strict=True)
+                if item.grant
+            ]
+            assert len(active) == 1
+            client, grant = active[0]
+            current = registry.status()
+            assert (current.attempts, current.reserved_actions, current.unresolved_actions) == (
+                8,
+                2,
+                14,
+            )
+            registry.cancel()
+            with pytest.raises(JobCancelled):
+                client.call("heartbeat", Update(grant=grant), Ack)
+            client.call("cancelled", Settlement(grant=grant, charged=0), Ack)
+            with pytest.raises(LeaseLost):
+                client.call("cancelled", Settlement(grant=grant, charged=0), Ack)
+            assert all(
+                client.call("claim", profile(), ClaimReply).grant is None for client in clients
+            )
+        finally:
+            for client in clients:
+                client.close()
+    final = registry.status()
+    assert final.cancelled_jobs == 8 and final.completed == 0
+    assert (
+        final.reserved_actions == 0 and final.spent_actions == 0 and final.unresolved_actions == 14
+    )
+
+
+_CANCEL_BETWEEN_ACTIONS = r"""
+import sys
+from pathlib import Path
+from time import monotonic, sleep
+from continuum.artifacts import write_immutable_bytes
+from continuum.core.canonical import decode, encode
+from continuum.distributed import work
+from continuum.remote_protocol import Update, WorkerRPC, WorkerSettings
+
+settings, cert, ready, release, scratch = map(Path, sys.argv[1:])
+settings = decode(WorkerSettings, settings.read_bytes())
+original = WorkerRPC.call
+
+def pause_after_first_action(self, name, request, reply):
+    result = original(self, name, request, reply)
+    if name == 'advance' and isinstance(request, Update) and request.phase == 'RUNNING':
+        write_immutable_bytes(ready, b'first action applied')
+        deadline = monotonic() + 15
+        while not release.is_file():
+            assert monotonic() < deadline
+            sleep(0.02)
+    return result
+
+WorkerRPC.call = pause_after_first_action
+print(encode(work(settings, cert, scratch)).decode())
+"""
+
+
+def test_running_worker_observes_cancellation_before_second_action(tmp_path):
+    run = tmp_path / "comparison"
+    schedule(run, RunConfig(backend="logical"), QueueOptions(workers=1, lease_ms=10_000))
+    registry = JobRegistry(run)
+    with fixture_processes(run, 1) as fixture:
+        ready = fixture.directory / "first-action"
+        release = fixture.directory / "resume"
+        scratch = fixture.directory / "worker-scratch"
+        scratch.mkdir()
+        worker = fixture.launch(
+            (
+                "-c",
+                _CANCEL_BETWEEN_ACTIONS,
+                str(fixture.settings(0)),
+                str(fixture.cert),
+                str(ready),
+                str(release),
+                str(scratch),
+            )
+        )
+        assert await_file(ready, worker) == b"first action applied"
+        registry.cancel()
+        release.touch(exist_ok=False)
+        summary = worker_summary(worker, 30)
+        assert summary.completed == 0 and summary.interrupted == 1
+        assert not (run / "remote-stage").exists()
+    status = registry.status()
+    assert status.cancelled_jobs == 8 and status.spent_actions == 1 and status.attempts == 1
+    assert status.completed == 0 and status.reserved_actions == status.unresolved_actions == 0
+    assert (
+        sum(event.charged for event in registry.verify_events() if event.kind == "cancelled") == 1
+    )
+
+
+_AFTER_COMMIT = r"""
+import sys
+from pathlib import Path
+from time import sleep
+from continuum.artifacts import write_immutable_bytes
+from continuum.core.canonical import decode, encode
+from continuum.distributed import work
+from continuum.remote_protocol import Completion, WorkerRPC, WorkerSettings, WorkerTransportError
+
+settings, cert, ready, scratch = map(Path, sys.argv[1:])
+settings = decode(WorkerSettings, settings.read_bytes())
+original = WorkerRPC.call
+discarded = False
+
+def interrupt_acknowledgement(self, name, request, reply):
+    global discarded
+    result = original(self, name, request, reply)
+    if name == 'commit':
+        assert isinstance(request, Completion)
+        if not discarded:
+            assert not result.duplicate
+            discarded = True
+            self.close()
+            raise WorkerTransportError('fault control discarded acknowledgement after commit')
+        assert result.duplicate
+        write_immutable_bytes(ready, encode(request))
+        while True:
+            sleep(0.25)
+    return result
+
+WorkerRPC.call = interrupt_acknowledgement
+work(settings, cert, scratch)
+"""
+
+
+def test_discarded_commit_ack_retries_exactly_then_survives_worker_and_coordinator_death(tmp_path):
+    run = tmp_path / "comparison"
+    schedule(run, RunConfig(backend="logical"), QueueOptions(workers=3, lease_ms=10_000))
+    registry = JobRegistry(run)
+    with fixture_processes(run, 4) as fixture:
+        ready = fixture.directory / "committed.json"
+        scratch = fixture.directory / "fault-scratch"
+        scratch.mkdir()
+        child = fixture.launch(
+            (
+                "-c",
+                _AFTER_COMMIT,
+                str(fixture.settings(0)),
+                str(fixture.cert),
+                str(ready),
+                str(scratch),
+            )
+        )
+        request = decode(Completion, await_file(ready, child, timeout=60))
+        assert registry.status().completed == 1
+        child.kill()
+        assert child.wait(timeout=10) != 0
+        terminate(fixture.coordinator)
+        fixture.coordinator, fixture.coordinator_port = fixture.launch_service("coordinator")
+        repeated = _connect(fixture, 0)
+        try:
+            assert repeated.call("commit", request, Ack).duplicate
+            incorrect = ArtifactRef(digest=digest(encode(Ack())), size=20, schema_name="Outcome")
+            with pytest.raises(LeaseLost):
+                repeated.call("commit", Completion(grant=request.grant, result=incorrect), Ack)
+        finally:
+            repeated.close()
+        workers = [fixture.launch_worker(index) for index in (1, 2, 3)]
+        assert sum(worker_summary(worker, 90).completed for worker in workers) == 7
+    _report(run)
+    done = registry.status()
+    assert (done.completed, done.attempts, done.spent_actions, done.unresolved_actions) == (
+        8,
+        8,
+        16,
+        0,
+    )
+    events = registry.verify_events()
+    assert (
+        sum(
+            event.kind == "completed" and event.attempt_id == request.grant.grant.attempt_id
+            for event in events
+        )
+        == 1
+    )
