@@ -43,6 +43,7 @@ Use `jobs status` to inspect attempts and the action budget, `jobs resume` to re
 | Evaluation SDKs | Pinned Inspect AI and Verifiers evaluation of a declared logical decision state. [M6 guide](docs/architecture/m6-integrations.md) |
 | Native agents | Codex App Server observation, session forks, and paired declared workspace restore. Claude Code observation and session forks. [Verified versions and platforms](docs/architecture/m7-native-harnesses.md) |
 | Analysis and fidelity | Exact-value logical experiments, audited comparisons, restore probes, and historical effect replay for the registered logical fixture. [Analysis](docs/research/m8-analysis.md) · [Fidelity](docs/research/m9-fidelity.md) |
+| Adaptive allocation and viewer | Fixed-budget offline policy comparisons and a bounded read-only trajectory viewer over audited results. [R3 and viewer guide](docs/research/m14-allocation-and-viewer.md) |
 | Isolated execution | Pinned Linux Docker reconstruction, trusted TLS worker processes on one host, and a synchronized Windows Chromium, SQLite and queue fixture. [Containers](docs/architecture/m10-container-fixture.md) · [Workers](docs/architecture/m11-distributed-execution.md) · [Browser](docs/architecture/m12-browser-fixture.md) |
 | Experimental VM fixture | Native snapshot and resume of one headless QEMU guest on the pinned Ubuntu WSL2 toolchain. [VM compatibility and probes](docs/architecture/m13-qemu-fixture.md) |
 
