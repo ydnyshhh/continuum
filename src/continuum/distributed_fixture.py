@@ -109,15 +109,26 @@ class FixtureProcesses:
     def launch(self, arguments: tuple[str, ...]) -> subprocess.Popen[str]:
         log = self.directory / f"child-{self._launches}.stderr"
         self._launches += 1
+        executable = sys.executable
+        environment: dict[str, str] | None = None
+        if sys.platform == "win32" and sys.prefix != sys.base_prefix:
+            # Keep the venv configuration while tracking the interpreter directly.
+            # Terminating the Windows redirector can leave the child holding fixture files.
+            base_executable = getattr(sys, "_base_executable", None)
+            if not isinstance(base_executable, str) or not base_executable:
+                raise ConfigError("the Windows fixture requires its base CPython executable")
+            environment = {**os.environ, "__PYVENV_LAUNCHER__": executable}
+            executable = base_executable
         with log.open("x", encoding="utf-8") as stderr:
             process = subprocess.Popen(
-                (sys.executable, "-I", *arguments),
+                (executable, "-I", *arguments),
                 cwd=self.directory,
                 stdin=subprocess.DEVNULL,
                 stdout=subprocess.PIPE,
                 stderr=stderr,
                 text=True,
                 encoding="utf-8",
+                env=environment,
             )
         self._stack.callback(self._reap, process)
         return process
