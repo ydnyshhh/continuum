@@ -1,0 +1,369 @@
+{
+  "schema_version": 1,
+  "tested_implementation_commit": "0b9006c17fc430c2d9169fa6e12c0b613c80e75d",
+  "local_date": "2026-12-13",
+  "time_zone": "Asia/Calcutta",
+  "scope": "Local offline conformance for a single exact implementation commit, including independent Windows and Ubuntu Git archive snapshots. Distribution digests identify those exact candidate builds.",
+  "locked_test_tools": {
+    "ruff": "0.12.2",
+    "pyright": "1.1.403",
+    "pytest": "8.4.1",
+    "pydantic": "2.11.7"
+  },
+  "offline_environment": {
+    "UV_PYTHON_DOWNLOADS": "never",
+    "HF_DATASETS_OFFLINE": "1",
+    "HF_HUB_DISABLE_TELEMETRY": "1",
+    "HF_HUB_OFFLINE": "1",
+    "INSPECT_DISPLAY": "none",
+    "PYRIGHT_PYTHON_IGNORE_WARNINGS": "1"
+  },
+  "windows": {
+    "local_directory": "windows-0b9006c17fc4",
+    "tool_versions": {
+      "uv-version": [
+        "uv 0.7.15 (4ed9c5791 2025-06-25)"
+      ],
+      "git-version": [
+        "git version 2.39.1.windows.1"
+      ],
+      "node-version": [
+        "v18.12.1"
+      ],
+      "openssl-version": [
+        "OpenSSL 3.3.1 4 Jun 2024 (Library: OpenSSL 3.3.1 4 Jun 2024)"
+      ],
+      "runtime-versions": [
+        "Windows-11-10.0.26300-SP0 AMD64 3.12.11",
+        "SQLite 3.47.1",
+        "ruff 0.12.2",
+        "pyright 1.1.403",
+        "pytest 8.4.1",
+        "playwright 1.56.0",
+        "inspect-ai 0.3.167",
+        "verifiers 0.1.4",
+        "Chromium headless shell 141.0.7390.37 (revision 1194)"
+      ],
+      "powershell": "7.7.0"
+    },
+    "source_archive": {
+      "format": "git archive --format=zip",
+      "bytes": 874845,
+      "sha256": "da589fba15614263ba91b51c6e1bfd1ebca66e1efb33b36e96ee6b473b1eb25b"
+    },
+    "profile_setup": {
+      "CONTINUUM_TEST_BROWSER": "1",
+      "PLAYWRIGHT_BROWSERS_PATH": "<cached locked Chromium shell>",
+      "CONTINUUM_VM_EVIDENCE_ARCHIVE": "<existing private local M13 sample, audit only>"
+    },
+    "chromium_headless_shell": {
+      "bytes": 181659136,
+      "sha256": "ed19d88b4486c39c0265b0c07cbf1d6835d06069e600bede1adb09db0df46c8e"
+    },
+    "commands": {
+      "locked-install": {
+        "command": [
+          "uv",
+          "sync",
+          "--locked",
+          "--offline",
+          "--python",
+          "3.12.11",
+          "--extra",
+          "browser",
+          "--extra",
+          "inspect",
+          "--extra",
+          "verifiers"
+        ],
+        "exit_code": 0,
+        "elapsed_seconds": 12.075,
+        "raw_output": {
+          "path": "locked-install.log",
+          "bytes": 3207,
+          "sha256": "289652cf0355db5940307a210cb91a26dc633307eb3ebffbd14c1eb188921769"
+        }
+      },
+      "ruff": {
+        "command": [
+          "uv",
+          "run",
+          "--offline",
+          "--no-sync",
+          "ruff",
+          "check",
+          "."
+        ],
+        "exit_code": 0,
+        "elapsed_seconds": 0.797,
+        "raw_output": {
+          "path": "ruff.log",
+          "bytes": 20,
+          "sha256": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0"
+        }
+      },
+      "ruff-format": {
+        "command": [
+          "uv",
+          "run",
+          "--offline",
+          "--no-sync",
+          "ruff",
+          "format",
+          "--check",
+          "."
+        ],
+        "exit_code": 0,
+        "elapsed_seconds": 0.684,
+        "raw_output": {
+          "path": "ruff-format.log",
+          "bytes": 29,
+          "sha256": "36349a464c9d6cf6ae5ca84ce07bbad165c64df96e80ad3b4eaa7dfe18bad18f"
+        }
+      },
+      "pyright": {
+        "command": [
+          "uv",
+          "run",
+          "--offline",
+          "--no-sync",
+          "pyright"
+        ],
+        "exit_code": 0,
+        "elapsed_seconds": 24.005,
+        "raw_output": {
+          "path": "pyright.log",
+          "bytes": 39,
+          "sha256": "a01f30bbac57d739f13300f0e539b797bbaecdfdee20a5c793619124604feb41"
+        }
+      },
+      "pytest": {
+        "command": [
+          "uv",
+          "run",
+          "--offline",
+          "--no-sync",
+          "pytest",
+          "-q",
+          "-rs",
+          "--junitxml=<report>/pytest.xml"
+        ],
+        "exit_code": 0,
+        "elapsed_seconds": 223.988,
+        "raw_output": {
+          "path": "pytest.log",
+          "bytes": 2186,
+          "sha256": "6643793b9946959db32509a2d031b75c64dfc7e89f569a1c133ad8e3a74b6a74"
+        }
+      },
+      "verify-install": {
+        "command": [
+          "uv",
+          "run",
+          "--offline",
+          "--no-sync",
+          "python",
+          "scripts/verify_install.py"
+        ],
+        "exit_code": 0,
+        "elapsed_seconds": 43.789,
+        "raw_output": {
+          "path": "verify-install.log",
+          "bytes": 2975,
+          "sha256": "0c4458b40b3b6e0e7d604028fe8eae3bf35d4f4d41f83f605cf30b97f940962c"
+        }
+      }
+    },
+    "tests": {
+      "collected": 467,
+      "passed": 462,
+      "failures": 0,
+      "errors": 0,
+      "skips_by_reason": {
+        "requires explicit Linux Docker conformance with the cached pinned fixture image": 3,
+        "set CONTINUUM_QEMU_ROOT to the verified Ubuntu extraction usr directory": 2
+      },
+      "historical_v1_cases_collected": 10,
+      "v2_cases_collected": 59,
+      "pytest_summary": "462 passed, 5 skipped, 6 warnings in 218.36s (0:03:38)",
+      "distinct_warnings": [
+        "DeprecationWarning: The 'initial' parameter is deprecated, use 'multiplier' instead"
+      ],
+      "junit": {
+        "path": "pytest.xml",
+        "bytes": 66550,
+        "sha256": "2a600792ed75b1a80f4a5568c0aec19129c5952bd6e105da2009ccb2ae19570a"
+      }
+    },
+    "install_verifier": {
+      "sha256": {
+        "continuum_counterfactual-0.1.0.dev0.tar.gz": "e652a1c11b5829daf62f876a24a61fe52ef32f70eff5739c3d9a9dfd52bc9a9a",
+        "continuum_counterfactual-0.1.0.dev0-py3-none-any.whl": "8b2bb39ed9f809c38634b42c96454a6035eb5de71fabeb9de17f3bf63d3ab394"
+      },
+      "observations": [
+        "Detached package passed runtime and strict typing checks and rejected the wrong type.",
+        "Installed auditor verified the explicitly supplied local native sample.",
+        "Reproducible source distribution continuum_counterfactual-0.1.0.dev0.tar.gz e652a1c11b5829daf62f876a24a61fe52ef32f70eff5739c3d9a9dfd52bc9a9a",
+        "Reproducible wheel continuum_counterfactual-0.1.0.dev0-py3-none-any.whl 8b2bb39ed9f809c38634b42c96454a6035eb5de71fabeb9de17f3bf63d3ab394",
+        "Fresh offline installation reproduced the fixtures."
+      ]
+    }
+  },
+  "ubuntu_wsl2": {
+    "local_directory": "0b9006c17fc4-ubuntu.sPns3Otj",
+    "tool_versions": [
+      "PRETTY_NAME=\"Ubuntu 24.04.4 LTS\"",
+      "filesystem ext4",
+      "uv 0.11.4 (x86_64-unknown-linux-gnu)",
+      "Python 3.12.11",
+      "OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024)",
+      "v22.16.0",
+      "Docker 29.8.2",
+      "Docker image docker.io/library/python@sha256:2f17fc044b579bab302c2e8054d3a686e2cb9a83de48e70534b94cd8ebbe06a9",
+      "Native M13 QEMU extraction and private evidence sample explicitly provisioned",
+      "Chromium profile disabled on Linux"
+    ],
+    "profile_setup": {
+      "CONTINUUM_TEST_BROWSER": "0",
+      "CONTINUUM_DOCKER_CONFORMANCE": "1",
+      "CONTINUUM_QEMU_ROOT": "<verified M13 extraction>",
+      "CONTINUUM_VM_EVIDENCE_ARCHIVE": "<existing private local M13 sample, audit only>"
+    },
+    "locked_install": "git archive of the candidate to WSL ext4; uv sync --locked --offline --python 3.12.11 --extra browser --extra inspect --extra verifiers",
+    "locked_install_log": {
+      "path": "sync.log",
+      "bytes": 2995,
+      "sha256": "327de4fc2aa309e1b859ce64cd12bd413941a1d58fb280ffdb228cd1da3d816d"
+    },
+    "rss_sampling": "One command run. External process-tree RSS sampled every 50 ms. Shared pages can be counted repeatedly and short peaks can be missed.",
+    "commands": {
+      "ruff": {
+        "command": [
+          "uv",
+          "run",
+          "--offline",
+          "--no-sync",
+          "ruff",
+          "check",
+          "."
+        ],
+        "exit_code": 0,
+        "elapsed_seconds": 0.1701,
+        "peak_sampled_tree_rss_bytes": 68763648,
+        "raw_output": {
+          "path": "ruff.log",
+          "bytes": 19,
+          "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+        }
+      },
+      "ruff-format": {
+        "command": [
+          "uv",
+          "run",
+          "--offline",
+          "--no-sync",
+          "ruff",
+          "format",
+          "--check",
+          "."
+        ],
+        "exit_code": 0,
+        "elapsed_seconds": 0.1065,
+        "peak_sampled_tree_rss_bytes": 2060288,
+        "raw_output": {
+          "path": "ruff-format.log",
+          "bytes": 28,
+          "sha256": "8f54ec861a76fc44aebfec6bc4ffd4a23bf75dceacc9ae5028bb9d634db66a53"
+        }
+      },
+      "pyright": {
+        "command": [
+          "uv",
+          "run",
+          "--offline",
+          "--no-sync",
+          "pyright"
+        ],
+        "exit_code": 0,
+        "elapsed_seconds": 23.5108,
+        "peak_sampled_tree_rss_bytes": 463392768,
+        "raw_output": {
+          "path": "pyright.log",
+          "bytes": 38,
+          "sha256": "1d044deee37a17d52f4dd31d7de6ebd21c68eb5d08e8b3b0822f58940a3392bb"
+        }
+      },
+      "pytest": {
+        "command": [
+          "uv",
+          "run",
+          "--offline",
+          "--no-sync",
+          "pytest",
+          "-q",
+          "-rs",
+          "--junitxml=<report>/pytest.xml"
+        ],
+        "exit_code": 0,
+        "elapsed_seconds": 182.4795,
+        "peak_sampled_tree_rss_bytes": 588148736,
+        "raw_output": {
+          "path": "pytest.log",
+          "bytes": 2270,
+          "sha256": "5a3ea5d690b00d65798b1f834285d4d829efc247c6568d27b311ba69c4a32bea"
+        }
+      },
+      "verify-install": {
+        "command": [
+          "uv",
+          "run",
+          "--offline",
+          "--no-sync",
+          "python",
+          "scripts/verify_install.py"
+        ],
+        "exit_code": 0,
+        "elapsed_seconds": 14.3898,
+        "peak_sampled_tree_rss_bytes": 288337920,
+        "raw_output": {
+          "path": "verify-install.log",
+          "bytes": 2845,
+          "sha256": "4e2c2449a141b437229f6fe0503b2c53714a81a36284ede188224d2387ddc9e7"
+        }
+      }
+    },
+    "tests": {
+      "collected": 467,
+      "passed": 461,
+      "failures": 0,
+      "errors": 0,
+      "skips_by_reason": {
+        "set CONTINUUM_TEST_BROWSER=1 after installing the pinned Chromium shell": 6
+      },
+      "historical_v1_cases_collected": 10,
+      "v2_cases_collected": 59,
+      "pytest_summary": "461 passed, 6 skipped, 6 warnings in 175.76s (0:02:55)",
+      "distinct_warnings": [
+        "DeprecationWarning: The 'initial' parameter is deprecated, use 'multiplier' instead"
+      ],
+      "junit": {
+        "path": "pytest.xml",
+        "bytes": 66711,
+        "sha256": "3ac817b0376805529cd38665cae8128096cd60f6c669a82a49f98662b4b15b24"
+      }
+    },
+    "install_verifier": {
+      "sha256": {
+        "continuum_counterfactual-0.1.0.dev0.tar.gz": "e652a1c11b5829daf62f876a24a61fe52ef32f70eff5739c3d9a9dfd52bc9a9a",
+        "continuum_counterfactual-0.1.0.dev0-py3-none-any.whl": "ff32bf432902cb7f08432827331b4dc7b5d23d20e365e195e6de646822185a8c"
+      },
+      "observations": [
+        "Detached package passed runtime and strict typing checks and rejected the wrong type.",
+        "Installed auditor verified the explicitly supplied local native sample.",
+        "Reproducible source distribution continuum_counterfactual-0.1.0.dev0.tar.gz e652a1c11b5829daf62f876a24a61fe52ef32f70eff5739c3d9a9dfd52bc9a9a",
+        "Reproducible wheel continuum_counterfactual-0.1.0.dev0-py3-none-any.whl ff32bf432902cb7f08432827331b4dc7b5d23d20e365e195e6de646822185a8c",
+        "Fresh offline installation reproduced the fixtures."
+      ]
+    }
+  }
+}
