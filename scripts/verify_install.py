@@ -99,6 +99,47 @@ def verify_installed_commands(cli: Path, work: Path) -> None:
     verify_fixture_report(report)
 
 
+def verify_installed_queue(cli: Path, work: Path) -> None:
+    queued = json.loads(
+        run(
+            str(cli),
+            "jobs",
+            "schedule",
+            "--run",
+            "scheduled",
+            "--backend",
+            "logical",
+            "--workers",
+            "2",
+            cwd=work,
+            capture=True,
+        )
+    )
+    if (queued["queued"], queued["attempts"], queued["spent_actions"]) != (8, 0, 0):
+        raise RuntimeError("the installed scheduler did not admit the frozen fixture plan")
+    completed = json.loads(
+        run(str(cli), "jobs", "resume", "--run", "scheduled", cwd=work, capture=True)
+    )
+    if (
+        completed["completed"],
+        completed["attempts"],
+        completed["spent_actions"],
+        completed["reserved_actions"],
+        completed["unresolved_actions"],
+        completed["model_calls"],
+    ) != (8, 8, 16, 0, 0, 0):
+        raise RuntimeError("the installed scheduler did not settle the fixture plan exactly once")
+    status = json.loads(
+        run(str(cli), "jobs", "status", "--run", "scheduled", cwd=work, capture=True)
+    )
+    if status != completed:
+        raise RuntimeError("the installed scheduler status differed from the completed campaign")
+    report = json.loads(
+        run(str(cli), "jobs", "report", "--run", "scheduled", cwd=work, capture=True)
+    )
+    verify_fixture_report(report)
+
+
 def main() -> None:
     with (
         TemporaryDirectory(prefix=".continuum-install-", dir=ROOT) as scratch,
@@ -145,6 +186,7 @@ def main() -> None:
         )
         cli = bin_dir / f"continuum{suffix}"
         verify_installed_commands(cli, run_cwd)
+        verify_installed_queue(cli, run_cwd)
         print(f"Reproducible source distribution {sdist.name} {first_build[sdist.name]}")
         print(f"Reproducible wheel {wheel.name} {first_build[wheel.name]}")
         print("Fresh offline installation reproduced the committed fixture reports.")

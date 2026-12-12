@@ -51,3 +51,11 @@ class EvaluationError(ContinuumError):
 
 class ExecutionError(ContinuumError):
     pass
+
+
+class LeaseLost(ContinuumError):
+    pass
+
+
+class JobCancelled(ContinuumError):
+    pass

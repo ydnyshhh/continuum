@@ -20,6 +20,7 @@ from .core.errors import ArtifactIntegrityError, CapabilityError, ConfigError, C
 from .core.models import Budget, Capabilities, VersionedRecord
 from .core.protocols import StateBackend
 from .migration import migrate_workspace_artifacts, verify_migrated_artifacts
+from .orchestration import QueueOptions, audit, cancel, resume, schedule, status
 from .run import run_demo, verify_run
 
 
@@ -97,6 +98,26 @@ def _parser() -> argparse.ArgumentParser:
     migrate.add_argument("--output", type=Path, required=True)
     verify = artifact_commands.add_parser("verify-migration", help="verify a derived CAS bundle")
     verify.add_argument("--run", type=Path, required=True)
+    jobs = commands.add_parser("jobs", help="schedule and recover durable offline fixture jobs")
+    job_commands = jobs.add_subparsers(dest="job_command", required=True)
+    admit = job_commands.add_parser("schedule", help="freeze and admit a new comparison")
+    admit.add_argument("--run", type=Path, required=True)
+    admit.add_argument("--config", type=Path)
+    admit.add_argument("--backend", choices=("logical", "workspace"))
+    admit.add_argument("--repeats", type=int)
+    admit.add_argument("--workers", type=int, default=4)
+    admit.add_argument("--max-attempts", type=int, default=2)
+    admit.add_argument("--lease-ms", type=int, default=30_000)
+    admit.add_argument("--retry-ms", type=int, default=100)
+    admit.add_argument("--action-cap", type=int)
+    for name, help_text in (
+        ("status", "inspect the durable queue and action budget"),
+        ("resume", "run or recover the prepared local comparison"),
+        ("cancel", "cancel pending work and stop new action admission"),
+        ("report", "audit committed outcomes and reconstruct the comparison"),
+    ):
+        subcommand = job_commands.add_parser(name, help=help_text)
+        subcommand.add_argument("--run", type=Path, required=True)
     return parser
 
 
@@ -122,6 +143,39 @@ def _artifact_command(args: argparse.Namespace) -> VersionedRecord:
             raise ConfigError("unknown artifact command")
 
 
+def _job_command(args: argparse.Namespace) -> tuple[VersionedRecord, int]:
+    match args.job_command:
+        case "schedule":
+            config = load_config(
+                args.config,
+                backend=cast(Literal["logical", "workspace"] | None, args.backend),
+                repeats=args.repeats,
+            )
+            return schedule(
+                args.run,
+                config,
+                QueueOptions(
+                    action_cap=args.action_cap,
+                    workers=args.workers,
+                    max_attempts=args.max_attempts,
+                    lease_ms=args.lease_ms,
+                    retry_ms=args.retry_ms,
+                ),
+            ), 0
+        case "status":
+            return status(args.run), 0
+        case "cancel":
+            return cancel(args.run), 0
+        case "resume":
+            queue = resume(args.run)
+            return queue, 0 if queue.completed == queue.total else 3
+        case "report":
+            report = audit(args.run)
+            return report, 3 if report.n_invalid else 0
+        case _:
+            raise ConfigError("unknown job command")
+
+
 def main(argv: list[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     command: str = args.command
@@ -137,6 +191,10 @@ def main(argv: list[str] | None = None) -> int:
         if command == "artifacts":
             print(encode(_artifact_command(args)).decode("utf-8"))
             return 0
+        if command == "jobs":
+            result, exit_code = _job_command(args)
+            print(encode(result).decode("utf-8"))
+            return exit_code
         if command == "demo":
             config = load_config(
                 args.config,

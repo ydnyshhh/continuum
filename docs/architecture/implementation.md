@@ -86,6 +86,43 @@ The benchmark stores and reads the same immutable fixture snapshots through both
 
 The file CAS saved 28,253,131 bytes, about 96.2% of retained file bytes on this workload. The CAS total includes 22 raw objects containing 1,049,248 bytes and a 53,248-byte catalog. Byte counts sum actual file lengths after closing SQLite connections. Disk allocation, cache effects and timing variability are outside this measurement.
 
+## Local orchestration
+
+~~~text
+uv run --offline --no-sync continuum jobs schedule --run runs/queued --workers 4
+uv run --offline --no-sync continuum jobs status --run runs/queued
+uv run --offline --no-sync continuum jobs resume --run runs/queued
+uv run --offline --no-sync continuum jobs report --run runs/queued
+~~~
+
+Schedule captures the original observation and freezes the plan before workers run. Choose `--backend logical` for the logical fixture or leave the workspace default. Every rollout derives its ID from the plan, arm, and repeat. A separate attempt ID and increasing fence distinguish retries. The registry stores timestamps, transitions, action reservations and result references in a single transactional writer order. Status remains available when a source artifact cannot be read.
+
+`--workers` is a campaign-wide concurrency cap of 1–32. `--lease-ms` is the renewal window and `--retry-ms` is the delay after an operational failure. Each eligible retry restores the original checkpoint and receives a fresh attempt ID. The default `--max-attempts` is two. Valid low rewards and invalid outcomes settle without retry. The default action cap reserves the full allowance of every planned continuation at every permitted attempt. An explicit lower `--action-cap` must still cover one attempt per rollout. A lost attempt retains its whole reservation as unresolved exposure, so a smaller cap can leave later work queued. The budget covers continuation actions, while the original observation remains in its own frozen artifact. All executions use zero provider calls and zero micro-USD.
+
+Use `continuum jobs cancel --run runs/queued` to cancel queued work immediately and stop active work at its next action admission or phase boundary. An action admitted before cancellation can finish. Status shows active work until workers settle or the leases are recovered. An expired attempt releases the worker slot while its unresolved exposure remains charged against capacity. Resume verifies the frozen source before executing. A budget-blocked, cancelled, exhausted, or invalid execution reports status and returns exit code 3. Completed valid queues return 0.
+
+Report rebuilds the comparison from SQLite commit records, the canonical job-event chain and the frozen terminal artifacts. It verifies scheduled rollout IDs, attempt IDs, action counts, result references, workspace pins and evaluator scores. A missing result produces an incomplete comparison instead of a synthetic score. A failed attempt cannot publish after losing its lease. If a process exits after CAS promotion and before the job commit, the attempt's stable pin protects the object until resume reclaims it. A committed pin stays live for the whole campaign.
+
+A worker holds process-level ownership of its private scratch directory across restore, promotion and teardown. Resume reclaims leftover directories only when the attempt has settled and the operating system releases ownership. The next attempt always gets its own scratch directory. The empty lock files under `attempt-scratch/.owners/` remain for the life of the campaign. A cleanup error after a committed result is recorded as an incident, and repeating resume preserves the original committed result. Lease deadlines use the host wall clock, so clock adjustments can advance or delay when recovery starts. [ADR 0019](adr/0019-durable-local-jobs.md)
+
+## Measured local scheduling
+
+~~~text
+uv run --offline --no-sync pytest -q tests/test_jobs.py
+uv run --offline --no-sync python scripts/measure_jobs.py --jobs 10000 --workers 1 32
+~~~
+
+The 14 focused Windows tests passed on CPython 3.12.11. They cover independent fixture execution and audit on both backends, pre-commit and post-commit process exit, a live fenced scratch owner, final-reservation contention, duplicate completion, and cleanup incidents. The full Ubuntu 24.04 WSL2 gate passed 202 tests with zero skips. The reproducible fresh-install gate exercised both serial and scheduled fixture reports.
+
+The benchmark used Ubuntu 24.04 on WSL2, Linux 6.18.58.1, 16 logical CPUs, CPython 3.12.11, SQLite 3.50.4, and the Linux system temporary directory. Each job used the production registry's durable claim, lifecycle transitions, reservation, result promotion, and settlement. The synthetic work wrote one verified immutable result with one action unit per job. Each trial committed all 10,000 results with no duplicates, failed jobs, or provider calls.
+
+| Workers | Admission (s) | Execution (s) | Audit (s) | Jobs/s | Job p50 / p95 / p99 (ms) | Retained bytes | Cumulative process peak RSS (bytes) |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 1.056 | 375.126 | 6.151 | 26.66 | 23.308 / 71.605 / 84.772 | 67,121,904 | 337,059,840 |
+| 32 | 0.972 | 324.070 | 7.676 | 30.86 | 89.929 / 5,212.528 / 9,357.065 | 67,912,432 | 355,123,200 |
+
+Each setting used a fresh registry in one trial. Filesystem cache was uncontrolled, and the concurrent run overlapped with separate conformance checks. Per-job latency includes lock and reservation waits. The benchmark audits the complete ledger, so peak RSS includes audit materialization. These figures describe the synthetic registry workload on this host.
+
 ## Failure and cleanup
 
 The runner uses temporary workspaces and publishes a complete run from a sibling staging directory. Each immutable file is flushed and published with an exclusive same-directory rename on Windows or a hard link on POSIX. The catalog uses SQLite WAL and full synchronous commits. The run output parent must be a trusted local filesystem with the corresponding namespace semantics. Paths with linked or reparse-point ancestors are rejected. Durability after device power loss is outside the local guarantee. [SQLite write-ahead logging](https://www.sqlite.org/wal.html)

@@ -1,6 +1,7 @@
 """Fixed offline treatment plans and serial execution."""
 
 from collections import Counter
+from collections.abc import Callable
 from typing import Annotated, Literal, Self
 from uuid import uuid4
 
@@ -11,12 +12,15 @@ from .checkpoints import CheckpointManifest, CheckpointStore, RestoreEvidence, r
 from .core.canonical import digest, identity, json_bytes
 from .core.errors import (
     ArtifactIntegrityError,
+    ArtifactWriteError,
     CapabilityError,
     ConfigError,
     ContinuumError,
     EvaluationError,
     InvalidBoundaryError,
     IsolationError,
+    JobCancelled,
+    LeaseLost,
 )
 from .core.models import (
     Action,
@@ -38,6 +42,7 @@ from .events import Ledger
 
 ArmKind = Literal["original", "alternative", "open_control", "noop_control"]
 InvalidReason = Literal["restore_failed", "execution_failed", "cleanup_failed", "evaluation_failed"]
+BranchPhase = Literal["RESTORING", "VALIDATING", "INTERVENING", "RUNNING", "FREEZING", "EVALUATING"]
 
 
 class Arm(VersionedRecord):
@@ -204,7 +209,7 @@ def rollout_identity(plan: ComparisonPlan, arm: Arm, repeat: int) -> str:
     )
 
 
-def _run_branch(
+def run_branch(
     store: CheckpointStore,
     plan: ComparisonPlan,
     arm: Arm,
@@ -213,25 +218,44 @@ def _run_branch(
     backend: StateBackend,
     policy: Policy,
     evaluator: Evaluator,
+    *,
+    attempt_id: str | None = None,
+    results: CheckpointStore | None = None,
+    checkpoint: Callable[[BranchPhase | None, int], None] | None = None,
 ) -> Outcome:
+    """Execute one treatment using isolated state and an optional fenced controller."""
     rollout_id = rollout_identity(plan, arm, repeat)
-    attempt_id = "att_" + uuid4().hex
+    attempt_id = attempt_id or "att_" + uuid4().hex
+    result_store = store if results is None else results
     evidence: RestoreEvidence | None = None
     terminal: FrozenTerminalState | None = None
     receipts: tuple[Receipt, ...] = ()
     charged = 0
     reason: InvalidReason | None = None
     reward = None
+    if checkpoint is not None:
+        checkpoint("RESTORING", 0)
     try:
         branch = restore(store, plan.checkpoint_id, backend, policy)
+    except ArtifactWriteError:
+        raise
     except (ContinuumError, OSError):
         reason = "restore_failed"
     else:
         evidence = branch.evidence
         session = branch.session
         prefix_size = len(session.view.transcript.receipts)
+
+        def boundary(phase: BranchPhase | None) -> None:
+            if checkpoint is not None:
+                checkpoint(
+                    phase, budget.remaining_actions - session.progress.budget.remaining_actions
+                )
+
         try:
+            boundary("VALIDATING")
             if arm.action is not None:
+                boundary("INTERVENING")
                 match arm.kind:
                     case "original":
                         session.force(arm.action, "forced_original")
@@ -241,7 +265,13 @@ def _run_branch(
                         session.force(arm.action, "forced_noop")
                     case "open_control":
                         raise ConfigError("open control cannot force an action")
-            terminal = session.continue_to_terminal()
+            boundary("RUNNING")
+            terminal = session.continue_to_terminal(
+                before_action=lambda: boundary(None),
+                before_freeze=lambda: boundary("FREEZING"),
+            )
+        except (ArtifactWriteError, JobCancelled, LeaseLost):
+            raise
         except (ContinuumError, OSError):
             reason = "execution_failed"
         finally:
@@ -252,11 +282,13 @@ def _run_branch(
                 branch.close()
             except (IsolationError, OSError):
                 reason = "cleanup_failed"
-    evidence_ref = store.put(evidence) if evidence is not None else None
-    terminal_ref = store.put(terminal) if terminal is not None else None
+    if checkpoint is not None:
+        checkpoint("EVALUATING" if terminal is not None and reason is None else None, charged)
+    evidence_ref = result_store.put(evidence) if evidence is not None else None
+    terminal_ref = result_store.put(terminal) if terminal is not None else None
     if terminal_ref is not None and reason is None:
         try:
-            reward = score(evaluator, store.get(FrozenTerminalState, terminal_ref))
+            reward = score(evaluator, result_store.get(FrozenTerminalState, terminal_ref))
         except EvaluationError:
             reason = "evaluation_failed"
     return Outcome(
@@ -316,7 +348,7 @@ def execute_plan(
     outcomes: list[Outcome] = []
     for arm in plan.arms:
         for repeat in range(plan.repeats):
-            outcome = _run_branch(store, plan, arm, repeat, budget, backend, policy, evaluator)
+            outcome = run_branch(store, plan, arm, repeat, budget, backend, policy, evaluator)
             record_outcome_events(ledger, outcome)
             outcomes.append(outcome)
     return tuple(outcomes)

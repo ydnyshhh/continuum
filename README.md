@@ -23,6 +23,18 @@ The audit reads the committed evidence, checks recorded rewards against frozen t
 
 Workspace runs reuse identical file content across their checkpoints and terminals. The local CLI can inspect detached artifacts or derive a separate CAS bundle from an audited M2 run. [Collection and migration](docs/architecture/implementation.md#collection-and-migration)
 
+## Recoverable local runs
+
+Prepare the same offline fixture with a durable queue. The run directory holds the frozen plan, the original observation, and the local job registry.
+
+~~~text
+uv run --offline --no-sync continuum jobs schedule --run runs/queued --workers 4
+uv run --offline --no-sync continuum jobs resume --run runs/queued
+uv run --offline --no-sync continuum jobs report --run runs/queued
+~~~
+
+Use `jobs status` to inspect attempts and the action budget, `jobs resume` to recover after an expired lease, and `jobs cancel` to stop new admission. [Local orchestration and recovery](docs/architecture/implementation.md#local-orchestration)
+
 ## Scope
 
 The base runtime operates on trusted offline fixtures. Workspace checkpoints cover declared portable paths, regular file bytes and directory topology at a quiescent decision boundary. The specialized fixtures have their own declared state and verified platform scopes. Arbitrary process and external service restoration remain unsupported.
