@@ -15,7 +15,7 @@ uv run --offline --no-sync continuum doctor --json
 uv run --offline --no-sync python scripts/verify_install.py
 ```
 
-The installation check starts from a populated uv cache. It compares two source and wheel builds, then verifies the installed offline fixtures outside the source tree.
+The installation check starts from the populated uv cache and development environment. It builds an sdist and a wheel from that sdist twice, compares the distribution bytes, verifies the included evidence, installs the hash-locked runtime dependencies and wheel into a fresh virtual environment, and verifies the execution, adapter and analysis fixtures outside the source tree.
 
 The development setup installs the optional browser SDK for strict type checking. To run the controlled Chromium tests on Windows, use `uv run --no-sync python -m playwright install --only-shell chromium`, set `CONTINUUM_TEST_BROWSER=1`, and run `uv run --offline --no-sync pytest -q tests/test_browser_fixture.py`. Installing the browser uses the Playwright download service. The tests use a synthetic application bound to loopback.
 

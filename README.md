@@ -55,6 +55,7 @@ The base runtime operates on trusted offline fixtures. Workspace checkpoints cov
 - [Implementation guide](docs/architecture/implementation.md)
 - [Design and correctness invariants](DESIGN.md)
 - [Public contracts and records](docs/architecture/contracts.md)
+- [Versioned local release and support matrix](docs/architecture/release-0.1.0.dev0.md)
 - [Milestone tracker and verification evidence](docs/architecture/milestones.md)
 - [Known limitations](docs/architecture/limitations.md)
 - [Research references](docs/research/related-work.md)

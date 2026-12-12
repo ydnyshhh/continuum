@@ -1,14 +1,50 @@
 """Build from source and exercise the installed entry point without network access."""
 
+import csv
+import gzip
 import hashlib
+import io
 import json
 import os
+import re
 import subprocess
 import sys
+import tarfile
+import tomllib
+from base64 import urlsafe_b64encode
+from configparser import ConfigParser
+from email.parser import BytesParser
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from zipfile import ZipFile
+
+from packaging.requirements import Requirement
 
 ROOT = Path(__file__).resolve().parents[1]
+ARCHITECTURE_EVIDENCE = Path("docs/architecture/evidence")
+RESEARCH_EVIDENCE = Path("docs/research/experiments/m16")
+LOCAL_VM_EVIDENCE = ARCHITECTURE_EVIDENCE / "m13/native-sample.tar.gz"
+REQUIRED_SOURCE_EVIDENCE = (
+    ARCHITECTURE_EVIDENCE / "m7/codex-report.json",
+    ARCHITECTURE_EVIDENCE / "m7/claude-report.json",
+    ARCHITECTURE_EVIDENCE / "m10/r2-container-repeat-ubuntu.json",
+    ARCHITECTURE_EVIDENCE / "m11/loopback-scale-ubuntu.json",
+    ARCHITECTURE_EVIDENCE / "m12/windows-native/report.json",
+    ARCHITECTURE_EVIDENCE / "m13/qemu-package-lock.tsv",
+    ARCHITECTURE_EVIDENCE / "m13/ubuntu-wsl-qemu-report.json",
+    ARCHITECTURE_EVIDENCE / "m13/ubuntu-wsl-qemu-summary.json",
+    ARCHITECTURE_EVIDENCE / "m14/r3-protocol.json",
+    ARCHITECTURE_EVIDENCE / "m14/r3-report.json",
+    RESEARCH_EVIDENCE / "config.toml",
+    RESEARCH_EVIDENCE / "protocol.md",
+    RESEARCH_EVIDENCE / "r1-fixtures.json",
+    RESEARCH_EVIDENCE / "report.md",
+    RESEARCH_EVIDENCE / "analysis.py",
+    RESEARCH_EVIDENCE / "evidence/run_manifest.json",
+    RESEARCH_EVIDENCE / "evidence/publication_manifest.json",
+)
+NATIVE_SAMPLE_MEMBER_BYTES = 2_000_000
+NATIVE_SAMPLE_TAR_BYTES = 8_100_000
 
 
 def run(
@@ -42,6 +78,179 @@ def checksum(path: Path) -> str:
 def build(output: Path) -> dict[str, str]:
     run("uv", "build", "--no-build-isolation", "--python", sys.executable, "--out-dir", str(output))
     return {file.name: checksum(file) for file in output.iterdir()}
+
+
+def verify_source_evidence(sdist: Path, source_root: Path = ROOT) -> None:
+    for path in REQUIRED_SOURCE_EVIDENCE:
+        if not (source_root / path).is_file():
+            raise RuntimeError(f"verification evidence missing in source: {path}")
+
+    top = sdist.name.removesuffix(".tar.gz")
+    roots = (ARCHITECTURE_EVIDENCE, RESEARCH_EVIDENCE)
+    prefixes = tuple(f"{top}/{directory.as_posix()}/" for directory in roots)
+    expected = {
+        f"{top}/{path.relative_to(source_root).as_posix()}": path
+        for directory in roots
+        for path in (source_root / directory).rglob("*")
+        if path.is_file() and path.suffix != ".pyc" and path != source_root / LOCAL_VM_EVIDENCE
+    }
+    with tarfile.open(sdist, "r:gz") as archive:
+        members = [item for item in archive if item.name.startswith(prefixes) and not item.isdir()]
+        names = {item.name for item in members}
+        if names != expected.keys() or len(members) != len(expected):
+            raise RuntimeError("sdist evidence membership differs from the source inventory")
+        for member in members:
+            path = expected[member.name]
+            relative = path.relative_to(source_root).as_posix()
+            source = archive.extractfile(member) if member.isfile() else None
+            if source is None:
+                raise RuntimeError(f"verification evidence is not an archive file: {relative}")
+            with source:
+                if hashlib.file_digest(source, "sha256").hexdigest() != checksum(path):
+                    raise RuntimeError(f"sdist changed verification evidence: {relative}")
+
+
+def verify_wheel_payload(wheel: Path, source_root: Path = ROOT) -> None:
+    """Check this project's pure-Python wheel, not arbitrary wheel layouts."""
+    project = tomllib.loads((source_root / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+    distribution = f"{project['name'].replace('-', '_')}-{project['version']}"
+    if wheel.name != f"{distribution}-py3-none-any.whl":
+        raise RuntimeError("wheel filename does not match the local development build")
+
+    source = source_root / "src"
+    required = {
+        path.relative_to(source).as_posix(): path
+        for path in (source / "continuum").rglob("*")
+        if path.is_file() and path.suffix in {".py", ".S"}
+    }
+    if "continuum/backends/_vm_guest.S" not in required:
+        raise RuntimeError("repository-owned VM guest source is required for the native fixture")
+    required["continuum/_uv.lock"] = source_root / "uv.lock"
+    metadata = f"{distribution}.dist-info"
+    record = f"{metadata}/RECORD"
+    expected = set(required) | {
+        f"{metadata}/{name}" for name in ("METADATA", "WHEEL", "entry_points.txt", "RECORD")
+    }
+    with ZipFile(wheel) as archive:
+        names = archive.namelist()
+        if len(names) != len(expected) or set(names) != expected:
+            raise RuntimeError(
+                "wheel payload differs from the approved source and metadata inventory"
+            )
+        rows = list(csv.reader(io.StringIO(archive.read(record).decode("utf-8"))))
+        if len(rows) != len(expected) or any(len(row) != 3 for row in rows):
+            raise RuntimeError("wheel RECORD has invalid rows")
+        if {row[0] for row in rows} != expected or [record, "", ""] not in rows:
+            raise RuntimeError("wheel RECORD membership differs from the wheel payload")
+        for name, recorded_hash, size in rows:
+            if name == record:
+                continue
+            data = archive.read(name)
+            digest = hashlib.sha256(data).digest()
+            encoded = urlsafe_b64encode(digest).rstrip(b"=").decode("ascii")
+            if recorded_hash != f"sha256={encoded}" or size != str(len(data)):
+                raise RuntimeError(f"wheel RECORD mismatch for {name}")
+            if name in required and digest.hex() != checksum(required[name]):
+                raise RuntimeError(f"wheel content differs from source: {name}")
+
+        details = BytesParser().parsebytes(archive.read(f"{metadata}/METADATA"))
+        if (
+            details["Name"] != project["name"]
+            or details["Version"] != project["version"]
+            or set(details.get("Requires-Python", "").split(","))
+            != set(project["requires-python"].split(","))
+        ):
+            raise RuntimeError("wheel metadata does not match pyproject.toml")
+        extras = project.get("optional-dependencies", {})
+        expected_requirements = {Requirement(item) for item in project.get("dependencies", ())} | {
+            Requirement(f'{item}; extra == "{extra}"')
+            for extra, items in extras.items()
+            for item in items
+        }
+        if (
+            set(details.get_all("Provides-Extra", ())) != extras.keys()
+            or {Requirement(item) for item in details.get_all("Requires-Dist", ())}
+            != expected_requirements
+        ):
+            raise RuntimeError("wheel dependency metadata differs from pyproject.toml")
+
+        entry_points = ConfigParser(interpolation=None)
+        entry_points.read_string(archive.read(f"{metadata}/entry_points.txt").decode("utf-8"))
+        if (
+            entry_points.sections() != ["console_scripts"]
+            or dict(entry_points["console_scripts"]) != project["scripts"]
+        ):
+            raise RuntimeError("wheel entry points differ from pyproject.toml")
+
+
+def prepare_native_sample(archive_path: Path, destination: Path) -> None:
+    """Materialize the four known types of fixture evidence for the installed audit."""
+    if archive_path.stat().st_size > NATIVE_SAMPLE_MEMBER_BYTES:
+        raise RuntimeError("compressed native sample exceeds its size limit")
+    with gzip.open(archive_path, "rb") as compressed:
+        payload = compressed.read(NATIVE_SAMPLE_TAR_BYTES + 1)
+    if len(payload) > NATIVE_SAMPLE_TAR_BYTES:
+        raise RuntimeError("expanded native sample exceeds its size limit")
+    cut_pattern = re.compile(r"artifacts/sha256/[0-9a-f]{2}/[0-9a-f]{64}")
+    image_pattern = re.compile(r"vm-images/[0-9a-f]{64}")
+    with tarfile.open(fileobj=io.BytesIO(payload), mode="r:") as archive:
+        members = archive.getmembers()
+        names = {item.name for item in members}
+        if (
+            len(members) != 4
+            or len(names) != 4
+            or "report.json" not in names
+            or sum(cut_pattern.fullmatch(name) is not None for name in names) != 1
+            or sum(image_pattern.fullmatch(name) is not None for name in names) != 2
+            or any(
+                not item.isfile() or not 0 < item.size <= NATIVE_SAMPLE_MEMBER_BYTES
+                for item in members
+            )
+        ):
+            raise RuntimeError("unexpected native sample archive members")
+        for item in members:
+            source = archive.extractfile(item)
+            if source is None:
+                raise RuntimeError("native sample archive member is unreadable")
+            path = destination / item.name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            with source, path.open("xb") as output:
+                output.write(source.read())
+
+
+def verify_installed_native_sample(python: str, work: Path, archive: Path) -> None:
+    if not archive.is_file() or archive.stat().st_size > NATIVE_SAMPLE_MEMBER_BYTES:
+        raise RuntimeError("local native sample must be a regular file within the size limit")
+    evidence = ROOT / LOCAL_VM_EVIDENCE.parent
+    source = evidence / "ubuntu-wsl-qemu-report.json"
+    summary = json.loads((evidence / "ubuntu-wsl-qemu-summary.json").read_bytes())
+    if (f"sha256:{checksum(archive)}", f"sha256:{checksum(source)}") != (
+        summary["native_sample_digest"],
+        summary["report_digest"],
+    ):
+        raise RuntimeError("native sample or trial report differs from the measured summary")
+    prepare_native_sample(archive, work / "native-sample")
+    measured = json.loads(source.read_bytes())
+    audited = json.loads(
+        run(
+            python,
+            "-I",
+            "-m",
+            "continuum.vm_fixture",
+            "audit",
+            "--run",
+            "native-sample",
+            cwd=work,
+            capture=True,
+        )
+    )
+    expected = {
+        **measured,
+        "trials": measured["trials"][:1],
+        "artifact_bytes": audited["artifact_bytes"],
+    }
+    if audited != expected:
+        raise RuntimeError("installed native sample audit differs from the first retained trial")
 
 
 def verify_fixture_report(report: dict[str, object]) -> None:
@@ -202,6 +411,8 @@ def main() -> None:
             raise RuntimeError("two builds from the same source produced different bytes")
         (wheel,) = dist.glob("*.whl")
         (sdist,) = dist.glob("*.tar.gz")
+        verify_source_evidence(sdist)
+        verify_wheel_payload(wheel)
         venv = work / "venv"
         run(
             "uv",
@@ -237,9 +448,14 @@ def main() -> None:
         verify_installed_commands(cli, run_cwd)
         verify_installed_queue(cli, run_cwd)
         verify_installed_research(python, run_cwd)
+        run(python, "-I", "-m", "continuum.research", "audit-r0", "--help", cwd=run_cwd)
+        run(python, "-I", "-m", "continuum.vm_fixture", "audit", "--help", cwd=run_cwd)
+        if native_sample := os.environ.get("CONTINUUM_VM_EVIDENCE_ARCHIVE"):
+            verify_installed_native_sample(python, run_cwd, Path(native_sample))
+            print("Installed auditor verified the explicitly supplied local native sample.")
         print(f"Reproducible source distribution {sdist.name} {first_build[sdist.name]}")
         print(f"Reproducible wheel {wheel.name} {first_build[wheel.name]}")
-        print("Fresh offline installation reproduced the committed fixture reports.")
+        print("Fresh offline installation reproduced the fixtures.")
 
 
 if __name__ == "__main__":
