@@ -6,6 +6,7 @@ import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
+from functools import partial
 from threading import Barrier
 
 import pytest
@@ -241,12 +242,15 @@ def test_budget_block_is_not_a_completed_cli_run(tmp_path, capsys):
 _KILL_WORKER = """
 import os
 import sys
+from functools import partialmethod
 from pathlib import Path
 from continuum.jobs import JobRegistry
 from continuum.orchestration import resume
 
 original = JobRegistry.commit
 when = sys.argv[2]
+origin_ns = int(sys.argv[3])
+JobRegistry.__init__ = partialmethod(JobRegistry.__init__, clock_ns=lambda: origin_ns)
 def interrupted(self, lease, *, charged, invalid, promote):
     if when == 'before':
         def promote_then_exit():
@@ -262,19 +266,27 @@ resume(Path(sys.argv[1]))
 
 
 @pytest.mark.parametrize("when", ["before", "after"])
-def test_process_death_recovers_fenced_result_and_scratch(tmp_path, when):
+def test_process_death_recovers_fenced_result_and_scratch(tmp_path, monkeypatch, when):
+    from continuum import orchestration
+
     run = tmp_path / "scheduled"
-    schedule(run, RunConfig(), QueueOptions(workers=1, lease_ms=1500, retry_ms=0))
+    lease_ms = 1500
+    schedule(run, RunConfig(), QueueOptions(workers=1, lease_ms=lease_ms, retry_ms=0))
+    queue = JobRegistry(run)
+    clock = Clock()
+    clock.now = queue.verify_events()[-1].at_ns + 1
+    # Freeze the child's lease clock until the real process-death injection.
     child = subprocess.run(
-        [sys.executable, "-c", _KILL_WORKER, str(run), when],
+        [sys.executable, "-c", _KILL_WORKER, str(run), when, str(clock.now)],
         capture_output=True,
         timeout=45,
     )
     assert child.returncode == 43, child.stderr.decode(errors="replace")
-    queue = JobRegistry(run)
     crash = queue.status()
     assert crash.completed == (when == "after")
-    assert crash.attempts == 1
+    assert crash.attempts == 1, [
+        (event.kind, event.attempt_id, event.at_ns) for event in queue.verify_events()
+    ]
     (abandoned,) = (
         path for path in (run / "attempt-scratch").iterdir() if path.name.startswith("att_")
     )
@@ -285,7 +297,11 @@ def test_process_death_recovers_fenced_result_and_scratch(tmp_path, when):
         assert catalog.execute("SELECT 1 FROM roots WHERE name=?", (old_pin,)).fetchone()
     marker = abandoned / "crash-marker"
     marker.write_bytes(b"abandoned scratch")
-    recovered = resume(run)
+    # Recover at the abandoned lease's exact expiration, independently of runner load.
+    clock.add_ms(lease_ms)
+    with monkeypatch.context() as injected:
+        injected.setattr(orchestration, "JobRegistry", partial(JobRegistry, clock_ns=clock))
+        recovered = resume(run)
     assert recovered.completed == 8
     assert recovered.attempts == (9 if when == "before" else 8)
     assert recovered.unresolved_actions == (2 if when == "before" else 0)
