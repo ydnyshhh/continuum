@@ -1,0 +1,567 @@
+{
+  "schema_version": 1,
+  "tested_implementation_commit": "320cb2e2e26ae99494bdaee16ebf7529552283d4",
+  "tested_implementation_tree": "fb2d473e28a16991d1a8ae3ec62406f4b9bb6c31",
+  "local_date": "2026-12-13",
+  "time_zone": "Asia/Calcutta",
+  "scope": "Independent exact-revision offline local execution and installation gates on Windows and Ubuntu WSL2. Distribution hashes identify artifacts built from the tested implementation tree.",
+  "locked_install": "uv sync --locked --offline --python 3.12.11 --extra browser --extra inspect --extra verifiers",
+  "offline_environment": {
+    "UV_PYTHON_DOWNLOADS": "never",
+    "HF_DATASETS_OFFLINE": "1",
+    "HF_HUB_DISABLE_TELEMETRY": "1",
+    "HF_HUB_OFFLINE": "1",
+    "INSPECT_DISPLAY": "none",
+    "PYRIGHT_PYTHON_IGNORE_WARNINGS": "1"
+  },
+  "windows": {
+    "local_evidence_directory": "windows-320cb2e2e26a",
+    "source_archive": {
+      "file": "source.zip",
+      "bytes": 927480,
+      "sha256": "b4fe362bbaf82332cde80dfe3aea854fa7c7205575b39c63039727f197018a36"
+    },
+    "tools": [
+      "uv 0.7.15 (4ed9c5791 2025-06-25)",
+      "git version 2.39.1.windows.1",
+      "v18.12.1",
+      "OpenSSL 3.3.1 4 Jun 2024 (Library: OpenSSL 3.3.1 4 Jun 2024)",
+      "Windows-11-10.0.26300-SP0 AMD64 3.12.11",
+      "SQLite 3.47.1",
+      "ruff 0.12.2",
+      "pyright 1.1.403",
+      "pytest 8.4.1",
+      "playwright 1.56.0",
+      "inspect-ai 0.3.167",
+      "verifiers 0.1.4",
+      "Chromium headless shell 141.0.7390.37 (revision 1194)"
+    ],
+    "powershell": "7.7.0",
+    "profile": {
+      "CONTINUUM_TEST_BROWSER": "1",
+      "PLAYWRIGHT_BROWSERS_PATH": "<cached pinned Chromium>",
+      "CONTINUUM_VM_EVIDENCE_ARCHIVE": "<verified private native sample, audit only>"
+    },
+    "chromium_binary": {
+      "bytes": 181659136,
+      "sha256": "ed19d88b4486c39c0265b0c07cbf1d6835d06069e600bede1adb09db0df46c8e"
+    },
+    "commands": {
+      "locked-install": {
+        "command": [
+          "uv",
+          "sync",
+          "--locked",
+          "--offline",
+          "--python",
+          "3.12.11",
+          "--extra",
+          "browser",
+          "--extra",
+          "inspect",
+          "--extra",
+          "verifiers"
+        ],
+        "exit_code": 0,
+        "elapsed_seconds": 21.771,
+        "output": {
+          "file": "locked-install.log",
+          "bytes": 3537,
+          "sha256": "2e1f0490fadf20ac915c196938042df4a5d6ca7c80eba418747d6eb9b24ee341"
+        }
+      },
+      "ruff": {
+        "command": [
+          "uv",
+          "run",
+          "--offline",
+          "--no-sync",
+          "ruff",
+          "check",
+          "."
+        ],
+        "exit_code": 0,
+        "elapsed_seconds": 0.774,
+        "output": {
+          "file": "ruff.log",
+          "bytes": 20,
+          "sha256": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0"
+        }
+      },
+      "ruff-format": {
+        "command": [
+          "uv",
+          "run",
+          "--offline",
+          "--no-sync",
+          "ruff",
+          "format",
+          "--check",
+          "."
+        ],
+        "exit_code": 0,
+        "elapsed_seconds": 0.382,
+        "output": {
+          "file": "ruff-format.log",
+          "bytes": 29,
+          "sha256": "6c1372cbbb79205de8843e3b08ce8827f8da4179709ad9be301fb1ed65a9754f"
+        }
+      },
+      "pyright": {
+        "command": [
+          "uv",
+          "run",
+          "--offline",
+          "--no-sync",
+          "pyright"
+        ],
+        "exit_code": 0,
+        "elapsed_seconds": 30.177,
+        "output": {
+          "file": "pyright.log",
+          "bytes": 39,
+          "sha256": "a01f30bbac57d739f13300f0e539b797bbaecdfdee20a5c793619124604feb41"
+        }
+      },
+      "pytest": {
+        "command": [
+          "uv",
+          "run",
+          "--offline",
+          "--no-sync",
+          "pytest",
+          "-q",
+          "-rs",
+          "--durations=6",
+          "--junitxml=<report>/pytest.xml"
+        ],
+        "exit_code": 0,
+        "elapsed_seconds": 439.382,
+        "output": {
+          "file": "pytest.log",
+          "bytes": 3168,
+          "sha256": "c8a1b1c89c8d8293e775c1055e092cbed16b6d4ab63f70643b69fa3e9afbc72e"
+        }
+      },
+      "verify-install": {
+        "command": [
+          "uv",
+          "run",
+          "--offline",
+          "--no-sync",
+          "python",
+          "scripts/verify_install.py"
+        ],
+        "exit_code": 0,
+        "elapsed_seconds": 50.175,
+        "output": {
+          "file": "verify-install.log",
+          "bytes": 3060,
+          "sha256": "7b0b95eed299292e4d19e9a4e0604afcd7395b7b960cd40067b589d20499b863"
+        }
+      }
+    },
+    "tests": {
+      "collected": 504,
+      "passed": 495,
+      "failures": 0,
+      "errors": 0,
+      "skips_by_reason": {
+        "requires explicit Linux Docker conformance with the cached pinned fixture image": 3,
+        "runner denied temporary hard-link creation": 1,
+        "runner denied temporary junction creation": 1,
+        "set CONTINUUM_QEMU_ROOT to the verified Ubuntu extraction usr directory": 2,
+        "this sandbox does not permit creating hardlinks": 2
+      },
+      "summary": "495 passed, 9 skipped, 6 warnings in 432.27s (0:07:12)",
+      "distinct_deprecations": [
+        "The 'initial' parameter is deprecated, use 'multiplier' instead"
+      ],
+      "selected_passing_groups": {
+        "test_execution_conformance": 18,
+        "test_execution_outcome_retry": 6,
+        "test_execution_store": 9,
+        "test_v1_compatibility": 10,
+        "test_v2_codecs": 31,
+        "test_v2_domain_conformance": 4,
+        "test_v2_records": 24,
+        "test_wheel_reproducibility": 4
+      },
+      "repeated_conformance": {
+        "workspace": {
+          "restore_and_fork_trials": 60,
+          "seconds": 47.991
+        },
+        "logical": {
+          "restore_and_fork_trials": 60,
+          "seconds": 30.955
+        }
+      },
+      "junit": {
+        "file": "pytest.xml",
+        "bytes": 72713,
+        "sha256": "e6f003f551023a8308fb8d2294c1fbc91f0b85bb7c9530e76237fad51c961ca3"
+      }
+    },
+    "supplemental_native_link_tests": {
+      "profile": "Same exact locked source snapshot with permission to create test-owned hardlinks and a junction. Separate from the restricted full run.",
+      "command": [
+        "<exact Windows snapshot CPython>",
+        "-m",
+        "pytest",
+        "-q",
+        "-rs",
+        "tests/test_sqlite_sidecars.py::test_native_hardlinked_sidecar_is_refused",
+        "tests/test_workspace.py::test_does_not_capture_hardlinked_file",
+        "tests/test_workspace.py::test_rejects_linked_source_or_scratch_root_and_nested_link",
+        "--junitxml=<report>/supplement-native-link-tests.xml"
+      ],
+      "summary": "4 passed in 0.69s",
+      "output": {
+        "file": "supplement-native-link-tests.log",
+        "bytes": 219,
+        "sha256": "9bb2dcc16e987b2d84bc61fd609f0260d81451b76a3aa31fe478ec099ed855e5"
+      },
+      "junit": {
+        "file": "supplement-native-link-tests.xml",
+        "bytes": 715,
+        "sha256": "eb369c3fe76e9a8904162604409cab91bdf3abf03c45c0136c7bff49a3c73bac"
+      }
+    },
+    "install_verifier": {
+      "observations": [
+        "Both detached domains passed Continuum v2 conformance.",
+        "Both detached domains passed checkpoint, restore, rollout, and audit conformance.",
+        "Detached package passed runtime and strict typing checks and rejected the wrong type.",
+        "Installed auditor verified the explicitly supplied local native sample.",
+        "Reproducible source distribution continuum_counterfactual-0.1.0.dev0.tar.gz c75901baa0f552310805af04b33b0c2ab06b1ecf6eb7fd6fd58aeb8ea8b4dd75",
+        "Reproducible wheel continuum_counterfactual-0.1.0.dev0-py3-none-any.whl e531aa6e87ced321a49cc17de1c8386cea02de2b69188a1aeb97528c1e002816",
+        "Fresh offline installation reproduced the fixtures."
+      ],
+      "distribution_sha256": {
+        "continuum_counterfactual-0.1.0.dev0.tar.gz": "c75901baa0f552310805af04b33b0c2ab06b1ecf6eb7fd6fd58aeb8ea8b4dd75",
+        "continuum_counterfactual-0.1.0.dev0-py3-none-any.whl": "e531aa6e87ced321a49cc17de1c8386cea02de2b69188a1aeb97528c1e002816"
+      }
+    }
+  },
+  "ubuntu": {
+    "local_evidence_directory": "320cb2e2e26a-ubuntu.KLamrrZ4",
+    "source_archive": {
+      "file": "source.tar",
+      "bytes": 3399680,
+      "sha256": "f8cda1d7e21801acd46e490cd40c78b0709dceb48418cd274e573d346bc44228"
+    },
+    "tools_and_platform": [
+      "PRETTY_NAME=\"Ubuntu 24.04.4 LTS\"",
+      "kernel 6.18.58.1-microsoft-standard-WSL2",
+      "filesystem ext4",
+      "uv 0.11.4 (x86_64-unknown-linux-gnu)",
+      "Python 3.12.11, SQLite 3.50.4, zlib 1.3.1",
+      "hatchling 1.27.0",
+      "inspect-ai 0.3.167",
+      "playwright 1.56.0",
+      "pydantic 2.11.7",
+      "pyright 1.1.403",
+      "pytest 8.4.1",
+      "ruff 0.12.2",
+      "verifiers 0.1.4",
+      "OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024)",
+      "v22.16.0",
+      "Docker 29.8.2",
+      "Docker image docker.io/library/python@sha256:2f17fc044b579bab302c2e8054d3a686e2cb9a83de48e70534b94cd8ebbe06a9",
+      "Pinned QEMU 8.2.2 runtime and private portable sample provisioned",
+      "Portable sample SHA-256 7459669e208b561a11d8c0a730a746438e56c72fe957a93f8189226fd9ab4da3",
+      "Chromium profile disabled on Linux"
+    ],
+    "profile": {
+      "CONTINUUM_TEST_BROWSER": "0",
+      "CONTINUUM_DOCKER_CONFORMANCE": "1",
+      "CONTINUUM_QEMU_ROOT": "<verified pinned native QEMU>",
+      "CONTINUUM_VM_EVIDENCE_ARCHIVE": "<verified private native sample, audit only>"
+    },
+    "locked_install_log": {
+      "file": "sync.log",
+      "bytes": 3007,
+      "sha256": "7b3dab36d4092db89e316a711c567504f4aa3952c08992c1492f8ad33a1032b2"
+    },
+    "commands": {
+      "ruff": {
+        "command": [
+          "uv",
+          "run",
+          "--offline",
+          "--no-sync",
+          "ruff",
+          "check",
+          "."
+        ],
+        "exit_code": 0,
+        "elapsed_seconds": 0.6918,
+        "output": {
+          "file": "ruff.log",
+          "bytes": 19,
+          "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+        }
+      },
+      "ruff-format": {
+        "command": [
+          "uv",
+          "run",
+          "--offline",
+          "--no-sync",
+          "ruff",
+          "format",
+          "--check",
+          "."
+        ],
+        "exit_code": 0,
+        "elapsed_seconds": 0.1686,
+        "output": {
+          "file": "ruff-format.log",
+          "bytes": 28,
+          "sha256": "80e3689d562bbda67627034f54468d4cf3dfc637953d57d33acae620be3028c9"
+        }
+      },
+      "pyright": {
+        "command": [
+          "uv",
+          "run",
+          "--offline",
+          "--no-sync",
+          "pyright"
+        ],
+        "exit_code": 0,
+        "elapsed_seconds": 21.334,
+        "output": {
+          "file": "pyright.log",
+          "bytes": 38,
+          "sha256": "1d044deee37a17d52f4dd31d7de6ebd21c68eb5d08e8b3b0822f58940a3392bb"
+        }
+      },
+      "pytest": {
+        "command": [
+          "uv",
+          "run",
+          "--offline",
+          "--no-sync",
+          "pytest",
+          "-q",
+          "-rs",
+          "--durations=20",
+          "--junitxml=<report>/pytest.xml"
+        ],
+        "exit_code": 0,
+        "elapsed_seconds": 229.8549,
+        "output": {
+          "file": "pytest.log",
+          "bytes": 4556,
+          "sha256": "f99d8b08e891920b549857ac206f01bc63ed2767fbec9463fdf4d98ce7c887cc"
+        }
+      },
+      "verify-install": {
+        "command": [
+          "uv",
+          "run",
+          "--offline",
+          "--no-sync",
+          "python",
+          "scripts/verify_install.py"
+        ],
+        "exit_code": 0,
+        "elapsed_seconds": 14.9673,
+        "output": {
+          "file": "verify-install.log",
+          "bytes": 2947,
+          "sha256": "f45506e4add2b7e2e595802627f6ab3d9c1fe163f89c37a512a77e0745696ce0"
+        }
+      }
+    },
+    "tests": {
+      "collected": 504,
+      "passed": 498,
+      "failures": 0,
+      "errors": 0,
+      "skips_by_reason": {
+        "set CONTINUUM_TEST_BROWSER=1 after installing the pinned Chromium shell": 6
+      },
+      "summary": "498 passed, 6 skipped, 6 warnings in 224.68s (0:03:44)",
+      "distinct_deprecations": [
+        "The 'initial' parameter is deprecated, use 'multiplier' instead"
+      ],
+      "selected_passing_groups": {
+        "test_execution_conformance": 18,
+        "test_execution_outcome_retry": 6,
+        "test_execution_store": 9,
+        "test_v1_compatibility": 10,
+        "test_v2_codecs": 31,
+        "test_v2_domain_conformance": 4,
+        "test_v2_records": 24,
+        "test_wheel_reproducibility": 4
+      },
+      "repeated_conformance": {
+        "workspace": {
+          "restore_and_fork_trials": 60,
+          "seconds": 8.042
+        },
+        "logical": {
+          "restore_and_fork_trials": 60,
+          "seconds": 8.272
+        }
+      },
+      "junit": {
+        "file": "pytest.xml",
+        "bytes": 71989,
+        "sha256": "49e58125d1634cfe2b57b35d2aa9d3728b84c89331156822fb9a7d379a8b3dff"
+      }
+    },
+    "install_verifier": {
+      "observations": [
+        "Both detached domains passed Continuum v2 conformance.",
+        "Both detached domains passed checkpoint, restore, rollout, and audit conformance.",
+        "Detached package passed runtime and strict typing checks and rejected the wrong type.",
+        "Installed auditor verified the explicitly supplied local native sample.",
+        "Reproducible source distribution continuum_counterfactual-0.1.0.dev0.tar.gz c75901baa0f552310805af04b33b0c2ab06b1ecf6eb7fd6fd58aeb8ea8b4dd75",
+        "Reproducible wheel continuum_counterfactual-0.1.0.dev0-py3-none-any.whl e531aa6e87ced321a49cc17de1c8386cea02de2b69188a1aeb97528c1e002816",
+        "Fresh offline installation reproduced the fixtures."
+      ],
+      "distribution_sha256": {
+        "continuum_counterfactual-0.1.0.dev0.tar.gz": "c75901baa0f552310805af04b33b0c2ab06b1ecf6eb7fd6fd58aeb8ea8b4dd75",
+        "continuum_counterfactual-0.1.0.dev0-py3-none-any.whl": "e531aa6e87ced321a49cc17de1c8386cea02de2b69188a1aeb97528c1e002816"
+      }
+    }
+  },
+  "coverage": {
+    "host": "Windows 11 AMD64, CPython 3.12.11",
+    "tool": "coverage.py 7.10.7 with branch instrumentation and its C extension",
+    "scope": "Targeted tests in the main Python process. Subprocesses and native profiles are not counted.",
+    "command": [
+      "python",
+      "-m",
+      "coverage",
+      "run",
+      "--branch",
+      "--source=continuum.execution,continuum.v2",
+      "-m",
+      "pytest",
+      "-q",
+      "-rs",
+      "--durations=10",
+      "tests/test_execution_conformance.py",
+      "tests/test_execution_store.py",
+      "tests/test_execution_outcome_retry.py",
+      "tests/test_v2_domain_conformance.py",
+      "tests/test_v2_records.py",
+      "tests/test_v2_codecs.py",
+      "tests/test_v1_compatibility.py",
+      "tests/test_release_artifacts.py",
+      "tests/test_wheel_reproducibility.py"
+    ],
+    "test_summary": "115 passed in 156.60s (0:02:36)",
+    "groups": {
+      "combined": {
+        "covered_lines": 1497,
+        "num_statements": 1626,
+        "covered_branches": 381,
+        "num_branches": 476,
+        "statement_percent": 92.07,
+        "branch_percent": 80.04
+      },
+      "execution": {
+        "covered_lines": 1053,
+        "num_statements": 1154,
+        "covered_branches": 261,
+        "num_branches": 344,
+        "statement_percent": 91.25,
+        "branch_percent": 75.87
+      },
+      "v2": {
+        "covered_lines": 444,
+        "num_statements": 472,
+        "covered_branches": 120,
+        "num_branches": 132,
+        "statement_percent": 94.07,
+        "branch_percent": 90.91
+      },
+      "runtime.py": {
+        "covered_lines": 457,
+        "num_statements": 500,
+        "covered_branches": 102,
+        "num_branches": 136,
+        "statement_percent": 91.4,
+        "branch_percent": 75.0
+      },
+      "audit.py": {
+        "covered_lines": 190,
+        "num_statements": 202,
+        "covered_branches": 53,
+        "num_branches": 64,
+        "statement_percent": 94.06,
+        "branch_percent": 82.81
+      },
+      "store.py": {
+        "covered_lines": 223,
+        "num_statements": 259,
+        "covered_branches": 94,
+        "num_branches": 122,
+        "statement_percent": 86.1,
+        "branch_percent": 77.05
+      }
+    },
+    "reports": [
+      {
+        "file": "coverage-tests.log",
+        "bytes": 1464,
+        "sha256": "6952e75ea647c3cebf717f7c4dd290ed65f0d8c8a6f9b81cad833976868c16b1"
+      },
+      {
+        "file": "coverage.txt",
+        "bytes": 1797,
+        "sha256": "98d5dc222955927cbe05dc1dd360c0f1829062a24bb8e8b0ced80d01525e27c6"
+      },
+      {
+        "file": "coverage.json",
+        "bytes": 136017,
+        "sha256": "5b00fa462fe05ab8177da5f4b17f0a2fa09873b31fb5d0f2705c4ca4cc7fa8dd"
+      },
+      {
+        "file": "coverage-summary.json",
+        "bytes": 1666,
+        "sha256": "900672180878e2b68fc672cec19e307ab1af8445280398761fd8e3453c0fe240"
+      }
+    ]
+  },
+  "cross_host_distribution_bytes": {
+    "local_evidence_directory": "cross-host-320cb2e2e26a",
+    "profile": "Independent builds from the same Git TAR on Windows and Ubuntu WSL2, CPython 3.12.11 and Hatchling 1.27.0, ordinary wheel normalized by the pinned build hook.",
+    "command": "uv build --offline --no-build-isolation --python <locked CPython executable> --wheel --sdist --out-dir <empty output>",
+    "source_archive_sha256": "f8cda1d7e21801acd46e490cd40c78b0709dceb48418cd274e573d346bc44228",
+    "artifacts": [
+      {
+        "name": "continuum_counterfactual-0.1.0.dev0-py3-none-any.whl",
+        "windows_sha256": "e531aa6e87ced321a49cc17de1c8386cea02de2b69188a1aeb97528c1e002816",
+        "ubuntu_sha256": "e531aa6e87ced321a49cc17de1c8386cea02de2b69188a1aeb97528c1e002816",
+        "match": true,
+        "bytes": 338640
+      },
+      {
+        "name": "continuum_counterfactual-0.1.0.dev0.tar.gz",
+        "windows_sha256": "c75901baa0f552310805af04b33b0c2ab06b1ecf6eb7fd6fd58aeb8ea8b4dd75",
+        "ubuntu_sha256": "c75901baa0f552310805af04b33b0c2ab06b1ecf6eb7fd6fd58aeb8ea8b4dd75",
+        "match": true,
+        "bytes": 722116
+      }
+    ],
+    "comparison": {
+      "file": "comparison.json",
+      "bytes": 811,
+      "sha256": "124be0047aab4875a060a5324526797d6380d8c083651f3be4e0e5fa50171abc"
+    }
+  },
+  "limitations": [
+    "Fidelity is limited to trusted offline adapters, declared participant state and configured behavioral probes.",
+    "The action budget covers admitted local actions. Deadlines are cooperative and cannot preempt blocking trusted callbacks or filesystem work.",
+    "The storage profile is a single-host bounded byte store and journal. Streaming, portable backup, automatic collection, and power-loss recovery need independent evidence.",
+    "Cross-host byte identity applies to these pinned toolchains, inputs and archive formats.",
+    "The coverage run instruments the stated suites and leaves other processes outside its denominator."
+  ]
+}
