@@ -25,7 +25,7 @@
 | M20 Generic local runtime and consistent cuts | VERIFIED | Reviewed and verified local checkpoint, restore, branch and frozen evaluation on two independent domains. Exact Windows and Ubuntu gates and cross-host wheel and source reproduction passed. |
 | M21 Public SDK and CLI | VERIFIED | Independent review, Windows and Ubuntu SDK and historical conformance, detached installed extension, measured offline first replay, and byte-identical archived and checkout builds. |
 | M22 Streaming artifacts and portable evidence | NOT_STARTED | Depends on verified M20. |
-| M23 Generic provider and evaluator adapters | NOT_STARTED | Depends on verified M20 and M21. |
+| M23 Generic provider and evaluator adapters | IMPLEMENTED_UNVERIFIED | Reviewed registered-tool mock continuations, scoped usage and accepted-turn receipts, two visible-only SWG families, and pinned Inspect frozen scorer parity. Exact-revision platform and installation gates pending. |
 
 The initial audit found an empty workspace with no Git metadata, license, dependency lock or prior tests. The source specification is revision 0.1 dated 2026-12-12. Public licensing and publication require owner review.
 

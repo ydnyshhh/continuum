@@ -1,0 +1,11 @@
+sku,warehouse_code,active,units_on_hand
+SKU-001,SOUTH,false,31
+SKU-002,south-hub,true,27
+SKU-003,east dc,true,10
+SKU-004,SOUTH,false,33
+SKU-005,east dc,true,38
+SKU-006,north hub,true,13
+SKU-007,east dc,false,19
+SKU-008,south-hub,true,25
+SKU-009,SOUTH,false,13
+SKU-010,south,true,6

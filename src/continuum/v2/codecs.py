@@ -130,8 +130,12 @@ class CodecRegistry:
         return codec
 
     def _require_registered[T: DomainPayload](self, codec: PayloadCodec[T]) -> None:
-        if self._codecs.get(_key(codec.kind, codec.schema)) is not codec:
+        if not self.owns(codec):
             raise CodecError(CodecFailure.UNKNOWN_CODEC, "codec is not registered in this registry")
+
+    def owns[T: DomainPayload](self, codec: PayloadCodec[T]) -> bool:
+        """Check whether an explicit codec handle belongs to this registry."""
+        return self._codecs.get(_key(codec.kind, codec.schema)) is codec
 
     def _require_component[T: DomainPayload](self, codec: PayloadCodec[T]) -> None:
         self._require_registered(codec)
