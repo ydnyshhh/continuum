@@ -1,7 +1,9 @@
 """Real loopback TLS, separate processes, and failure controls for M11."""
 
+import json
 import shutil
 import ssl
+import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -36,6 +38,22 @@ from continuum.remote_protocol import (
 )
 
 pytestmark = pytest.mark.skipif(shutil.which("openssl") is None, reason="fixture requires openssl")
+
+
+def test_launcher_tracks_the_interpreter_process_in_the_same_environment(tmp_path):
+    run = tmp_path / "comparison"
+    schedule(run, RunConfig(backend="logical"), QueueOptions(workers=1))
+    with fixture_processes(run, 1) as fixture:
+        directory = fixture.directory
+        probe = fixture.launch(
+            ("-c", "import json, os, sys; print(json.dumps([os.getpid(), sys.prefix]))")
+        )
+        stdout, _ = probe.communicate(timeout=10)
+        pid, prefix = json.loads(stdout)
+        assert probe.returncode == 0
+        assert pid == probe.pid
+        assert Path(prefix) == Path(sys.prefix)
+    assert not directory.exists()
 
 
 def _connect(fixture: FixtureProcesses, index: int, *, artifacts: bool = False) -> WorkerRPC:
