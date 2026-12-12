@@ -34,6 +34,7 @@ packages = ["src/continuum"]
 "uv.lock" = "continuum/_uv.lock"
 
 [tool.hatch.build.targets.sdist]
+exclude = ["/docs/architecture/evidence/m13/native-sample.tar.gz"]
 include = [
     "/src", "/tests", "/docs", "/examples", "/scripts",
     "/*.md", "/.python-version", "/pyproject.toml", "/uv.lock",
