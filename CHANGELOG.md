@@ -10,3 +10,4 @@
 - Added durable local jobs with fenced retries, action reservations, bounded workers, cooperative cancellation, and an artifact-backed audit.
 - Added the local model-provider fixture, pinned SWG import, Inspect AI and Verifiers evaluation adapters, and verified native harness tiers.
 - Added fixed comparison analysis, independently sampled confirmation, restore probes, and logical historical effect replay.
+- Added the pinned Linux container fixture, trusted loopback TLS workers, and synchronized browser, SQLite and queue restore on Windows.

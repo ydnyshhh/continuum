@@ -1,6 +1,6 @@
 # ADR 0012 · Coordinated browser cut
 
-Status: Deferred implementation
+Status — M0 deferral, superseded for the controlled M12 fixture by [ADR 0027](0027-coordinated-inventory-browser-cut.md).
 
 ## Context
 

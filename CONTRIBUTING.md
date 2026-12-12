@@ -6,7 +6,7 @@ Install Node.js on `PATH` for Pyright. Set `PYRIGHT_PYTHON_IGNORE_WARNINGS=1` in
 
 ```text
 uv python install 3.12.11
-uv sync --locked --python 3.12.11
+uv sync --locked --python 3.12.11 --extra browser
 uv run --offline --no-sync ruff check .
 uv run --offline --no-sync ruff format --check .
 uv run --offline --no-sync pyright
@@ -16,6 +16,8 @@ uv run --offline --no-sync python scripts/verify_install.py
 ```
 
 The installation check starts from a populated uv cache. It compares two source and wheel builds, then verifies the installed offline fixtures outside the source tree.
+
+The development setup installs the optional browser SDK for strict type checking. To run the controlled Chromium tests on Windows, use `uv run --no-sync python -m playwright install --only-shell chromium`, set `CONTINUUM_TEST_BROWSER=1`, and run `uv run --offline --no-sync pytest -q tests/test_browser_fixture.py`. Installing the browser uses the Playwright download service. The tests use a synthetic application bound to loopback.
 
 Install the OpenSSL command-line tool for the distributed fixture tests. Those tests generate disposable local certificates for their loopback services.
 
