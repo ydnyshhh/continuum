@@ -26,9 +26,12 @@ jobs:
       - name: Install CPython 3.12.11
         run: uv python install 3.12.11
       - name: Install locked development environment
-        run: uv sync --locked --python 3.12.11 --extra inspect --extra verifiers
+        run: uv sync --locked --python 3.12.11 --extra browser --extra inspect --extra verifiers
       - name: Check loopback certificate tool
         run: openssl version
+      - name: Install pinned Chromium headless shell
+        if: runner.os == 'Windows'
+        run: uv run --offline --no-sync python -m playwright install --only-shell chromium
       - name: Lint
         run: uv run --offline --no-sync ruff check .
       - name: Check formatting
@@ -42,6 +45,7 @@ jobs:
       - name: Test
         run: uv run --offline --no-sync pytest -q
         env:
+          CONTINUUM_TEST_BROWSER: ${{ runner.os == 'Windows' && '1' || '0' }}
           HF_DATASETS_OFFLINE: '1'
           HF_HUB_DISABLE_TELEMETRY: '1'
           HF_HUB_OFFLINE: '1'
