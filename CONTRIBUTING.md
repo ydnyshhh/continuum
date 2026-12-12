@@ -17,4 +17,6 @@ uv run --offline --no-sync python scripts/verify_install.py
 
 The installation check starts from a populated uv cache. It compares two source and wheel builds, then verifies the installed offline fixtures outside the source tree.
 
+Hosted conformance also syncs `--extra inspect --extra verifiers` to exercise the pinned evaluation SDKs with local mock completions. Use those extras to run the same integration cases locally. The clean installation check continues to install the base runtime.
+
 Add conformance tests for behavior changes, including a failure case when relevant. Keep expected fixture scores independent of the runner. Record the exact verification commands and supported platform in the [milestone tracker](docs/architecture/milestones.md).

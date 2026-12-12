@@ -26,7 +26,7 @@ jobs:
       - name: Install CPython 3.12.11
         run: uv python install 3.12.11
       - name: Install locked development environment
-        run: uv sync --locked --python 3.12.11
+        run: uv sync --locked --python 3.12.11 --extra inspect --extra verifiers
       - name: Lint
         run: uv run --offline --no-sync ruff check .
       - name: Check formatting
@@ -39,5 +39,10 @@ jobs:
           PYRIGHT_PYTHON_IGNORE_WARNINGS: '1'
       - name: Test
         run: uv run --offline --no-sync pytest -q
+        env:
+          HF_DATASETS_OFFLINE: '1'
+          HF_HUB_DISABLE_TELEMETRY: '1'
+          HF_HUB_OFFLINE: '1'
+          INSPECT_DISPLAY: none
       - name: Verify reproducible distributions and clean offline install
         run: uv run --offline --no-sync python scripts/verify_install.py
