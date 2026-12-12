@@ -1,0 +1,1 @@
+{"audited_raw_jobs":640,"jobs_per_trial":128,"provider_calls":0,"source_protocol":"sha256:f965cd30570f6c2955796d08ac0c1918c0693269f2cb60daaf9353a3c02c1e48","source_report":"sha256:54e7531f09f673b083cddb3aeb41d711ecc0982e51915493df24d8813f3ede01","workers":[1,4,8,16,32]}

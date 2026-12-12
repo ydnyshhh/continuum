@@ -1,0 +1,121 @@
+"""Baseline studies exercise real fixtures, cold audits, and evidence corruption checks."""
+
+from pathlib import Path
+
+import pytest
+
+from continuum.analysis.r0 import R0Protocol, run_r0
+from continuum.core.canonical import digest, encode, json_bytes
+from continuum.core.errors import ArtifactIntegrityError
+from continuum.research import r0, r1
+from continuum.research.existing import WorkspaceJob, audit_workspace
+
+
+def test_r0_prefix_audit_reproduces_raw_and_refuses_changed_reward(tmp_path: Path) -> None:
+    output = tmp_path / "r0"
+    run_r0(output, R0Protocol(roots=2, repeats=16))
+    settings = r0.Settings(
+        roots=2, prefixes=(2, 16), seed=8279, bootstrap_repeats=100, max_q_mae=0.10
+    )
+    report = r0.audit(output, settings)
+    assert (report["observed_outcomes"], report["invalid_outcomes"]) == (768, 0)
+    assert report["charged_actions"] == 1536
+    plans = output / "plans.jsonl"
+    plan_bytes = plans.read_bytes()
+    plans.write_bytes(plan_bytes + plan_bytes.splitlines(keepends=True)[0])
+    with pytest.raises(ArtifactIntegrityError, match="duplicate design"):
+        r0.audit(output, settings)
+    plans.write_bytes(plan_bytes)
+    path = output / "outcomes.jsonl"
+    raw = path.read_bytes()
+    if b'"reward":0' in raw:
+        path.write_bytes(raw.replace(b'"reward":0', b'"reward":1', 1))
+    else:
+        path.write_bytes(raw.replace(b'"reward":1', b'"reward":0', 1))
+    with pytest.raises(ArtifactIntegrityError, match="outcomes do not replay"):
+        r0.audit(output, settings)
+
+
+def test_r1_real_workspace_cuts_and_usage_are_auditable(tmp_path: Path) -> None:
+    fixtures = tmp_path / "fixtures.json"
+    fixtures.write_bytes(
+        json_bytes(
+            [
+                {
+                    "name": "equivalent",
+                    "partition": "development",
+                    "quantities": [1, 1],
+                    "expected": 2,
+                },
+                {"name": "repair", "partition": "held_out", "quantities": [2, 4], "expected": 6},
+            ]
+        )
+    )
+    config = r1.Protocol(
+        config_digest=digest(b"unit config"),
+        protocol_digest=digest(b"unit protocol"),
+        fixture_digest=digest(fixtures.read_bytes()),
+        discovery_repeats=2,
+        reference_repeats=3,
+        seed=3127,
+        bootstrap_repeats=100,
+    )
+    output = tmp_path / "r1"
+    report = r1.run(output, fixtures, config)
+    assert (report["roots"], report["cut_count"], report["outcomes"]) == (2, 4, 80)
+    assert report["held_out_early_minus_late_mean"] == 1.0
+    assert report["held_out_early_minus_late_root_interval"] is None
+    assert (
+        report["ref_disagreements"] == report["invalid_outcomes"] == report["provider_calls"] == 0
+    )
+    assert r1.audit(output, r1.load_fixtures(fixtures)) == report
+    usage = output / "usage.jsonl"
+    usage.write_bytes(usage.read_bytes().replace(b'"charged_actions":2', b'"charged_actions":1', 1))
+    with pytest.raises(ArtifactIntegrityError, match="usage does not match"):
+        r1.audit(output, r1.load_fixtures(fixtures))
+
+
+def test_r6_workspace_stream_binds_slot_count_charge_and_percentiles(tmp_path: Path) -> None:
+    source = tmp_path / "workers-1.jsonl"
+    rows = [
+        WorkspaceJob(
+            attempt_id=f"att_{i:032x}",
+            rollout_id=digest(f"rollout-{i}".encode()),
+            result_digest=digest(f"result-{i}".encode()),
+            charged_actions=2,
+            claim_to_commit_ms=float(i + 1),
+            status="completed",
+        )
+        for i in range(2)
+    ]
+    source.write_bytes(b"".join(encode(row) + b"\n" for row in rows))
+    protocol = b'{"worker_counts":[1]}'
+    (tmp_path / "protocol.json").write_bytes(protocol)
+    report = {
+        "worker_counts": [1],
+        "protocol_digest": digest(protocol),
+        "gate_passed": True,
+        "trials": [
+            {
+                "workers": 1,
+                "valid": 2,
+                "invalid": 0,
+                "attempts": 2,
+                "failed": 0,
+                "duplicate_commits": 0,
+                "spent_actions": 4,
+                "provider_calls": 0,
+                "unresolved_actions": 0,
+                "raw_jobs_digest": digest(source.read_bytes()),
+                "claim_to_commit_ms": {"p50": 1.0, "p95": 1.0, "p99": 1.0},
+                "gate_passed": True,
+            }
+        ],
+    }
+    (tmp_path / "report.json").write_bytes(json_bytes(report))
+    assert audit_workspace(tmp_path, (1,), 2)["audited_raw_jobs"] == 2
+    source.write_bytes(
+        source.read_bytes().replace(b'"charged_actions":2', b'"charged_actions":7', 1)
+    )
+    with pytest.raises(ArtifactIntegrityError, match="stream digest changed"):
+        audit_workspace(tmp_path, (1,), 2)

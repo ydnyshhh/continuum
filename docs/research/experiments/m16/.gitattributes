@@ -1,0 +1,5 @@
+config.toml text eol=lf
+protocol.md text eol=lf
+r1-fixtures.json -text
+evidence/** -text
+evidence/source-reports/r6_storage.json whitespace=cr-at-eol

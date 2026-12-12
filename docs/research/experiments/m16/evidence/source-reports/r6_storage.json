@@ -1,0 +1,33 @@
+{
+  "common_base_bytes": 1048576,
+  "concurrency": 1,
+  "environment": {
+    "continuum": "0.1.0.dev0",
+    "logical_cpus": 16,
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.11",
+    "sqlite": "3.47.1"
+  },
+  "file_bytes_saved": 28253131,
+  "file_cas_m3": {
+    "ingest_ns": 792931800,
+    "physical_file_bytes": 1112996,
+    "raw_blob_bytes": 1049248,
+    "raw_blob_files": 22,
+    "registry_bytes": 53248,
+    "retained_files": 44,
+    "verify_ns": 640377700
+  },
+  "filesystem_cache": "uncontrolled",
+  "inline_m2": {
+    "ingest_ns": 514290600,
+    "physical_file_bytes": 29366127,
+    "retained_files": 21,
+    "verify_ns": 474653800
+  },
+  "logical_file_bytes": 22020768,
+  "measurement": "regular-file lengths after closing registry connections",
+  "mutation_bytes_per_snapshot": 32,
+  "snapshot_count": 21,
+  "trials": 1
+}
