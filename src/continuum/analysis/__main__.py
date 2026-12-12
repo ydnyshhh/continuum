@@ -1,6 +1,7 @@
 """Offline entry points for analysis and the M8 acceptance fixture."""
 
 import argparse
+import csv
 import sys
 from pathlib import Path
 from typing import Literal, cast
@@ -12,7 +13,9 @@ from ..core.canonical import encode
 from ..core.errors import ContinuumError
 from .estimates import analyze
 from .loaders import load_audited_sample
+from .models import RawOutcome
 from .r0 import R0Protocol, run_r0
+from .r3 import R3Protocol, run_r3
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -24,13 +27,22 @@ def main(argv: list[str] | None = None) -> int:
     audited.add_argument("--experiment")
     audited.add_argument("--root-id", help="known ancestry digest for root-cluster analysis")
     audited.add_argument("--output", type=Path, required=True)
+    audited.add_argument(
+        "--csv", action="store_true", help="also export canonical outcome rows as CSV"
+    )
     fixture = commands.add_parser("r0", help="run the offline exact-value conformance fixture")
     fixture.add_argument("--output", type=Path, required=True)
     fixture.add_argument("--roots", type=int, default=12)
     fixture.add_argument("--repeats", type=int, default=64)
     fixture.add_argument("--seed", type=int, default=8279)
+    allocation = commands.add_parser("r3", help="run the frozen offline allocation study")
+    allocation.add_argument("--output", type=Path, required=True)
     args = parser.parse_args(argv)
     try:
+        if args.command == "r3":
+            study = run_r3(args.output, R3Protocol())
+            print(encode(study).decode("utf-8"))
+            return 0 if study.complete_protocol else 3
         if args.command == "r0":
             protocol = R0Protocol(roots=args.roots, repeats=args.repeats, seed=args.seed)
             result = run_r0(args.output, protocol)
@@ -51,6 +63,14 @@ def main(argv: list[str] | None = None) -> int:
                 for outcome in sample.outcomes:
                     target.write(encode(outcome) + b"\n")
             (stage / "report.json").write_bytes(encode(analysis))
+            if args.csv:
+                with (stage / "outcomes.csv").open("x", encoding="utf-8", newline="") as target:
+                    writer = csv.DictWriter(
+                        target, fieldnames=tuple(RawOutcome.model_fields), lineterminator="\n"
+                    )
+                    writer.writeheader()
+                    for outcome in sample.outcomes:
+                        writer.writerow(outcome.model_dump(mode="json"))
         print(encode(analysis).decode("utf-8"))
         return 0
     except (ContinuumError, OSError, ValidationError, ValueError) as error:

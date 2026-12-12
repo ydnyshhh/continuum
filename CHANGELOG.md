@@ -12,3 +12,4 @@
 - Added fixed comparison analysis, independently sampled confirmation, restore probes, and logical historical effect replay.
 - Added the pinned Linux container fixture, trusted loopback TLS workers, and synchronized browser, SQLite and queue restore on Windows.
 - Added a tested experimental QEMU guest snapshot fixture and a compatibility matrix for unavailable native backends.
+- Added six fixed-budget allocation policies and a read-only, paginated trajectory viewer of audited comparisons.
