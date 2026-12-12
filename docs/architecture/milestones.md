@@ -9,7 +9,7 @@
 | M4 Local orchestration | VERIFIED | Durable recovery and 10,000-job trials. Added Windows sidecar race conformance |
 | M5 Custom provider and SWG | VERIFIED | Local HTTP conformance, audited usage and matched pinned-format SWG continuations |
 | M6 Inspect and Verifiers | VERIFIED | Pinned public SDKs, frozen-state score parity and fresh offline extra install |
-| M7 Native harnesses | NOT_STARTED | M4–M5 gates |
+| M7 Native harnesses | VERIFIED | Real offline native forks with Codex T0–T2 and Claude T0–T1 |
 | M8 Research analysis | NOT_STARTED | M4 gate |
 | M9 Fidelity validation | NOT_STARTED | M3 and M8 gates |
 | M10 Container backend | NOT_STARTED | M4 and M9 gates |
@@ -109,3 +109,13 @@ Provider-context checkpointing, hosted-provider certification and monetary billi
 - `python -I -m continuum.integrations --output <fresh-directory>` passed outside the checkout after fresh wheel-and-extras installation. The same registered logical cut and one-action budget fed both adapters. `sum` scored 1 and `count` scored 0 in both; the independent Inspect-only scorer and frozen-state scorer agreed. The Verifiers fixture recorded one local intercepted completion with training export disabled. Checkpoint, dataset, sample, root and split identities were preserved. [Public interface scope and commands](m6-integrations.md)
 
 The supported interfaces are the public Inspect solver/scorer and the public Verifiers single-turn environment and rubric. Opaque Inspect checkpoint import, sandbox restoration, multi-turn tasks, hosted inference and trainer integration are outside this gate. [ADR 0023](adr/0023-inspect-and-verifiers.md)
+
+## M7 verification on 2026-12-12
+
+- Real native smoke on Ubuntu 24.04.4 WSL2 x86_64, kernel `6.18.58.1-microsoft-standard-WSL2`, CPython 3.12.11 and uv 0.11.4. The pinned Codex App Server **0.145.0** completed a source turn and two forks against a synthetic loopback Responses server. Both reported the same fork parent and inherited visible history and used independently restored working directories. Native observations, paired declared workspace state and fixture scores of 0 and 1 verified T0–T2.
+- Claude Code CLI **2.1.235**, bundled with `claude-agent-sdk` **0.2.140**, completed a source turn and a native `--resume --fork-session` continuation against a synthetic loopback Messages server. The actual request contained the source user prompt, source assistant answer and the new prompt, and the fork reported a distinct session UUID. This verified T0–T1. Neither native check made a paid call or contacted a hosted model.
+- On Windows, `pytest -q tests/test_native.py tests/test_cas.py tests/test_checkpoints.py --basetemp .verification/m7-neighbor-tests` passed **62 tests in 16.11 s**, including 34 native parser and protocol cases. Ruff, strict Pyright and an offline wheel integrity check passed. Windows also generated Codex schemas for 0.145.0 and 0.177.1.
+- A separate read-only audit parsed 20 Codex observations and two Claude records, verified distinct native identities and retained history, and reopened the Codex workspace CAS bytes. [Native commands, scope and retained evidence](m7-native-harnesses.md)
+- An independent Windows run of `pytest -q tests/test_native.py` passed **34 tests in 1.58 s** and rechecked the exact pinned executable digests and retained workspace bytes.
+
+Windows verification covers schema generation, parsing and protocol contracts. Native turns were verified on the isolated Linux host. Claude paired workspace restoration and arbitrary native tool replacement remain outside the verified tiers. [ADR 0024](adr/0024-native-harness-evidence.md)
