@@ -90,6 +90,7 @@ class JournalAudit:
         self.experiment_id = experiment_id
         self.sequence = 0
         self.digest: str | None = None
+        self.managed_plan: BlobRef | None = None
         self.attempts: dict[str, _Attempt] = {}
         self.trajectories: set[str] = set()
         self.invocations: set[str] = set()
@@ -359,6 +360,18 @@ class JournalAudit:
                 self._propose(event, attempt, ref)
             case "checkpoint":
                 self._checkpoint(event, attempt, ref)
+            case "managed_plan":
+                _verify(
+                    self.managed_plan is None
+                    and len(self.attempts) == 1
+                    and attempt.branch is None
+                    and attempt.latest is not None
+                    and attempt.proposal is not None
+                    and not attempt.has_admitted,
+                    "managed plan must bind the first checkpoint before execution",
+                )
+                self.store.get_blob(ref)
+                self.managed_plan = ref
             case "restore_succeeded":
                 self._restore(attempt, ref)
             case "action_admitted":

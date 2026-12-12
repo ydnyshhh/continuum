@@ -1,0 +1,3 @@
+# Canonical source builds use LF on every platform.
+# Nested attributes preserve exact bytes for protected historical artifacts.
+* text=auto eol=lf

@@ -17,6 +17,7 @@ from email.parser import BytesParser
 from pathlib import Path
 from shutil import copytree, ignore_patterns
 from tempfile import TemporaryDirectory
+from time import monotonic
 from zipfile import ZipFile
 
 from packaging.requirements import Requirement
@@ -323,6 +324,43 @@ def verify_installed_commands(cli: Path, work: Path) -> None:
     verify_fixture_report(report)
 
 
+def verify_installed_experiment(cli: Path, work: Path) -> None:
+    config = work / "allocation-quickstart.toml"
+    config.write_bytes((ROOT / "examples/quickstart/allocation.toml").read_bytes())
+    entry = (str(cli), "experiment")
+    started = monotonic()
+    capability = json.loads(run(*entry, "doctor", cwd=work, capture=True))
+    preview = json.loads(
+        run(*entry, "plan", "--dry-run", "--config", str(config), cwd=work, capture=True)
+    )
+    if (
+        capability["participants_prepared"]
+        or capability["provider_calls"] != 0
+        or preview["provider_calls"] != 0
+        or preview["planned_branches"] != 8
+        or preview["max_action_admissions"] != 27
+    ):
+        raise RuntimeError("the installed SDK CLI did not produce the offline quickstart plan")
+    run_report = json.loads(
+        run(
+            *entry, "run", "--config", str(config), "--output", "allocation", cwd=work, capture=True
+        )
+    )
+    audited = json.loads(run(*entry, "audit", "--run", "allocation", cwd=work, capture=True))
+    if (
+        audited != run_report
+        or audited["historical"]["scalar"] != 0
+        or audited["n_valid"] != 8
+        or audited["n_invalid"] != 0
+        or [row["scalar"] for row in audited["outcomes"] if row["arm"] == "fulfill_request"]
+        != [1, 1]
+    ):
+        raise RuntimeError(
+            "the installed SDK CLI did not reproduce the audited allocation experiment"
+        )
+    print(f"Installed SDK CLI quickstart reached an audited score in {monotonic() - started:.2f}s.")
+
+
 def verify_installed_queue(cli: Path, work: Path) -> None:
     queued = json.loads(
         run(
@@ -433,6 +471,9 @@ def verify_installed_downstream(python: str, work: Path, dist: Path) -> None:
     run("uv", "pip", "check", "--python", python, cwd=work)
     run(python, "-I", "-m", "m19_consumer.conformance", cwd=work)
     run(python, "-I", "-m", "m19_consumer.runtime_conformance", cwd=work)
+    started = monotonic()
+    run(python, "-I", "-m", "m19_consumer.managed", cwd=work)
+    print(f"Installed managed extension reached an audited score in {monotonic() - started:.2f}s.")
 
     pyright = (sys.executable, "-m", "pyright", "--project", str(consumer), "--pythonpath", python)
     run(*pyright, cwd=work)
@@ -485,10 +526,13 @@ def main() -> None:
             "-I",
             "-c",
             (
-                "import hashlib, sys, continuum;"
+                "import hashlib, sys, continuum, continuum.cli, continuum.execution;"
                 "from importlib.resources import files;"
+                "from importlib.util import find_spec;"
                 "from pathlib import Path;"
                 "assert Path(continuum.__file__).is_relative_to(Path(sys.prefix));"
+                "assert all(find_spec(name) is None for name in "
+                "('playwright', 'inspect_ai', 'verifiers', 'datasets', 'openai'));"
                 "lock = files(continuum).joinpath('_uv.lock').read_bytes();"
                 "assert hashlib.sha256(lock).hexdigest() == sys.argv[1]"
             ),
@@ -498,6 +542,7 @@ def main() -> None:
         cli = bin_dir / f"continuum{suffix}"
         verify_installed_downstream(python, run_cwd, work / "m19-dist")
         verify_installed_commands(cli, run_cwd)
+        verify_installed_experiment(cli, run_cwd)
         verify_installed_queue(cli, run_cwd)
         verify_installed_research(python, run_cwd)
         run(python, "-I", "-m", "continuum.research", "audit-r0", "--help", cwd=run_cwd)

@@ -1,10 +1,10 @@
 """Interfaces for an explicitly trusted, synchronous offline execution profile."""
 
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from math import isfinite
 from time import monotonic
-from typing import Protocol
+from typing import TYPE_CHECKING, Protocol
 
 from ..core.errors import JobCancelled
 from ..v2 import (
@@ -20,6 +20,9 @@ from ..v2 import (
     SchemaRef,
 )
 from ..v2.records import Digest, Name
+
+if TYPE_CHECKING:
+    from .records import Lineage
 
 
 @dataclass(frozen=True, slots=True)
@@ -37,6 +40,10 @@ class Deadline:
     def check(self) -> None:
         if monotonic() >= self.expires_at:
             raise JobCancelled("local execution deadline expired")
+
+    def remaining(self) -> float:
+        """Return the remaining seconds for a cooperative operation budget."""
+        return max(0.0, self.expires_at - monotonic())
 
 
 class ComponentSlot(DomainPayload):
@@ -104,6 +111,9 @@ class VisibleTurn:
 class PolicyView:
     history: tuple[VisibleTurn, ...]
     remaining_actions: int
+    # Adapter control metadata is separate from the proposed model-visible view.
+    lineage: "Lineage | None" = field(default=None, repr=False, compare=False)
+    deadline: Deadline | None = field(default=None, repr=False, compare=False)
 
 
 class Policy(Protocol):
