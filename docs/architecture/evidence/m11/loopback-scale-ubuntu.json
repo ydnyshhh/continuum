@@ -1,0 +1,154 @@
+{
+  "cache": "fresh worker cache, uncontrolled OS page cache",
+  "command": "uv run --offline --no-sync python -m continuum.distributed_fixture --output <fresh-dir> --repeats 32 --workers <1|4|16|32>",
+  "cpu": "AMD Ryzen 7 5800H with Radeon Graphics",
+  "filesystem": "ext4",
+  "logical_cpus": 16,
+  "network": "IPv4 loopback TLS, separate worker, coordinator and artifact processes",
+  "openssl_cli": "OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024)",
+  "os_distribution": "Ubuntu 24.04 WSL2",
+  "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "python": "3.12.11",
+  "python_tls": "OpenSSL 3.5.4 30 Sep 2025",
+  "sqlite": "3.50.4",
+  "trials": [
+    {
+      "admission_seconds": 0.118,
+      "audit_and_teardown_seconds": 0.261,
+      "byte_totals": {
+        "downloaded_payload_bytes": 3083,
+        "retained_file_bytes": 1487592,
+        "uploaded_payload_bytes": 307512
+      },
+      "cache_hits": 127,
+      "committed_jobs": 128,
+      "duplicates": 0,
+      "execution_seconds": 16.746,
+      "failed_jobs": 0,
+      "invalid_jobs": 0,
+      "jobs_per_second": 7.644,
+      "known_action_charges": 256,
+      "latency_ms_from_worker_claim_to_ack": {
+        "p50": 124.026,
+        "p95": 160.011,
+        "p99": 182.128
+      },
+      "planned_jobs": 128,
+      "provider_calls": 0,
+      "queue_age_ms_from_admission_to_lease": {
+        "p50": 9637.642,
+        "p95": 16613.294,
+        "p99": 17279.558
+      },
+      "services_start_seconds": 1.021,
+      "unresolved_actions": 0,
+      "worker_cache_hits": 127,
+      "workers": 1,
+      "workers_with_jobs": 1
+    },
+    {
+      "admission_seconds": 0.093,
+      "audit_and_teardown_seconds": 0.292,
+      "byte_totals": {
+        "downloaded_payload_bytes": 12332,
+        "retained_file_bytes": 1487388,
+        "uploaded_payload_bytes": 307512
+      },
+      "cache_hits": 124,
+      "committed_jobs": 128,
+      "duplicates": 0,
+      "execution_seconds": 9.124,
+      "failed_jobs": 0,
+      "invalid_jobs": 0,
+      "jobs_per_second": 14.029,
+      "known_action_charges": 256,
+      "latency_ms_from_worker_claim_to_ack": {
+        "p50": 196.126,
+        "p95": 545.138,
+        "p99": 863.884
+      },
+      "planned_jobs": 128,
+      "provider_calls": 0,
+      "queue_age_ms_from_admission_to_lease": {
+        "p50": 5277.336,
+        "p95": 9196.083,
+        "p99": 9519.17
+      },
+      "services_start_seconds": 1.039,
+      "unresolved_actions": 0,
+      "worker_cache_hits": 124,
+      "workers": 4,
+      "workers_with_jobs": 4
+    },
+    {
+      "admission_seconds": 0.104,
+      "audit_and_teardown_seconds": 0.312,
+      "byte_totals": {
+        "downloaded_payload_bytes": 49328,
+        "retained_file_bytes": 1494813,
+        "uploaded_payload_bytes": 307512
+      },
+      "cache_hits": 112,
+      "committed_jobs": 128,
+      "duplicates": 0,
+      "execution_seconds": 11.372,
+      "failed_jobs": 0,
+      "invalid_jobs": 0,
+      "jobs_per_second": 11.256,
+      "known_action_charges": 256,
+      "latency_ms_from_worker_claim_to_ack": {
+        "p50": 870.833,
+        "p95": 2970.282,
+        "p99": 4224.873
+      },
+      "planned_jobs": 128,
+      "provider_calls": 0,
+      "queue_age_ms_from_admission_to_lease": {
+        "p50": 4872.154,
+        "p95": 10246.667,
+        "p99": 10534.338
+      },
+      "services_start_seconds": 0.766,
+      "unresolved_actions": 0,
+      "worker_cache_hits": 112,
+      "workers": 16,
+      "workers_with_jobs": 16
+    },
+    {
+      "admission_seconds": 0.145,
+      "audit_and_teardown_seconds": 0.246,
+      "byte_totals": {
+        "downloaded_payload_bytes": 98656,
+        "retained_file_bytes": 1493761,
+        "uploaded_payload_bytes": 307512
+      },
+      "cache_hits": 96,
+      "committed_jobs": 128,
+      "duplicates": 0,
+      "execution_seconds": 7.865,
+      "failed_jobs": 0,
+      "invalid_jobs": 0,
+      "jobs_per_second": 16.274,
+      "known_action_charges": 256,
+      "latency_ms_from_worker_claim_to_ack": {
+        "p50": 1011.472,
+        "p95": 3428.218,
+        "p99": 4082.553
+      },
+      "planned_jobs": 128,
+      "provider_calls": 0,
+      "queue_age_ms_from_admission_to_lease": {
+        "p50": 4097.275,
+        "p95": 6478.922,
+        "p99": 6704.37
+      },
+      "services_start_seconds": 0.658,
+      "unresolved_actions": 0,
+      "worker_cache_hits": 96,
+      "workers": 32,
+      "workers_with_jobs": 32
+    }
+  ],
+  "uv": "0.11.4",
+  "workload": "logical report fixture, two actions per rollout, four balanced arms"
+}

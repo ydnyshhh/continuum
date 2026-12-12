@@ -27,6 +27,8 @@ jobs:
         run: uv python install 3.12.11
       - name: Install locked development environment
         run: uv sync --locked --python 3.12.11 --extra inspect --extra verifiers
+      - name: Check loopback certificate tool
+        run: openssl version
       - name: Lint
         run: uv run --offline --no-sync ruff check .
       - name: Check formatting
