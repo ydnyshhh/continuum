@@ -10,7 +10,7 @@
 | M5 Custom provider and SWG | VERIFIED | Local HTTP conformance, audited usage and matched pinned-format SWG continuations |
 | M6 Inspect and Verifiers | VERIFIED | Pinned public SDKs, frozen-state score parity and fresh offline extra install |
 | M7 Native harnesses | VERIFIED | Real offline native forks with Codex T0–T2 and Claude T0–T1 |
-| M8 Research analysis | NOT_STARTED | M4 gate |
+| M8 Research analysis | VERIFIED | Audited raw comparisons, exact-value fixture and clean-install conformance |
 | M9 Fidelity validation | NOT_STARTED | M3 and M8 gates |
 | M10 Container backend | NOT_STARTED | M4 and M9 gates |
 | M11 Distributed execution | NOT_STARTED | M4, M9 and M10 gates |
@@ -119,3 +119,12 @@ The supported interfaces are the public Inspect solver/scorer and the public Ver
 - An independent Windows run of `pytest -q tests/test_native.py` passed **34 tests in 1.58 s** and rechecked the exact pinned executable digests and retained workspace bytes.
 
 Windows verification covers schema generation, parsing and protocol contracts. Native turns were verified on the isolated Linux host. Claude paired workspace restoration and arbitrary native tool replacement remain outside the verified tiers. [ADR 0024](adr/0024-native-harness-evidence.md)
+
+## M8 verification on 2026-12-12
+
+- Windows 11 AMD64 and CPython 3.12.11. `pytest -q tests/test_analysis.py` passed **12 tests in 6.46 s** after the SQLite fix. Ruff checks and strict Pyright passed. A fresh locked offline wheel install ran `python -I -m continuum.analysis r0 --roots 2 --repeats 16 --output m8-wheel-fixture` and passed with 768 outcomes.
+- `python -m continuum.analysis r0 --output .verification/m8-r0-verified` passed with **12 roots, 48 states and 18,432 outcomes**, zero invalid outcomes and zero provider calls. Q mean absolute error against the enumerated oracle was **0.03271484375** and effect mean absolute error was **0.013020833333333334**. The root-aggregate estimate was 0.130859375 against exact 0.12890625. Both negative controls had zero observed effect. There were 12 positive holdout confirmations and zero positive null holdout confirmations.
+- Independently rerunning the default R0 fixture reproduced 18,432 outcomes, the Q error and the zero negative-control effects on Windows. Auditing the actual retained M2 serial run and the M4 workspace scheduled run reproduced the historical score of 0, original mean of 0, alternative mean of 1 and tested regret of 1.
+- On Ubuntu 24.04 WSL2 with CPython 3.12.11 and uv 0.11.4, the independent analysis gate passed **12 tests in 2.19 s** and reproduced the default fixture's 48 states, 18,432 outcomes, Q error and zero negative-control effects. The WSL verification wrapper exited successfully.
+
+The analysis scope covers fixed binary rewards, explicit sampled designs and complete-case root aggregates. Observed R0 effects concern the synthetic fixture and its oracle. [Research method, results and limitations](../research/m8-analysis.md)

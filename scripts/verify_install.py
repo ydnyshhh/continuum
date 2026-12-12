@@ -168,6 +168,25 @@ def verify_installed_research(python: str, work: Path) -> None:
     scores = [outcome["reward"] for outcome in adapters["swg_outcomes"]]
     if not adapters["synthesized_swg_fixture"] or scores != [0, 0, 1, 1, 0, 0, 0, 0]:
         raise RuntimeError("the installed SWG fixture did not reproduce the matched outcomes")
+    r0 = json.loads(
+        run(
+            python,
+            "-I",
+            "-m",
+            "continuum.analysis",
+            "r0",
+            "--roots",
+            "2",
+            "--repeats",
+            "16",
+            "--output",
+            "r0",
+            cwd=work,
+            capture=True,
+        )
+    )
+    if not r0["gate_passed"] or r0["observed_outcomes"] != 768 or r0["provider_calls"] != 0:
+        raise RuntimeError("the installed exact-value analysis fixture failed")
 
 
 def main() -> None:
