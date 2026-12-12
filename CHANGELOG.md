@@ -6,3 +6,5 @@
 - Added a deterministic logical backend, bounded scripted execution, binary evaluator, strict configuration, and hash-linked ledger.
 - Added trusted workspace snapshots, verified restoration, fixed comparison plans, raw outcomes, and an offline CLI audit.
 - Added locked Python 3.12 tooling and reproducible wheel and source distribution checks.
+- Added file-level workspace storage, a verified local reference graph, pin-aware collection and copy-forward migration of M2 state artifacts.
+- Added durable local jobs with fenced retries, action reservations, bounded workers, cooperative cancellation, and an artifact-backed audit.

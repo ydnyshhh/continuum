@@ -1,0 +1,392 @@
+"""Fencing, accounting, recovery, and real fixture integration for the local registry."""
+
+import json
+import sqlite3
+import subprocess
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
+from threading import Barrier
+
+import pytest
+
+from continuum.artifacts import ArtifactStore, digest_leaf
+from continuum.checkpoints import CheckpointStore
+from continuum.cli import main
+from continuum.comparison import Outcome
+from continuum.config import RunConfig
+from continuum.core.canonical import digest
+from continuum.core.errors import (
+    ArtifactIntegrityError,
+    ArtifactWriteError,
+    JobCancelled,
+    LeaseLost,
+)
+from continuum.core.models import Budget
+from continuum.jobs import JobRegistry, JobSpec, Lease, QueuePolicy
+from continuum.orchestration import (
+    IncompleteComparison,
+    QueueOptions,
+    audit,
+    cancel,
+    resume,
+    schedule,
+)
+
+
+class Clock:
+    def __init__(self):
+        self.now = 1_000_000_000
+
+    def __call__(self):
+        return self.now
+
+    def add_ms(self, duration):
+        self.now += duration * 1_000_000
+
+
+def registry(path, *, jobs=1, cap=3, attempts=2, workers=2):
+    clock = Clock()
+    queue = JobRegistry(path, clock_ns=clock)
+    queue.initialize(
+        digest(b"test campaign"),
+        QueuePolicy(
+            action_cap=cap,
+            lease_ms=200,
+            retry_ms=0,
+            max_attempts=attempts,
+            workers=workers,
+        ),
+        tuple(
+            JobSpec(
+                ordinal=index,
+                rollout_id=digest(str(index).encode()),
+                arm="fixture",
+                repeat=index,
+                action_allowance=1,
+            )
+            for index in range(jobs)
+        ),
+    )
+    return queue, clock
+
+
+def evaluate(queue: JobRegistry, lease: Lease) -> None:
+    queue.advance(lease, "RESTORING", "VALIDATING", "RUNNING", "FREEZING", "EVALUATING")
+
+
+def test_renewal_fencing_and_duplicate_commit_settle_once(tmp_path):
+    queue, clock = registry(tmp_path)
+    first = queue.claim()
+    assert first is not None
+    clock.add_ms(150)
+    queue.heartbeat(first)
+    clock.add_ms(100)
+    assert queue.claim() is None
+    clock.add_ms(100)
+    second = queue.claim()
+    assert second is not None
+    assert second.generation == 2
+    assert second.job == first.job
+    assert second.attempt_id != first.attempt_id
+    promoted = []
+    ref = ArtifactStore(tmp_path).put(Budget(remaining_actions=0))
+
+    def promote():
+        promoted.append(ref)
+        return ref
+
+    with pytest.raises(LeaseLost):
+        queue.commit(first, charged=1, invalid=False, promote=promote)
+    with pytest.raises(LeaseLost):
+        queue.fail(first, charged=1)
+    assert promoted == []
+    evaluate(queue, second)
+    queue.commit(second, charged=1, invalid=False, promote=promote)
+    with pytest.raises(LeaseLost):
+        queue.commit(second, charged=1, invalid=False, promote=promote)
+    assert promoted == [ref]
+    current = queue.status()
+    assert (current.completed, current.attempts, current.spent_actions) == (1, 2, 1)
+    assert (current.reserved_actions, current.unresolved_actions) == (0, 1)
+    assert queue.committed()[0].result == ref
+    assert sum(event.kind == "completed" for event in queue.verify_events()) == 1
+
+
+def test_expiration_during_promotion_prevents_result_and_usage_commit(tmp_path):
+    queue, clock = registry(tmp_path)
+    lease = queue.claim()
+    assert lease is not None
+    evaluate(queue, lease)
+
+    def promote():
+        ref = ArtifactStore(tmp_path).put(Budget(remaining_actions=0))
+        clock.add_ms(200)
+        return ref
+
+    with pytest.raises(LeaseLost):
+        queue.commit(lease, charged=1, invalid=False, promote=promote)
+    assert queue.committed() == ()
+    assert not any(event.kind == "committing" for event in queue.verify_events())
+    assert queue.status().spent_actions == 0
+    retry = queue.claim()
+    assert retry is not None and retry.generation == 2
+    assert queue.status().unresolved_actions == 1
+
+
+def test_concurrent_claims_cannot_spend_the_last_reservation_twice(tmp_path):
+    queue, _ = registry(tmp_path, jobs=2, cap=2)
+    first = queue.claim()
+    assert first is not None
+    queue.fail(first)
+    race = Barrier(2)
+
+    def claim():
+        race.wait(timeout=10)
+        return queue.claim()
+
+    with ThreadPoolExecutor(2) as workers:
+        candidates = [workers.submit(claim) for _ in range(2)]
+        leases = [candidate.result(timeout=10) for candidate in candidates]
+    assert sum(lease is not None for lease in leases) == 1
+    current = queue.status()
+    assert (current.unresolved_actions, current.reserved_actions, current.queued) == (1, 1, 1)
+
+
+def test_known_failures_retry_only_to_configured_limit(tmp_path):
+    queue, _ = registry(tmp_path)
+    first = queue.claim()
+    assert first is not None
+    queue.fail(first, charged=1)
+    last = queue.claim()
+    assert last is not None
+    assert last.job.rollout_id == first.job.rollout_id
+    assert last.attempt_id != first.attempt_id
+    queue.fail(last, charged=0)
+    assert queue.claim() is None
+    current = queue.status()
+    assert (current.failed, current.spent_actions, current.unresolved_actions) == (1, 1, 0)
+
+
+def test_cancellation_revokes_admission_and_preserves_completed_attempt(tmp_path):
+    queue, _ = registry(tmp_path, jobs=3, cap=3)
+    already = queue.claim()
+    active = queue.claim()
+    assert already is not None and active is not None
+    evaluate(queue, already)
+    ref = ArtifactStore(tmp_path).put(Budget(remaining_actions=0))
+    queue.commit(already, charged=1, invalid=False, promote=lambda: ref)
+    queue.cancel()
+    with pytest.raises(JobCancelled):
+        queue.check(active)
+    with pytest.raises(JobCancelled):
+        queue.commit(active, charged=0, invalid=True, promote=lambda: pytest.fail("promoted"))
+    queue.settle_cancelled(active, charged=0)
+    assert queue.claim() is None
+    current = queue.status()
+    assert current.cancelled
+    assert (current.completed, current.cancelled_jobs, current.spent_actions) == (1, 2, 1)
+    assert queue.committed()[0].attempt_id == already.attempt_id
+
+
+@pytest.mark.parametrize("backend", ["logical", "workspace"])
+def test_real_fixture_jobs_through_cli(tmp_path, capsys, backend):
+    run = str(tmp_path / "scheduled")
+    assert main(["jobs", "schedule", "--run", run, "--backend", backend, "--workers", "2"]) == 0
+    queued = json.loads(capsys.readouterr().out)
+    assert queued["queued"] == 8 and queued["completed"] == 0
+    assert main(["jobs", "report", "--run", run]) == 3
+    assert "one committed outcome" in capsys.readouterr().err
+    assert main(["jobs", "resume", "--run", run]) == 0
+    completed = json.loads(capsys.readouterr().out)
+    assert completed["completed"] == 8
+    assert completed["spent_actions"] == 16
+    assert completed["model_calls"] == 0
+    assert main(["jobs", "resume", "--run", run]) == 0
+    assert json.loads(capsys.readouterr().out) == completed
+    assert main(["jobs", "report", "--run", run]) == 0
+    report = json.loads(capsys.readouterr().out)
+    assert report["n_valid"] == 8
+    assert report["historical_original_score"] == 0
+    assert report["tested_regret"] == 1.0
+
+
+def test_cancel_works_when_frozen_source_cannot_be_verified(tmp_path):
+    run = tmp_path / "scheduled"
+    schedule(run, RunConfig(backend="logical"), QueueOptions())
+    (run / "source-events.jsonl").write_bytes(b"damaged")
+    with pytest.raises(ArtifactIntegrityError):
+        resume(run)
+    assert cancel(run).cancelled_jobs == 8
+
+
+def test_budget_block_is_not_a_completed_cli_run(tmp_path, capsys):
+    run = tmp_path / "scheduled"
+    schedule(
+        run,
+        RunConfig(backend="logical"),
+        QueueOptions(action_cap=16, retry_ms=0, workers=1),
+    )
+    queue = JobRegistry(run)
+    lease = queue.claim()
+    assert lease is not None
+    queue.fail(lease)
+    assert main(["jobs", "resume", "--run", str(run)]) == 3
+    result = json.loads(capsys.readouterr().out)
+    assert (result["queued"], result["active"], result["unresolved_actions"]) == (1, 0, 2)
+    with pytest.raises(IncompleteComparison):
+        audit(run)
+
+
+_KILL_WORKER = """
+import os
+import sys
+from pathlib import Path
+from continuum.jobs import JobRegistry
+from continuum.orchestration import resume
+
+original = JobRegistry.commit
+when = sys.argv[2]
+def interrupted(self, lease, *, charged, invalid, promote):
+    if when == 'before':
+        def promote_then_exit():
+            promote()
+            os._exit(43)
+        original(self, lease, charged=charged, invalid=invalid, promote=promote_then_exit)
+    else:
+        original(self, lease, charged=charged, invalid=invalid, promote=promote)
+        os._exit(43)
+JobRegistry.commit = interrupted
+resume(Path(sys.argv[1]))
+"""
+
+
+@pytest.mark.parametrize("when", ["before", "after"])
+def test_process_death_recovers_fenced_result_and_scratch(tmp_path, when):
+    run = tmp_path / "scheduled"
+    schedule(run, RunConfig(), QueueOptions(workers=1, lease_ms=1500, retry_ms=0))
+    child = subprocess.run(
+        [sys.executable, "-c", _KILL_WORKER, str(run), when],
+        capture_output=True,
+        timeout=45,
+    )
+    assert child.returncode == 43, child.stderr.decode(errors="replace")
+    queue = JobRegistry(run)
+    crash = queue.status()
+    assert crash.completed == (when == "after")
+    assert crash.attempts == 1
+    (abandoned,) = (
+        path for path in (run / "attempt-scratch").iterdir() if path.name.startswith("att_")
+    )
+    old_attempt = "att_" + abandoned.name.removeprefix("att_")[:32]
+    old_pin = "pin_" + old_attempt.removeprefix("att_")
+    with closing(sqlite3.connect(run / "cas" / "registry.sqlite3")) as catalog:
+        catalog.execute("PRAGMA wal_autocheckpoint=0")
+        assert catalog.execute("SELECT 1 FROM roots WHERE name=?", (old_pin,)).fetchone()
+    marker = abandoned / "crash-marker"
+    marker.write_bytes(b"abandoned scratch")
+    recovered = resume(run)
+    assert recovered.completed == 8
+    assert recovered.attempts == (9 if when == "before" else 8)
+    assert recovered.unresolved_actions == (2 if when == "before" else 0)
+    assert recovered.spent_actions == 16
+    assert recovered.reserved_actions == 0
+    with closing(sqlite3.connect(run / "cas" / "registry.sqlite3")) as catalog:
+        catalog.execute("PRAGMA wal_autocheckpoint=0")
+        pin = catalog.execute("SELECT 1 FROM roots WHERE name=?", (old_pin,)).fetchone()
+        assert bool(pin) == (when == "after")
+    assert not marker.exists()
+    assert not any(path.name.startswith("att_") for path in (run / "attempt-scratch").iterdir())
+    CheckpointStore(run).cas.collect(apply=True, grace_seconds=0)
+    assert audit(run).n_valid == 8
+
+
+_HOLD_ATTEMPT = """
+import sys
+from pathlib import Path
+from continuum.attempt_storage import ownership
+
+with ownership(Path(sys.argv[1]), sys.argv[2]) as held:
+    assert held
+    print("held", flush=True)
+    sys.stdin.read()
+"""
+
+
+def test_recovery_preserves_scratch_owned_by_a_live_fenced_worker(tmp_path):
+    run = tmp_path / "scheduled"
+    schedule(run, RunConfig(backend="logical"), QueueOptions(workers=1, retry_ms=0))
+    queue = JobRegistry(run)
+    lease = queue.claim()
+    assert lease is not None
+    scratch = run / "attempt-scratch"
+    with subprocess.Popen(
+        [sys.executable, "-c", _HOLD_ATTEMPT, str(scratch), lease.attempt_id],
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    ) as worker:
+        assert worker.stdout is not None
+        assert worker.stdin is not None
+        try:
+            assert worker.stdout.readline() == "held\n"
+            owner = scratch / f"{lease.attempt_id}-abcd1234"
+            owner.mkdir()
+            marker = owner / "live-marker"
+            marker.write_bytes(b"still owned")
+            queue.fail(lease)
+            result = resume(run)
+            assert result.completed == 8
+            assert result.attempts == 9
+            assert marker.read_bytes() == b"still owned"
+        finally:
+            worker.stdin.close()
+            worker.wait(timeout=10)
+    assert resume(run) == result
+    assert not owner.exists()
+
+
+def test_audit_detects_corrupted_committed_terminal(tmp_path):
+    run = tmp_path / "scheduled"
+    schedule(run, RunConfig(backend="logical"), QueueOptions(workers=1))
+    resume(run)
+    (first, *_) = JobRegistry(run).committed()
+    terminal = CheckpointStore(run).get(Outcome, first.result).terminal
+    assert terminal is not None
+    leaf = digest_leaf(terminal.digest)
+    (run / "artifacts" / "sha256" / leaf[:2] / leaf).write_bytes(b"corrupted")
+    with pytest.raises(ArtifactIntegrityError):
+        audit(run)
+
+
+def test_attempt_cleanup_error_keeps_committed_result_and_is_audited(tmp_path, monkeypatch):
+    from continuum import orchestration
+
+    run = tmp_path / "scheduled"
+    schedule(run, RunConfig(backend="logical"), QueueOptions(workers=1))
+    temporary_directory = orchestration.TemporaryDirectory
+    fail_once = True
+
+    class BrokenCleanup:
+        def __init__(self, **kwargs):
+            self.directory = temporary_directory(**kwargs)
+
+        def __enter__(self):
+            return self.directory.__enter__()
+
+        def __exit__(self, *args):
+            nonlocal fail_once
+            self.directory.__exit__(*args)
+            if fail_once:
+                fail_once = False
+                raise OSError("injected cleanup error")
+
+    monkeypatch.setattr(orchestration, "TemporaryDirectory", BrokenCleanup)
+    with pytest.raises(ArtifactWriteError, match="left private scratch data"):
+        resume(run)
+    queue = JobRegistry(run)
+    assert queue.status().completed == 1
+    assert sum(event.kind == "cleanup_incident" for event in queue.verify_events()) == 1
+    assert resume(run).attempts == 8
+    assert audit(run).n_valid == 8

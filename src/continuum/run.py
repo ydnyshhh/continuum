@@ -1,14 +1,12 @@
 """Build and audit the committed report-repair experiment."""
 
-import os
 import platform
 from pathlib import Path
-from tempfile import TemporaryDirectory
 from typing import Literal
 from uuid import uuid4
 
 from . import __version__
-from .artifacts import ArtifactRef
+from .artifacts import ArtifactRef, staged_output
 from .backends.logical import LogicalBackend
 from .backends.workspace import WorkspaceBackend, checked_tree
 from .checkpoints import CheckpointManifest, CheckpointStore, RestoreEvidence, capture
@@ -98,18 +96,15 @@ def _resolve(settings: RunConfig) -> ResolvedConfig:
     )
 
 
-def _build_run(stage: Path, settings: RunConfig) -> Report:
-    store = CheckpointStore(stage)
+def prepare_fixture_comparison(
+    store: CheckpointStore, settings: RunConfig, backend: StateBackend
+) -> tuple[ResolvedConfig, ComparisonPlan, ArtifactRef, Ledger]:
+    """Record the historical fixture and freeze the comparison before admitting branches."""
     config = _resolve(settings)
     config_digest = identity(config)
     experiment_id = "exp_" + uuid4().hex
     ledger = Ledger(experiment_id)
     ledger.append("experiment.started", config_digest)
-    scratch = stage / "scratch"
-    scratch.mkdir()
-    backend: StateBackend = (
-        WorkspaceBackend(scratch) if settings.backend == "workspace" else LogicalBackend()
-    )
     policy, evaluator = ScriptedPolicy(), ReportEvaluator()
     view = PolicyView(
         transcript=Transcript(instruction=TASK),
@@ -173,6 +168,21 @@ def _build_run(stage: Path, settings: RunConfig) -> Report:
     )
     plan = create_plan(store, checkpoint_id, arms, settings.repeats)
     ledger.append("comparison.planned", identity(plan))
+    return config, plan, historical_ref, ledger
+
+
+def _build_run(stage: Path, settings: RunConfig) -> Report:
+    store = CheckpointStore(stage)
+    scratch = stage / "scratch"
+    scratch.mkdir()
+    backend: StateBackend = (
+        WorkspaceBackend(scratch) if settings.backend == "workspace" else LogicalBackend()
+    )
+    config, plan, historical_ref, ledger = prepare_fixture_comparison(store, settings, backend)
+    experiment_id = plan.experiment_id
+    config_digest = identity(config)
+    historical = store.get(HistoricalResult, historical_ref)
+    policy, evaluator = ScriptedPolicy(), ReportEvaluator()
     outcomes = execute_plan(store, plan, backend, policy, evaluator, ledger)
     try:
         scratch.rmdir()
@@ -184,7 +194,7 @@ def _build_run(stage: Path, settings: RunConfig) -> Report:
     experiment = Experiment(
         experiment_id=experiment_id,
         config_digest=config_digest,
-        checkpoint_id=checkpoint_id,
+        checkpoint_id=plan.checkpoint_id,
         plan_id=identity(plan),
         historical=historical_ref,
         events_digest=digest(event_data),
@@ -202,23 +212,10 @@ def _build_run(stage: Path, settings: RunConfig) -> Report:
 
 def run_demo(output: Path, settings: RunConfig) -> Report:
     """Build, validate and publish a fresh run directory in one local transaction."""
-    output = output.absolute()
-    if os.path.lexists(output):
-        raise ConfigError("output already exists; choose a fresh run directory")
-    output.parent.mkdir(parents=True, exist_ok=True)
-    with TemporaryDirectory(prefix=".continuum-stage-", dir=output.parent) as temporary:
-        stage = Path(temporary)
+    with staged_output(output) as stage:
         report = _build_run(stage, settings)
         if verify_run(stage, report.experiment_id) != report:
             raise ArtifactIntegrityError("staged run did not reproduce its report")
-        if os.path.lexists(output):
-            raise ConfigError("output appeared during execution")
-        try:
-            stage.rename(output)
-        except OSError as error:
-            if os.path.lexists(output):
-                raise ConfigError("output appeared during execution") from error
-            raise
     return report
 
 
@@ -229,7 +226,7 @@ def _read_digest(store: CheckpointStore, expected: str, *path: str) -> bytes:
     return data
 
 
-def _verify_terminal(
+def verify_fixture_terminal(
     terminal: FrozenTerminalState, manifest: CheckpointManifest, prefix: Transcript, budget: Budget
 ) -> None:
     receipts = terminal.transcript.receipts
@@ -249,7 +246,7 @@ def _verify_terminal(
             raise ArtifactIntegrityError("terminal workspace tree failed validation") from error
 
 
-def _verify_outcome(
+def verify_fixture_outcome(
     store: CheckpointStore,
     manifest: CheckpointManifest,
     arm: Arm,
@@ -289,13 +286,55 @@ def _verify_outcome(
         raise ArtifactIntegrityError("scored attempt is missing its treatment action")
     if outcome.terminal is not None:
         terminal = store.get(FrozenTerminalState, outcome.terminal)
-        _verify_terminal(terminal, manifest, prefix, budget)
+        verify_fixture_terminal(terminal, manifest, prefix, budget)
         if terminal.transcript.receipts[
             len(prefix.receipts) :
         ] != outcome.receipts or outcome.charged_actions != len(outcome.receipts):
             raise ArtifactIntegrityError("outcome receipts or usage differ from the frozen state")
         if outcome.reward is not None and score(evaluator, terminal) != outcome.reward:
             raise ArtifactIntegrityError("stored reward disagrees with the registered evaluator")
+
+
+def verify_fixture_history(
+    store: CheckpointStore,
+    config: ResolvedConfig,
+    manifest: CheckpointManifest,
+    plan: ComparisonPlan,
+    historical_ref: ArtifactRef,
+) -> tuple[Decision, Transcript, Budget, HistoricalResult, tuple[Receipt, ...]]:
+    verify_plan(store, manifest, plan)
+    policy, evaluator = ScriptedPolicy(), ReportEvaluator()
+    if (
+        plan.config_digest != identity(config)
+        or plan.policy != policy.identity
+        or plan.evaluator != evaluator.identity
+        or plan.repeats != config.settings.repeats
+        or manifest.backend.components != (config.settings.backend,)
+    ):
+        raise ArtifactIntegrityError("experiment configuration differs from the checkpoint or plan")
+    decision = store.get(Decision, manifest.decision)
+    prefix = store.get(Transcript, manifest.transcript)
+    budget = store.get(Budget, manifest.budget)
+    historical = store.get(HistoricalResult, historical_ref)
+    terminal = store.get(FrozenTerminalState, historical.terminal)
+    verify_fixture_terminal(terminal, manifest, prefix, budget)
+    suffix = terminal.transcript.receipts[len(prefix.receipts) :]
+    if (
+        historical.experiment_id != plan.experiment_id
+        or historical.checkpoint_id != plan.checkpoint_id
+        or historical.policy != plan.policy
+        or historical.evaluator != plan.evaluator
+        or historical.reward != score(evaluator, terminal)
+        or budget.remaining_actions + len(prefix.receipts) != config.settings.max_actions
+        or prefix.instruction != TASK
+        or len(prefix.receipts) != 1
+        or prefix.receipts[0].action.kind != "inspect"
+        or not suffix
+        or suffix[0].action != decision.action
+        or any(receipt.origin != "policy_selected" for receipt in terminal.transcript.receipts)
+    ):
+        raise ArtifactIntegrityError("historical result does not describe the recorded original")
+    return decision, prefix, budget, historical, suffix
 
 
 def verify_run(root: Path, experiment_id: str) -> Report:
@@ -311,39 +350,11 @@ def verify_run(root: Path, experiment_id: str) -> Report:
     plan = decode(
         ComparisonPlan, _read_digest(store, experiment.plan_id, "plans", "comparison.json")
     )
-    verify_plan(store, manifest, plan)
-    policy, evaluator = ScriptedPolicy(), ReportEvaluator()
-    if (
-        plan.experiment_id != experiment_id
-        or plan.config_digest != experiment.config_digest
-        or plan.policy != policy.identity
-        or plan.evaluator != evaluator.identity
-        or plan.repeats != config.settings.repeats
-        or manifest.backend.components != (config.settings.backend,)
-    ):
-        raise ArtifactIntegrityError("experiment configuration differs from the checkpoint or plan")
-    decision = store.get(Decision, manifest.decision)
-    prefix = store.get(Transcript, manifest.transcript)
-    budget = store.get(Budget, manifest.budget)
-    historical = store.get(HistoricalResult, experiment.historical)
-    terminal = store.get(FrozenTerminalState, historical.terminal)
-    _verify_terminal(terminal, manifest, prefix, budget)
-    suffix = terminal.transcript.receipts[len(prefix.receipts) :]
-    if (
-        historical.experiment_id != experiment_id
-        or historical.checkpoint_id != plan.checkpoint_id
-        or historical.policy != plan.policy
-        or historical.evaluator != plan.evaluator
-        or historical.reward != score(evaluator, terminal)
-        or budget.remaining_actions + len(prefix.receipts) != config.settings.max_actions
-        or prefix.instruction != TASK
-        or len(prefix.receipts) != 1
-        or prefix.receipts[0].action.kind != "inspect"
-        or not suffix
-        or suffix[0].action != decision.action
-        or any(receipt.origin != "policy_selected" for receipt in terminal.transcript.receipts)
-    ):
-        raise ArtifactIntegrityError("historical result does not describe the recorded original")
+    if plan.experiment_id != experiment_id:
+        raise ArtifactIntegrityError("experiment and plan identities differ")
+    decision, prefix, budget, historical, suffix = verify_fixture_history(
+        store, config, manifest, plan, experiment.historical
+    )
     data = _read_digest(store, experiment.outcomes_digest, "outcomes.jsonl")
     if not data.endswith(b"\n"):
         raise ArtifactIntegrityError("outcome ledger is truncated")
@@ -360,7 +371,7 @@ def verify_run(root: Path, experiment_id: str) -> Report:
         plan,
         historical,
         budget,
-        evaluator,
+        ReportEvaluator(),
     )
     report_bytes = _read_digest(store, experiment.report_digest, "report.json")
     if encode(report) != report_bytes:
@@ -383,20 +394,11 @@ def _verify_run_events(
 ) -> None:
     event_data = _read_digest(store, experiment.events_digest, "events.jsonl")
     read_ledger(event_data, experiment.experiment_id)
-    rebuilt = Ledger(experiment.experiment_id)
-    rebuilt.append("experiment.started", experiment.config_digest)
-    for receipt in prefix.receipts:
-        rebuilt.append("action.committed", identity(receipt))
-    if rebuilt.append("decision.proposed", identity(decision)) != manifest.proposal_event:
-        raise ArtifactIntegrityError("checkpoint proposal does not match the source event ledger")
-    rebuilt.append("checkpoint.committed", experiment.checkpoint_id)
-    for receipt in suffix:
-        rebuilt.append("action.committed", identity(receipt))
-    rebuilt.append("terminal.frozen", historical.terminal.digest)
-    rebuilt.append("outcome.committed", experiment.historical.digest)
-    rebuilt.append("comparison.planned", experiment.plan_id)
+    rebuilt = fixture_source_ledger(
+        manifest, prefix, suffix, decision, plan, historical.terminal, experiment.historical
+    )
     for index, outcome in enumerate(outcomes):
-        _verify_outcome(
+        verify_fixture_outcome(
             store, manifest, plan.arms[index // plan.repeats], outcome, prefix, budget, evaluator
         )
         record_outcome_events(rebuilt, outcome)
@@ -404,3 +406,27 @@ def _verify_run_events(
         raise ArtifactIntegrityError(
             "ledger does not match the audited experiment and attempt history"
         )
+
+
+def fixture_source_ledger(
+    manifest: CheckpointManifest,
+    prefix: Transcript,
+    suffix: tuple[Receipt, ...],
+    decision: Decision,
+    plan: ComparisonPlan,
+    historical_terminal: ArtifactRef,
+    historical_ref: ArtifactRef,
+) -> Ledger:
+    rebuilt = Ledger(plan.experiment_id)
+    rebuilt.append("experiment.started", plan.config_digest)
+    for receipt in prefix.receipts:
+        rebuilt.append("action.committed", identity(receipt))
+    if rebuilt.append("decision.proposed", identity(decision)) != manifest.proposal_event:
+        raise ArtifactIntegrityError("checkpoint proposal does not match the source event ledger")
+    rebuilt.append("checkpoint.committed", plan.checkpoint_id)
+    for receipt in suffix:
+        rebuilt.append("action.committed", identity(receipt))
+    rebuilt.append("terminal.frozen", historical_terminal.digest)
+    rebuilt.append("outcome.committed", historical_ref.digest)
+    rebuilt.append("comparison.planned", identity(plan))
+    return rebuilt

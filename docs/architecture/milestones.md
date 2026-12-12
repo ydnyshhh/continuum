@@ -6,7 +6,7 @@
 | M1 Logical core | VERIFIED | Logical conformance, deterministic golden fixture and strict type checking |
 | M2 Local runtime | VERIFIED | Native workspace conformance, audited demo and clean offline wheel install |
 | M3 Artifact store | VERIFIED | File CAS, process-crash and GC conformance, M2 migration and measured bytes |
-| M4 Local orchestration | NOT_STARTED | M3 gate |
+| M4 Local orchestration | VERIFIED | Durable recovery and 10,000-job trials. Added Windows sidecar race conformance |
 | M5 Custom provider and SWG | NOT_STARTED | M4 gate |
 | M6 Inspect and Verifiers | NOT_STARTED | M5 gate |
 | M7 Native harnesses | NOT_STARTED | M4–M5 gates |
@@ -75,3 +75,20 @@ Implement a file-level content-addressed workspace format with typed manifests a
 - `uv run --offline --no-sync python scripts/measure_cas.py --branches 20 --base-bytes 1048576` verified 21 equivalent snapshots with 22,020,768 logical file bytes. Retained file bytes were **29,366,127 inline and 1,112,996 with CAS**, including the 53,248-byte catalog. The reduction was **96.2%** in this single fixture. [Method and measurements](implementation.md)
 
 The gate covers interrupted local processes, pin and publication races, verified reads, and additive migration. Copy the complete quiescent run directory including its catalog as one unit. OS power-loss durability and whole-run stage resumption remain outside the supported boundary. [ADR 0018](adr/0018-file-cas.md)
+
+## M4 implementation plan
+
+Persist local jobs, scheduler-owned attempt IDs, lease generations, state transitions and usage in SQLite. Execute the real fixture rollouts through bounded local workers and preserve existing serial audit behavior. Verify fenced commits across process loss and restart, bounded retry and cancellation, final-budget races, and exact outcome cardinality. Measure 10,000 durable lightweight jobs against a serial baseline with zero provider calls.
+
+## M4 conformance on 2026-12-12
+
+- Native Windows 11 AMD64, CPython 3.12.11 and uv 0.7.15. `uv run --offline --no-sync pytest -q` with an isolated Windows base temp passed **202 tests in 51.02 s and zero skips**. Ruff lint and format checks passed and strict Pyright reported zero errors and warnings. The clean-install verifier passed on a separate source snapshot and reproduced both serial and scheduled fixture reports.
+- Independent Ubuntu 24.04 WSL2, Linux filesystem, CPython 3.12.11 and uv 0.11.4. Locked offline sync, both Ruff checks, `pytest -q` with **202 passed in 42.37 s and zero skips**, and `python scripts/verify_install.py` passed. A fresh wheel install reproduced both serial and scheduled fixture reports outside the checkout. This test run overlapped the benchmark on the same WSL host.
+- Independent Windows CLI smoke used `continuum jobs schedule`, `jobs resume` twice and `jobs report` on both the logical and workspace backends. Both campaigns produced eight valid and zero invalid outcomes, with eight distinct attempts, 16 charged actions, zero reservations or unresolved actions, and zero model calls. A second resume returned an identical completed status. Fresh and retained serial runs still audited. Cancellation of a fresh campaign remained available after deliberately damaging its synthetic source ledger, and persisted eight cancellations with zero attempts.
+- `uv run --offline --no-sync python scripts/measure_jobs.py --jobs 10000 --workers 1 32` used Ubuntu 24.04 WSL2 x86_64, CPython 3.12.11, SQLite 3.50.4 and 16 logical CPUs. Each trial committed **10,000 unique results** with zero duplicate commits, failed jobs or provider calls. Serial execution took **375.126 s** (26.66 jobs/s), with p50/p95/p99 of 23.308/71.605/84.772 ms. The 32-worker run took **324.070 s** (30.86 jobs/s), with p50/p95/p99 of 89.929/5,212.528/9,357.065 ms. This is one uncontrolled-cache registry workload and the 32-worker trial overlapped other conformance execution.
+
+The local queue gate covers subprocess death before and after a result commit, stale and duplicate settlement, lease expiration during promotion, cancellation, and concurrent reservation. Restart retains settled scores, conservatively accounts for lost attempts, and reclaims scratch only after taking its ownership lock.
+
+M5 and M8 have independent implementation owners and started after M4 passed its initial gate. Their provider and analysis work proceeds independently, with central runtime changes coordinated through the milestone gate.
+
+The added M8 integration test surfaced an intermittent Windows failure while the registry inspected SQLite sidecar metadata under concurrent access. Native probing confirmed that a sidecar filename can disappear while an original Windows file handle remains live. Missing authoritative link counts are a probable trigger of the original error. The M3 and M4 registries now recheck ambiguous metadata within a bounded interval and require a verified private file or confirmed absence. The native Windows combined gate passed **57 tests in 28.48 s with zero skips**, including 14 new sidecar tests, using `pytest -q tests/test_sqlite_sidecars.py tests/test_jobs.py tests/test_cas.py tests/test_analysis.py`. Hardlinks, nonregular files and reparse points remain rejected. Ruff and strict Pyright passed.

@@ -1,6 +1,6 @@
 """Synchronous session state machine and quiescence barrier."""
 
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from threading import Lock
 from typing import Literal, Self
@@ -126,9 +126,19 @@ class Session:
             self._terminal = "submitted"
         return receipt
 
-    def continue_to_terminal(self) -> FrozenTerminalState:
+    def continue_to_terminal(
+        self,
+        *,
+        before_action: Callable[[], None] | None = None,
+        before_freeze: Callable[[], None] | None = None,
+    ) -> FrozenTerminalState:
         while self._terminal is None and self.view.budget.remaining_actions:
-            self.step(self.propose())
+            decision = self.propose()
+            if before_action is not None:
+                before_action()
+            self.step(decision)
+        if before_freeze is not None:
+            before_freeze()
         return self.freeze()
 
     @contextmanager
