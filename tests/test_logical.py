@@ -2,7 +2,7 @@ import ast
 from pathlib import Path
 
 import pytest
-from hypothesis import given, settings
+from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 from pydantic import ValidationError
 
@@ -83,7 +83,13 @@ def test_intervention_can_only_be_the_first_admission():
         assert session.view.budget.remaining_actions == 2
 
 
-@settings(max_examples=60, database=None, derandomize=True)
+@settings(
+    max_examples=60,
+    database=None,
+    derandomize=True,
+    # Concurrent verification can stall this bounded data draw.
+    suppress_health_check=(HealthCheck.too_slow,),
+)
 @given(st.lists(st.sampled_from(("inspect", "count", "sum", "noop")), min_size=1, max_size=16))
 def test_logical_state_machine_roundtrip_and_bounded_budget(script):
     actions = tuple(
