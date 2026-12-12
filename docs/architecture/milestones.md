@@ -17,7 +17,7 @@
 | M12 Composite and browser | VERIFIED | Real Chromium, synchronized SQLite and queue cut, 30 matched negative controls |
 | M13 VM and other backends | VERIFIED | Experimental rootless QEMU TCG guest with 30 warm restores and disk-only controls |
 | M14 Adaptive analysis and viewer | VERIFIED | Reproduced fixed-budget R3, audited detached viewer and real Chromium navigation |
-| M15 Training exports | NOT_STARTED | M6, M8 and M9 gates |
+| M15 Training exports | VERIFIED | Audited offline exports, held-out roots and explicit action attribution and masks |
 | M16 Research validation | NOT_STARTED | Applicable M8–M15 gates |
 | M17 Public release | NOT_STARTED | Release-scoped gates and owner approval |
 
@@ -27,6 +27,7 @@ M0 verification on Windows 11 AMD64 with CPython 3.12.11 and uv 0.7.15 resolved 
 
 M1 verification used the locked venv executables. The initial `pytest -q tests/test_logical.py` gate passed 12 tests, `ruff check src tests` passed, and `pyright` reported zero errors and warnings. The golden test independently asserts a historical score of 0, a forced replacement score of 1, exact visible history and distinct action origins. The final suite adds a first-admission intervention test and 60 generated logical action sequences.
 
+A later Windows integration run hit Hypothesis's data-generation speed advisory during a single delayed draw. The affected property now suppresses that advisory locally. Independent ordinary and deliberately delayed reruns both passed all 60 cases with the same ordered input fingerprint and unchanged assertions. The full logical test file passed 14 tests.
 
 ## Implementation sequence
 
@@ -173,3 +174,13 @@ Required probes gate scoring in the opt-in serial execution path. The behavioral
 - The final R3 protocol evaluates **six** policies across **24 offline allocation seeds and four fresh simulation seeds** on the same 12 exact-value R0 roots. All trials used 960 pooled discovery units. The independent audit verified 67,446 discovery and 64,512 confirmation arm slots, including 5,062 invalid arms that retained their full charges. The uniform comparator sampled uniformly across all eligible affordable states. Discovery and confirmation use disjoint outcomes, and provider calls were zero.
 - Variance per cost had offline effect RMSE **0.12858** versus **0.14109** for uniform, with paired root interval **[−0.02226, −0.00367]** for the difference. The fresh comparison was **0.13586** versus **0.13760**, with interval **[−0.02342, 0.01778]**. Both phases use the same fixture roots with separately drawn simulation outcomes. The one-budget study estimates error and coverage on those roots. It does not establish cost savings. [Frozen protocol](evidence/m14/r3-protocol.json) · [Canonical report](evidence/m14/r3-report.json)
 - Windows 11 AMD64 with CPython 3.12.11 passed **28 focused tests in 16.53 s**. A fresh locked no-dev wheel reproduced the canonical R3 report byte for byte. Real Chromium **141.0.739.0.37** exercised keyboard navigation, filtering, pagination, authorized details, and CSP. An independent Chromium run navigated two audited eight-outcome source comparisons and verified that the source and viewer archive bytes stayed identical. A full 128-attempt fixture and a maximum-size synthetic catalog verified bounded page retrieval. [Reproduction and viewer scope](../research/m14-allocation-and-viewer.md) · [ADR 0029](adr/0029-adaptive-allocation-and-viewer.md)
+
+## M15 verification on 2026-12-12
+
+- Windows 11 AMD64, CPython 3.12.11 and pinned Verifiers 0.1.4. `python -m pytest -q tests/test_exports.py` in the isolated extra environment passed **25 tests in 26.67 s**. Ruff, formatting and strict Pyright passed. A combined base regression of exports, analysis, validation and M6 passed 55 tests with eight optional-SDK cases skipped.
+- A fresh offline wheel and pinned Verifiers install passed `python -I -m continuum.exports fixture --output installed --verifiers` and independently verified all three derived bundles. The four-root fixture produced 4,608 R0 raw rows, three eligible preferences and 24 critic rows. It excluded four sibling states belonging to held-out roots and rejected nine weak-effect states. The validated logical source yielded eight raw report rows and one held-out open-state evaluation task. The real Verifiers SDK produced fixture reward 1, with training disabled.
+- Reusing the published M8 gate artifact with `python -m continuum.exports r0` and then `python -m continuum.exports verify` validated **13,824 raw records, nine independent-confirmation preference pairs and 72 critic records**. The derived manifest is `sha256:af10e98ff5892c83eba1756fac82c50928abf8cb65d5972e2f48973c6f03d45d`. An independent read-back verified the final installed fixture's three bundles, all eight M9 source probes, the open-state lineage and mask, and the one-call native evaluation. The final fixture is retained at `.verification/m15-final-wheel-e331b5a98d3d4843922769ca55e59cfb/installed`.
+- The combined native Windows rerun of the then-verified milestones after the focused Hypothesis advisory fix passed **339 tests in 91.42 s**, with three Linux-only container cases skipped and six known upstream Inspect warnings. The Linux container cases were verified separately.
+- A separate Ubuntu 24.04 WSL2 run with the pinned Inspect and Verifiers extras passed **35 tests in 22.41 s** with `pytest -q tests/test_m6.py tests/test_exports.py`. Six upstream Inspect warnings remained. Strict Pyright passed for the integration, export and browser SDK modules with the locked extras installed.
+
+Forced actions carry explicit externally intervened attribution and zero action-span loss masks. Trainers that require an unavailable token-loss mapping are refused. The scope covers the registered offline protocols and evaluation-only Verifiers integration. [Export contract and commands](m15-exports.md) · [ADR 0030](adr/0030-export-eligibility-and-partitions.md)

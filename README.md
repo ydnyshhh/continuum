@@ -46,6 +46,7 @@ Use `jobs status` to inspect attempts and the action budget, `jobs resume` to re
 | Adaptive allocation and viewer | Fixed-budget offline policy comparisons and a bounded read-only trajectory viewer over audited results. [R3 and viewer guide](docs/research/m14-allocation-and-viewer.md) |
 | Isolated execution | Pinned Linux Docker reconstruction, trusted TLS worker processes on one host, and a synchronized Windows Chromium, SQLite and queue fixture. [Containers](docs/architecture/m10-container-fixture.md) · [Workers](docs/architecture/m11-distributed-execution.md) · [Browser](docs/architecture/m12-browser-fixture.md) |
 | Experimental VM fixture | Native snapshot and resume of one headless QEMU guest on the pinned Ubuntu WSL2 toolchain. [VM compatibility and probes](docs/architecture/m13-qemu-fixture.md) |
+| Data export | Raw, preference, critic, and open-state evaluation records with source lineage, root splits and action masks. [M15 guide](docs/architecture/m15-exports.md) |
 
 ## Scope
 
