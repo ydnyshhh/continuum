@@ -23,6 +23,10 @@ The audit reads the committed evidence, checks recorded rewards against frozen t
 
 Workspace runs reuse identical file content across their checkpoints and terminals. The local CLI can inspect detached artifacts or derive a separate CAS bundle from an audited M2 run. [Collection and migration](docs/architecture/implementation.md#collection-and-migration)
 
+## Generic offline experiments
+
+Use `continuum experiment` to inspect registered capabilities, preview action budgets, run an offline allocation experiment, and verify its committed checkpoints and results. [Experiment quickstart](docs/experiment-quickstart.md)
+
 ## Recoverable local runs
 
 Prepare the same offline fixture with a durable queue. The run directory holds the frozen plan, the original observation, and the local job registry.

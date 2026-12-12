@@ -7,6 +7,7 @@ This contract applies to the local `continuum-counterfactual 0.1.0.dev0` develop
 | Python facade | `Action`, `Arm`, `CaptureRequest`, `CheckpointStore`, `Environment`, `Evaluator`, `Policy`, `Session`, `StateBackend`, `capture`, `create_plan`, `execute_plan`, `restore` |
 | Versioned Python contracts | `continuum.v1` aliases the original APIs and readers. `continuum.v2` provides independent domain records, typed codecs and validation. [V2 contracts](v2-contracts.md) |
 | Local execution | `continuum.execution` records trajectories, captures coordinated cuts, restores independent branches and audits scoped v2 outcomes. [Local execution](local-execution.md) |
+| Managed offline experiments | `continuum.execution` exposes explicit profile registration, resolved settings, offline planning, execution and data-only audit. The `continuum experiment` command group runs the bundled profile. [Python SDK](public-sdk.md) · [Command quickstart](../experiment-quickstart.md) |
 | Base CLI | `continuum --version`, `doctor`, `demo`, `compare`, `artifacts gc`, `artifacts migrate-m2`, `artifacts verify-migration`, `jobs schedule`, `jobs status`, `jobs resume`, `jobs cancel`, `jobs report` |
 | Specialized commands | Documented fixture and research module entry points. Their accepted inputs, outputs and host prerequisites are defined in the individual guides. |
 | Source-only harness launchers | The native Codex and Claude Code smoke scripts live in the checkout and sdist. |

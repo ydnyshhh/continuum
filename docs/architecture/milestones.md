@@ -23,7 +23,7 @@
 | M18 Baseline audit and compatibility freeze | VERIFIED | Exact Windows and Ubuntu gates, measured coverage, v1 historical reader corpus and scoped capability evidence |
 | M19 Generic execution contracts | VERIFIED | Reviewed typed records and registry. Both independent domains, detached typing and the historical corpus passed the Windows and Ubuntu gates. |
 | M20 Generic local runtime and consistent cuts | VERIFIED | Reviewed and verified local checkpoint, restore, branch and frozen evaluation on two independent domains. Exact Windows and Ubuntu gates and cross-host wheel and source reproduction passed. |
-| M21 Public SDK and CLI | NOT_STARTED | Depends on verified M19 and M20. |
+| M21 Public SDK and CLI | IMPLEMENTED_UNVERIFIED | Verified runtime prerequisite. Independent review accepted public settings, planning, managed runs and CLI. Exact-revision platform, install and build reproducibility gates are pending. |
 | M22 Streaming artifacts and portable evidence | NOT_STARTED | Depends on verified M20. |
 | M23 Generic provider and evaluator adapters | NOT_STARTED | Depends on verified M20 and M21. |
 

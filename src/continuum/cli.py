@@ -22,6 +22,7 @@ from .core.protocols import StateBackend
 from .migration import migrate_workspace_artifacts, verify_migrated_artifacts
 from .orchestration import QueueOptions, audit, cancel, resume, schedule, status
 from .run import run_demo, verify_run
+from .sdk_cli import configure_experiment_parser, experiment_command, parse_experiment_arguments
 
 
 class DoctorResult(VersionedRecord):
@@ -118,6 +119,8 @@ def _parser() -> argparse.ArgumentParser:
     ):
         subcommand = job_commands.add_parser(name, help=help_text)
         subcommand.add_argument("--run", type=Path, required=True)
+    execution = commands.add_parser("experiment", help="plan and audit generic offline experiments")
+    configure_experiment_parser(execution)
     return parser
 
 
@@ -177,9 +180,12 @@ def _job_command(args: argparse.Namespace) -> tuple[VersionedRecord, int]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    args = _parser().parse_args(argv)
-    command: str = args.command
+    arguments = sys.argv[1:] if argv is None else argv
     try:
+        if arguments and arguments[0] == "experiment":
+            return experiment_command(parse_experiment_arguments(arguments[1:]))
+        args = _parser().parse_args(arguments)
+        command: str = args.command
         if command == "doctor":
             result = doctor()
             if args.json_output:

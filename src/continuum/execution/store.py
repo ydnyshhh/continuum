@@ -365,6 +365,7 @@ class LocalStore:
                 "branch_created",
                 "checkpoint",
                 "frozen",
+                "managed_plan",
                 "outcome",
                 "restore_succeeded",
             ):

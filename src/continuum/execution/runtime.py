@@ -243,20 +243,25 @@ class Experiment:
         ):
             raise CapabilityError("component slot, schema or backend fingerprint does not match")
 
+    def _component_bindings(
+        self, manifest: CheckpointManifest
+    ) -> tuple[dict[str, ComponentRef], ComponentRef | None]:
+        references = {item.component_id: item for item in manifest.components}
+        context_id = self._policy.capabilities.context_component_id
+        context = references.pop(context_id, None) if context_id is not None else None
+        require_policy_checkpoint(self._policy, context=context)
+        if set(references) != {slot.component_id for slot in self._slots}:
+            raise CapabilityError("checkpoint has different component slots")
+        for slot in self._slots:
+            self._binding(slot, references[slot.component_id])
+        return references, context
+
     def _resources(
         self, stack: ExitStack, manifest: CheckpointManifest | None, deadline: Deadline
     ) -> tuple[Mapping[str, Participant], Policy]:
         components: dict[str, bytes] = {}
         if manifest is not None:
-            references = {item.component_id: item for item in manifest.components}
-            capabilities = self._policy.capabilities
-            context_id = capabilities.context_component_id
-            context = references.pop(context_id, None) if context_id is not None else None
-            require_policy_checkpoint(self._policy, context=context)
-            if set(references) != {slot.component_id for slot in self._slots}:
-                raise CapabilityError("checkpoint has different component slots")
-            for slot in self._slots:
-                self._binding(slot, references[slot.component_id])
+            references, context = self._component_bindings(manifest)
             components = {
                 name: self.store.get_blob(item.artifact) for name, item in references.items()
             }
@@ -366,6 +371,26 @@ class Experiment:
             cutoff = marker.sequence
             head = turn.previous
         return tuple(reversed(history))
+
+    def validate_checkpoint(self, cut: BlobRef, *, timeout: float = 5.0) -> CheckpointManifest:
+        """Validate published lineage, bindings and stored bytes without opening resources."""
+        deadline = Deadline.after(timeout)
+        manifest, _ = self._cut(cut)
+        self._component_bindings(manifest)
+        for component in manifest.components:
+            deadline.check()
+            self.store.get_blob(component.artifact)
+        self._history(manifest.history_head, manifest.proposal_sequence, deadline)
+        deadline.check()
+        return manifest
+
+    def restore(self, cut: BlobRef, *, replicate: int = 0, timeout: float = 5.0) -> "Session":
+        """Open and verify a fresh session without proposing or applying an action.
+
+        This is the open continuation path and records a new branch attempt.
+        Enter the returned session as a context manager to guarantee cleanup.
+        """
+        return self.fork(cut, Intervention(kind="open"), replicate=replicate, timeout=timeout)
 
     def fork(
         self,
@@ -581,6 +606,11 @@ class Session:
     def remaining_actions(self) -> int:
         return self._remaining
 
+    @property
+    def restore_receipt(self) -> BlobRef | None:
+        """Return the verified restore receipt of a branch session."""
+        return self._restore_receipt
+
     def __enter__(self) -> Self:
         if self._closed:
             raise InvalidBoundaryError("session is closed")
@@ -630,7 +660,9 @@ class Session:
         if treatment is None or treatment.kind == "open":
             before = _context(self._experiment, self._policy, deadline)
             payload = Payload.model_validate(
-                self._policy.propose(PolicyView(self._history, self._remaining))
+                self._policy.propose(
+                    PolicyView(self._history, self._remaining, self.lineage, deadline)
+                )
             )
             deadline.check()
             if before != _context(self._experiment, self._policy, deadline):

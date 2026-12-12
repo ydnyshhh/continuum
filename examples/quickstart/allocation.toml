@@ -1,0 +1,6 @@
+schema_version = 2
+profile = "allocation"
+actions = 3
+repeats = 2
+arms = ["original", "fulfill_request", "open", "no_op"]
+timeout_ms = 5000

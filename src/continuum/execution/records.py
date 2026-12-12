@@ -30,6 +30,7 @@ EventKind = Literal[
     "record_started",
     "proposed",
     "checkpoint",
+    "managed_plan",
     "branch_created",
     "restore_succeeded",
     "action_admitted",
