@@ -8,7 +8,7 @@
 | M3 Artifact store | VERIFIED | File CAS, process-crash and GC conformance, M2 migration and measured bytes |
 | M4 Local orchestration | VERIFIED | Durable recovery and 10,000-job trials. Added Windows sidecar race conformance |
 | M5 Custom provider and SWG | VERIFIED | Local HTTP conformance, audited usage and matched pinned-format SWG continuations |
-| M6 Inspect and Verifiers | NOT_STARTED | M5 gate |
+| M6 Inspect and Verifiers | VERIFIED | Pinned public SDKs, frozen-state score parity and fresh offline extra install |
 | M7 Native harnesses | NOT_STARTED | M4–M5 gates |
 | M8 Research analysis | NOT_STARTED | M4 gate |
 | M9 Fidelity validation | NOT_STARTED | M3 and M8 gates |
@@ -101,3 +101,11 @@ The added M8 integration test surfaced an intermittent Windows failure while the
 - The public SWG import used revision `f9b783b2733b70539820b9fabd3fb933ae26614b` and verified three branch environments and 21 declared visible files. In the synthesized pinned-format fixture, two repeats per arm scored original `[0, 0]` and alternative `[1, 1]` in the repair group. The ordinary failure group scored `[0, 0]` in both arms. These scores use Continuum's registered fixture evaluator. [Adapter scope, commands and source provenance](m5-adapters.md)
 
 Provider-context checkpointing, hosted-provider certification and monetary billing guarantees remain outside the verified surface. The SWG importer handles data and the registered report-fixture projection. [ADR 0020](adr/0020-provider-and-swg-interfaces.md)
+
+## M6 verification on 2026-12-12
+
+- Windows 11 AMD64 with CPython 3.12.11. The isolated `inspect` and `verifiers` extras used Inspect AI **0.3.167**, Verifiers **0.1.4**, and the unchanged base Pydantic **2.11.7**. Locked dependency verification reported 125 compatible installed packages with the development group and both extras.
+- `pytest -q tests/test_m6.py` passed **10 tests in 22.54 s** with both SDKs installed. The base environment passed four tests and skipped the six SDK cases. The independent native Windows suite with both extras passed **277 tests in 65.79 s**, with zero skips and six upstream Inspect/Tenacity deprecation warnings. Ruff, strict Pyright, and `uv lock --check --offline` passed.
+- `python -I -m continuum.integrations --output <fresh-directory>` passed outside the checkout after fresh wheel-and-extras installation. The same registered logical cut and one-action budget fed both adapters. `sum` scored 1 and `count` scored 0 in both; the independent Inspect-only scorer and frozen-state scorer agreed. The Verifiers fixture recorded one local intercepted completion with training export disabled. Checkpoint, dataset, sample, root and split identities were preserved. [Public interface scope and commands](m6-integrations.md)
+
+The supported interfaces are the public Inspect solver/scorer and the public Verifiers single-turn environment and rubric. Opaque Inspect checkpoint import, sandbox restoration, multi-turn tasks, hosted inference and trainer integration are outside this gate. [ADR 0023](adr/0023-inspect-and-verifiers.md)
