@@ -4,7 +4,7 @@ from threading import Event
 
 import pytest
 
-from continuum.artifacts import digest_leaf, read_local_file, write_immutable_file
+from continuum.artifacts import ArtifactStore, digest_leaf, read_local_file, write_immutable_file
 from continuum.backends.logical import LOGICAL_ID, LogicalBackend, LogicalEnvironment
 from continuum.backends.workspace import WorkspaceBackend
 from continuum.checkpoints import CheckpointStore, EnvironmentSnapshot, capture, restore
@@ -225,9 +225,11 @@ def test_malformed_workspace_tree_is_rejected_at_manifest_boundary(tmp_path):
     fragment = snapshot.fragment.model_copy(
         update={"entries": (TreeEntry(path="../escape", kind="file", content_b64="YQ=="),)}
     )
-    altered = manifest.model_copy(
-        update={"environment": store.put(EnvironmentSnapshot(fragment=fragment))}
-    )
+    malformed = EnvironmentSnapshot(fragment=fragment)
+    with pytest.raises(ArtifactIntegrityError, match="workspace tree"):
+        store.put(malformed)
+    # Imported inline M2 artifacts can still reach the older read boundary.
+    altered = manifest.model_copy(update={"environment": ArtifactStore(store.root).put(malformed)})
     with pytest.raises(ArtifactIntegrityError, match="workspace tree"):
         store.publish_checkpoint(altered)
     destination = store.path_for_checkpoint(identity(altered))

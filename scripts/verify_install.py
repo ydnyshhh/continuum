@@ -11,13 +11,18 @@ from tempfile import TemporaryDirectory
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def run(*command: str, cwd: Path = ROOT, capture: bool = False) -> str:
+def run(
+    *command: str, cwd: Path = ROOT, capture: bool = False, project_env: Path | None = None
+) -> str:
     environment = os.environ.copy()
     environment.pop("PYTHONPATH", None)
     environment.pop("PYTHONHOME", None)
     environment["UV_OFFLINE"] = "1"
     environment["UV_PYTHON_DOWNLOADS"] = "never"
     environment["UV_LINK_MODE"] = "copy"
+    if project_env is not None:
+        environment.pop("VIRTUAL_ENV", None)
+        environment["UV_PROJECT_ENVIRONMENT"] = str(project_env)
     result = subprocess.run(
         command,
         cwd=cwd,
@@ -37,6 +42,28 @@ def checksum(path: Path) -> str:
 def build(output: Path) -> dict[str, str]:
     run("uv", "build", "--no-build-isolation", "--python", sys.executable, "--out-dir", str(output))
     return {file.name: checksum(file) for file in output.iterdir()}
+
+
+def verify_fixture_report(report: dict[str, object]) -> None:
+    if (
+        report["historical_original_score"],
+        report["original_continuation_mean"],
+        report["tested_regret"],
+        report["n_valid"],
+        report["n_invalid"],
+    ) != (0, 0, 1, 8, 0):
+        raise RuntimeError("the installed CLI did not reproduce the fixture's golden outcomes")
+    arms = report["arms"]
+    if not isinstance(arms, list) or any(not isinstance(arm, dict) for arm in arms):
+        raise RuntimeError("the installed CLI did not return comparison arms")
+    arm_scores = {arm["kind"]: (arm["mean_reward"], arm["n_valid"]) for arm in arms}
+    if arm_scores != {
+        "original": (0, 2),
+        "alternative": (1, 2),
+        "open_control": (0, 2),
+        "noop_control": (0, 2),
+    }:
+        raise RuntimeError("the installed CLI did not reproduce the controls and decision arms")
 
 
 def verify_installed_commands(cli: Path, work: Path) -> None:
@@ -69,22 +96,7 @@ def verify_installed_commands(cli: Path, work: Path) -> None:
     )
     if report != audit or demo != audit:
         raise RuntimeError("the installed CLI did not reproduce the committed report")
-    if (
-        report["historical_original_score"],
-        report["original_continuation_mean"],
-        report["tested_regret"],
-        report["n_valid"],
-        report["n_invalid"],
-    ) != (0, 0, 1, 8, 0):
-        raise RuntimeError("the installed CLI did not reproduce the fixture's golden outcomes")
-    arm_scores = {arm["kind"]: (arm["mean_reward"], arm["n_valid"]) for arm in report["arms"]}
-    if arm_scores != {
-        "original": (0, 2),
-        "alternative": (1, 2),
-        "open_control": (0, 2),
-        "noop_control": (0, 2),
-    }:
-        raise RuntimeError("the installed CLI did not reproduce the controls and decision arms")
+    verify_fixture_report(report)
 
 
 def main() -> None:
@@ -100,23 +112,20 @@ def main() -> None:
             raise RuntimeError("two builds from the same source produced different bytes")
         (wheel,) = dist.glob("*.whl")
         (sdist,) = dist.glob("*.tar.gz")
-        runtime = work / "runtime.txt"
+        venv = work / "venv"
         run(
             "uv",
-            "export",
+            "sync",
             "--locked",
             "--no-dev",
-            "--no-emit-project",
-            "--quiet",
-            "--output-file",
-            str(runtime),
+            "--no-install-project",
+            "--python",
+            sys.executable,
+            project_env=venv,
         )
-        venv = work / "venv"
-        run("uv", "venv", "--python", sys.executable, str(venv))
         bin_dir = venv / ("Scripts" if os.name == "nt" else "bin")
         suffix = ".exe" if os.name == "nt" else ""
         python = str(bin_dir / f"python{suffix}")
-        run("uv", "pip", "sync", "--require-hashes", "--python", python, str(runtime))
         run("uv", "pip", "install", "--no-deps", "--python", python, str(wheel))
         run("uv", "pip", "check", "--python", python)
         run(
@@ -134,10 +143,11 @@ def main() -> None:
             checksum(ROOT / "uv.lock"),
             cwd=run_cwd,
         )
-        verify_installed_commands(bin_dir / f"continuum{suffix}", run_cwd)
+        cli = bin_dir / f"continuum{suffix}"
+        verify_installed_commands(cli, run_cwd)
         print(f"Reproducible source distribution {sdist.name} {first_build[sdist.name]}")
         print(f"Reproducible wheel {wheel.name} {first_build[wheel.name]}")
-        print("Fresh offline installation reproduced the committed fixture report.")
+        print("Fresh offline installation reproduced the committed fixture reports.")
 
 
 if __name__ == "__main__":

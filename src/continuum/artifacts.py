@@ -4,19 +4,22 @@ import os
 import re
 import stat
 import tempfile
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Annotated, Literal
 
 from pydantic import Field, StringConstraints
 
 from .core.canonical import decode, digest, encode
-from .core.errors import ArtifactIntegrityError, ArtifactWriteError
+from .core.errors import ArtifactIntegrityError, ArtifactWriteError, ConfigError
 from .core.models import Digest, Record, VersionedRecord
 
 MAX_ARTIFACT_BYTES = 8 * 1024 * 1024
 _DIGEST = re.compile(r"sha256:([0-9a-f]{64})")
 _SAFE_NAME = re.compile(r"[a-z0-9][a-z0-9_.-]{0,127}")
 _DOS_DEVICE = re.compile(r"(?:con|prn|aux|nul|(?:com|lpt)[0-9])(?:\.|$)")
+_WINDOWS_REPARSE_POINT = 0x0400  # Win32 FILE_ATTRIBUTE_REPARSE_POINT.
 
 
 class ArtifactRef(Record):
@@ -34,13 +37,13 @@ def digest_leaf(value: str) -> str:
     return match[1]
 
 
-def _linklike(info: os.stat_result) -> bool:
+def is_linklike(info: os.stat_result) -> bool:
     return stat.S_ISLNK(info.st_mode) or bool(
-        getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT
+        (getattr(info, "st_file_attributes", 0) or 0) & _WINDOWS_REPARSE_POINT
     )
 
 
-def _check_directory(path: Path, *, create: bool) -> None:
+def check_directory(path: Path, *, create: bool) -> None:
     for directory in (*reversed(path.parents), path):
         try:
             info = directory.lstat()
@@ -52,15 +55,15 @@ def _check_directory(path: Path, *, create: bool) -> None:
             except FileExistsError:
                 pass
             info = directory.lstat()
-        if _linklike(info) or not stat.S_ISDIR(info.st_mode):
+        if is_linklike(info) or not stat.S_ISDIR(info.st_mode):
             raise ArtifactIntegrityError("artifact path has a non-directory or linked ancestor")
 
 
-def _read_file(path: Path, *, limit: int = MAX_ARTIFACT_BYTES) -> bytes:
+def read_bounded_file(path: Path, *, limit: int = MAX_ARTIFACT_BYTES) -> bytes:
     try:
-        _check_directory(path.parent, create=False)
+        check_directory(path.parent, create=False)
         info = path.lstat()
-        if _linklike(info) or not stat.S_ISREG(info.st_mode):
+        if is_linklike(info) or not stat.S_ISREG(info.st_mode):
             raise ArtifactIntegrityError("artifact must be a regular file")
         if info.st_size > limit:
             raise ArtifactIntegrityError("artifact exceeds its byte limit")
@@ -73,11 +76,11 @@ def _read_file(path: Path, *, limit: int = MAX_ARTIFACT_BYTES) -> bytes:
         raise ArtifactIntegrityError(f"could not read local artifact {path.name}") from error
 
 
-def _write_immutable(path: Path, data: bytes) -> None:
+def write_immutable_bytes(path: Path, data: bytes) -> None:
     if len(data) > MAX_ARTIFACT_BYTES:
         raise ArtifactIntegrityError("artifact exceeds its byte limit")
     try:
-        _check_directory(path.parent, create=True)
+        check_directory(path.parent, create=True)
         staged: Path | None = None
         try:
             with tempfile.NamedTemporaryFile(
@@ -94,7 +97,7 @@ def _write_immutable(path: Path, data: bytes) -> None:
                 else:
                     os.link(staged, path)
             except FileExistsError as error:
-                if _read_file(path, limit=len(data)) != data:
+                if read_bounded_file(path, limit=len(data)) != data:
                     raise ArtifactIntegrityError(
                         "immutable artifact already exists with different bytes"
                     ) from error
@@ -126,10 +129,10 @@ class ArtifactStore:
     def read_named(self, *relative: str, limit: int = MAX_ARTIFACT_BYTES) -> bytes:
         if not 0 <= limit <= MAX_ARTIFACT_BYTES:
             raise ArtifactIntegrityError("invalid artifact read limit")
-        return _read_file(self._named_path(relative), limit=limit)
+        return read_bounded_file(self._named_path(relative), limit=limit)
 
     def write_named(self, *relative: str, data: bytes) -> None:
-        _write_immutable(self._named_path(relative), data)
+        write_immutable_bytes(self._named_path(relative), data)
 
     def put(self, record: VersionedRecord) -> ArtifactRef:
         try:
@@ -164,3 +167,23 @@ def read_local_file(root: Path, relative: Path) -> bytes:
 
 def write_immutable_file(root: Path, relative: Path, data: bytes) -> None:
     ArtifactStore(root).write_named(*relative.parts, data=data)
+
+
+@contextmanager
+def staged_output(output: Path) -> Iterator[Path]:
+    """Expose a validated local directory only after its staged build completes."""
+    output = Path(os.path.abspath(output))
+    if os.path.lexists(output):
+        raise ConfigError("output already exists; choose a fresh run directory")
+    check_directory(output.parent, create=True)
+    with tempfile.TemporaryDirectory(prefix=".continuum-stage-", dir=output.parent) as temporary:
+        stage = Path(temporary)
+        yield stage
+        if os.path.lexists(output):
+            raise ConfigError("output appeared during execution")
+        try:
+            stage.rename(output)
+        except OSError as error:
+            if os.path.lexists(output):
+                raise ConfigError("output appeared during execution") from error
+            raise

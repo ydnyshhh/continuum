@@ -1,13 +1,15 @@
 """Capture and restore an explicit, versioned pre-action state."""
 
+from contextlib import nullcontext
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Annotated, Literal, Self
+from typing import Annotated, Literal, Self, cast
 
 from pydantic import Field, model_validator
 
 from .artifacts import ArtifactRef, ArtifactStore, digest_leaf
 from .backends.workspace import checked_tree
+from .cas import WorkspaceCAS, WorkspaceManifest, WorkspaceTerminal, workspace_digest
 from .core.canonical import decode, digest, encode, identity
 from .core.errors import (
     ArtifactIntegrityError,
@@ -24,6 +26,7 @@ from .core.models import (
     Component,
     Decision,
     Digest,
+    FrozenTerminalState,
     Identity,
     PolicyView,
     RunId,
@@ -108,6 +111,28 @@ class _CheckpointState:
 
 
 class CheckpointStore(ArtifactStore):
+    def __init__(self, root: Path) -> None:
+        super().__init__(root)
+        self.cas = WorkspaceCAS(self.root)
+
+    def put(self, record: VersionedRecord) -> ArtifactRef:
+        if isinstance(record, EnvironmentSnapshot) and isinstance(
+            record.fragment, WorkspaceFragment
+        ):
+            return self.cas.put_workspace(record.fragment, retain=True)
+        if isinstance(record, FrozenTerminalState) and isinstance(
+            record.environment, WorkspaceFragment
+        ):
+            return self.cas.put_terminal(record)
+        return super().put(record)
+
+    def get[T: VersionedRecord](self, schema: type[T], ref: ArtifactRef) -> T:
+        if schema is EnvironmentSnapshot and ref.schema_name == WorkspaceManifest.__name__:
+            return cast(T, EnvironmentSnapshot(fragment=self.cas.get_workspace(ref)))
+        if schema is FrozenTerminalState and ref.schema_name == WorkspaceTerminal.__name__:
+            return cast(T, self.cas.get_terminal(ref))
+        return super().get(schema, ref)
+
     def path_for_checkpoint(self, checkpoint_id: str) -> Path:
         return self.root / "checkpoints" / digest_leaf(checkpoint_id) / "manifest.json"
 
@@ -115,6 +140,8 @@ class CheckpointStore(ArtifactStore):
         data = encode(manifest)
         self._resolve(decode(CheckpointManifest, data))
         checkpoint_id = digest(data)
+        if manifest.environment.schema_name == WorkspaceManifest.__name__:
+            self.cas.retain_checkpoint(checkpoint_id, manifest.environment)
         self.write_named("checkpoints", digest_leaf(checkpoint_id), "manifest.json", data=data)
         return checkpoint_id
 
@@ -176,21 +203,27 @@ def capture(
     with barrier as (fragment, view):
         if not _matches_backend(fragment, capabilities):
             raise ConsistencyError("session state does not match the requested backend")
-        manifest = CheckpointManifest(
-            experiment_id=experiment_id,
-            proposal_event=proposal_event,
-            config_digest=config_digest,
-            evaluator=evaluator,
-            policy=session.policy.identity,
-            backend=capabilities,
-            required=request.required,
-            environment=store.put(EnvironmentSnapshot(fragment=fragment)),
-            transcript=store.put(view.transcript),
-            budget=store.put(view.budget),
-            decision=store.put(decision),
+        stage = (
+            store.cas.stage_workspace(fragment)
+            if isinstance(fragment, WorkspaceFragment)
+            else nullcontext(store.put(EnvironmentSnapshot(fragment=fragment)))
         )
-        store.publish_checkpoint(manifest)
-        return manifest
+        with stage as environment:
+            manifest = CheckpointManifest(
+                experiment_id=experiment_id,
+                proposal_event=proposal_event,
+                config_digest=config_digest,
+                evaluator=evaluator,
+                policy=session.policy.identity,
+                backend=capabilities,
+                required=request.required,
+                environment=environment,
+                transcript=store.put(view.transcript),
+                budget=store.put(view.budget),
+                decision=store.put(decision),
+            )
+            store.publish_checkpoint(manifest)
+            return manifest
 
 
 def restore(
@@ -209,11 +242,16 @@ def restore(
         observed = EnvironmentSnapshot(fragment=environment.snapshot())
         session = Session(environment, policy, state.view)
         view = session.view
+        observed_digest = identity(observed)
+        if manifest.environment.schema_name == WorkspaceManifest.__name__ and isinstance(
+            observed.fragment, WorkspaceFragment
+        ):
+            observed_digest = workspace_digest(observed.fragment)
         evidence = RestoreEvidence(
             checkpoint_id=checkpoint_id,
             backend=capabilities.backend,
             required=manifest.required,
-            environment_digest=identity(observed),
+            environment_digest=observed_digest,
             transcript_digest=identity(view.transcript),
             budget_digest=identity(view.budget),
         )

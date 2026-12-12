@@ -4,6 +4,7 @@
 .ruff_cache/
 .hypothesis/
 .verification/
+.continuum-install-*/
 __pycache__/
 dist/
 runs/

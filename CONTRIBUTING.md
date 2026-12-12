@@ -1,9 +1,12 @@
 # Contributing
 
-Use CPython 3.12 and the checked-in dependency lock. Keep fixture inputs synthetic, avoid external services, and document any new state boundary or artifact format in an architecture decision record.
+Use CPython 3.12 and the checked-in dependency lock. Verification uses CPython 3.12.11. Keep fixture inputs synthetic, avoid external services, and document any new state boundary or artifact format in an architecture decision record.
+
+Install Node.js on `PATH` for Pyright. Set `PYRIGHT_PYTHON_IGNORE_WARNINGS=1` in your shell before running Pyright offline to disable the wrapper's version check.
 
 ```text
-uv sync --locked
+uv python install 3.12.11
+uv sync --locked --python 3.12.11
 uv run --offline --no-sync ruff check .
 uv run --offline --no-sync ruff format --check .
 uv run --offline --no-sync pyright
@@ -12,6 +15,6 @@ uv run --offline --no-sync continuum doctor --json
 uv run --offline --no-sync python scripts/verify_install.py
 ```
 
-The installation check starts from the populated uv cache and development environment. It builds an sdist and a wheel from that sdist twice, compares the distribution bytes, installs the hash-locked runtime dependencies and wheel into a fresh virtual environment, and runs the installed offline demo and audit outside the source tree.
+The installation check starts from a populated uv cache. It compares two source and wheel builds, then verifies the installed offline fixtures outside the source tree.
 
 Add conformance tests for behavior changes, including a failure case when relevant. Keep expected fixture scores independent of the runner. Record the exact verification commands and supported platform in the [milestone tracker](docs/architecture/milestones.md).
