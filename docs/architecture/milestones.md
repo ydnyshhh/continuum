@@ -21,7 +21,7 @@
 | M16 Research validation | VERIFIED | Reproduced offline R0–R3 and R6 baseline with independent raw evidence audits |
 | M17 Public release | BLOCKED | Local and hosted gates passed for the reviewed revision. Owner decisions and the approved candidate remain pending |
 | M18 Baseline audit and compatibility freeze | VERIFIED | Exact Windows and Ubuntu gates, measured coverage, v1 historical reader corpus and scoped capability evidence |
-| M19 Generic execution contracts | NOT_STARTED | Depends on the verified M18 baseline and historical v1 gate |
+| M19 Generic execution contracts | IMPLEMENTED_UNVERIFIED | Independently reviewed records, registry and two synthetic domains. Cross-platform acceptance gates remain in progress. |
 
 The initial audit found an empty workspace with no Git metadata, license, dependency lock or prior tests. The source specification is revision 0.1 dated 2026-12-12. Public licensing and publication require owner review.
 
@@ -215,3 +215,8 @@ Forced actions carry explicit externally intervened attribution and zero action-
 - `python -m pytest -q tests/test_v1_compatibility.py` passed **10 tests in 7.31 s** on Windows and **10 tests in 3.71 s** on Ubuntu WSL2 ext4, both on CPython 3.12.11. The 59-file, 163,205-byte corpus verifies historical checkpoints, comparison plans, ledgers, outcomes, file CAS and their downstream exports against both positive and negative controls. An archive and checkout round trip preserved all inventory bytes with Git `core.autocrlf=true` and `input`. The SHA-256 inventory is `e174413edbbb9cc74b53c6f5361330dcdfbabe395fe0592fb532dc8a55eeba62`. [Artifact compatibility](../compatibility.md) · [Corpus capture recipe](../../tests/fixtures/v1_corpus/README.md)
 - The Windows candidate passed **19 tests in 10.26 s** with `python -m pytest -q tests/test_release_artifacts.py tests/test_v1_compatibility.py`. The source distribution built by `uv build --sdist --no-build-isolation --python .venv/Scripts/python.exe` preserved all 62 corpus files and metadata byte for byte. `python docs/research/experiments/m16/analysis.py verify docs/research/experiments/m16/evidence` independently checked all **38 publication evidence files**. The candidate passed `ruff check .`, `ruff format --check .`, strict `pyright` and `python scripts/verify_install.py` with the pinned development environment.
 - The project retains M0–M16 fixture boundaries. Actual model-generated tool interaction, multi-host verification and production verification remain open. M18 changes no runtime behavior or schema. [Capability matrix](../support-matrix.md)
+
+## M19 independent review on 2026-12-13
+
+- The independent reviewer approved the implementation and ADR after verifying that unrelated model classes cannot select the v2 wire format and that registered codecs refuse lossy model serialization. The review checked byte, size, schema and kind validation, the detached typing design, v1 reader and façade identity, import boundaries, capability checks and separation of invalidity from scores. M19 defines a scoped invocation association. A runtime owns persisted experimental lineage. [ADR 0033](adr/0033-domain-neutral-records.md) · [V2 public contracts](v2-contracts.md)
+- On Windows CPython 3.12.11, `python -m pytest -q tests/test_v2_records.py tests/test_v2_codecs.py tests/test_v2_domain_conformance.py tests/test_v1_compatibility.py tests/test_release_artifacts.py` passed **78 tests in 7.44 s**. Ruff lint, Ruff format and strict Pyright passed with the locked development environment.

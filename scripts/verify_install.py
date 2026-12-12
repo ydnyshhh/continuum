@@ -15,6 +15,7 @@ from base64 import urlsafe_b64encode
 from configparser import ConfigParser
 from email.parser import BytesParser
 from pathlib import Path
+from shutil import copytree, ignore_patterns
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
@@ -24,6 +25,8 @@ ROOT = Path(__file__).resolve().parents[1]
 ARCHITECTURE_EVIDENCE = Path("docs/architecture/evidence")
 RESEARCH_EVIDENCE = Path("docs/research/experiments/m16")
 LOCAL_VM_EVIDENCE = ARCHITECTURE_EVIDENCE / "m13/native-sample.tar.gz"
+V2_TYPING_MARKER = Path("continuum/v2/py.typed")
+DOWNSTREAM_CONSUMER = Path("tests/fixtures/m19_consumer")
 REQUIRED_SOURCE_EVIDENCE = (
     ARCHITECTURE_EVIDENCE / "m7/codex-report.json",
     ARCHITECTURE_EVIDENCE / "m7/claude-report.json",
@@ -48,7 +51,11 @@ NATIVE_SAMPLE_TAR_BYTES = 8_100_000
 
 
 def run(
-    *command: str, cwd: Path = ROOT, capture: bool = False, project_env: Path | None = None
+    *command: str,
+    cwd: Path = ROOT,
+    capture: bool = False,
+    project_env: Path | None = None,
+    expected_exit: int = 0,
 ) -> str:
     environment = os.environ.copy()
     environment.pop("PYTHONPATH", None)
@@ -63,10 +70,14 @@ def run(
         command,
         cwd=cwd,
         env=environment,
-        check=True,
         stdout=subprocess.PIPE if capture else None,
         encoding="utf-8",
     )
+    if result.returncode != expected_exit:
+        raise RuntimeError(
+            f"expected exit {expected_exit}, got {result.returncode} from {command}: "
+            f"{result.stdout or ''}"
+        )
     return result.stdout or ""
 
 
@@ -125,6 +136,9 @@ def verify_wheel_payload(wheel: Path, source_root: Path = ROOT) -> None:
     }
     if "continuum/backends/_vm_guest.S" not in required:
         raise RuntimeError("repository-owned VM guest source is required for the native fixture")
+    if not (source / V2_TYPING_MARKER).is_file():
+        raise RuntimeError("scoped v2 typing marker is missing from source")
+    required[V2_TYPING_MARKER.as_posix()] = source / V2_TYPING_MARKER
     required["continuum/_uv.lock"] = source_root / "uv.lock"
     metadata = f"{distribution}.dist-info"
     record = f"{metadata}/RECORD"
@@ -398,6 +412,41 @@ def verify_installed_research(python: str, work: Path) -> None:
         raise RuntimeError("the installed exact-value analysis fixture failed")
 
 
+def verify_installed_downstream(python: str, work: Path, dist: Path) -> None:
+    """Build, install and type-check a downstream consumer apart from the source checkout."""
+    consumer = work / "m19-consumer"
+    copytree(ROOT / DOWNSTREAM_CONSUMER, consumer, ignore=ignore_patterns("__pycache__"))
+    run(
+        "uv",
+        "build",
+        "--wheel",
+        "--no-build-isolation",
+        "--python",
+        sys.executable,
+        "--out-dir",
+        str(dist),
+        cwd=consumer,
+    )
+    (wheel,) = dist.glob("continuum_m19_consumer-*.whl")
+    run("uv", "pip", "install", "--no-deps", "--python", python, str(wheel), cwd=work)
+    run("uv", "pip", "check", "--python", python, cwd=work)
+    run(python, "-I", "-m", "m19_consumer.conformance", cwd=work)
+
+    pyright = (sys.executable, "-m", "pyright", "--project", str(consumer), "--pythonpath", python)
+    run(*pyright, cwd=work)
+    control = consumer / "typing_controls" / "wrong_domain.py"
+    output = run(*pyright, "--outputjson", str(control), cwd=work, capture=True, expected_exit=1)
+    diagnostics = json.loads(output)["generalDiagnostics"]
+    if len(diagnostics) != 1 or (
+        Path(diagnostics[0].get("file", "")) != control
+        or diagnostics[0].get("rule") != "reportArgumentType"
+        or "WriteReport" not in diagnostics[0].get("message", "")
+        or "ScheduleAction" not in diagnostics[0].get("message", "")
+    ):
+        raise RuntimeError(f"unexpected downstream typing control diagnostics: {diagnostics}")
+    print("Detached package passed runtime and strict typing checks and rejected the wrong type.")
+
+
 def main() -> None:
     with (
         TemporaryDirectory(prefix=".continuum-install-", dir=ROOT) as scratch,
@@ -445,6 +494,7 @@ def main() -> None:
             cwd=run_cwd,
         )
         cli = bin_dir / f"continuum{suffix}"
+        verify_installed_downstream(python, run_cwd, work / "m19-dist")
         verify_installed_commands(cli, run_cwd)
         verify_installed_queue(cli, run_cwd)
         verify_installed_research(python, run_cwd)
