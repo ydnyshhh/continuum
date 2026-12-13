@@ -1,0 +1,379 @@
+{
+  "baseline": {
+    "archive_sha256": "deda56e49f4b70d4e266de1541bacd0e272b06836a954f54fa616736eb032950",
+    "junit_sha256": "8ac130d8722d14912059c89e073f463ae986f5f0061e93467bad72df86a836ac",
+    "operator_log_sha256": "d4c8555340edd7dfcc56f28d131ad626559ab70b5f1c9e8767dfeaf452da03dc",
+    "revision": "51e554dd1089518fb58835d35d6a5d3b4b4ae7a4",
+    "tree": "c6ce7270a4407cb6a5067eb9fbcfc9f78dea0023",
+    "windows_elapsed_seconds": 139.81,
+    "windows_passed": 92
+  },
+  "coverage_scope": "Finite seeded fixtures measure illustrative coverage. Percentile intervals are approximate and the paired run fell short of nominal coverage.",
+  "cross_platform_identical_wheel_sha256": "cc6d232096a2aac543672b0b28effdf776aef50b14229196e262711e7fca0d4b",
+  "cross_platform_observation_agreement": {
+    "export/export-oracle-report.json": true,
+    "graph/independent-expected.json": true,
+    "pilot/pilot-oracle-report.json": true,
+    "score-oracle-report.json": true,
+    "viewer/viewer-oracle-report.json": true
+  },
+  "independent_exact_installed": {
+    "windows": {
+      "elapsed_seconds": 74.734,
+      "environment": {
+        "application_workload": "synthetic deterministic and seeded regression without provider calls",
+        "commands": [
+          "verify-research-windows.ps1 -Archive ARCHIVE -Revision REV -Tree TREE",
+          "uv build --offline --no-sources --wheel",
+          "uv sync --locked --offline --python 3.12.11 --no-dev --no-install-project",
+          "uv pip install --offline --no-deps --python INSTALLED_PYTHON WHEEL",
+          "INSTALLED_PYTHON run-research-oracles.py SCRATCH REV TREE ARCHIVE_SHA WHEEL_SHA"
+        ],
+        "uv_version": "0.7.15"
+      },
+      "host": {
+        "fixture": "detached scheduling fixture from archive",
+        "platform": "Windows-11-10.0.26300-SP0",
+        "python": "3.12.11",
+        "sqlite": "3.47.1"
+      },
+      "installed_wheel_sha256": "cc6d232096a2aac543672b0b28effdf776aef50b14229196e262711e7fca0d4b",
+      "interpreter_verified_installed_package": true,
+      "operator_log_sha256": "e2df8e9c4624d129615b2182d439567a7d3fbe938650c5bcca6045792d85b6d2",
+      "oracle_file_sha256": {
+        "export-oracle.py": "cd7dfc421fde2c62fd37617e8e3a07b6e8b257bba2833cc8920650ef16698432",
+        "journal-oracle.py": "44a0dd2feae41b6fc35983df4f4a0901fa841b488ee35f6bcd2d29a4828490ef",
+        "pilot-oracle.py": "1a01549b726dd2c8ee2cdba632c1684fa62270a8a85e399f5a2bbace4062ab5c",
+        "run-research-oracles.py": "9295f70f398199b79c0baa08b2e1757b7c710a3632122bbc4616dbc428329c9d",
+        "score-oracle.py": "af23ff1c22aa96587ed12886134edffaad5af184612f265b3c9d43c22ca96367",
+        "viewer-oracle.py": "a10ad4c2842c62520dcffe50cffb371b1f13c74287364b1bfed5518a0609973e"
+      },
+      "per_oracle_seconds": {
+        "export-oracle.py": 11.843,
+        "journal-oracle.py": 7.797,
+        "pilot-oracle.py": 9.531,
+        "score-oracle.py": 35.266,
+        "viewer-oracle.py": 9.547
+      },
+      "platform_manifest_sha256": "a6ed036f2e944df84c97667d6cbc4b8e80842c9c09c360af3d1b53ebccdcda17",
+      "reports": {
+        "export/export-oracle-report.json": {
+          "observations": {
+            "cohort_means_crosschecked": true,
+            "eval_policy_loss_eligible": 0,
+            "exact_source_bytes_unchanged": true,
+            "invalid_rows": 4,
+            "refusals": [
+              "contradictory-source-ancestry",
+              "active-journal-sidecar",
+              "rehash-forced-mask",
+              "rehash-invalid-mask",
+              "rehash-held-out-mask",
+              "modified-stream",
+              "untrusted-manifest-swap"
+            ],
+            "train_policy_loss_eligible": 16,
+            "verified_actions": 60,
+            "verified_attempts": 32
+          },
+          "sha256": "e2e6af055bd8d9a5f44d75a618ac02d22d8534a176360e9c926ae43ed66615c9"
+        },
+        "graph/independent-expected.json": {
+          "observations": {
+            "branches": 12,
+            "checkpoints": 4,
+            "counts": {
+              "branch_attempts": 14,
+              "forced_alternative": 4,
+              "forced_noop": 2,
+              "forced_original": 6,
+              "invalid": 2,
+              "policy_selected": 18,
+              "scored": 14
+            },
+            "events": 172,
+            "last_event": "sha256:1cf7712e5bf929b7cf83fe1e2c8b944a77a39823354602242698d307a342d524",
+            "read_checked_objects": 113
+          },
+          "sha256": "1984f5ebb106c4ec39519526cb1a6875cb1274061226486121ea830b98784de7"
+        },
+        "pilot/pilot-oracle-report.json": {
+          "observations": {
+            "cell_table_sha256": "sha256:71dd2dbf528860e309aa111d927049bd45f40cdc7b9aab124c6dcd30bf7495c9",
+            "confirmation_pair_receipts": 160,
+            "confirmation_units": 944,
+            "discovery_pair_receipts": 1318,
+            "discovery_units": 7186,
+            "paid_provider_calls": 0,
+            "phase_streams_independently_replayed": true,
+            "raw_cells_reconciled": 20,
+            "registered_grid_cells": 400,
+            "report_sha256": "sha256:4072c2fcc47198ba904bb395e58d5d43824c7c70da978dd16fdc59cc0b05cc7e",
+            "smoke_and_registered_roots_disjoint": true,
+            "tampered_receipt_stream_refused": true
+          },
+          "sha256": "ea407eb36508df417d9fb6b9559ff31e3cdefa4ca1f339b08982ddba04c21d7f"
+        },
+        "score-oracle-report.json": {
+          "observations": {
+            "audited_slots": {
+              "historical_score": 1.0,
+              "invalid_alternative_is_unscored": true,
+              "published_slots_matched": 3
+            },
+            "bounded_goldens": {
+              "all_slots_attrition": [
+                -0.75,
+                2.583333333333333
+              ],
+              "forged_arm_and_order_controls": true,
+              "optional_missing_and_invalid_not_scored": true,
+              "paired_complete": 9,
+              "paired_effect": 0.8888888888888888,
+              "unpaired_effect": 1.1
+            },
+            "exact_interval_coverage": {
+              "grid_points": 99,
+              "minimum_coverage": 0.9586105346679688,
+              "nonbinary_refused": true,
+              "trials_per_exact_interval": 20
+            },
+            "independent_confirmation": {
+              "confirmation_repeats": 12,
+              "discovery_repeats": 12,
+              "disjoint_replications": true,
+              "duplicate_attempt_refused": true,
+              "observed_lower": 1.0456250000000002
+            },
+            "root_cluster": {
+              "complete_roots": 10,
+              "duplicate_refused": true,
+              "effect": 0.45,
+              "total_roots": 11,
+              "total_states": 56,
+              "verified_independent_root_resampling": true
+            },
+            "simulated_interval_coverage": {
+              "paired-zero": {
+                "draws_per_arm": 32,
+                "independent_datasets": 64,
+                "interval_coverage": 0.84375,
+                "target_effect": 0.0
+              },
+              "unpaired-signal": {
+                "draws_per_arm": 32,
+                "independent_datasets": 64,
+                "interval_coverage": 0.90625,
+                "target_effect": 0.25
+              }
+            }
+          },
+          "sha256": "2ee73b9b5e220d3527745b1862394a4f6215aae8a48c0728f48fe94869071d21"
+        },
+        "viewer/viewer-oracle-report.json": {
+          "observations": {
+            "attempts_reconciled": 16,
+            "bounded_pending_attempt_pages": [
+              16,
+              16,
+              9
+            ],
+            "cuts_visited": 4,
+            "loopback_http_refused_write_duplicate_and_out_of_range": true,
+            "nested_cuts_visited": 2,
+            "no_private_evaluator_detail": true,
+            "raw_events_checked": 172,
+            "served_archive_bytes_unchanged": true,
+            "source_file_bytes_unchanged": true,
+            "source_tamper_refused": true
+          },
+          "sha256": "2488000afa4e7c20693876ea61addd0de41d851929a48b8a5f72391c327b3682"
+        }
+      },
+      "source_archive_sha256": "a8a36275fe183d12ab2c03d8af9bd0bdddbd39e4bf143ba3e2f452a8825c6e54",
+      "technical_revision": "cb55c2bd518b77451fb02d2dff7413335a89172e",
+      "technical_tree": "189d4751ddcec8d07fb13a98f39a49003e5a45c7"
+    },
+    "wsl": {
+      "elapsed_seconds": 39.4098,
+      "environment": {
+        "application_workload": "synthetic deterministic and seeded regression without provider calls",
+        "commands": [
+          "bash verify-research-wsl.sh ARCHIVE REV TREE",
+          "uv build --offline --no-sources --wheel",
+          "uv sync --locked --offline --python 3.12.11 --no-dev --no-install-project",
+          "uv pip install --offline --no-deps --python INSTALLED_PYTHON WHEEL",
+          "INSTALLED_PYTHON run-research-oracles.py SCRATCH REV TREE ARCHIVE_SHA WHEEL_SHA"
+        ],
+        "uv_version": "0.11.4"
+      },
+      "host": {
+        "fixture": "detached scheduling fixture from archive",
+        "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+        "python": "3.12.11",
+        "sqlite": "3.50.4"
+      },
+      "installed_wheel_sha256": "cc6d232096a2aac543672b0b28effdf776aef50b14229196e262711e7fca0d4b",
+      "interpreter_verified_installed_package": true,
+      "operator_log_sha256": "66906c137c8763ddded6741787ef1e9d950a88a8dc571f3a348767e058b9664b",
+      "oracle_file_sha256": {
+        "export-oracle.py": "cd7dfc421fde2c62fd37617e8e3a07b6e8b257bba2833cc8920650ef16698432",
+        "journal-oracle.py": "44a0dd2feae41b6fc35983df4f4a0901fa841b488ee35f6bcd2d29a4828490ef",
+        "pilot-oracle.py": "1a01549b726dd2c8ee2cdba632c1684fa62270a8a85e399f5a2bbace4062ab5c",
+        "run-research-oracles.py": "9295f70f398199b79c0baa08b2e1757b7c710a3632122bbc4616dbc428329c9d",
+        "score-oracle.py": "af23ff1c22aa96587ed12886134edffaad5af184612f265b3c9d43c22ca96367",
+        "viewer-oracle.py": "a10ad4c2842c62520dcffe50cffb371b1f13c74287364b1bfed5518a0609973e"
+      },
+      "per_oracle_seconds": {
+        "export-oracle.py": 3.9626,
+        "journal-oracle.py": 3.3465,
+        "pilot-oracle.py": 5.4512,
+        "score-oracle.py": 23.1701,
+        "viewer-oracle.py": 3.4304
+      },
+      "platform_manifest_sha256": "9f7ee6f96c32ddf6c250ef30a9c55a084129a7a0bdc05851fa70431ae4093fe3",
+      "reports": {
+        "export/export-oracle-report.json": {
+          "observations": {
+            "cohort_means_crosschecked": true,
+            "eval_policy_loss_eligible": 0,
+            "exact_source_bytes_unchanged": true,
+            "invalid_rows": 4,
+            "refusals": [
+              "contradictory-source-ancestry",
+              "active-journal-sidecar",
+              "rehash-forced-mask",
+              "rehash-invalid-mask",
+              "rehash-held-out-mask",
+              "modified-stream",
+              "untrusted-manifest-swap"
+            ],
+            "train_policy_loss_eligible": 16,
+            "verified_actions": 60,
+            "verified_attempts": 32
+          },
+          "sha256": "e2e6af055bd8d9a5f44d75a618ac02d22d8534a176360e9c926ae43ed66615c9"
+        },
+        "graph/independent-expected.json": {
+          "observations": {
+            "branches": 12,
+            "checkpoints": 4,
+            "counts": {
+              "branch_attempts": 14,
+              "forced_alternative": 4,
+              "forced_noop": 2,
+              "forced_original": 6,
+              "invalid": 2,
+              "policy_selected": 18,
+              "scored": 14
+            },
+            "events": 172,
+            "last_event": "sha256:0c2fce12c22f8ff60d8b23c57f4610dbb12517893e1219c66dca03b2d1956915",
+            "read_checked_objects": 113
+          },
+          "sha256": "b7cf5be06d54c37b130f91d7bbfb9ea9f8066383a93be63c69089ef29dcbc972"
+        },
+        "pilot/pilot-oracle-report.json": {
+          "observations": {
+            "cell_table_sha256": "sha256:71dd2dbf528860e309aa111d927049bd45f40cdc7b9aab124c6dcd30bf7495c9",
+            "confirmation_pair_receipts": 160,
+            "confirmation_units": 944,
+            "discovery_pair_receipts": 1318,
+            "discovery_units": 7186,
+            "paid_provider_calls": 0,
+            "phase_streams_independently_replayed": true,
+            "raw_cells_reconciled": 20,
+            "registered_grid_cells": 400,
+            "report_sha256": "sha256:4072c2fcc47198ba904bb395e58d5d43824c7c70da978dd16fdc59cc0b05cc7e",
+            "smoke_and_registered_roots_disjoint": true,
+            "tampered_receipt_stream_refused": true
+          },
+          "sha256": "ea407eb36508df417d9fb6b9559ff31e3cdefa4ca1f339b08982ddba04c21d7f"
+        },
+        "score-oracle-report.json": {
+          "observations": {
+            "audited_slots": {
+              "historical_score": 1.0,
+              "invalid_alternative_is_unscored": true,
+              "published_slots_matched": 3
+            },
+            "bounded_goldens": {
+              "all_slots_attrition": [
+                -0.75,
+                2.583333333333333
+              ],
+              "forged_arm_and_order_controls": true,
+              "optional_missing_and_invalid_not_scored": true,
+              "paired_complete": 9,
+              "paired_effect": 0.8888888888888888,
+              "unpaired_effect": 1.1
+            },
+            "exact_interval_coverage": {
+              "grid_points": 99,
+              "minimum_coverage": 0.9586105346679688,
+              "nonbinary_refused": true,
+              "trials_per_exact_interval": 20
+            },
+            "independent_confirmation": {
+              "confirmation_repeats": 12,
+              "discovery_repeats": 12,
+              "disjoint_replications": true,
+              "duplicate_attempt_refused": true,
+              "observed_lower": 1.0456250000000002
+            },
+            "root_cluster": {
+              "complete_roots": 10,
+              "duplicate_refused": true,
+              "effect": 0.45,
+              "total_roots": 11,
+              "total_states": 56,
+              "verified_independent_root_resampling": true
+            },
+            "simulated_interval_coverage": {
+              "paired-zero": {
+                "draws_per_arm": 32,
+                "independent_datasets": 64,
+                "interval_coverage": 0.84375,
+                "target_effect": 0.0
+              },
+              "unpaired-signal": {
+                "draws_per_arm": 32,
+                "independent_datasets": 64,
+                "interval_coverage": 0.90625,
+                "target_effect": 0.25
+              }
+            }
+          },
+          "sha256": "2ee73b9b5e220d3527745b1862394a4f6215aae8a48c0728f48fe94869071d21"
+        },
+        "viewer/viewer-oracle-report.json": {
+          "observations": {
+            "attempts_reconciled": 16,
+            "bounded_pending_attempt_pages": [
+              16,
+              16,
+              9
+            ],
+            "cuts_visited": 4,
+            "loopback_http_refused_write_duplicate_and_out_of_range": true,
+            "nested_cuts_visited": 2,
+            "no_private_evaluator_detail": true,
+            "raw_events_checked": 172,
+            "served_archive_bytes_unchanged": true,
+            "source_file_bytes_unchanged": true,
+            "source_tamper_refused": true
+          },
+          "sha256": "2488000afa4e7c20693876ea61addd0de41d851929a48b8a5f72391c327b3682"
+        }
+      },
+      "source_archive_sha256": "a8a36275fe183d12ab2c03d8af9bd0bdddbd39e4bf143ba3e2f452a8825c6e54",
+      "technical_revision": "cb55c2bd518b77451fb02d2dff7413335a89172e",
+      "technical_tree": "189d4751ddcec8d07fb13a98f39a49003e5a45c7"
+    }
+  },
+  "registered_trial_scope": "The preregistered 400-cell grid was validated as configuration. Native runs executed only the 20-cell smoke.",
+  "schema_version": 1,
+  "source_archive_sha256": "a8a36275fe183d12ab2c03d8af9bd0bdddbd39e4bf143ba3e2f452a8825c6e54",
+  "technical_revision": "cb55c2bd518b77451fb02d2dff7413335a89172e",
+  "technical_tree": "189d4751ddcec8d07fb13a98f39a49003e5a45c7"
+}
