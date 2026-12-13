@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-13",
+  "candidate_commit": "64d07023282c65bde1d7826e8f90701fd9a878b8",
+  "source_tar_sha256": "a35e0c5fd66bd6398cffb7e6d8e7e775066e8af15ecc9414a72c9d249f496172",
+  "wheel_sha256_windows_and_ubuntu": "2fa3fbd396624c7d2cd399cbf0f73ca9e85707e9520477b3a83552d20719d4ec",
+  "python": "CPython 3.12.11",
+  "sources": "Both hosts extracted the same git archive. Each built and installed the wheel offline into a fresh locked environment. The code was exercised outside the unpacked source directory.",
+  "verification": {
+    "commands": [
+      "git archive --format=tar 64d07023282c65bde1d7826e8f90701fd9a878b8",
+      "uv sync --locked --offline --no-install-project --python 3.12.11",
+      "uv build --wheel --offline --out-dir dist",
+      "uv pip install --offline --no-deps --python <fresh-python> <built-wheel>",
+      "uv pip check --offline --python <fresh-python>",
+      "ruff check src/continuum/native_harnesses tests/test_native_harnesses.py scripts/run_m7_fixture.py scripts/run_m7_claude_fixture.py",
+      "ruff format --check src/continuum/native_harnesses tests/test_native_harnesses.py scripts/run_m7_fixture.py scripts/run_m7_claude_fixture.py",
+      "pyright src/continuum/native.py src/continuum/native_harnesses",
+      "python -m pytest -q tests/test_native.py tests/test_native_harnesses.py tests/test_cas.py tests/test_checkpoints.py"
+    ],
+    "windows": {
+      "profile": "Native Windows 11 AMD64, portable audit and conformance",
+      "exit_code": 0,
+      "tests_passed": 86,
+      "pytest_seconds": 48.38,
+      "retained_log_sha256": "8b83fc4df5dd3cae04abce2f1254efaf82fab2f66ceae93acec0a9b0c8447170"
+    },
+    "ubuntu": {
+      "profile": "Ubuntu 24.04 WSL2 AMD64, private user, mount, PID and network namespaces for pinned Linux executables",
+      "exit_code": 0,
+      "tests_passed": 86,
+      "pytest_seconds": 13.29,
+      "retained_log_sha256": "b8bab4917e24f08be8a8618079dbf8df6c0f2f3760f8749395ec8d240a5c28f0"
+    }
+  },
+  "native_execution_ubuntu_only": {
+    "commands": [
+      "python -m continuum.native_harnesses capabilities codex-app-server --version 0.145.0 --binary <pinned-executable>",
+      "python -m continuum.native_harnesses capabilities claude-code --version 2.1.235 --binary <pinned-executable>",
+      "python -m continuum.native_harnesses run codex-app-server --binary <pinned-executable> --output codex",
+      "python -m continuum.native_harnesses run claude-code --binary <pinned-executable> --output claude",
+      "python -m continuum.native_harnesses probe-claude-workspace --binary <pinned-executable> --output claude-workspace",
+      "python -m continuum.native_harnesses audit codex-app-server --input codex",
+      "python -m continuum.native_harnesses audit claude-code --input claude"
+    ],
+    "live_model_calls": 0,
+    "codex": {
+      "version": "0.145.0",
+      "native_tier": "T2",
+      "canned_model_requests": 3,
+      "audited_observations": 20,
+      "isolated_sibling_workspaces": true,
+      "synthetic_fixture_scores": [0, 1],
+      "elapsed_seconds": 5.995,
+      "report_sha256": "8a593595b27235f6bc61dd52a30b049a5d061330a2b0a5685074ac05c557e650"
+    },
+    "claude": {
+      "version": "2.1.235",
+      "native_tier": "T1",
+      "canned_model_requests": 2,
+      "audited_observations": 2,
+      "elapsed_seconds": 10.229,
+      "report_sha256": "195e6424bae31fe1c23e86eac299fc5f6dd8d2515a9acb7f7273fc4cba5d20a6"
+    },
+    "claude_workspace_pilot": {
+      "scope": "Two forks with only Read enabled, a single declared synthetic file, and a deliberately changed control copy",
+      "canned_model_requests": 5,
+      "restored_and_changed_digests_differ": true,
+      "elapsed_seconds": 9.853,
+      "report_sha256": "5c9922952a66cca2f8a48b2e7fd9bd640a03693139801a0c7475f5fe95a975e3"
+    }
+  }
+}
