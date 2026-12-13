@@ -24,7 +24,7 @@
 | M19 Generic execution contracts | VERIFIED | Reviewed typed records and registry. Both independent domains, detached typing and the historical corpus passed the Windows and Ubuntu gates. |
 | M20 Generic local runtime and consistent cuts | VERIFIED | Reviewed and verified local checkpoint, restore, branch and frozen evaluation on two independent domains. Exact Windows and Ubuntu gates and cross-host wheel and source reproduction passed. |
 | M21 Public SDK and CLI | VERIFIED | Independent review, Windows and Ubuntu SDK and historical conformance, detached installed extension, measured offline first replay, and byte-identical archived and checkout builds. |
-| M22 Streaming artifacts and portable evidence | NOT_STARTED | Depends on verified M20. |
+| M22 Streaming artifacts and portable evidence | IMPLEMENTED_UNVERIFIED | Bounded local capture and restore, durable retention, and portable evidence import. Exact platform gates and the workload benchmark are pending. |
 | M23 Generic provider and evaluator adapters | VERIFIED | Registered-tool mock continuations, durable usage and accepted-turn receipts, two pinned SWG visible-input families, and real frozen Inspect scorer parity from exact installed wheels on Windows and Ubuntu. |
 
 The initial audit found an empty workspace with no Git metadata, license, dependency lock or prior tests. The source specification is revision 0.1 dated 2026-12-12. Public licensing and publication require owner review.
