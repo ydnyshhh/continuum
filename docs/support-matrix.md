@@ -32,3 +32,11 @@ This matrix covers the M18 pinned baseline at `510972e5979554cb5fd16a939d620c37d
 | Production verification | Unverified. | M17 remains blocked on release decisions. [Release checklist](architecture/release-0.1.0.dev0.md#release-checklist) |
 
 The [pinned baseline report](architecture/m18-baseline.md) records suite and package-gate results. A skipped test gives no evidence of the omitted capability. [Known limitations](architecture/limitations.md) · [Historical compatibility and reader evidence](compatibility.md)
+
+## Post-baseline remote campaign conformance
+
+| Capability | Observed configuration | Scope |
+| --- | --- | --- |
+| Generic private remote campaign adapter | Controlled loopback runtime. Detached Ubuntu WSL2 Continuum and consumer wheels, mutually authenticated TLS, separate coordinator and worker processes, both report and scheduling profiles, exact result acceptance and bounded process restart evidence. [Architecture and conformance](architecture/distributed-execution.md) | Trusted synthetic profiles on one verified host. Independent VM conformance, measured multi-VM performance and provider teardown are separate acceptance gates. |
+
+The remote campaign adapter retains the existing local and legacy loopback entry points. [Current verification state](architecture/milestones.md)

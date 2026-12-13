@@ -1,19 +1,25 @@
 """Exercise recovery with small, synthetic campaigns on the provisioned Prime VMs."""
 
+from __future__ import annotations
+
 import hashlib
 import json
 from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import PurePosixPath
 from time import monotonic, perf_counter_ns, sleep
+from typing import TYPE_CHECKING
 from uuid import UUID
 
 from prime_sandboxes import LanRule
 
+if TYPE_CHECKING:
+    from verify_prime_campaign import Experiment
+
 JOBS = 2
 LEASE_MS = 18_000
 RESTART_LEASE_MS = 60_000
-FAULT_CACHE = PurePosixPath("/tmp/continuum-private-campaign/fault-cache")
+FAULT_CACHE = PurePosixPath("fault-cache")
 PROBE = """
 import socket
 import sys
@@ -39,7 +45,7 @@ def _write(exp, name, data):
 
 @dataclass
 class _Trial:
-    exp: object
+    exp: Experiment
     name: str
     root: PurePosixPath
     generation: int = 0
@@ -196,9 +202,11 @@ def _process_loss(exp, results, stage, admitted):
         started = perf_counter_ns()
         job, scratch, marker, before = _held(trial, stage)
         _require(before["active"] == 1 and before["succeeded"] == 0, "no active fault lease")
+        fault_started = perf_counter_ns()
         exit_code = _kill(trial, job, scratch)
         replacement, continuation = _start(trial, "recovery")
         _wait_rows(trial, replacement, continuation, "recovery")
+        recovery_ns = perf_counter_ns() - fault_started
         audit = _audit(trial, attempts=3, actions=JOBS + admitted)
         _retried(audit, marker["attempt"])
         _save(
@@ -209,6 +217,7 @@ def _process_loss(exp, results, stage, admitted):
             audit,
             stopped_at=marker,
             killed_process_exit_code=exit_code,
+            observed_recovery_ns=recovery_ns,
             abandoned_action_admissions=admitted,
             retry_generation=2,
         )
@@ -223,9 +232,11 @@ def _lost_completion(exp, results):
             before["succeeded"] == 1 and before["attempts"] == 1 and before["active"] == 0,
             "the coordinator failed to commit before acknowledgement interception",
         )
+        fault_started = perf_counter_ns()
         exit_code = _kill(trial, job, scratch)
         recovery, recovered = _start(trial, "recovery", target=JOBS - 1)
         _wait_rows(trial, recovery, recovered, "recovery")
+        recovery_ns = perf_counter_ns() - fault_started
         audit = _audit(trial, attempts=JOBS, actions=JOBS)
         _no_retry(audit, marker["attempt"])
         _save(
@@ -236,6 +247,7 @@ def _lost_completion(exp, results):
             audit,
             stopped_at=marker,
             killed_process_exit_code=exit_code,
+            observed_recovery_ns=recovery_ns,
             acknowledgement_withheld_from_worker_runtime=True,
             previously_accepted_receipt_preserved=True,
         )
@@ -294,6 +306,7 @@ def _network_interruption(exp, results):
         reconnected_ns = perf_counter_ns() - disconnected
         _release(trial, scratch)
         rows = _wait_rows(trial, job, scratch, "resumed")
+        recovery_ns = perf_counter_ns() - disconnected
         _require(
             any(row["kind"] == "interrupted" and row["reason"] == "LeaseLost" for row in rows),
             "stale staged result did not receive a lease rejection after reconnection",
@@ -309,6 +322,7 @@ def _network_interruption(exp, results):
             stopped_at=marker,
             tcp_probe_before_during_after=[True, False, True],
             observed_network_fault_ns=reconnected_ns,
+            observed_recovery_ns=recovery_ns,
             stale_completion_refused=True,
             retry_generation=2,
         )
@@ -407,6 +421,7 @@ def _vm_loss(exp, results):
         )
         recovery, scratch = _start(trial, "replacement")
         _wait_rows(trial, recovery, scratch, "replacement")
+        recovery_ns = perf_counter_ns() - replaced
         audit = _audit(trial, attempts=3, actions=3)
         _retried(audit, marker["attempt"])
         _save(
@@ -418,6 +433,7 @@ def _vm_loss(exp, results):
             stopped_at=marker,
             replaced_worker_vm_confirmed_terminal=True,
             observed_replacement_ns=replacement_ns,
+            observed_recovery_ns=recovery_ns,
             retry_generation=2,
             replacement_boot_sha256=hashlib.sha256(UUID(replacement["boot_id"]).bytes).hexdigest(),
         )
