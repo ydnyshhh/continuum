@@ -5,13 +5,14 @@ from __future__ import annotations
 import hashlib
 import json
 from contextlib import contextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from ipaddress import IPv4Address, IPv4Network
 from pathlib import PurePosixPath
 from time import monotonic, perf_counter_ns, sleep
 from typing import TYPE_CHECKING
 from uuid import UUID
 
-from prime_sandboxes import LanRule
+from prime_sandboxes import APIError, LanRule
 
 if TYPE_CHECKING:
     from verify_prime_campaign import Experiment
@@ -20,20 +21,37 @@ JOBS = 2
 LEASE_MS = 18_000
 RESTART_LEASE_MS = 60_000
 FAULT_CACHE = PurePosixPath("fault-cache")
+RESOLVE = """
+import socket
+import sys
+print(socket.getaddrinfo(sys.argv[1],8443,socket.AF_INET,socket.SOCK_STREAM)[0][4][0])
+"""
 PROBE = """
 import socket
 import sys
 try:
     with socket.create_connection((sys.argv[1], int(sys.argv[2])), timeout=2):
         print("reachable")
-except OSError:
+except OSError as error:
+    print(type(error).__name__)
     raise SystemExit(78)
 """
+OVERLAY = IPv4Network("198.18.0.0/15")
+RULE = LanRule(from_="tag:worker", to="tag:coordinator", ports=[8443])
+TERMINAL_VMS = frozenset(("TERMINATED", "TIMEOUT", "ERROR"))
+
+
+class _FailedControl(RuntimeError):
+    """A fixture assertion with a safe, static description."""
+
+
+class _UnsafeContinuation(_FailedControl):
+    """The prior fixture did not confirm restoration or owned process shutdown."""
 
 
 def _require(condition, message):
     if not condition:
-        raise RuntimeError(message)
+        raise _FailedControl(message)
 
 
 def _write(exp, name, data):
@@ -50,16 +68,45 @@ class _Trial:
     root: PurePosixPath
     generation: int = 0
     online: bool = False
+    workers: list[tuple[str, object, PurePosixPath]] = field(default_factory=list)
+    stopped_workers: set[int] = field(default_factory=set)
 
     def start(self):
-        self.exp.start_server(self.root, generation=self.generation)
+        try:
+            self.exp.start_server(self.root, generation=self.generation)
+        except Exception as error:
+            raise _UnsafeContinuation("coordinator startup was not confirmed") from error
         self.online = True
 
     def stop(self):
         if self.online:
+            try:
+                self.exp.stop_server(self.root, generation=self.generation)
+            except Exception as error:
+                raise _UnsafeContinuation("owned coordinator shutdown was not confirmed") from error
             self.online = False
-            self.exp.stop_server(self.root, generation=self.generation)
             self.exp.keep_timings(self.root, generation=self.generation)
+
+    def stop_workers(self):
+        exp = self.exp
+        for guest, job, scratch in self.workers:
+            if id(job) in self.stopped_workers:
+                continue
+            try:
+                try:
+                    vm = exp.sdk.get(guest)
+                except APIError as error:
+                    if error.status_code == 404:
+                        continue
+                    raise
+                if vm.status in TERMINAL_VMS:
+                    continue
+                status = exp.sdk.get_background_job_status(guest, job, timeout=10)
+                if not status.completed:
+                    exp.kill(guest, scratch / "worker.pid", scratch)
+                    exp.wait(guest, job, timeout=30)
+            except Exception as error:
+                raise _UnsafeContinuation("owned worker shutdown was not confirmed") from error
 
     def restart(self):
         self.stop()
@@ -75,7 +122,10 @@ def _trial(exp, name, lease_ms=LEASE_MS):
     try:
         yield trial
     finally:
-        trial.stop()
+        try:
+            trial.stop_workers()
+        finally:
+            trial.stop()
 
 
 def _inspect(trial, option=None):
@@ -97,9 +147,14 @@ def _wait_expiry(trial):
 
 def _start(trial, suffix, *, barrier=None, target=JOBS, duplicate=False):
     name = f"{trial.name}-{suffix}"
-    return trial.exp.start_worker(
-        name, target, 1, FAULT_CACHE / trial.name, barrier=barrier, duplicate=duplicate
-    )
+    try:
+        job, scratch = trial.exp.start_worker(
+            name, target, 1, FAULT_CACHE / trial.name, barrier=barrier, duplicate=duplicate
+        )
+    except Exception as error:
+        raise _UnsafeContinuation("worker launch acknowledgement was uncertain") from error
+    trial.workers.append((trial.exp.worker, job, scratch))
+    return job, scratch
 
 
 def _held(trial, stage, *, target=JOBS, duplicate=False):
@@ -122,6 +177,7 @@ def _release(trial, scratch):
 def _wait_rows(trial, job, scratch, suffix):
     exp = trial.exp
     finished = exp.wait(exp.worker, job)
+    trial.stopped_workers.add(id(job))
     _require(finished.exit_code == 0, f"{trial.name} worker did not finish")
     path = exp.keep_worker(scratch, f"{trial.name}-{suffix}")
     rows = [json.loads(text) for text in path.read_text(encoding="utf-8").splitlines()]
@@ -134,6 +190,7 @@ def _kill(trial, job, scratch):
     exp = trial.exp
     exp.kill(exp.worker, scratch / "worker.pid", scratch)
     finished = exp.wait(exp.worker, job)
+    trial.stopped_workers.add(id(job))
     _require(finished.exit_code != 0, "terminated worker acknowledged successful completion")
     return finished.exit_code
 
@@ -253,29 +310,59 @@ def _lost_completion(exp, results):
         )
 
 
-def _set_lan(exp, rules):
-    exp.sdk.set_lan_rules(exp.lan, rules)
+def _await_membership(exp, *, attached):
+    expected = {exp.coordinator: ("coordinator",)}
+    if attached:
+        expected[exp.worker] = ("worker",)
     deadline = monotonic() + 35
     while monotonic() < deadline:
         network = exp.sdk.get_lan_network(exp.lan)
         members = {member.sandbox_id: member for member in network.members or ()}
+        if network.rules != [RULE] or members.keys() - {exp.coordinator, exp.worker}:
+            raise _UnsafeContinuation("experiment private LAN acquired unexpected scope")
         if (
             network.synced
-            and network.rules == rules
-            and set(members) == {exp.coordinator, exp.worker}
-            and all(member.synced for member in members.values())
+            and members.keys() == expected.keys()
+            and all(
+                members[guest].synced and tuple(members[guest].tags) == tags
+                for guest, tags in expected.items()
+            )
         ):
             return
         sleep(0.5)
-    raise TimeoutError("private network did not confirm its desired fault rules")
+    raise _FailedControl("private network did not sync the scoped fixture membership")
 
 
-def _probe(exp, reachable):
+def _overlay_address(exp):
+    dns = f"{exp.coordinator}.sandbox.internal"
     interpreter = exp.cli("worker")[0]
-    address = f"{exp.coordinator}.sandbox.internal"
-    result = exp.short(exp.worker, interpreter, "-I", "-c", PROBE, address, "8443", check=False)
+    reply = exp.short(exp.worker, interpreter, "-I", "-c", RESOLVE, dns)
+    address = IPv4Address(reply.stdout.strip())
+    _require(address in OVERLAY, "coordinator did not resolve to the documented private overlay")
+    return str(address)
+
+
+def _probe_code(exp, guest, address):
+    interpreter = exp.cli("worker")[0]
+    reply = exp.short(guest, interpreter, "-I", "-c", PROBE, address, "8443", check=False)
+    return reply.exit_code
+
+
+def _await_probe(exp, guest, address, *, reachable):
     expected = 0 if reachable else 78
-    _require(result.exit_code == expected, "private network TCP probe had an unexpected result")
+    deadline = monotonic() + 30
+    codes = []
+    streak = 0
+    while monotonic() < deadline:
+        code = _probe_code(exp, guest, address)
+        codes.append(code)
+        if code not in (0, 78):
+            raise _FailedControl("isolated TCP probe did not produce a known observation")
+        streak = streak + 1 if code == expected else 0
+        if streak >= (1 if reachable else 2):
+            return codes
+        sleep(0.5)
+    raise _FailedControl("scoped data-plane TCP probe did not reach the expected state")
 
 
 def _network_interruption(exp, results):
@@ -284,14 +371,21 @@ def _network_interruption(exp, results):
         started = perf_counter_ns()
         job, scratch, marker, before = _held(trial, "before-complete")
         _require(before["active"] == 1 and before["succeeded"] == 0, "no staged active attempt")
-        baseline = exp.sdk.get_lan_network(exp.lan)
-        rule = LanRule(from_="tag:worker", to="tag:coordinator", ports=[8443])
-        _require(baseline.synced and baseline.rules == [rule], "unexpected default private rule")
-        _probe(exp, True)
+        _await_membership(exp, attached=True)
+        prior_address = _overlay_address(exp)
+        before_probe = _await_probe(exp, exp.worker, prior_address, reachable=True)
+        _write(exp, f"{name}-tcp-before.json", {"exit_codes": before_probe})
         disconnected = perf_counter_ns()
         try:
-            _set_lan(exp, [])
-            _probe(exp, False)
+            exp.sdk.remove_lan_member(exp.lan, exp.worker)
+            _await_membership(exp, attached=False)
+            blocked = _await_probe(exp, exp.worker, prior_address, reachable=False)
+            listener = _await_probe(exp, exp.coordinator, "127.0.0.1", reachable=True)
+            _write(
+                exp,
+                f"{name}-tcp-isolated.json",
+                {"worker_exit_codes": blocked, "coordinator_listener_exit_codes": listener},
+            )
             expired = _wait_expiry(trial)
             _require(
                 expired["active"] == 0
@@ -301,8 +395,16 @@ def _network_interruption(exp, results):
             )
             _write(exp, f"{name}-expired.json", {"coordinator_status": expired})
         finally:
-            _set_lan(exp, [rule])
-        _probe(exp, True)
+            try:
+                exp.sdk.add_lan_member(exp.lan, exp.worker, tags=["worker"])
+                _await_membership(exp, attached=True)
+                address = _overlay_address(exp)
+                restored = _await_probe(exp, exp.worker, address, reachable=True)
+                _write(exp, f"{name}-tcp-restored.json", {"exit_codes": restored})
+            except Exception as error:
+                raise _UnsafeContinuation(
+                    "isolated worker LAN restoration was not confirmed"
+                ) from error
         reconnected_ns = perf_counter_ns() - disconnected
         _release(trial, scratch)
         rows = _wait_rows(trial, job, scratch, "resumed")
@@ -321,6 +423,7 @@ def _network_interruption(exp, results):
             audit,
             stopped_at=marker,
             tcp_probe_before_during_after=[True, False, True],
+            isolation_method="remove then re-add only the experiment worker member",
             observed_network_fault_ns=reconnected_ns,
             observed_recovery_ns=recovery_ns,
             stale_completion_refused=True,
@@ -403,11 +506,17 @@ def _vm_loss(exp, results):
     name = "fault-complete-worker-vm-loss"
     with _trial(exp, name) as trial:
         started = perf_counter_ns()
-        _, _, marker, before = _held(trial, "action")
+        lost_worker, _, marker, before = _held(trial, "action")
         _require(before["active"] == 1, "no active VM lease at termination")
         original = exp.worker
         replaced = perf_counter_ns()
-        exp.replace_worker()
+        try:
+            exp.replace_worker()
+        except Exception as error:
+            raise _UnsafeContinuation(
+                "worker replacement and enrollment were not confirmed"
+            ) from error
+        trial.stopped_workers.add(id(lost_worker))
         replacement_ns = perf_counter_ns() - replaced
         _require(original != exp.worker, "replacement reused the lost sandbox")
         state = json.loads(exp.state_file.read_text(encoding="utf-8"))
@@ -440,15 +549,43 @@ def _vm_loss(exp, results):
 
 
 def verify_faults(experiment):
-    """Run destructive controls confined to the exact synthetic experiment resources."""
+    """Retain independent scopes after a failed control only when cleanup is confirmed."""
     results = []
-    _process_loss(experiment, results, "restoring", 0)
-    _process_loss(experiment, results, "action", 1)
-    _lost_completion(experiment, results)
-    _network_interruption(experiment, results)
-    _coordinator_restart(experiment, results)
-    _cancellation(experiment, results)
-    _vm_loss(experiment, results)
-    matrix = {"scenarios": results, "verified": len(results)}
+    failures = []
+    controls = (
+        ("fault-process-restoring", _process_loss, ("restoring", 0)),
+        ("fault-process-action", _process_loss, ("action", 1)),
+        ("fault-lost-completion-reply", _lost_completion, ()),
+        ("fault-private-network", _network_interruption, ()),
+        ("fault-coordinator-restart", _coordinator_restart, ()),
+        ("fault-campaign-cancellation", _cancellation, ()),
+        ("fault-complete-worker-vm-loss", _vm_loss, ()),
+    )
+    for name, control, settings in controls:
+        try:
+            control(experiment, results, *settings)
+        except Exception as error:
+            safe = not isinstance(error, _UnsafeContinuation)
+            failure = {
+                "trial": name,
+                "failure_kind": type(error).__name__,
+                "description": str(error) if isinstance(error, _FailedControl) else None,
+                "safe_to_continue": safe,
+            }
+            _write(experiment, f"{name}-fault-failure.json", failure)
+            failures.append(failure)
+            if not safe:
+                break
+    observed = {item["trial"] for item in (*results, *failures)}
+    matrix = {
+        "scenarios": results,
+        "verified": len(results),
+        "failures": failures,
+        "skipped": [name for name, _, _ in controls if name not in observed],
+    }
     _write(experiment, "fault-recovery-matrix.json", matrix)
+    if failures:
+        raise _FailedControl(
+            "one or more required fault controls remain unverified; see the matrix"
+        )
     return matrix

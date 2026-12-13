@@ -33,6 +33,7 @@ TERMINAL = frozenset(("ERROR", "TERMINATED", "TIMEOUT"))
 LAN_RULE = ("tag:worker", "tag:coordinator", (SERVICE_PORT,))
 EGRESS_ALLOWLIST = ("*.sandbox.internal", "198.18.0.0/15")
 STATE_ENV = "CONTINUUM_PRIME_STATE"
+RUNTIME_ENV = "CONTINUUM_PRIME_RUNTIME_SECONDS"
 
 type Key = Annotated[str, StringConstraints(pattern=r"^[a-f0-9]{32}$")]
 type Identity = Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9_-]{1,128}$")]
@@ -562,7 +563,7 @@ def run_experiment(
             raise ProvisionError("provisioning exhausted the experiment runtime window")
         result = run(
             driver,
-            env={**os.environ, STATE_ENV: str(path.resolve())},
+            env={**os.environ, STATE_ENV: str(path.resolve()), RUNTIME_ENV: str(int(remaining))},
             timeout=remaining,
             check=False,
         )

@@ -126,6 +126,7 @@ def test_run_replaces_worker_once_and_confirms_teardown(tmp_path):
     def driver(command, *, env, timeout, check):
         assert command == ["python", "driver.py"]
         assert env[prime.STATE_ENV] == str(manifest.resolve())
+        assert int(env[prime.RUNTIME_ENV]) == int(timeout)
         assert check is False and timeout > 0
         state = prime._load(manifest)
         assert state.lane_verified
@@ -266,6 +267,7 @@ def test_driver_timeout_deducts_provisioning_time(tmp_path, monkeypatch):
 
     def driver(command, *, timeout, **kwargs):
         assert timeout == 60 * (prime.LIFETIME_MINUTES - 10) - 180
+        assert int(kwargs["env"][prime.RUNTIME_ENV]) == int(timeout)
         return subprocess.CompletedProcess(command, 0)
 
     result = prime.run_experiment(

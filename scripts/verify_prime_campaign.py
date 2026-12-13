@@ -15,7 +15,7 @@ from dataclasses import asdict, dataclass
 from pathlib import Path, PurePosixPath
 
 from prime_sandboxes import LanRule
-from run_prime_sandboxes import PrimeCloud, RunState, replace_worker
+from run_prime_sandboxes import LIFETIME_MINUTES, RUNTIME_ENV, PrimeCloud, RunState, replace_worker
 
 ROOT = PurePosixPath("/tmp/continuum-private-campaign")
 FILES = ROOT / "assets"
@@ -29,6 +29,9 @@ SCALE_ROUNDS = 3
 CAPACITY_JOBS = 1024
 MAX_WORKER_WAIT_SECONDS = 3600
 CLEANUP_RESERVE_SECONDS = 180
+LAUNCHER_MAX_RUNTIME_SECONDS = 60 * (LIFETIME_MINUTES - 10)
+LAUNCHER_HANDOFF_RESERVE_SECONDS = 30
+LEGACY_DRIVER_RUNTIME_SECONDS = 10_500
 TRIAL_CONTROL_RESERVE_SECONDS = 90
 FAULT_FIXED_RESERVE_SECONDS = 1200
 BASE_PACKAGES = {
@@ -47,6 +50,29 @@ if sys.argv[2].encode() not in argv or sys.argv[3].encode() not in argv:
     raise SystemExit('fixture process does not own this pid')
 os.kill(pid, signal.SIGKILL)
 """
+
+
+@dataclass(frozen=True, slots=True)
+class RuntimeWindow:
+    source: str
+    launcher_seconds: int | None
+    driver_seconds: int
+    handoff_reserve_seconds: int
+
+
+def runtime_window(value: str | None) -> RuntimeWindow:
+    """Use the launcher deadline with headroom for subprocess startup and evidence writes."""
+    if value is None:
+        return RuntimeWindow("legacy_fallback", None, LEGACY_DRIVER_RUNTIME_SECONDS, 0)
+    if re.fullmatch(r"[1-9][0-9]{0,4}", value) is None:
+        raise ValueError("launcher runtime must be a positive whole number of seconds")
+    remaining = int(value)
+    if remaining > LAUNCHER_MAX_RUNTIME_SECONDS:
+        raise ValueError("launcher runtime exceeds the approved VM window")
+    driver = remaining - LAUNCHER_HANDOFF_RESERVE_SECONDS
+    if driver <= CLEANUP_RESERVE_SECONDS:
+        raise TimeoutError("launcher runtime leaves no time before the driver cleanup reserve")
+    return RuntimeWindow("launcher", remaining, driver, LAUNCHER_HANDOFF_RESERVE_SECONDS)
 
 
 @dataclass(frozen=True, slots=True)
@@ -232,6 +258,8 @@ def certificate(root, name, *extensions):
 class Experiment:
     def __init__(self, args, state_file, sdk):
         self.args, self.state_file, self.sdk = args, state_file, sdk
+        started = time.monotonic()
+        window = runtime_window(os.environ.get(RUNTIME_ENV))
         state = RunState.model_validate_json(state_file.read_bytes())
         if not state.lane_verified or len(state.guests) != 2 or state.network is None:
             raise RuntimeError("provisioning must verify two private guests first")
@@ -244,8 +272,14 @@ class Experiment:
             raise RuntimeError("the selected guests do not have independent boots")
         self.coordinator, self.worker, self.lan = coordinator.id, worker.id, state.network.id
         self.dns = coordinator.id + ".sandbox.internal"
-        self.deadline = time.monotonic() + 10_500
-        self.recorded = []
+        self.deadline = started + window.driver_seconds
+        self.recorded = [
+            {
+                "stage": "runtime_window",
+                **asdict(window),
+                "cleanup_reserve_seconds": CLEANUP_RESERVE_SECONDS,
+            }
+        ]
         self._preparations = {}
         self.assets = package_assets(args)
         private = args.output / "private"

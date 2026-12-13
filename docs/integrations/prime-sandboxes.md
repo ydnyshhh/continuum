@@ -50,17 +50,39 @@ first launch. Review the sandbox and billing records during teardown.
 
 ## Deploy, run and tear down
 
-Pass the official Docker Hub Python image by digest and use a fresh
-ignored path for the private manifest. Supply an exact, locally controlled
-experiment driver after the argument separator.
+Build the Continuum and detached consumer wheels from the same exact Git archive
+using CPython 3.12.11 and the build dependencies in `uv.lock`. The repository's
+offline packaging verifier checks clean installs and repeated build hashes.
+Keep a Linux x86-64 wheelhouse for the five locked base runtime dependencies.
+The experiment driver chooses the CPython 3.12 manylinux wheel or universal
+wheel for each dependency and checks its exact size and digest against the lock.
+The supplied guest script must come from the same Git archive.
+
+Pass the official Docker Hub Python image by digest and use fresh ignored paths
+for the private manifest and result directory. The recorded profile uses
+`python:3.12.11-slim-bookworm@sha256:c00fc7b44d844b6da22861ec24af43968a5200eac4ec607b4725d585165d6b49`.
 
 ~~~sh
 PRIME_PY=.verification/prime-sdk/bin/python
 "$PRIME_PY" scripts/run_prime_sandboxes.py run \
   --state .verification/prime-campaign/private-run.json \
-  --image "$PINNED_PYTHON_IMAGE" --approved-usd 5 \
-  -- "$PRIME_PY" "$EXPERIMENT_DRIVER"
+  --image "$PINNED_PYTHON_IMAGE" --approved-usd "$APPROVED_USD" \
+  -- "$PRIME_PY" scripts/verify_prime_campaign.py \
+  --output .verification/prime-campaign/results --revision "$GIT_SHA" \
+  --wheel "$CONTINUUM_WHEEL" --fixture-wheel "$DETACHED_CONSUMER_WHEEL" \
+  --wheelhouse "$LINUX_WHEELHOUSE" --lock "$ARCHIVED_LOCK" \
+  --guest "$ARCHIVED_GUEST_SCRIPT" --stages all
 ~~~
+
+The driver first runs the 16-job parity and receipt replay gate. It uses the
+measured runtime and remaining VM lifetime to plan complete matched scaling
+rounds and reserve the fault window. A full round uses 128 jobs at each of 1,
+4 and 8 worker threads with cold and warm artifact caches. The warm member
+reuses the precise copied input inventory. The 8-thread case uses the same
+4-vCPU worker allocation with cooperative threads sharing CPU time. Capacity
+verification requires three completed matched rounds, the fault audit, and
+sufficient remaining lifetime. Keep the per-trial worker, audit and coordinator
+timing files if a run ends before all stages.
 
 Each SDK creation is independent and carries a per-run idempotency key.
 The script verifies the provider VM flag, resource allocations, image reference
@@ -95,6 +117,12 @@ tear down. Keep the manifest until every recorded VM is absent or terminal
 and the private network is absent. The provider may retain terminal metadata.
 An ambiguous create whose resource cannot yet be identified stays unresolved
 until its exact resource or provider disposition can be confirmed.
+
+The network recovery control detaches the worker from the existing LAN and
+tests the previously resolved private TCP address while the coordinator still
+responds locally. It then checks synchronized reattachment and TCP reachability
+before releasing the stale worker attempt. Provider control-plane status by
+itself cannot establish a data-plane cut. [Prime network membership](https://docs.primeintellect.ai/sandboxes/networks#managing-networks)
 
 ~~~sh
 "$PRIME_PY" scripts/run_prime_sandboxes.py teardown \
