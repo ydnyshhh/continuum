@@ -87,10 +87,12 @@ before warm activation. Use worker throughput, lease-to-commit and transfer
 metrics for matched cache comparisons. Keep the per-trial worker, audit and
 coordinator timing files if a run ends before all stages.
 
-Add `--faults-first` to `--stages all` to run the fault controls immediately
-after Basic. The capacity gate still requires three complete matched scaling
-rounds and every fault control. The default continues to choose stage order
-from the measured runtime and remaining lifetime.
+Add `--faults-first` to `--stages all` to run authenticated network recovery
+immediately after Basic. A failed network control stops the run before other
+fault injections. On success, the remaining fault controls run before scaling.
+The capacity gate still requires three complete matched scaling rounds and
+every fault control. The default continues to choose stage order from the
+measured runtime and remaining lifetime.
 
 Bootstrap uploads use private staging and publish only after length and SHA-256
 verification. A transient management-channel timeout can be reconciled against an
@@ -143,9 +145,13 @@ and probes the previously resolved private TCP address using the worker's
 enrolled mTLS credentials and the expected coordinator hostname. An empty HTTP
 404 from the authenticated coordinator confirms end-to-end reachability through a
 request that leaves the ledger untouched. The controller records raw TCP,
-authenticated response, and coordinator listener observations separately. It
-checks authenticated reachability after synchronized reattachment before
-releasing the stale worker attempt. The revised probe has offline conformance.
+authenticated response, and coordinator listener observations separately. The
+isolation gate requires two consecutive recognized connection failures or TLS
+handshake timeouts and a separate successful coordinator loopback probe during
+detachment.
+Certificate and protocol failures, including ambiguous closures after TCP
+establishment, fail the control. The controller checks authenticated reachability
+after synchronized reattachment before releasing the stale worker attempt.
 [Offline probe verification](../architecture/evidence/m26/mtls-probe-offline-verification.json) ·
 [Prime network membership](https://docs.primeintellect.ai/sandboxes/networks#managing-networks)
 
@@ -180,6 +186,18 @@ trial from starting. API readback confirmed all three VMs terminal and the LAN
 absent. [Fault audits](../architecture/evidence/m26/fifth-basic-and-faults.json) ·
 [Network blocker](../architecture/evidence/m26/fifth-network-blocker.json) ·
 [Teardown](../architecture/evidence/m26/fifth-teardown.json)
+
+The sixth deployment exercised `--faults-first` through Basic and the first
+network fault. Raw TCP probes connected before, during and after detachment,
+and the coordinator loopback listener responded during the control. The worker
+received an authenticated 404 before detachment and after reattachment. The
+isolated authenticated request returned `tls_transport_error`, leaving the
+reason for failure and isolation outcome unverified. The controller stopped
+before the other six fault controls, scaling or capacity. Independent API
+readback confirmed both VMs terminal and their LAN absent.
+[Network blocker](../architecture/evidence/m26/sixth-network-blocker.json) ·
+[Benchmarks and stage dispositions](../architecture/evidence/m26/sixth-benchmarks.json) ·
+[Teardown](../architecture/evidence/m26/sixth-teardown.json)
 
 ~~~sh
 "$PRIME_PY" scripts/run_prime_sandboxes.py teardown \

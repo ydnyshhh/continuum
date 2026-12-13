@@ -1,0 +1,39 @@
+{
+  "schema": "continuum-prime-network-first-local-verification-v1",
+  "exact_revision": "3746c08f47688e4e5d71a73fd8c78658ea3c4b96",
+  "git_tree": "f3ef0188994d383c97b0bd0a44e7ee794da99a15",
+  "platform": "Windows 11 AMD64",
+  "python": "3.12.11",
+  "openssl": "OpenSSL 3.0.16 11 Feb 2025",
+  "pytest": "8.4.1",
+  "checks": [
+    {
+      "exit_code": 0,
+      "command": "ruff check scripts/prime_campaign_faults.py scripts/verify_prime_campaign.py tests/test_prime_asset_staging.py tests/test_remote_campaign_transport.py"
+    },
+    {
+      "exit_code": 0,
+      "command": "ruff format --check scripts/prime_campaign_faults.py scripts/verify_prime_campaign.py tests/test_prime_asset_staging.py tests/test_remote_campaign_transport.py"
+    },
+    {
+      "exit_code": 0,
+      "command": "git diff --check"
+    },
+    {
+      "reported_seconds": 17.107,
+      "passed": 48,
+      "failed": 0,
+      "command": "python -m pytest -q -p no:cacheprovider --junitxml <private-junit> tests/test_prime_asset_staging.py tests/test_prime_provisioning.py tests/test_remote_campaign_transport.py",
+      "exit_code": 0,
+      "skipped": 0
+    }
+  ],
+  "file_sha256": {
+    "scripts/prime_campaign_faults.py": "7e592d9af36bd99abd44e5522ca94c182d833a6eef605d181ef42eb69e3075ec",
+    "scripts/verify_prime_campaign.py": "7a9f86eefce1b891dbb7afcec2b6d8cd0f63066b8a6721bd6b1639b44fdb1fd7",
+    "tests/test_prime_asset_staging.py": "05a852f7064a3d31a5fa306e52c694ad6ef5d055ab667d33986a95223f455177",
+    "tests/test_remote_campaign_transport.py": "afde36485d6fd69d4d1b03d21a3cf77340eb4afc187bb2720fc163b208bf369c"
+  },
+  "private_junit_sha256": "b63be23e4bad969f43720fbf67d9415ffc58c1e4d289df9df778f79fc1a15f13",
+  "private_output_sha256": "2fe5046b509e7e1a6f2c3859abe983c881266ee2c79edbc9fecd2e48befbe021"
+}

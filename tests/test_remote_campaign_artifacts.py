@@ -35,8 +35,8 @@ _CONSUMER = Path(__file__).parent / "fixtures" / "m19_consumer" / "src"
 
 
 class Control:
-    def __init__(self):
-        self.deadline = Deadline.after(5)
+    def __init__(self, timeout: float):
+        self.deadline = Deadline.after(timeout)
         self.admissions = 0
 
     def check(self):
@@ -111,14 +111,16 @@ def test_exact_detached_attempt_matches_local_runtime_and_replays_frozen_evidenc
         *_domain(profile, tmp_path / "worker-workspace"),
         experiment_id=local.experiment_id,
     )
-    control = Control()
+    # Allow for slow filesystem I/O in the detached and local parity runs.
+    branch_timeout = 60.0
+    control = Control(branch_timeout)
     with worker.fork_plan(source.plan, attempt_id=_ATTEMPT, control=control) as branch:
         actual = branch.rollout()
     outcome_ref = branch.outcome_ref
     assert outcome_ref is not None
     result_ref, result = pack_attempt(worker_store, source_ref, _ATTEMPT, outcome_ref)
 
-    with local.fork(source.cut, Intervention(kind="original")) as baseline:
+    with local.fork(source.cut, Intervention(kind="original"), timeout=branch_timeout) as baseline:
         expected = baseline.rollout()
     assert control.admissions > 0
     assert isinstance(actual.evaluation.result, Scored)

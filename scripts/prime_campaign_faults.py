@@ -52,6 +52,12 @@ def finish(observation, code):
     print(observation)
     raise SystemExit(code)
 
+def interrupted(observation):
+    # A peer authentication failure can surface as an EOF or reset after TCP connects.
+    if phase == "tcp":
+        finish(observation, 78)
+    finish(f"{phase}_transport_error", 79)
+
 try:
     context = client_tls(Path(certificate), Path(key), Path(server_ca))
 except (OSError, ValueError):
@@ -80,20 +86,22 @@ try:
 except ssl.SSLCertVerificationError:
     finish("tls_identity_error", 79)
 except ssl.SSLEOFError:
-    finish("tls_eof", 78)
+    interrupted("connection_closed")
 except ssl.SSLError:
     finish("tls_protocol_error", 79)
 except TimeoutError:
+    if phase == "http":
+        finish("http_transport_error", 79)
     finish(f"{phase}_timeout", 78)
 except ConnectionRefusedError:
-    finish("connection_refused", 78)
+    interrupted("connection_refused")
 except http.client.RemoteDisconnected:
-    finish("http_eof", 78)
+    finish("http_transport_error", 79)
 except (ConnectionResetError, BrokenPipeError):
-    finish("connection_closed", 78)
+    interrupted("connection_closed")
 except OSError as error:
     if error.errno in (errno.ENETUNREACH, errno.EHOSTUNREACH):
-        finish("network_unreachable", 78)
+        interrupted("network_unreachable")
     finish("unexpected_socket_error", 79)
 except (http.client.HTTPException, ValueError):
     finish("invalid_http_response", 79)
@@ -105,12 +113,9 @@ AUTHENTICATED_OBSERVATIONS = {
         (
             "tcp_timeout",
             "tls_timeout",
-            "http_timeout",
             "connection_refused",
             "network_unreachable",
             "connection_closed",
-            "tls_eof",
-            "http_eof",
         )
     ),
     79: frozenset(
@@ -118,6 +123,8 @@ AUTHENTICATED_OBSERVATIONS = {
             "credential_configuration_error",
             "tls_identity_error",
             "tls_protocol_error",
+            "tls_transport_error",
+            "http_transport_error",
             "unexpected_http_response",
             "unexpected_socket_error",
             "invalid_http_response",
@@ -675,15 +682,23 @@ def _vm_loss(exp, results):
         )
 
 
-def verify_faults(experiment):
-    """Retain independent scopes after a failed control only when cleanup is confirmed."""
+def verify_faults(experiment, *, network_first=False):
+    """Run the fault matrix with an optional blocking network gate before other controls."""
     results = []
     failures = []
-    controls = (
+    network = ("fault-private-network", _network_interruption, ())
+    worker_process_controls = (
         ("fault-process-restoring", _process_loss, ("restoring", 0)),
         ("fault-process-action", _process_loss, ("action", 1)),
         ("fault-lost-completion-reply", _lost_completion, ()),
-        ("fault-private-network", _network_interruption, ()),
+    )
+    first = (
+        (network, *worker_process_controls)
+        if network_first
+        else (*worker_process_controls, network)
+    )
+    controls = (
+        *first,
         ("fault-coordinator-restart", _coordinator_restart, ()),
         ("fault-campaign-cancellation", _cancellation, ()),
         ("fault-complete-worker-vm-loss", _vm_loss, ()),
@@ -701,7 +716,7 @@ def verify_faults(experiment):
             }
             _write(experiment, f"{name}-fault-failure.json", failure)
             failures.append(failure)
-            if not safe:
+            if not safe or (network_first and name == network[0]):
                 break
     observed = {item["trial"] for item in (*results, *failures)}
     matrix = {
