@@ -1,0 +1,93 @@
+{
+  "revision": "22de96133fd5bb35386985f329666b3fbf9d42e1",
+  "tree": "c5a54012a9339cad4db50ce5edf0f590823ee8c8",
+  "first_cold_trial": {
+    "requested_jobs": 128,
+    "worker_threads": 1,
+    "guest_deadline_seconds": 310,
+    "round_budget_available_seconds": 13174,
+    "driver_failure_type": "RuntimeError",
+    "retained_worker_summary": false,
+    "retained_final_ledger_audit": false,
+    "coordinator_timing_trace_retained": false,
+    "summary_file": {
+      "sha256": "f32912050328049e89b1ecc882196665d32db1ff4b384932b95327b82a8ffc53",
+      "bytes": 2892
+    }
+  },
+  "completed_comparison_cohorts": {
+    "basic": {
+      "retained_worker_receipts": 16,
+      "worker_elapsed_seconds": 23.188086721,
+      "worker_cpu_seconds": 2.705564382,
+      "worker_completed_tls_handshakes": 1,
+      "worker_attempt_median_seconds": {
+        "elapsed_ns": 1.3230887735,
+        "download_ns": 0.057484271,
+        "restoration_ns": 0.1359971235,
+        "branch_ns": 0.5678280275,
+        "upload_ns": 0.2796151
+      },
+      "coordinator_writer_observations": 176,
+      "coordinator_writer_wait_p95_ms": 0.010674,
+      "coordinator_writer_hold_p95_ms": 17.641553,
+      "worker_report": {
+        "sha256": "9ec97eb84ec725327a65cbd2808d5e47394489abc50ff8101f0214909dd4e6f8",
+        "bytes": 11316
+      },
+      "coordinator_timings": {
+        "sha256": "804df0e8d7e7d5f2fdf45e3897eaf78e9b0894ee47f17e3b989ff6bb31d3052e",
+        "bytes": 249640
+      }
+    },
+    "fault-process-action": {
+      "retained_worker_receipts": 2,
+      "worker_elapsed_seconds": 14.785038167,
+      "worker_cpu_seconds": 0.992638563,
+      "worker_completed_tls_handshakes": 1,
+      "worker_attempt_median_seconds": {
+        "elapsed_ns": 1.3365781635,
+        "download_ns": 0.114042998,
+        "restoration_ns": 0.1039281625,
+        "branch_ns": 0.4586582585,
+        "upload_ns": 0.239603953
+      },
+      "coordinator_writer_observations": 295,
+      "coordinator_writer_wait_p95_ms": 0.009433,
+      "coordinator_writer_hold_p95_ms": 14.759426,
+      "worker_report": {
+        "sha256": "fbb954c89db48acc5696ec2aa3f0aec8df42f28372a04212378b78b7bc966563",
+        "bytes": 2019
+      },
+      "coordinator_timings": {
+        "sha256": "48b83f72893ad99ff0ef098b25cd53e4ad576a7fd46e651536f07ea3f5d429c9",
+        "bytes": 50765
+      }
+    },
+    "fault-complete-worker-vm-loss": {
+      "retained_worker_receipts": 2,
+      "worker_elapsed_seconds": 34.838717326,
+      "worker_cpu_seconds": 0.395777752,
+      "worker_completed_tls_handshakes": 1,
+      "worker_attempt_median_seconds": {
+        "elapsed_ns": 16.11381494,
+        "download_ns": 1.8412427515,
+        "restoration_ns": 1.441768984,
+        "branch_ns": 7.6086434575,
+        "upload_ns": 2.0582067555
+      },
+      "coordinator_writer_observations": 33,
+      "coordinator_writer_wait_p95_ms": 0.013499,
+      "coordinator_writer_hold_p95_ms": 21.452426,
+      "worker_report": {
+        "sha256": "1908aed2c89fad92b14291590766f5160ada113cd1de342e39909f9c334dbfba",
+        "bytes": 2043
+      },
+      "coordinator_timings": {
+        "sha256": "697413aaf1d23b32dd1561027db0977a343c63843d996bcd8fa395a9fb9b39db",
+        "bytes": 40547
+      }
+    }
+  },
+  "scope": "The original Basic run and completed fault controls have different cohort sizes and fault histories. These measurements describe those cohorts. The failing scaling trial did not retain the traces needed to establish its cause, TLS handshake count, or authoritative receipt count."
+}

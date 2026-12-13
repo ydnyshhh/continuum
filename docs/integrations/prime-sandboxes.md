@@ -206,6 +206,23 @@ readback confirmed both VMs terminal and their LAN absent.
 [Benchmarks and stage dispositions](../architecture/evidence/m26/sixth-benchmarks.json) ·
 [Teardown](../architecture/evidence/m26/sixth-teardown.json)
 
+The ninth campaign passed live network recovery with the corrected loopback
+probe. The original attempt expired during isolation, and the coordinator refused
+its stale result after authenticated reattachment. The same deployment passed all
+six remaining fault controls, including recovery on a distinct replacement VM.
+The first cold scaling cohort on the replacement reached its worker deadline
+before producing the required 128 receipts. Capacity did not start.
+[Live network proof](../architecture/evidence/m26/ninth-network-proof.json) ·
+[Recovery audit](../architecture/evidence/m26/ninth-basic-and-faults.json) ·
+[Scaling blocker](../architecture/evidence/m26/ninth-scaling-blocker.json)
+
+After a successful fault-first matrix that replaced the worker, the controller
+now runs a separate bounded, cold 16-job calibration on that worker. Scaling
+and capacity forecasts use that calibration. A terminal unsuccessful worker can
+leave `*-worker-partial.stdout` and `*-worker-partial.jsonl` in the private output
+for diagnosis, with a typed status in the trial record. These files carry no
+completed audit. The follow-up is verified offline.
+
 ~~~sh
 "$PRIME_PY" scripts/run_prime_sandboxes.py teardown \
   --state .verification/prime-campaign/private-run.json

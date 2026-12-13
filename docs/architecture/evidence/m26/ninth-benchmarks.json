@@ -1,0 +1,2563 @@
+{
+  "assembly_tools": {
+    "assemble_benchmark.py": "8961437e63299ca8ca31402322156ad2128e19a306d3eb5c5b1ef820f20eb4a7",
+    "assemble_continuation.py": "d66596498e345ead15b97bf537d831613fc66271fd9848e20b97f511ce5e2ec7",
+    "assemble_dual_trace_final.py": "be6f44afb120a859172d785347eb748d185c5189ee8f02c77a159da1a1ac231f",
+    "assemble_dual_trace_retry.py": "5436abdbf32f0b11ab404a47effd369372bd523150beaa0798c21ecd37581f9c",
+    "assemble_dual_trace_verified.py": "0dfeffb91992e0a26359044f1eccbe7e6d3efee0914534a087e5dc183f413774",
+    "assemble_mtls_verified.py": "f7e7d327a588eaf8d172003bdb7d2697330a332ef6a85ba9ef3d671eca9bb095",
+    "assemble_retry_verified.py": "b70d236de5d48fe894e48d101059d48b1ef361ec9ca8c9e90787702acbf5aa58",
+    "ordered_boot_readback.py": "b350995d47f5c91f08b22bdde6a2d82872a9a775ab1dcb776fb378d26928c9e8"
+  },
+  "basic_comparison": {
+    "different_verified_worker_boots": true,
+    "first": {
+      "cache_hits": 70,
+      "cache_misses": 42,
+      "download_bytes": 124680,
+      "driver_jobs_per_second": null,
+      "lease_to_commit_p95_ms": 27559.223129,
+      "restore_p95_ms": 2945.72867,
+      "sqlite_writer_wait_p95_ms": 0.007871,
+      "worker_process_jobs_per_second": 0.039429
+    },
+    "first_to_second_observed_worker_throughput_ratio": 17.500261,
+    "first_worker_elapsed_seconds": 405.797564871,
+    "matching_jobs": 16,
+    "matching_local_reference_scores": true,
+    "measurement_scope": "Two single-run observations on separately provisioned VM pairs and exact runtime archives. The workload and controls match. Differences cannot isolate the transport change from host or network variation.",
+    "second": {
+      "cache_hits": 70,
+      "cache_misses": 42,
+      "download_bytes": 124680,
+      "driver_jobs_per_second": 0.605579,
+      "lease_to_commit_p95_ms": 1751.461416,
+      "restore_p95_ms": 166.120051,
+      "sqlite_writer_wait_p95_ms": 0.010364,
+      "worker_process_jobs_per_second": 0.690009
+    },
+    "second_worker_elapsed_seconds": 23.188086721,
+    "status": "observed_comparison",
+    "workers_per_run": 1
+  },
+  "current_run": {
+    "all_three_repetitions_per_configuration": false,
+    "build": {
+      "fixture_wheel_sha256": "d6cfee7f34e176a09e825c0953e52f4bf87da0d737c092b60896c6025ce11c4d",
+      "guest_script_sha256": "9aa78cecaa46289fa77a1ce2d55fd711ae86f31acf296b703eee8a63dbcc6b08",
+      "lock_sha256": "e89f3b6293b7f9fbde7f72a23dd20a35ce436dec521c624ba44b1983fff349df",
+      "revision": "22de96133fd5bb35386985f329666b3fbf9d42e1",
+      "runtime_wheel_sha256": "8eb03f12816666ba6a62591ccf8691dcffc89406852f11ed2f08f43bbed67f00"
+    },
+    "completed_cold_warm_pairs": [],
+    "driver_summary": "available",
+    "failed_before_basic": false,
+    "faults": {
+      "cases": [
+        {
+          "coordinator_sqlite": {
+            "read": {
+              "acquire": {
+                "p50_ms": 0.002563,
+                "p95_ms": 0.003875,
+                "p99_ms": 0.008521,
+                "samples": 632,
+                "sum_ms": 2.170255
+              },
+              "held": {
+                "p50_ms": 0.300248,
+                "p95_ms": 2.498624,
+                "p99_ms": 4.505311,
+                "samples": 632,
+                "sum_ms": 443.524188
+              }
+            },
+            "transactions": 898,
+            "write": {
+              "acquire": {
+                "p50_ms": 0.005427,
+                "p95_ms": 0.010474,
+                "p99_ms": 0.025565,
+                "samples": 266,
+                "sum_ms": 1.949804
+              },
+              "held": {
+                "p50_ms": 6.745383,
+                "p95_ms": 16.308285,
+                "p99_ms": 23.717003,
+                "samples": 266,
+                "sum_ms": 2081.126539
+              }
+            }
+          },
+          "ledger": {
+            "accepted": 2,
+            "actions_on_accepted_attempts": 2,
+            "actions_on_other_attempts": 0,
+            "attempts": 3,
+            "cancelled": 0,
+            "charged_actions": 2,
+            "duplicate_accepted": 0,
+            "generation_histogram": {
+              "1": 1,
+              "2": 1
+            },
+            "journal_events": 26,
+            "lease_to_commit": {
+              "p50_ms": 1547.895933,
+              "p95_ms": 1547.895933,
+              "p99_ms": 1547.895933
+            },
+            "planned": 2,
+            "profiles": {
+              "report-repair": {
+                "score_histogram": {
+                  "1.0": 1
+                },
+                "verified_rows": 1
+              },
+              "scheduling": {
+                "score_histogram": {
+                  "0.5": 1
+                },
+                "verified_rows": 1
+              }
+            },
+            "provider_requests": 0,
+            "queue_to_commit": {
+              "p50_ms": 26880.078038,
+              "p95_ms": 26880.078038,
+              "p99_ms": 26880.078038
+            },
+            "queue_to_lease": {
+              "p50_ms": 25332.182105,
+              "p95_ms": 25332.182105,
+              "p99_ms": 25332.182105
+            },
+            "zero_reserved_or_unresolved_exposure": true
+          },
+          "name": "fault-process-restoring",
+          "observed_fault_ns": {
+            "observed_ns": 31319657800,
+            "observed_recovery_ns": 21593421400
+          },
+          "stopped_at_stage": "restoring",
+          "tls_connections_opened": 1,
+          "worker_interruptions": {}
+        },
+        {
+          "coordinator_sqlite": {
+            "read": {
+              "acquire": {
+                "p50_ms": 0.002434,
+                "p95_ms": 0.003595,
+                "p99_ms": 0.013759,
+                "samples": 660,
+                "sum_ms": 5.707971
+              },
+              "held": {
+                "p50_ms": 0.286509,
+                "p95_ms": 2.357917,
+                "p99_ms": 3.879128,
+                "samples": 660,
+                "sum_ms": 394.871961
+              }
+            },
+            "transactions": 955,
+            "write": {
+              "acquire": {
+                "p50_ms": 0.005318,
+                "p95_ms": 0.009002,
+                "p99_ms": 0.013318,
+                "samples": 295,
+                "sum_ms": 1.803487
+              },
+              "held": {
+                "p50_ms": 6.138447,
+                "p95_ms": 14.572184,
+                "p99_ms": 18.941546,
+                "samples": 295,
+                "sum_ms": 2102.286492
+              }
+            }
+          },
+          "ledger": {
+            "accepted": 2,
+            "actions_on_accepted_attempts": 2,
+            "actions_on_other_attempts": 1,
+            "attempts": 3,
+            "cancelled": 0,
+            "charged_actions": 3,
+            "duplicate_accepted": 0,
+            "generation_histogram": {
+              "1": 1,
+              "2": 1
+            },
+            "journal_events": 29,
+            "lease_to_commit": {
+              "p50_ms": 1234.294293,
+              "p95_ms": 1234.294293,
+              "p99_ms": 1234.294293
+            },
+            "planned": 2,
+            "profiles": {
+              "report-repair": {
+                "score_histogram": {
+                  "1.0": 1
+                },
+                "verified_rows": 1
+              },
+              "scheduling": {
+                "score_histogram": {
+                  "0.5": 1
+                },
+                "verified_rows": 1
+              }
+            },
+            "provider_requests": 0,
+            "queue_to_commit": {
+              "p50_ms": 27358.902318,
+              "p95_ms": 27358.902318,
+              "p99_ms": 27358.902318
+            },
+            "queue_to_lease": {
+              "p50_ms": 25920.48187,
+              "p95_ms": 25920.48187,
+              "p99_ms": 25920.48187
+            },
+            "zero_reserved_or_unresolved_exposure": true
+          },
+          "name": "fault-process-action",
+          "observed_fault_ns": {
+            "observed_ns": 30999026200,
+            "observed_recovery_ns": 21587644600
+          },
+          "stopped_at_stage": "action",
+          "tls_connections_opened": 1,
+          "worker_interruptions": {}
+        },
+        {
+          "coordinator_sqlite": {
+            "read": {
+              "acquire": {
+                "p50_ms": 0.002514,
+                "p95_ms": 0.003665,
+                "p99_ms": 0.004736,
+                "samples": 626,
+                "sum_ms": 3.26305
+              },
+              "held": {
+                "p50_ms": 0.327386,
+                "p95_ms": 2.889278,
+                "p99_ms": 4.796767,
+                "samples": 626,
+                "sum_ms": 457.407289
+              }
+            },
+            "transactions": 649,
+            "write": {
+              "acquire": {
+                "p50_ms": 0.004896,
+                "p95_ms": 0.008171,
+                "p99_ms": 0.008762,
+                "samples": 23,
+                "sum_ms": 0.121338
+              },
+              "held": {
+                "p50_ms": 8.214712,
+                "p95_ms": 15.025817,
+                "p99_ms": 18.124837,
+                "samples": 23,
+                "sum_ms": 223.429385
+              }
+            }
+          },
+          "ledger": {
+            "accepted": 2,
+            "actions_on_accepted_attempts": 2,
+            "actions_on_other_attempts": 0,
+            "attempts": 2,
+            "cancelled": 0,
+            "charged_actions": 2,
+            "duplicate_accepted": 0,
+            "generation_histogram": {
+              "1": 2
+            },
+            "journal_events": 22,
+            "lease_to_commit": {
+              "p50_ms": 1549.895341,
+              "p95_ms": 1549.895341,
+              "p99_ms": 1549.895341
+            },
+            "planned": 2,
+            "profiles": {
+              "report-repair": {
+                "score_histogram": {
+                  "1.0": 1
+                },
+                "verified_rows": 1
+              },
+              "scheduling": {
+                "score_histogram": {
+                  "0.5": 1
+                },
+                "verified_rows": 1
+              }
+            },
+            "provider_requests": 0,
+            "queue_to_commit": {
+              "p50_ms": 9876.325445,
+              "p95_ms": 9876.325445,
+              "p99_ms": 9876.325445
+            },
+            "queue_to_lease": {
+              "p50_ms": 8326.430104,
+              "p95_ms": 8326.430104,
+              "p99_ms": 8326.430104
+            },
+            "zero_reserved_or_unresolved_exposure": true
+          },
+          "name": "fault-lost-completion-reply",
+          "observed_fault_ns": {
+            "observed_ns": 19931599000,
+            "observed_recovery_ns": 9427328100
+          },
+          "stopped_at_stage": "complete-ack",
+          "tls_connections_opened": 1,
+          "worker_interruptions": {}
+        },
+        {
+          "coordinator_sqlite": {
+            "read": {
+              "acquire": {
+                "p50_ms": 0.002403,
+                "p95_ms": 0.003515,
+                "p99_ms": 0.004646,
+                "samples": 872,
+                "sum_ms": 4.624134
+              },
+              "held": {
+                "p50_ms": 0.285368,
+                "p95_ms": 2.273479,
+                "p99_ms": 3.581363,
+                "samples": 872,
+                "sum_ms": 525.629022
+              }
+            },
+            "transactions": 905,
+            "write": {
+              "acquire": {
+                "p50_ms": 0.004837,
+                "p95_ms": 0.00717,
+                "p99_ms": 0.013239,
+                "samples": 33,
+                "sum_ms": 0.183636
+              },
+              "held": {
+                "p50_ms": 4.400314,
+                "p95_ms": 10.343769,
+                "p99_ms": 11.220753,
+                "samples": 33,
+                "sum_ms": 180.643367
+              }
+            }
+          },
+          "ledger": {
+            "accepted": 2,
+            "actions_on_accepted_attempts": 2,
+            "actions_on_other_attempts": 1,
+            "attempts": 3,
+            "cancelled": 0,
+            "charged_actions": 3,
+            "duplicate_accepted": 0,
+            "generation_histogram": {
+              "1": 1,
+              "2": 1
+            },
+            "journal_events": 33,
+            "lease_to_commit": {
+              "p50_ms": 1169.48877,
+              "p95_ms": 1169.48877,
+              "p99_ms": 1169.48877
+            },
+            "planned": 2,
+            "profiles": {
+              "report-repair": {
+                "score_histogram": {
+                  "1.0": 1
+                },
+                "verified_rows": 1
+              },
+              "scheduling": {
+                "score_histogram": {
+                  "0.5": 1
+                },
+                "verified_rows": 1
+              }
+            },
+            "provider_requests": 0,
+            "queue_to_commit": {
+              "p50_ms": 49426.721387,
+              "p95_ms": 49426.721387,
+              "p99_ms": 49426.721387
+            },
+            "queue_to_lease": {
+              "p50_ms": 47845.411402,
+              "p95_ms": 47845.411402,
+              "p99_ms": 47845.411402
+            },
+            "zero_reserved_or_unresolved_exposure": true
+          },
+          "name": "fault-private-network",
+          "observed_fault_ns": {
+            "observed_network_fault_ns": 30067571500,
+            "observed_ns": 53042786800,
+            "observed_recovery_ns": 37464407200
+          },
+          "stopped_at_stage": "before-complete",
+          "tls_connections_opened": 3,
+          "worker_interruptions": {
+            "LeaseLost": 1
+          }
+        },
+        {
+          "coordinator_sqlite": {
+            "read": {
+              "acquire": {
+                "p50_ms": 0.002483,
+                "p95_ms": 0.003705,
+                "p99_ms": 0.005308,
+                "samples": 633,
+                "sum_ms": 1.862389
+              },
+              "held": {
+                "p50_ms": 0.305827,
+                "p95_ms": 2.46058,
+                "p99_ms": 4.465274,
+                "samples": 633,
+                "sum_ms": 416.206593
+              }
+            },
+            "transactions": 655,
+            "write": {
+              "acquire": {
+                "p50_ms": 0.004817,
+                "p95_ms": 0.0071,
+                "p99_ms": 0.00718,
+                "samples": 22,
+                "sum_ms": 0.112875
+              },
+              "held": {
+                "p50_ms": 5.52378,
+                "p95_ms": 10.498646,
+                "p99_ms": 13.559733,
+                "samples": 22,
+                "sum_ms": 148.95716
+              }
+            }
+          },
+          "ledger": {
+            "accepted": 2,
+            "actions_on_accepted_attempts": 2,
+            "actions_on_other_attempts": 0,
+            "attempts": 2,
+            "cancelled": 0,
+            "charged_actions": 2,
+            "duplicate_accepted": 0,
+            "generation_histogram": {
+              "1": 2
+            },
+            "journal_events": 22,
+            "lease_to_commit": {
+              "p50_ms": 1434.190581,
+              "p95_ms": 1434.190581,
+              "p99_ms": 1434.190581
+            },
+            "planned": 2,
+            "profiles": {
+              "report-repair": {
+                "score_histogram": {
+                  "1.0": 1
+                },
+                "verified_rows": 1
+              },
+              "scheduling": {
+                "score_histogram": {
+                  "0.5": 1
+                },
+                "verified_rows": 1
+              }
+            },
+            "provider_requests": 0,
+            "queue_to_commit": {
+              "p50_ms": 8952.558396,
+              "p95_ms": 8952.558396,
+              "p99_ms": 8952.558396
+            },
+            "queue_to_lease": {
+              "p50_ms": 7378.044916,
+              "p95_ms": 7378.044916,
+              "p99_ms": 7378.044916
+            },
+            "zero_reserved_or_unresolved_exposure": true
+          },
+          "name": "fault-coordinator-restart",
+          "observed_fault_ns": {
+            "observed_ns": 19748334800,
+            "observed_restart_ns": 3856976700
+          },
+          "stopped_at_stage": "complete-ack",
+          "tls_connections_opened": 2,
+          "worker_interruptions": {}
+        },
+        {
+          "coordinator_sqlite": {
+            "read": {
+              "acquire": {
+                "p50_ms": 0.002663,
+                "p95_ms": 0.003555,
+                "p99_ms": 0.004327,
+                "samples": 108,
+                "sum_ms": 0.325111
+              },
+              "held": {
+                "p50_ms": 0.347404,
+                "p95_ms": 1.685119,
+                "p99_ms": 2.236037,
+                "samples": 108,
+                "sum_ms": 68.02301
+              }
+            },
+            "transactions": 114,
+            "write": {
+              "acquire": {
+                "p50_ms": 0.004427,
+                "p95_ms": 0.005568,
+                "p99_ms": 0.005568,
+                "samples": 6,
+                "sum_ms": 0.716169
+              },
+              "held": {
+                "p50_ms": 6.257674,
+                "p95_ms": 9.528723,
+                "p99_ms": 9.528723,
+                "samples": 6,
+                "sum_ms": 47.055397
+              }
+            }
+          },
+          "ledger": {
+            "accepted": 0,
+            "actions_on_accepted_attempts": 0,
+            "actions_on_other_attempts": 1,
+            "attempts": 1,
+            "cancelled": 2,
+            "charged_actions": 1,
+            "duplicate_accepted": 0,
+            "generation_histogram": {},
+            "journal_events": 9,
+            "lease_to_commit": {
+              "p50_ms": null,
+              "p95_ms": null,
+              "p99_ms": null
+            },
+            "planned": 2,
+            "profiles": {},
+            "provider_requests": 0,
+            "queue_to_commit": {
+              "p50_ms": null,
+              "p95_ms": null,
+              "p99_ms": null
+            },
+            "queue_to_lease": {
+              "p50_ms": 7536.411468,
+              "p95_ms": 7536.411468,
+              "p99_ms": 7536.411468
+            },
+            "zero_reserved_or_unresolved_exposure": true
+          },
+          "name": "fault-campaign-cancellation",
+          "observed_fault_ns": {
+            "observed_ns": 13458979800
+          },
+          "stopped_at_stage": "action",
+          "tls_connections_opened": 3,
+          "worker_interruptions": {}
+        },
+        {
+          "coordinator_sqlite": {
+            "read": {
+              "acquire": {
+                "p50_ms": 0.002513,
+                "p95_ms": 0.004056,
+                "p99_ms": 0.004756,
+                "samples": 730,
+                "sum_ms": 2.036711
+              },
+              "held": {
+                "p50_ms": 0.300198,
+                "p95_ms": 2.751777,
+                "p99_ms": 4.731566,
+                "samples": 730,
+                "sum_ms": 509.51483
+              }
+            },
+            "transactions": 763,
+            "write": {
+              "acquire": {
+                "p50_ms": 0.004747,
+                "p95_ms": 0.00752,
+                "p99_ms": 0.013499,
+                "samples": 33,
+                "sum_ms": 0.183817
+              },
+              "held": {
+                "p50_ms": 7.435565,
+                "p95_ms": 15.476676,
+                "p99_ms": 21.452426,
+                "samples": 33,
+                "sum_ms": 283.593207
+              }
+            }
+          },
+          "ledger": {
+            "accepted": 2,
+            "actions_on_accepted_attempts": 2,
+            "actions_on_other_attempts": 1,
+            "attempts": 3,
+            "cancelled": 0,
+            "charged_actions": 3,
+            "duplicate_accepted": 0,
+            "generation_histogram": {
+              "1": 1,
+              "2": 1
+            },
+            "journal_events": 29,
+            "lease_to_commit": {
+              "p50_ms": 15634.928377,
+              "p95_ms": 15634.928377,
+              "p99_ms": 15634.928377
+            },
+            "planned": 2,
+            "profiles": {
+              "report-repair": {
+                "score_histogram": {
+                  "1.0": 1
+                },
+                "verified_rows": 1
+              },
+              "scheduling": {
+                "score_histogram": {
+                  "0.5": 1
+                },
+                "verified_rows": 1
+              }
+            },
+            "provider_requests": 0,
+            "queue_to_commit": {
+              "p50_ms": 58648.965571,
+              "p95_ms": 58648.965571,
+              "p99_ms": 58648.965571
+            },
+            "queue_to_lease": {
+              "p50_ms": 43014.037194,
+              "p95_ms": 43014.037194,
+              "p99_ms": 43014.037194
+            },
+            "zero_reserved_or_unresolved_exposure": true
+          },
+          "name": "fault-complete-worker-vm-loss",
+          "observed_fault_ns": {
+            "observed_ns": 79127343000,
+            "observed_recovery_ns": 68341000000,
+            "observed_replacement_ns": 29502472300
+          },
+          "stopped_at_stage": "action",
+          "tls_connections_opened": 1,
+          "worker_interruptions": {}
+        }
+      ],
+      "failures": [],
+      "matrix_verified": 7,
+      "partial_artifacts": {},
+      "pending": [],
+      "verified": 7
+    },
+    "incomplete_trial_artifacts_observed": [
+      "scale-1-1-cold"
+    ],
+    "launcher_lifecycle": {
+      "cleanup_verified": true,
+      "driver_exit_code": 1,
+      "driver_observed_timeout_types": [],
+      "guest_cleanup": [
+        {
+          "cleanup": "provider-terminal",
+          "role": "coordinator"
+        },
+        {
+          "cleanup": "provider-terminal",
+          "role": "worker"
+        },
+        {
+          "cleanup": "provider-terminal",
+          "role": "replacement"
+        }
+      ],
+      "network_cleanup": "absent",
+      "raw_evidence": {
+        "prime-dual-trace-final-run.log": {
+          "bytes": 1764,
+          "sha256": "b0d98cf8b5225cada205584d0015f597149ce3e9b80813393364d3b1f2b66e35"
+        },
+        "prime-dual-trace-final-state.json": {
+          "bytes": 1582,
+          "sha256": "1f7927cae32ce9e7cc589263ef450512c329eac64db1c024ef770abdf7a926b7"
+        }
+      },
+      "sdk_version": "0.5.25",
+      "verification_scope": "Launcher state and log readback from local files.",
+      "verified_lane": true
+    },
+    "paired_scaling_medians": {},
+    "raw_evidence": {
+      "ASSETS.sha256": {
+        "bytes": 879,
+        "sha256": "c6895909259fb0b89fd34fee26e9de974ce21cc427698a164e8af5064390f1a9"
+      },
+      "asset-digests.json": {
+        "bytes": 1100,
+        "sha256": "3c012451272c9d7635b86fdf304192532aba950ce0fc930d9ef99ac12172b032"
+      },
+      "basic-audit.json": {
+        "bytes": 11129,
+        "sha256": "10c979e6a5be6d54f8f9d0f8321e0286f9e58f87d9fb8bd828b32dda309810a0"
+      },
+      "basic-setup.json": {
+        "bytes": 553,
+        "sha256": "48605956f9f9fcb217cf144bfcaa329e2f613a9d3a9e746b34a76da5ef0d9327"
+      },
+      "basic-timings-0.jsonl": {
+        "bytes": 249640,
+        "sha256": "804df0e8d7e7d5f2fdf45e3897eaf78e9b0894ee47f17e3b989ff6bb31d3052e"
+      },
+      "basic-worker.jsonl": {
+        "bytes": 11316,
+        "sha256": "9ec97eb84ec725327a65cbd2808d5e47394489abc50ff8101f0214909dd4e6f8"
+      },
+      "fault-campaign-cancellation-audit.json": {
+        "bytes": 1257,
+        "sha256": "c3c731317596721808119d14599e1ef97e5fdfd52c78b302d982ffe14f792e18"
+      },
+      "fault-campaign-cancellation-barrier.json": {
+        "bytes": 1384,
+        "sha256": "6c67e7e50ab265a2a22a2e02ab9b68256267392bd4bf2a24ec06058382f16c48"
+      },
+      "fault-campaign-cancellation-cancelled-worker.jsonl": {
+        "bytes": 1264,
+        "sha256": "70305a7dcac0e1bbcfce95eca60f24ee9c74f2556616ae409007eb625cf98672"
+      },
+      "fault-campaign-cancellation-fault-verification.json": {
+        "bytes": 1542,
+        "sha256": "9fe1530148ccaf3f4b6388387556d7e3f572b347f39c870472d8ec40e373f35d"
+      },
+      "fault-campaign-cancellation-setup.json": {
+        "bytes": 549,
+        "sha256": "7593feaeecf28f68d58d3392861832bcd1be1e1e5847a448a4e5f54816a82996"
+      },
+      "fault-campaign-cancellation-timings-0.jsonl": {
+        "bytes": 6066,
+        "sha256": "17a7b1e96c2a46a6c76472e0c57a3942cfe77c5dc5e7f36952e836167e594700"
+      },
+      "fault-complete-worker-vm-loss-audit.json": {
+        "bytes": 2530,
+        "sha256": "766ac6733bc59099f63ca646167e83bd77deb3463aeac7edb0dffed0531cfa3a"
+      },
+      "fault-complete-worker-vm-loss-barrier.json": {
+        "bytes": 1384,
+        "sha256": "c2775b5faee7e8f99b0f39c1b3b557a80dae212ab56053608dfa87840aa5272a"
+      },
+      "fault-complete-worker-vm-loss-fault-verification.json": {
+        "bytes": 1727,
+        "sha256": "fa61f6aa551f8aa9e87d358efbf428c67f0ddee593a28f6a00dcdc6e5168b04a"
+      },
+      "fault-complete-worker-vm-loss-replacement-worker.jsonl": {
+        "bytes": 2043,
+        "sha256": "1908aed2c89fad92b14291590766f5160ada113cd1de342e39909f9c334dbfba"
+      },
+      "fault-complete-worker-vm-loss-setup.json": {
+        "bytes": 536,
+        "sha256": "fcbe65d91da708e52dc8067bf01b5a391828a8447be7f54639c2376071ce49b2"
+      },
+      "fault-complete-worker-vm-loss-timings-0.jsonl": {
+        "bytes": 40547,
+        "sha256": "697413aaf1d23b32dd1561027db0977a343c63843d996bcd8fa395a9fb9b39db"
+      },
+      "fault-coordinator-restart-audit.json": {
+        "bytes": 2521,
+        "sha256": "6905957005116d2ff3b9a53111a36e5db088986adfa68647e0509c5ab49dd068"
+      },
+      "fault-coordinator-restart-barrier.json": {
+        "bytes": 1390,
+        "sha256": "0a65e26268db8fb3ad8348cbc3469468ddff0570836ca3cbf0d51b996f13f03c"
+      },
+      "fault-coordinator-restart-fault-verification.json": {
+        "bytes": 1585,
+        "sha256": "e4ba502dfbeb5b7e2633c60e715c65c1d982d9955e5f29dbc50a9b5b2782f220"
+      },
+      "fault-coordinator-restart-resumed-worker.jsonl": {
+        "bytes": 2030,
+        "sha256": "31f9528436a0ec0307f3ae656723fc3f13489d70b881cd550a295c49f6a377be"
+      },
+      "fault-coordinator-restart-setup.json": {
+        "bytes": 538,
+        "sha256": "8fd81414eed044cdd810006f99442d110080ba751299d670539fbfefa3e7d824"
+      },
+      "fault-coordinator-restart-timings-0.jsonl": {
+        "bytes": 18171,
+        "sha256": "daa09fccbdfc527a984dc6e65421b273eafbbb056b0c66eead6c23c593c6380a"
+      },
+      "fault-coordinator-restart-timings-1.jsonl": {
+        "bytes": 16621,
+        "sha256": "c36bd66a0df627f2d8d1a9b6d3267635a188e4e2243cb8e66445a61495d50834"
+      },
+      "fault-lost-completion-reply-audit.json": {
+        "bytes": 2521,
+        "sha256": "20f4f950bee7a124e6e0ea80bbd7bcb6d4cd3078bced7b4b5961d2e9d023359a"
+      },
+      "fault-lost-completion-reply-barrier.json": {
+        "bytes": 1390,
+        "sha256": "9169f4bd1dfa04af6c75ea0a0c9eb7f7501e6ce85d6477de30569cc4c073a246"
+      },
+      "fault-lost-completion-reply-fault-verification.json": {
+        "bytes": 1657,
+        "sha256": "f77356616e06ee27449559e2f95900564156d440a2e24c60a15dfb6d6692cbf5"
+      },
+      "fault-lost-completion-reply-recovery-worker.jsonl": {
+        "bytes": 1361,
+        "sha256": "ce0a69a189c1c488ac39ea7a23139678b04844d7793f5bce47cc9298efc64ad7"
+      },
+      "fault-lost-completion-reply-setup.json": {
+        "bytes": 549,
+        "sha256": "16636585b70c0dc9e541057ecbea2bc00b1f19a313880c4509de2a8d0085d126"
+      },
+      "fault-lost-completion-reply-timings-0.jsonl": {
+        "bytes": 34498,
+        "sha256": "d85017c02315bc517090c43a38ddef750b49cc52b43cfdfdd78bf70547399880"
+      },
+      "fault-private-network-audit.json": {
+        "bytes": 2527,
+        "sha256": "484cf72e8acc6a8b3e9f19fc9dc5b80992d52813bb25a6e166c4c74d2e1f204c"
+      },
+      "fault-private-network-barrier.json": {
+        "bytes": 1393,
+        "sha256": "c18199f10c6f4447f76866707cbfc287dd35701bd8b2d8462481ce324c82b5b1"
+      },
+      "fault-private-network-expired.json": {
+        "bytes": 1287,
+        "sha256": "44657d61152ea642a75af5b75666327d9fa548b64a2fcbc303c32c2f04bb9c25"
+      },
+      "fault-private-network-fault-verification.json": {
+        "bytes": 2366,
+        "sha256": "c013c9b3bace9d734b27ca79520551822890522d9b3824f250b87a7eac807725"
+      },
+      "fault-private-network-resumed-worker.jsonl": {
+        "bytes": 2067,
+        "sha256": "65aa06b378be28729c5ea3873f28ca47efea51bec3d2ae655468c0a80515abd0"
+      },
+      "fault-private-network-setup.json": {
+        "bytes": 550,
+        "sha256": "c946b2584de81fe4822aa6015384d75ecf5b29d8973c706b8e0fe78c801add8b"
+      },
+      "fault-private-network-timings-0.jsonl": {
+        "bytes": 48072,
+        "sha256": "245dce02198c464a0de86af25e465e4b636b1863a8419ba65e93593a8ecf1493"
+      },
+      "fault-process-action-audit.json": {
+        "bytes": 2527,
+        "sha256": "abaa7eb529e414cefc42db27743e499cae9192e6c96e5750182b6bdad3e44520"
+      },
+      "fault-process-action-barrier.json": {
+        "bytes": 1384,
+        "sha256": "e4896e76a2b22bb65c319351bb8ff5fdf5e1f48e2f7e1c01f236479d902cd449"
+      },
+      "fault-process-action-fault-verification.json": {
+        "bytes": 1601,
+        "sha256": "0d73bf7112f3c11b75a6964850d640f4fce13bbc28fab8f4c79354780a26eafb"
+      },
+      "fault-process-action-recovery-worker.jsonl": {
+        "bytes": 2019,
+        "sha256": "fbb954c89db48acc5696ec2aa3f0aec8df42f28372a04212378b78b7bc966563"
+      },
+      "fault-process-action-setup.json": {
+        "bytes": 550,
+        "sha256": "4372c0630015bc282358fca6bcedbe4b0b194f81011e63d808a83619d61b661c"
+      },
+      "fault-process-action-timings-0.jsonl": {
+        "bytes": 50765,
+        "sha256": "48b83f72893ad99ff0ef098b25cd53e4ad576a7fd46e651536f07ea3f5d429c9"
+      },
+      "fault-process-restoring-audit.json": {
+        "bytes": 2527,
+        "sha256": "c35a6b2e23eefffe91d35898f6d3c15289ce12f60a06eead8a81b3eb937fe889"
+      },
+      "fault-process-restoring-barrier.json": {
+        "bytes": 1387,
+        "sha256": "fafc2ccc74dbdbff187fe032e6b7d77dd41ea7f3c48e180a667e621d613d3ee2"
+      },
+      "fault-process-restoring-fault-verification.json": {
+        "bytes": 1607,
+        "sha256": "fab86128c3b92863b582bd0603d9ff2302a3f532f9898c3f1c7f5b59932fada1"
+      },
+      "fault-process-restoring-recovery-worker.jsonl": {
+        "bytes": 2020,
+        "sha256": "55c72f5e2e45a7b5936a256f90c2aa2f3111eb3a7b87b31d45f57408aa63d998"
+      },
+      "fault-process-restoring-setup.json": {
+        "bytes": 549,
+        "sha256": "bd253ec3bb06eefb7108018b9e748a04ad0a1c00fccb388146a02bdd3594d410"
+      },
+      "fault-process-restoring-timings-0.jsonl": {
+        "bytes": 47772,
+        "sha256": "ff1b0d87910c061c1e791e178248c93260e1d9a7ccf28c7f1cc2c09015d46933"
+      },
+      "fault-recovery-matrix.json": {
+        "bytes": 14212,
+        "sha256": "641369f3773b8e4ea586f46615215d7da7316030deca68b71aabbe3c40f53e45"
+      },
+      "scale-1-1-cold-setup.json": {
+        "bytes": 555,
+        "sha256": "177ac09950abeb33dedb2be6013f144e38d923eda8ba0b7b1dc2f85d44473a89"
+      },
+      "trial-summary.json": {
+        "bytes": 2892,
+        "sha256": "f32912050328049e89b1ecc882196665d32db1ff4b384932b95327b82a8ffc53"
+      }
+    },
+    "scaling_repetitions_by_workers": {
+      "1": 0,
+      "4": 0,
+      "8": 0
+    },
+    "stage_plan_and_dispositions": [
+      {
+        "cleanup_reserve_seconds": 180,
+        "driver_seconds": 13756,
+        "handoff_reserve_seconds": 30,
+        "launcher_seconds": 13786,
+        "source": "launcher",
+        "stage": "runtime_window"
+      },
+      {
+        "basic_duration_seconds": {
+          "audit_seconds": 7.5939999999973224,
+          "jobs": 16,
+          "prepare_seconds": 6.7189999999973224,
+          "worker_seconds": 26.421000000002095
+        },
+        "estimate": {
+          "fault_reserve_seconds": 1238,
+          "faults_first": true,
+          "full_scale_seconds": 9990,
+          "paired_round_seconds": 3330,
+          "usable_seconds": 13480,
+          "worker_limit_allows_scale": true,
+          "worker_wait_seconds": 310
+        },
+        "faults_first_requested": true,
+        "requested": "all",
+        "stage": "timing_calibration"
+      },
+      {
+        "stage": "faults",
+        "status": "completed",
+        "verified": 7
+      },
+      {
+        "available_seconds": 13174,
+        "completed_rounds": 0,
+        "estimated_round_seconds": 3330,
+        "round": 1,
+        "stage": "scaling",
+        "status": "scheduled",
+        "worker_wait_seconds": {
+          "1": 310,
+          "4": 310,
+          "8": 310
+        }
+      },
+      {
+        "error_type": "RuntimeError",
+        "status": "failed",
+        "trial": "scale-1-1-cold"
+      }
+    ],
+    "trials": [
+      {
+        "cache_hit_fraction": 0.625,
+        "cache_hits": 70,
+        "cache_misses": 42,
+        "coordinator_sqlite": {
+          "read": {
+            "acquire": {
+              "p50_ms": 0.002394,
+              "p95_ms": 0.003565,
+              "p99_ms": 0.007721,
+              "samples": 4524,
+              "sum_ms": 23.300077
+            },
+            "held": {
+              "p50_ms": 0.293058,
+              "p95_ms": 2.33159,
+              "p99_ms": 4.089281,
+              "samples": 4524,
+              "sum_ms": 2782.397023
+            }
+          },
+          "transactions": 4700,
+          "write": {
+            "acquire": {
+              "p50_ms": 0.004507,
+              "p95_ms": 0.010364,
+              "p99_ms": 0.019978,
+              "samples": 176,
+              "sum_ms": 3.229265
+            },
+            "held": {
+              "p50_ms": 5.789511,
+              "p95_ms": 17.475582,
+              "p99_ms": 23.893368,
+              "samples": 176,
+              "sum_ms": 1217.330208
+            }
+          }
+        },
+        "download": {
+          "attempt_transfer_latency": {
+            "p50_ms": 55.703384,
+            "p95_ms": 117.142784,
+            "p99_ms": 117.142784,
+            "samples": 16,
+            "sum_ms": 1046.354796
+          },
+          "bytes": 124680,
+          "bytes_per_summed_transfer_second": 119156.524
+        },
+        "driver_jobs_per_second": 0.605579,
+        "driver_seconds": 26.421000000002095,
+        "duplicate_acknowledgements": 16,
+        "installed_version": "0.1.0.dev0",
+        "ledger": {
+          "accepted": 16,
+          "actions_on_accepted_attempts": 16,
+          "actions_on_other_attempts": 0,
+          "attempts": 16,
+          "cancelled": 0,
+          "charged_actions": 16,
+          "duplicate_accepted": 0,
+          "generation_histogram": {
+            "1": 16
+          },
+          "journal_events": 176,
+          "lease_to_commit": {
+            "p50_ms": 1280.428747,
+            "p95_ms": 1751.461416,
+            "p99_ms": 1751.461416
+          },
+          "planned": 16,
+          "profiles": {
+            "report-repair": {
+              "score_histogram": {
+                "1.0": 8
+              },
+              "verified_rows": 8
+            },
+            "scheduling": {
+              "score_histogram": {
+                "0.5": 8
+              },
+              "verified_rows": 8
+            }
+          },
+          "provider_requests": 0,
+          "queue_to_commit": {
+            "p50_ms": 18276.954656,
+            "p95_ms": 28542.252743,
+            "p99_ms": 28542.252743
+          },
+          "queue_to_lease": {
+            "p50_ms": 16996.525909,
+            "p95_ms": 26697.74931,
+            "p99_ms": 26697.74931
+          },
+          "zero_reserved_or_unresolved_exposure": true
+        },
+        "mode": "cold",
+        "round": 0,
+        "tls_connections_opened": 1,
+        "trial": "basic",
+        "upload": {
+          "attempt_transfer_latency": {
+            "p50_ms": 278.062225,
+            "p95_ms": 361.543133,
+            "p99_ms": 361.543133,
+            "samples": 16,
+            "sum_ms": 4587.152543
+          },
+          "bytes": 615456,
+          "bytes_per_summed_transfer_second": 134169.508
+        },
+        "worker_interrupted_attempt_observations": {},
+        "worker_phase_latency": {
+          "branch": {
+            "p50_ms": 563.783379,
+            "p95_ms": 724.678146,
+            "p99_ms": 724.678146,
+            "samples": 16,
+            "sum_ms": 9055.538754
+          },
+          "download": {
+            "p50_ms": 55.703384,
+            "p95_ms": 117.142784,
+            "p99_ms": 117.142784,
+            "samples": 16,
+            "sum_ms": 1046.354796
+          },
+          "elapsed": {
+            "p50_ms": 1273.771797,
+            "p95_ms": 1736.304827,
+            "p99_ms": 1736.304827,
+            "samples": 16,
+            "sum_ms": 21807.843594
+          },
+          "restoration": {
+            "p50_ms": 132.753016,
+            "p95_ms": 166.120051,
+            "p99_ms": 166.120051,
+            "samples": 16,
+            "sum_ms": 2188.4531
+          },
+          "source_materialization": {
+            "p50_ms": 19.259709,
+            "p95_ms": 35.685217,
+            "p99_ms": 35.685217,
+            "samples": 16,
+            "sum_ms": 362.203552
+          },
+          "upload": {
+            "p50_ms": 278.062225,
+            "p95_ms": 361.543133,
+            "p99_ms": 361.543133,
+            "samples": 16,
+            "sum_ms": 4587.152543
+          }
+        },
+        "worker_process_cpu_seconds": 2.705564382,
+        "worker_process_elapsed_seconds": 23.188086721,
+        "worker_process_jobs_per_second": 0.690009,
+        "worker_process_peak_rss_bytes": 55373824,
+        "workers": 1
+      }
+    ]
+  },
+  "dual_trace_network_control": {
+    "candidate_label_binding": {
+      "fault_script_sha256": "41220845cc56ca13515baca05666b8800ec7054f05a1b0b9f672b6f8c03f4cd6",
+      "recognized_unavailable_labels": [
+        "connection_closed",
+        "connection_refused",
+        "network_unreachable",
+        "tcp_timeout",
+        "tls_timeout"
+      ]
+    },
+    "completed_ledger_audit_retained": true,
+    "corrected_loopback_sentinel": {
+      "candidate_binding": {
+        "fault_script_sha256": "41220845cc56ca13515baca05666b8800ec7054f05a1b0b9f672b6f8c03f4cd6",
+        "half_close_synchronizes_on_byte_or_eof": true,
+        "management_probe_must_succeed_before_paired_isolation": true,
+        "raw_probe_source_sha256": "fa746c5a71864a0774c8a4cd596e8f1ba83220c2738825e0763d7771d15c59fe"
+      },
+      "live_health_verified": true,
+      "live_management_evidence_sha256": "a6ea7831199dd7ce265625709935944d13f575d2ae3487b554fa8463fbe8cb05",
+      "live_management_exit_codes": [
+        0
+      ],
+      "loopback_accept_sequence": 23
+    },
+    "held_lease_expired_with_original_charge": true,
+    "independently_recomputed_listener_trace": {
+      "attached": {
+        "connection": 3,
+        "listener_probe_sequence": 19
+      },
+      "isolated": {
+        "listener_after_sequence": 22,
+        "listener_before_sequence": 22,
+        "loopback_accept_sequence": 23,
+        "provisional_tls_closures": 2,
+        "worker_attempts": 2,
+        "worker_connections_observed_by_coordinator": 0
+      },
+      "restored": {
+        "connection": 6,
+        "listener_probe_sequence": 38
+      }
+    },
+    "listener_snapshots": {
+      "attached-after": {
+        "bytes": 1722,
+        "last_sequence": 20,
+        "partial_final_line_bytes": 0,
+        "records": 20,
+        "sha256": "785f05980297b99f8cc4ff447e2c714ca930261771daf9e136914ff252a648d5"
+      },
+      "attached-before": {
+        "bytes": 963,
+        "last_sequence": 11,
+        "partial_final_line_bytes": 0,
+        "records": 11,
+        "sha256": "b43e383de80df59c9f2a65f1f7342d245203244ca3e1d8bfab8b560ee159b932"
+      },
+      "isolated-after": {
+        "bytes": 1907,
+        "last_sequence": 22,
+        "partial_final_line_bytes": 0,
+        "records": 22,
+        "sha256": "fafbb83857ad277ed9bc0ddc83b768e1758446bcdf8e849185cc7b13abfbc866"
+      },
+      "isolated-before": {
+        "bytes": 1907,
+        "last_sequence": 22,
+        "partial_final_line_bytes": 0,
+        "records": 22,
+        "sha256": "fafbb83857ad277ed9bc0ddc83b768e1758446bcdf8e849185cc7b13abfbc866"
+      },
+      "isolated-final": {
+        "bytes": 2269,
+        "last_sequence": 26,
+        "partial_final_line_bytes": 0,
+        "records": 26,
+        "sha256": "adc622287745a6b00e6ccf620c0b309853c2684a8d2506dfc45f43d8af8134b7"
+      },
+      "isolated-health": {
+        "bytes": 2269,
+        "last_sequence": 26,
+        "partial_final_line_bytes": 0,
+        "records": 26,
+        "sha256": "adc622287745a6b00e6ccf620c0b309853c2684a8d2506dfc45f43d8af8134b7"
+      },
+      "restored-after": {
+        "bytes": 3391,
+        "last_sequence": 39,
+        "partial_final_line_bytes": 0,
+        "records": 39,
+        "sha256": "a917bf7761e0a5fee6244f22199c727c7bf51f173cd4be42d0d2bb5b9108a686"
+      },
+      "restored-before": {
+        "bytes": 2632,
+        "last_sequence": 30,
+        "partial_final_line_bytes": 0,
+        "records": 30,
+        "sha256": "d5f792400ffee5b1a062bb0773267f07dc2cbef19f2da80d49ef88d1d4a95596"
+      }
+    },
+    "offline_replay_of_retained_pairs": {
+      "attached": {
+        "connection": 3,
+        "listener_probe_sequence": 19
+      },
+      "complete_replay_inputs_through_health": true,
+      "continuation_snapshot_retained": true,
+      "deployed_offline_verifier_source_sha256": "9e51aaf2ffc1a167b7e73f76aa8fe4ba295f52e867ddc7a57d0f098b031461fb",
+      "isolated": {
+        "listener_after_sequence": 22,
+        "listener_before_sequence": 22,
+        "loopback_accept_sequence": 23,
+        "provisional_tls_closures": 2,
+        "worker_attempts": 2,
+        "worker_connections_observed_by_coordinator": 0
+      },
+      "live_management_loopback_probe_exit_codes": [
+        0
+      ],
+      "paired_trace_criteria_passed_offline": true,
+      "receiver_events_during_worker_attempts": [],
+      "receiver_events_in_health_window": [
+        {
+          "connection": 4,
+          "event": "accept",
+          "loopback": true,
+          "sequence": 23
+        },
+        {
+          "connection": 4,
+          "event": "handshake_started",
+          "sequence": 24
+        },
+        {
+          "connection": 4,
+          "description": 50,
+          "direction": "write",
+          "event": "tls_alert",
+          "level": 2,
+          "sequence": 25
+        },
+        {
+          "connection": 4,
+          "errno": 8,
+          "event": "close",
+          "phase": "handshake",
+          "reason": "peer_eof",
+          "sequence": 26,
+          "ssl_reason": "UNEXPECTED_EOF_WHILE_READING"
+        }
+      ],
+      "restored": {
+        "connection": 6,
+        "listener_probe_sequence": 38
+      },
+      "safety_scope": "Independent and deployed analyzers agree on the captured paired trace criteria. This replay stops at the health snapshot and leaves the separate live health exit code, lease expiry, and stale-result gates unchanged."
+    },
+    "pre_detach_candidate_binding": {
+      "configured_network_lease_ms": 30000,
+      "fault_script_sha256": "41220845cc56ca13515baca05666b8800ec7054f05a1b0b9f672b6f8c03f4cd6",
+      "recovery_status_written_before_detach": true,
+      "requires_active_attempts": 1,
+      "requires_reserved_actions": 1,
+      "requires_total_attempts": 1
+    },
+    "pre_detach_ledger_observation": {
+      "accepted": 0,
+      "active": 1,
+      "attempts": 1,
+      "barrier_stage": "before-complete",
+      "bytes": 1393,
+      "reserved_actions": 1,
+      "sha256": "c18199f10c6f4447f76866707cbfc287dd35701bd8b2d8462481ce324c82b5b1",
+      "spent_actions": 0
+    },
+    "pre_detach_live_reservation": {
+      "barrier_sha256": "c18199f10c6f4447f76866707cbfc287dd35701bd8b2d8462481ce324c82b5b1",
+      "expiry_sha256": "44657d61152ea642a75af5b75666327d9fa548b64a2fcbc303c32c2f04bb9c25",
+      "final_audit_sha256": "484cf72e8acc6a8b3e9f19fc9dc5b80992d52813bb25a6e166c4c74d2e1f204c",
+      "live_reservation_verified": true,
+      "pre_detach_active": 1,
+      "pre_detach_attempts": 1,
+      "pre_detach_reserved_actions": 1,
+      "pre_detach_sha256": "8d6784e53f306bd420e7a5adbdc046ebfa7c073673c8751c4286e8f4f619b838",
+      "pre_detach_spent_actions": 0,
+      "pre_detach_status_retained": true,
+      "readback_scope": "The live snapshot records a reservation for one active attempt. The separate expiry readback establishes the settled action charge.",
+      "same_campaign_as_barrier": true,
+      "settled_expiry_charge": 1
+    },
+    "scope": "Provisional TLS closures retain their original hard status. Isolation qualified only through the separate sequenced coordinator readback and loopback marker.",
+    "source_proof_files": {
+      "complete": {
+        "bytes": 2366,
+        "sha256": "c013c9b3bace9d734b27ca79520551822890522d9b3824f250b87a7eac807725"
+      },
+      "expired": {
+        "bytes": 1287,
+        "sha256": "44657d61152ea642a75af5b75666327d9fa548b64a2fcbc303c32c2f04bb9c25"
+      },
+      "isolation": {
+        "bytes": 212,
+        "sha256": "6e53664f96068a113644a38913fb263fab01e1d501f74411aaf12bc8af81f818"
+      }
+    },
+    "stale_result_refused": true,
+    "successor_generation": 2,
+    "tcp_diagnostics": {
+      "before": {
+        "bytes": 32,
+        "exit_codes": [
+          0
+        ],
+        "sha256": "a6ea7831199dd7ce265625709935944d13f575d2ae3487b554fa8463fbe8cb05"
+      },
+      "coordinator-listener": {
+        "bytes": 32,
+        "exit_codes": [
+          0
+        ],
+        "sha256": "a6ea7831199dd7ce265625709935944d13f575d2ae3487b554fa8463fbe8cb05"
+      },
+      "isolated": {
+        "bytes": 32,
+        "exit_codes": [
+          0
+        ],
+        "sha256": "a6ea7831199dd7ce265625709935944d13f575d2ae3487b554fa8463fbe8cb05"
+      },
+      "restored": {
+        "bytes": 32,
+        "exit_codes": [
+          0
+        ],
+        "sha256": "a6ea7831199dd7ce265625709935944d13f575d2ae3487b554fa8463fbe8cb05"
+      }
+    },
+    "verified": true,
+    "worker_mtls_traces": {
+      "before": {
+        "attempts": [
+          {
+            "client_handshake_returned": true,
+            "client_hello_digest_present": true,
+            "elapsed_ns": 428491153,
+            "exit_code": 0,
+            "http_request_sent": true,
+            "http_status": 404,
+            "observation": "authenticated_404",
+            "phase": "http",
+            "provisional_tls_closure": false,
+            "server_tls_record_headers": 10,
+            "tcp_connected": true,
+            "tls_alerts": [],
+            "tls_message_callback": true
+          }
+        ],
+        "bytes": 759,
+        "expected_reachable": true,
+        "sha256": "3805f1132064c6efa5bdbb606d1180c3f23c090ed437ad6f085502509c04b558"
+      },
+      "isolated": {
+        "attempts": [
+          {
+            "client_handshake_returned": false,
+            "client_hello_digest_present": true,
+            "elapsed_ns": 4195709,
+            "error": {
+              "class": "SSLEOFError",
+              "errno": 8,
+              "library": "SSL",
+              "reason": "UNEXPECTED_EOF_WHILE_READING"
+            },
+            "exit_code": 79,
+            "http_request_sent": false,
+            "http_status": null,
+            "observation": "tls_transport_error",
+            "phase": "tls",
+            "provisional_tls_closure": true,
+            "server_tls_record_headers": 0,
+            "tcp_connected": true,
+            "tls_alerts": [
+              {
+                "description": 50,
+                "direction": "write",
+                "level": 2
+              }
+            ],
+            "tls_message_callback": true
+          },
+          {
+            "client_handshake_returned": false,
+            "client_hello_digest_present": true,
+            "elapsed_ns": 6010389,
+            "error": {
+              "class": "SSLEOFError",
+              "errno": 8,
+              "library": "SSL",
+              "reason": "UNEXPECTED_EOF_WHILE_READING"
+            },
+            "exit_code": 79,
+            "http_request_sent": false,
+            "http_status": null,
+            "observation": "tls_transport_error",
+            "phase": "tls",
+            "provisional_tls_closure": true,
+            "server_tls_record_headers": 0,
+            "tcp_connected": true,
+            "tls_alerts": [
+              {
+                "description": 50,
+                "direction": "write",
+                "level": 2
+              }
+            ],
+            "tls_message_callback": true
+          }
+        ],
+        "bytes": 2036,
+        "expected_reachable": false,
+        "sha256": "7d9fe0b0b4d845ef5dc6994618a56df742e1a2f19a4d00d33fd6f885200040d6"
+      },
+      "restored": {
+        "attempts": [
+          {
+            "client_handshake_returned": true,
+            "client_hello_digest_present": true,
+            "elapsed_ns": 427890647,
+            "exit_code": 0,
+            "http_request_sent": true,
+            "http_status": 404,
+            "observation": "authenticated_404",
+            "phase": "http",
+            "provisional_tls_closure": false,
+            "server_tls_record_headers": 10,
+            "tcp_connected": true,
+            "tls_alerts": [],
+            "tls_message_callback": true
+          }
+        ],
+        "bytes": 759,
+        "expected_reachable": true,
+        "sha256": "ef82a369d41800a70af02e0130df1a710989b1020fb58cecde98cacb7ffa232a"
+      }
+    }
+  },
+  "earlier_basic": {
+    "build": {
+      "fixture_wheel_sha256": "d6cfee7f34e176a09e825c0953e52f4bf87da0d737c092b60896c6025ce11c4d",
+      "guest_script_sha256": "6a6df679b93f2133b3ea4975e3d365e9e93a589fe17986e6bbdecb910b360d5e",
+      "lock_sha256": "e89f3b6293b7f9fbde7f72a23dd20a35ce436dec521c624ba44b1983fff349df",
+      "revision": "1ee1b5e5c5f9354ee16a061eb774fd513f5ae4ec",
+      "runtime_wheel_sha256": "755727680bd10b41c209fb7a2717059b32bf5e41a98d2169c45d13b2cf16e51d"
+    },
+    "raw_evidence": {
+      "ASSETS.sha256": {
+        "bytes": 879,
+        "sha256": "3c0d805fbd00068946c3204f6a1c1930c7aae9b41541021121b06455d349e0d3"
+      },
+      "asset-digests.json": {
+        "bytes": 1100,
+        "sha256": "05d3c7761a07997b2cb0783e1a64024a3bfc7b4367d279f865925e29dae5bed7"
+      },
+      "basic-audit.json": {
+        "bytes": 11138,
+        "sha256": "9f72813a01db167ee8efd2a16375a500635d0ecd8bc33d7127b491436cda2970"
+      },
+      "basic-setup.json": {
+        "bytes": 513,
+        "sha256": "1119a13ec1403230befc88be344f6fb30faa7b55ce6beafab2175e524a9be419"
+      },
+      "basic-timings-0.jsonl": {
+        "bytes": 250329,
+        "sha256": "851779f64a141bce9c6aabd07c6473a363147f764122f666f0ad4dc81fa1fdb4"
+      },
+      "basic-worker.jsonl": {
+        "bytes": 11387,
+        "sha256": "be575877f67b153645f138b474f679c1f7b265300fe04ddc13ffe2581f8d5a45"
+      }
+    },
+    "trial": {
+      "cache_hit_fraction": 0.625,
+      "cache_hits": 70,
+      "cache_misses": 42,
+      "coordinator_sqlite": {
+        "read": {
+          "acquire": {
+            "p50_ms": 0.002394,
+            "p95_ms": 0.003946,
+            "p99_ms": 0.009623,
+            "samples": 4524,
+            "sum_ms": 15.832056
+          },
+          "held": {
+            "p50_ms": 0.261645,
+            "p95_ms": 1.874253,
+            "p99_ms": 3.565641,
+            "samples": 4524,
+            "sum_ms": 2410.90099
+          }
+        },
+        "transactions": 4716,
+        "write": {
+          "acquire": {
+            "p50_ms": 0.004657,
+            "p95_ms": 0.007871,
+            "p99_ms": 0.0143,
+            "samples": 192,
+            "sum_ms": 0.984458
+          },
+          "held": {
+            "p50_ms": 4.712619,
+            "p95_ms": 13.958849,
+            "p99_ms": 17.704711,
+            "samples": 192,
+            "sum_ms": 1158.257858
+          }
+        }
+      },
+      "download": {
+        "attempt_transfer_latency": {
+          "p50_ms": 857.456338,
+          "p95_ms": 3012.908012,
+          "p99_ms": 3012.908012,
+          "samples": 16,
+          "sum_ms": 18064.69205
+        },
+        "bytes": 124680,
+        "bytes_per_summed_transfer_second": 6901.861
+      },
+      "driver_jobs_per_second": null,
+      "driver_seconds": null,
+      "duplicate_acknowledgements": 16,
+      "installed_version": "0.1.0.dev0",
+      "ledger": {
+        "accepted": 16,
+        "actions_on_accepted_attempts": 16,
+        "actions_on_other_attempts": 0,
+        "attempts": 16,
+        "cancelled": 0,
+        "charged_actions": 16,
+        "duplicate_accepted": 0,
+        "generation_histogram": {
+          "1": 16
+        },
+        "journal_events": 176,
+        "lease_to_commit": {
+          "p50_ms": 23854.528602,
+          "p95_ms": 27559.223129,
+          "p99_ms": 27559.223129
+        },
+        "planned": 16,
+        "profiles": {
+          "report-repair": {
+            "score_histogram": {
+              "1.0": 8
+            },
+            "verified_rows": 8
+          },
+          "scheduling": {
+            "score_histogram": {
+              "0.5": 8
+            },
+            "verified_rows": 8
+          }
+        },
+        "provider_requests": 0,
+        "queue_to_commit": {
+          "p50_ms": 215164.586022,
+          "p95_ms": 387906.154297,
+          "p99_ms": 387906.154297
+        },
+        "queue_to_lease": {
+          "p50_ms": 191901.10081,
+          "p95_ms": 363634.970872,
+          "p99_ms": 363634.970872
+        },
+        "zero_reserved_or_unresolved_exposure": true
+      },
+      "mode": "cold",
+      "round": 0,
+      "trial": "basic",
+      "upload": {
+        "attempt_transfer_latency": {
+          "p50_ms": 3452.37036,
+          "p95_ms": 3561.264704,
+          "p99_ms": 3561.264704,
+          "samples": 16,
+          "sum_ms": 53319.825958
+        },
+        "bytes": 615456,
+        "bytes_per_summed_transfer_second": 11542.723
+      },
+      "worker_interrupted_attempt_observations": {},
+      "worker_phase_latency": {
+        "branch": {
+          "p50_ms": 13677.560354,
+          "p95_ms": 14041.778887,
+          "p99_ms": 14041.778887,
+          "samples": 16,
+          "sum_ms": 219397.544851
+        },
+        "download": {
+          "p50_ms": 857.456338,
+          "p95_ms": 3012.908012,
+          "p99_ms": 3012.908012,
+          "samples": 16,
+          "sum_ms": 18064.69205
+        },
+        "elapsed": {
+          "p50_ms": 23850.097015,
+          "p95_ms": 27557.365198,
+          "p99_ms": 27557.365198,
+          "samples": 16,
+          "sum_ms": 390543.8853
+        },
+        "restoration": {
+          "p50_ms": 2569.616426,
+          "p95_ms": 2945.72867,
+          "p99_ms": 2945.72867,
+          "samples": 16,
+          "sum_ms": 41739.820169
+        },
+        "source_materialization": {
+          "p50_ms": 13.903402,
+          "p95_ms": 31.931444,
+          "p99_ms": 31.931444,
+          "samples": 16,
+          "sum_ms": 305.013317
+        },
+        "upload": {
+          "p50_ms": 3452.37036,
+          "p95_ms": 3561.264704,
+          "p99_ms": 3561.264704,
+          "samples": 16,
+          "sum_ms": 53319.825958
+        }
+      },
+      "worker_process_cpu_seconds": 4.233384116,
+      "worker_process_elapsed_seconds": 405.797564871,
+      "worker_process_jobs_per_second": 0.039429,
+      "worker_process_peak_rss_bytes": 54915072,
+      "workers": 1
+    }
+  },
+  "exact_release_checks": {
+    "archive_local_readback_sha256": "0936f136e38e411ce4d3c04ab0ffd8b0283640285f53ebd498835d144a8cb1b7",
+    "hosted_passing_cases": {
+      "ubuntu-latest": 742,
+      "windows-latest": 748
+    },
+    "hosted_readback_sha256": "2aa47f2131dffe882bae932b05d36017b98ba94a188b51992ab63d386a7b9fcd",
+    "local_checks": [
+      "pyright",
+      "pytest",
+      "remote-conformance",
+      "ruff",
+      "ruff-format",
+      "verify-install"
+    ],
+    "local_remote_conformance_summary": {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "tests": 89
+    },
+    "local_test_summary": {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 6,
+      "tests": 753
+    },
+    "reproduced_distributions": {
+      "source distribution": {
+        "artifact": "continuum_counterfactual-0.1.0.dev0.tar.gz",
+        "sha256": "c254886243c6a5bdf87cc0cdd203d0649893999bcf4d7b1cc46d7d7977d54c79"
+      },
+      "wheel": {
+        "artifact": "continuum_counterfactual-0.1.0.dev0-py3-none-any.whl",
+        "sha256": "8eb03f12816666ba6a62591ccf8691dcffc89406852f11ed2f08f43bbed67f00"
+      }
+    },
+    "workflow": "https://github.com/ydnyshhh/continuum/actions/runs/49120100261"
+  },
+  "fixture_audit_verification": {
+    "audited_trials": 8,
+    "count": 28,
+    "expected_fixture_scores": {
+      "report-repair": {
+        "kind": "scored",
+        "metrics": [
+          {
+            "name": "absolute_unit_error",
+            "value": 0.0
+          }
+        ],
+        "scalar": 1.0,
+        "success": true
+      },
+      "scheduling": {
+        "kind": "scored",
+        "metrics": [
+          {
+            "name": "mean-tardiness",
+            "value": 2.0
+          }
+        ],
+        "scalar": 0.5,
+        "success": false
+      }
+    },
+    "scope": "The installed coordinator verified each outcome with an independently executed local reference. The readback checked the full fixture scores, exact expected slots, branch uniqueness, durable action charge and artifact digest structure."
+  },
+  "gate_readback": {
+    "authenticated_network_verified": true,
+    "basic_run_verified": true,
+    "capacity_verified": false,
+    "corrected_loopback_sentinel_verified": true,
+    "faults_verified": true,
+    "launcher_success_and_cleanup": false,
+    "pre_detach_live_reservation_verified": true,
+    "required_stage_order_verified": true,
+    "scaling_verified": false,
+    "terminal_ledger_verified": false
+  },
+  "guest_boot_verification": {
+    "physical_placement_verified": false,
+    "recorded_faults_first_order": true,
+    "stage_order_source": "finalized timing calibration and stage records",
+    "verified_distinct_boot_count": 3,
+    "verified_trials_by_stage_and_worker_role": [
+      {
+        "stage": "basic",
+        "trials": 1,
+        "worker_role": "worker"
+      },
+      {
+        "stage": "faults",
+        "trials": 1,
+        "worker_role": "replacement"
+      },
+      {
+        "stage": "faults",
+        "trials": 6,
+        "worker_role": "worker"
+      }
+    ]
+  },
+  "historical_live_upload_retry": {
+    "historical_control_sha256": "a67b9286957d0dbb44866ebb777eb39858253f06bcd0e4c71cf54ebe96ba087f",
+    "live_retry_under_client_injected_timeout_verified": true,
+    "observed_real_upload_bytes_by_attempt": [
+      2048,
+      4096
+    ],
+    "revision": "02121d756a0c2bf8d4b39dd516e8e3872c4e74b6",
+    "scope": "Synthetic partial-timeout control against the isolated scratch directory of the deployed owned coordinator. No spontaneous provider timeout was observed in this control."
+  },
+  "historical_loopback_blocker": {
+    "capacity_started": false,
+    "live_management_loopback_exit_code": 78,
+    "live_network_control_verified": false,
+    "paired_trace_component_replayed_offline": true,
+    "report_sha256": "638df49cf8a07f6e48e32b5b7a3b83fc12186787b3731880a74197319a6a22b3",
+    "revision": "d9236e8081336347ed0a809dc771d6c09a5ca03a"
+  },
+  "historical_partial_network": {
+    "audited_basic_results": 16,
+    "network_verified": false,
+    "report_sha256": "8b26fbc5daa52de1b304f96cfcc018196ba56737de76753e0342bc4525e71de4",
+    "revision": "3746c08f47688e4e5d71a73fd8c78658ea3c4b96"
+  },
+  "historical_startup_blocker": {
+    "audited_basic_results": 16,
+    "network_fault_started": false,
+    "report_sha256": "3d24cfa8c75d52ba43ccaaaee969196bc81e2c0e24deb4de509a2af3430dfe9f",
+    "revision": "794709e2db89b5b77d9beeda21711babf7872ec3"
+  },
+  "independent_basic_and_fault_audit": {
+    "basic_receipts_checked": 16,
+    "sha256": "0133763e5a2c9747130febf7e74e634f4c2212813ff798b5e534b1fb22469ccb",
+    "verified_fault_dispositions": {
+      "fault-campaign-cancellation": {
+        "actions": 1,
+        "attempts": 1,
+        "cancelled": 2,
+        "successes": 0
+      },
+      "fault-complete-worker-vm-loss": {
+        "actions": 3,
+        "attempts": 3,
+        "cancelled": 0,
+        "successes": 2
+      },
+      "fault-coordinator-restart": {
+        "actions": 2,
+        "attempts": 2,
+        "cancelled": 0,
+        "successes": 2
+      },
+      "fault-lost-completion-reply": {
+        "actions": 2,
+        "attempts": 2,
+        "cancelled": 0,
+        "successes": 2
+      },
+      "fault-private-network": {
+        "actions": 3,
+        "attempts": 3,
+        "cancelled": 0,
+        "successes": 2
+      },
+      "fault-process-action": {
+        "actions": 3,
+        "attempts": 3,
+        "cancelled": 0,
+        "successes": 2
+      },
+      "fault-process-restoring": {
+        "actions": 2,
+        "attempts": 3,
+        "cancelled": 0,
+        "successes": 2
+      }
+    }
+  },
+  "independent_coordinator_memory": {
+    "excluded_inconsistent_samples": [],
+    "first_sample_round_utc": "2026-12-13T14:23:12.044059+00:00",
+    "last_sample_round_utc": "2026-12-13T14:34:43.245594+00:00",
+    "normalized_sha256": "9ddb8cbbcb0485f9e8f44ac167c9503195a0336dd3199189de3baef38be3dde5",
+    "process_observations": [
+      {
+        "highwater_bytes": 53927936,
+        "rss_bytes": 53927936,
+        "samples": 1,
+        "server_generation": 0,
+        "trial": "fault-campaign-cancellation"
+      },
+      {
+        "highwater_bytes": 55386112,
+        "rss_bytes": 55386112,
+        "samples": 1,
+        "server_generation": 0,
+        "trial": "fault-complete-worker-vm-loss"
+      },
+      {
+        "highwater_bytes": 51908608,
+        "rss_bytes": 51908608,
+        "samples": 1,
+        "server_generation": 0,
+        "trial": "fault-lost-completion-reply"
+      },
+      {
+        "highwater_bytes": 54108160,
+        "rss_bytes": 54108160,
+        "samples": 1,
+        "server_generation": 0,
+        "trial": "fault-process-restoring"
+      },
+      {
+        "highwater_bytes": 59543552,
+        "rss_bytes": 59379712,
+        "samples": 5,
+        "server_generation": 0,
+        "trial": "scale-1-1-cold"
+      }
+    ],
+    "raw_sha256": "5cba79e72d2da18b0f6fcfcd24f8f6a49b0d1288aeb4c7c3c0cfed467db8a832",
+    "sampling_rounds": 10,
+    "scope": "Independent periodic /proc VmRSS and VmHWM readback after coordinator process identity checks. Maxima are over sample times. Short trials can be absent."
+  },
+  "independent_expenditure": {
+    "approved_cumulative_usd": "5.00",
+    "attributed_posted_wallet_rows": 13,
+    "cumulative_estimated_usd": {
+      "created_to_terminated": "0.647924",
+      "started_to_terminated": "0.645471"
+    },
+    "final_provider_settled_total_usd": null,
+    "observed_at_utc": "2026-12-13T14:39:39.484033+00:00",
+    "posted_wallet_amount_usd": "0.551800",
+    "readback_sha256": "3f66712e3e619b4b0bbd28b9d16b962463bcdbfaa6377e01910a3d606534e2ef",
+    "run_estimate_usd": {
+      "created_to_terminated": "0.078288",
+      "started_to_terminated": "0.077896"
+    },
+    "verified_absent_lans": 9,
+    "verified_terminal_vms": 20
+  },
+  "independent_infrastructure": {
+    "guests": [
+      {
+        "cpu": 4.0,
+        "disk_gb": 32.0,
+        "gpu_count": 0,
+        "lifetime_minutes": 240,
+        "memory_gb": 8.0,
+        "role": "coordinator"
+      },
+      {
+        "cpu": 4.0,
+        "disk_gb": 32.0,
+        "gpu_count": 0,
+        "lifetime_minutes": 240,
+        "memory_gb": 8.0,
+        "role": "worker"
+      }
+    ],
+    "observed_at_utc": "2026-12-13T14:23:09.995371+00:00",
+    "physical_node_placement_verified": false,
+    "private_lan": {
+      "member_roles": [
+        "coordinator",
+        "worker"
+      ],
+      "rules": [
+        [
+          "tag:worker",
+          "tag:coordinator",
+          [
+            8443
+          ]
+        ]
+      ],
+      "synced": true
+    },
+    "sdk_version": "0.5.25",
+    "sha256": "5afb3045cafa1df84b54e742cfd1b9a999e6429604de00820f5cea116612fa5d",
+    "verified_original_vm_roles": [
+      "coordinator",
+      "worker"
+    ]
+  },
+  "independent_installation": {
+    "guest_roles_verified": [
+      "coordinator",
+      "worker"
+    ],
+    "installed_releases": {
+      "annotated-types": "0.8.0",
+      "continuum-counterfactual": "0.1.0.dev0",
+      "continuum-m19-consumer": "0.1.0",
+      "pydantic": "2.11.7",
+      "pydantic-core": "2.33.2",
+      "typing-extensions": "4.16.0",
+      "typing-inspection": "0.4.5"
+    },
+    "observed_at_utc": "2026-12-13T14:23:44.772533+00:00",
+    "pending_private_upload_stages": 0,
+    "python": "3.12.11",
+    "scope": "Independent readback of successful live installation and published files.",
+    "sha256": "0134cd93abd5c8c620874a287520d8f1c51894c151a5cf61a8af72f6510c51bb",
+    "verified_asset_digests_per_guest": 9
+  },
+  "independent_offline_management": {
+    "bytes": 18654,
+    "case_counts": {
+      "dual_trace_tests": 13,
+      "faults_first_tests": 7,
+      "liveness_tests": 4,
+      "network_probe_tests": 13,
+      "startup_integration_tests": 2,
+      "status_polling_tests": 6,
+      "transport_conformance_tests": 4,
+      "upload_retry_tests": 7
+    },
+    "command": ".venv\\Scripts\\python.exe -m pytest -p no:cacheprovider --color=no -q --junitxml <local-xml> tests\\test_prime_asset_staging.py tests\\test_remote_campaign_transport.py tests\\test_prime_network_trace.py tests\\test_remote_listener_diagnostics.py",
+    "environment": {
+      "os": "Win32NT",
+      "pytest": "8.4.1",
+      "python": "Python 3.12.11"
+    },
+    "passed": 56,
+    "provider_calls": 0,
+    "revision": "22de96133fd5bb35386985f329666b3fbf9d42e1",
+    "sha256": "a99c518a6b6cd8a6ff34af932988a62394bb2f9878091c61ff83c3eb9fa8de5b",
+    "source_tree": "c5a54012a9339cad4db50ce5edf0f590823ee8c8"
+  },
+  "independent_replacement": {
+    "active_member_roles": [
+      "coordinator",
+      "replacement"
+    ],
+    "infrastructure_readback_sha256": "a6ec412470709bf4d7068404a9369e0942067562c4f0f24ddf5ce523bcbe7349",
+    "installation_readback_sha256": "a89a44e65485a349d1d3a09114361166b08d6408e5dbd286ddb8c90edc145804",
+    "lost_worker_terminal_status": "TERMINATED",
+    "replacement_member_tag": "worker",
+    "verified_asset_digests_per_guest": 9
+  },
+  "independent_teardown": {
+    "exact_network_absent": true,
+    "guest_terminal_statuses": {
+      "coordinator": "TERMINATED",
+      "replacement": "TERMINATED",
+      "worker": "TERMINATED"
+    },
+    "observed_at_utc": "2026-12-13T14:35:53.497556+00:00",
+    "private_image_inventory_unchanged": true,
+    "sha256": "192d97c4cd555485ae735d91b776a2f4dc815b3c8a8ac2da5d122c29736662ec"
+  },
+  "intermediate_basic": {
+    "build": {
+      "fixture_wheel_sha256": "d6cfee7f34e176a09e825c0953e52f4bf87da0d737c092b60896c6025ce11c4d",
+      "guest_script_sha256": "a5cefe0e5d79b6769d0727281e557cff029122875be0011da6e009242aedc1f8",
+      "lock_sha256": "e89f3b6293b7f9fbde7f72a23dd20a35ce436dec521c624ba44b1983fff349df",
+      "revision": "274fcb0b7add8404377c9c8741ed1547ea9c2f21",
+      "runtime_wheel_sha256": "8759d035878b6e83af901239e944a2ccc6db79b9136e444242d9686895be7e46"
+    },
+    "comparison_with_current_basic": {
+      "different_verified_worker_boots": true,
+      "first": {
+        "cache_hits": 70,
+        "cache_misses": 42,
+        "download_bytes": 124680,
+        "driver_jobs_per_second": 0.666223,
+        "lease_to_commit_p95_ms": 1279.286956,
+        "restore_p95_ms": 147.511491,
+        "sqlite_writer_wait_p95_ms": 0.00703,
+        "worker_process_jobs_per_second": 0.825251
+      },
+      "first_to_second_observed_worker_throughput_ratio": 0.83612,
+      "first_worker_elapsed_seconds": 19.38803357,
+      "matching_jobs": 16,
+      "matching_local_reference_scores": true,
+      "measurement_scope": "Two single-run observations on separately provisioned VM pairs and exact runtime archives. The workload and controls match. Differences cannot isolate the transport change from host or network variation.",
+      "second": {
+        "cache_hits": 70,
+        "cache_misses": 42,
+        "download_bytes": 124680,
+        "driver_jobs_per_second": 0.605579,
+        "lease_to_commit_p95_ms": 1751.461416,
+        "restore_p95_ms": 166.120051,
+        "sqlite_writer_wait_p95_ms": 0.010364,
+        "worker_process_jobs_per_second": 0.690009
+      },
+      "second_worker_elapsed_seconds": 23.188086721,
+      "status": "observed_comparison",
+      "workers_per_run": 1
+    },
+    "raw_evidence": {
+      "asset-digests.json": {
+        "bytes": 1100,
+        "sha256": "e40e2cfa951fd259c1192c481624d42bb8185b133a712dbffa224096e3664c6b"
+      },
+      "basic-audit.json": {
+        "bytes": 11129,
+        "sha256": "d749c4e652a02d8aba6f8460b7bfbd89ed84df037f4af23f9a9bcb5c96692677"
+      },
+      "basic-setup.json": {
+        "bytes": 551,
+        "sha256": "b935102db5a63aa677df7b37fb7043a43d130d3bd69cf17b96ea840abe9bedc1"
+      },
+      "basic-timings-0.jsonl": {
+        "bytes": 249466,
+        "sha256": "ef52ae21a69cf87d2750d7377da7ccb610cc620664760b40037f0bc6b2e6254d"
+      },
+      "basic-worker.jsonl": {
+        "bytes": 11309,
+        "sha256": "d73084b5b69059cada6f2ad2ef55c142797d12bdff29423062bf7100ee48a09f"
+      },
+      "trial-summary.json": {
+        "bytes": 2226,
+        "sha256": "3ed2392ff90f2cc17f9ff47f9cc96083870545aaec4ae7aed284556b1b738152"
+      }
+    },
+    "trial": {
+      "cache_hit_fraction": 0.625,
+      "cache_hits": 70,
+      "cache_misses": 42,
+      "coordinator_sqlite": {
+        "read": {
+          "acquire": {
+            "p50_ms": 0.002313,
+            "p95_ms": 0.003445,
+            "p99_ms": 0.009073,
+            "samples": 4524,
+            "sum_ms": 13.250838
+          },
+          "held": {
+            "p50_ms": 0.256978,
+            "p95_ms": 1.985708,
+            "p99_ms": 3.752982,
+            "samples": 4524,
+            "sum_ms": 2407.204049
+          }
+        },
+        "transactions": 4700,
+        "write": {
+          "acquire": {
+            "p50_ms": 0.004416,
+            "p95_ms": 0.00703,
+            "p99_ms": 0.008522,
+            "samples": 176,
+            "sum_ms": 0.941222
+          },
+          "held": {
+            "p50_ms": 5.09277,
+            "p95_ms": 14.977269,
+            "p99_ms": 20.49436,
+            "samples": 176,
+            "sum_ms": 1105.877518
+          }
+        }
+      },
+      "download": {
+        "attempt_transfer_latency": {
+          "p50_ms": 52.690804,
+          "p95_ms": 116.986065,
+          "p99_ms": 116.986065,
+          "samples": 16,
+          "sum_ms": 1035.627259
+        },
+        "bytes": 124680,
+        "bytes_per_summed_transfer_second": 120390.806
+      },
+      "driver_jobs_per_second": 0.666223,
+      "driver_seconds": 24.015999999988708,
+      "duplicate_acknowledgements": 16,
+      "installed_version": "0.1.0.dev0",
+      "ledger": {
+        "accepted": 16,
+        "actions_on_accepted_attempts": 16,
+        "actions_on_other_attempts": 0,
+        "attempts": 16,
+        "cancelled": 0,
+        "charged_actions": 16,
+        "duplicate_accepted": 0,
+        "generation_histogram": {
+          "1": 16
+        },
+        "journal_events": 176,
+        "lease_to_commit": {
+          "p50_ms": 1133.647696,
+          "p95_ms": 1279.286956,
+          "p99_ms": 1279.286956
+        },
+        "planned": 16,
+        "profiles": {
+          "report-repair": {
+            "score_histogram": {
+              "1.0": 8
+            },
+            "verified_rows": 8
+          },
+          "scheduling": {
+            "score_histogram": {
+              "0.5": 8
+            },
+            "verified_rows": 8
+          }
+        },
+        "provider_requests": 0,
+        "queue_to_commit": {
+          "p50_ms": 17396.32255,
+          "p95_ms": 25530.675526,
+          "p99_ms": 25530.675526
+        },
+        "queue_to_lease": {
+          "p50_ms": 16481.978928,
+          "p95_ms": 24557.008033,
+          "p99_ms": 24557.008033
+        },
+        "zero_reserved_or_unresolved_exposure": true
+      },
+      "mode": "cold",
+      "round": 0,
+      "trial": "basic",
+      "upload": {
+        "attempt_transfer_latency": {
+          "p50_ms": 217.574891,
+          "p95_ms": 306.439535,
+          "p99_ms": 306.439535,
+          "samples": 16,
+          "sum_ms": 3757.620999
+        },
+        "bytes": 615456,
+        "bytes_per_summed_transfer_second": 163788.738
+      },
+      "worker_interrupted_attempt_observations": {},
+      "worker_phase_latency": {
+        "branch": {
+          "p50_ms": 430.341623,
+          "p95_ms": 530.499349,
+          "p99_ms": 530.499349,
+          "samples": 16,
+          "sum_ms": 6754.391874
+        },
+        "download": {
+          "p50_ms": 52.690804,
+          "p95_ms": 116.986065,
+          "p99_ms": 116.986065,
+          "samples": 16,
+          "sum_ms": 1035.627259
+        },
+        "elapsed": {
+          "p50_ms": 1110.947611,
+          "p95_ms": 1271.48511,
+          "p99_ms": 1271.48511,
+          "samples": 16,
+          "sum_ms": 17986.529406
+        },
+        "restoration": {
+          "p50_ms": 86.334266,
+          "p95_ms": 147.511491,
+          "p99_ms": 147.511491,
+          "samples": 16,
+          "sum_ms": 1639.046071
+        },
+        "source_materialization": {
+          "p50_ms": 18.798175,
+          "p95_ms": 37.227167,
+          "p99_ms": 37.227167,
+          "samples": 16,
+          "sum_ms": 335.743958
+        },
+        "upload": {
+          "p50_ms": 217.574891,
+          "p95_ms": 306.439535,
+          "p99_ms": 306.439535,
+          "samples": 16,
+          "sum_ms": 3757.620999
+        }
+      },
+      "worker_process_cpu_seconds": 2.359586314,
+      "worker_process_elapsed_seconds": 19.38803357,
+      "worker_process_jobs_per_second": 0.825251,
+      "worker_process_peak_rss_bytes": 55181312,
+      "workers": 1
+    }
+  },
+  "ledger_scope": "Only cohorts with a verified final audit contribute ledger totals.",
+  "ledger_totals": {
+    "basic": {
+      "accepted": 16,
+      "actions_on_other_attempts": 0,
+      "attempts": 16,
+      "cancelled": 0,
+      "charged_actions": 16,
+      "duplicate_accepted": 0,
+      "planned": 16,
+      "provider_requests": 0,
+      "zero_reserved_or_unresolved_exposure": true
+    },
+    "capacity": {
+      "accepted": 0,
+      "actions_on_other_attempts": 0,
+      "attempts": 0,
+      "cancelled": 0,
+      "charged_actions": 0,
+      "duplicate_accepted": 0,
+      "planned": 0,
+      "provider_requests": 0,
+      "zero_reserved_or_unresolved_exposure": false
+    },
+    "faults": {
+      "accepted": 12,
+      "actions_on_other_attempts": 4,
+      "attempts": 17,
+      "cancelled": 2,
+      "charged_actions": 16,
+      "duplicate_accepted": 0,
+      "planned": 14,
+      "provider_requests": 0,
+      "zero_reserved_or_unresolved_exposure": true
+    },
+    "scaling": {
+      "accepted": 0,
+      "actions_on_other_attempts": 0,
+      "attempts": 0,
+      "cancelled": 0,
+      "charged_actions": 0,
+      "duplicate_accepted": 0,
+      "planned": 0,
+      "provider_requests": 0,
+      "zero_reserved_or_unresolved_exposure": false
+    },
+    "total": {
+      "accepted": 28,
+      "actions_on_other_attempts": 4,
+      "attempts": 33,
+      "cancelled": 2,
+      "charged_actions": 32,
+      "duplicate_accepted": 0,
+      "planned": 30,
+      "provider_requests": 0,
+      "zero_reserved_or_unresolved_exposure": true
+    }
+  },
+  "local_campaign_context": {
+    "128_job_sweep": {
+      "1": {
+        "jobs_per_trial": 128,
+        "median_jobs_per_second": 14.241741,
+        "median_write_wait_p95_ms": 0.012595,
+        "trials": 5
+      },
+      "4": {
+        "jobs_per_trial": 128,
+        "median_jobs_per_second": 25.601331,
+        "median_write_wait_p95_ms": 33.7788,
+        "trials": 5
+      },
+      "8": {
+        "jobs_per_trial": 128,
+        "median_jobs_per_second": 24.605002,
+        "median_write_wait_p95_ms": 103.88079,
+        "trials": 5
+      }
+    },
+    "capacity_timing": {
+      "jobs": 10000,
+      "jobs_per_second": 12.391843,
+      "workers": 32,
+      "write_wait_p95_ms": 1451.018082
+    },
+    "comparison_scope": "The local benchmark used provider-free synthetic action-and-artifact callbacks on one WSL2 ext4 host. The remote workload restores registered report and scheduling environments, performs actual mTLS operations and verifies frozen-state outcomes on separate configured VMs. Timing boundaries, hardware, and callback work differ. These figures do not establish relative speedup.",
+    "hardware_scope": {
+      "filesystem": "ext4",
+      "logical_cpus": 16,
+      "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39"
+    },
+    "raw_evidence": {
+      "local-verification.json": {
+        "bytes": 32390,
+        "sha256": "c1d52f1a1b2723aac1d607062c61968831175791a14507c40eb19b1e2a3c2347"
+      },
+      "ubuntu-campaign-capacity.json": {
+        "bytes": 5896,
+        "sha256": "e1a5fe4a39a6590d0b87230d762d556361067aa4e64f0c3732be5c64344aa796"
+      },
+      "ubuntu-campaign-worker-sweep.json": {
+        "bytes": 124229,
+        "sha256": "5c303cd4e14dcb68c405cdd01ded6a1861e25b1d5c9ac3057a1bc259a04a16cb"
+      }
+    },
+    "source_commit": "778de85d8d08fa438a93353fc04d3e5bd499d0eb"
+  },
+  "performance_summary": {
+    "concurrency_scope": "Execution threads on one 4-vCPU worker VM against a separate coordinator VM.",
+    "latency_aggregation": "Median of the corresponding per-trial quantiles across complete pairs.",
+    "matched_scaling": [],
+    "queue_timing_origin": {
+      "cold_and_capacity": "The original durable enqueue precedes service activation. Queue intervals therefore include the time between those events.",
+      "matched_cache_comparison": "Use execution throughput, lease-to-commit, and transfer observations for the cache comparison. An exact same-clock service-activation marker is absent from the retained observations.",
+      "warm": "The quiescent campaign was copied before the cold trial. Warm ledger records retain the original enqueue timestamps. Warm queue-to-lease and queue-to-commit include the preceding cold trial and time before warm activation."
+    },
+    "wall_time_scope": {
+      "driver_worker_phase": "Controller monotonic duration from worker launch through terminal status, including management polling. Preparation and audit have separate timings.",
+      "queue_to_commit": "Coordinator monotonic elapsed from the durable queued event through the accepted result event.",
+      "queue_to_lease": "Coordinator monotonic elapsed from queued event to lease issuance.",
+      "sqlite": "Coordinator SQLite BEGIN or BEGIN IMMEDIATE acquisition and the duration through commit or rollback. Connection setup and other request work have separate timing scopes.",
+      "worker_process": "Worker-local monotonic duration inside the command, including process initialization and the execution pool."
+    }
+  },
+  "run_dispositions": {
+    "failed_trial_statuses": [
+      {
+        "exception_class": "RuntimeError",
+        "trial": "scale-1-1-cold"
+      }
+    ],
+    "missing_scaling_trials": [
+      "scale-1-1-cold",
+      "scale-1-1-warm",
+      "scale-1-4-cold",
+      "scale-1-4-warm",
+      "scale-1-8-cold",
+      "scale-1-8-warm",
+      "scale-2-1-cold",
+      "scale-2-1-warm",
+      "scale-2-4-cold",
+      "scale-2-4-warm",
+      "scale-2-8-cold",
+      "scale-2-8-warm",
+      "scale-3-1-cold",
+      "scale-3-1-warm",
+      "scale-3-4-cold",
+      "scale-3-4-warm",
+      "scale-3-8-cold",
+      "scale-3-8-warm"
+    ],
+    "pending_faults": [],
+    "verified_capacity": false
+  },
+  "scaling_stop": {
+    "audited_scaling_results": 0,
+    "audited_scaling_trials": 0,
+    "available_seconds_on_scheduling": 13174,
+    "basic_serial_driver_worker_seconds": 26.421000000002095,
+    "capacity_started": false,
+    "complete_worker_report_retained": false,
+    "coordinator_audit_retained": false,
+    "coordinator_rss_last_timestamp_utc": "2026-12-13T14:34:43.245594+00:00",
+    "coordinator_rss_max_bytes": 59379712,
+    "coordinator_rss_sample_count": 5,
+    "coordinator_timing_log_retained": false,
+    "counter_evidence_limit": "The driver raises on nonzero worker exit before downloading the worker JSONL or auditing the trial. The management result interpolates stderr only. Exact partial receipts and the underlying cause of the slowdown are unobserved.",
+    "driver_error": "RuntimeError",
+    "driver_exit_code": 1,
+    "driver_log_sha256": "b0d98cf8b5225cada205584d0015f597149ce3e9b80813393364d3b1f2b66e35",
+    "driver_summary_sha256": "f32912050328049e89b1ecc882196665d32db1ff4b384932b95327b82a8ffc53",
+    "guest_error": "worker did not reach its requested terminal receipt count",
+    "guest_error_type": "ArtifactWriteError",
+    "guest_source_basis": "The threaded worker runs until its monotonic max-wait deadline, then writes its summary and raises this error only if its failure or unprocessed work count is nonzero.",
+    "independent_blocker_sha256": "aea58b0c608f4ee350ba4095b3f06612fa78234ae64a82d60d385561d468ddcb",
+    "independent_progress_sha256": "ea387b5bb98f0e0bb843a45411ae63c712d2912b435a903478eadc6bbd2d05e5",
+    "launcher_cleanup_verified": true,
+    "management_result": "worker exited nonzero with the typed guest workload error",
+    "partial_worker_row_observation": {
+      "attempt_rows": 16,
+      "last_sparse_coordinator_rss": {
+        "highwater_bytes": 59543552,
+        "observed_at_utc": "2026-12-13T14:34:43.245594+00:00",
+        "rss_bytes": 59379712,
+        "server_generation": 0,
+        "trial": "scale-1-1-cold"
+      },
+      "observation_time": {
+        "after_utc": "2026-12-13T14:33:36Z",
+        "approximate_utc": "2026-12-13T14:34:00Z",
+        "before_utc": "2026-12-13T14:35:14Z",
+        "precision": "bounded by two independently recorded host UTC observations; the progress command did not emit a timestamp"
+      },
+      "rss_samples": 5,
+      "scope": "Worker-reported progress. Final accepted count and ledger exposure in this failed cohort are unverified."
+    },
+    "requested_terminal_receipts": 128,
+    "retained_setup_sha256": "177ac09950abeb33dedb2be6013f144e38d923eda8ba0b7b1dc2f85d44473a89",
+    "round_completed": 0,
+    "rss_limit": "The named coordinator process was sampled alive. Memory sampling does not establish authorization, TLS health, or receipt progress.",
+    "scheduled_round_seconds": 3330,
+    "trial": "scale-1-1-cold",
+    "warm_trial_started": false,
+    "worker_deadline_seconds": 310
+  },
+  "schema": "continuum.remote-conformance.benchmark.v1",
+  "scope": {
+    "budgets": "Infrastructure expenditure and lifecycle verification are separate.",
+    "evidence": "This readback checks exact artifacts using local files.",
+    "quantiles": "Sorted observations at floor((samples - 1) * percentile / 100).",
+    "transport_metrics": "Summed call timings can overlap across workers. Bytes count payload only.",
+    "trial_timing": "Worker elapsed is process-local. Driver elapsed includes launch and polling."
+  },
+  "sdk_log_observations": {
+    "driver_log_sha256": "b0d98cf8b5225cada205584d0015f597149ce3e9b80813393364d3b1f2b66e35",
+    "scope": "These SDK messages identify command-stream re-attachment. The message carries no operation class or explicit controller timeout-retry decision.",
+    "sdk_command_stream_reattach_messages": []
+  },
+  "stage_order_verification": {
+    "capacity_started": false,
+    "complete_network_first_matrix": true,
+    "failed_faults": [],
+    "matrix_retained": true,
+    "matrix_sha256": "641369f3773b8e4ea586f46615215d7da7316030deca68b71aabbe3c40f53e45",
+    "scaling_preparations_retained": 1,
+    "skipped_faults": [],
+    "verified_control_order": [
+      "fault-private-network",
+      "fault-process-restoring",
+      "fault-process-action",
+      "fault-lost-completion-reply",
+      "fault-coordinator-restart",
+      "fault-campaign-cancellation",
+      "fault-complete-worker-vm-loss"
+    ]
+  },
+  "verified_stage_inputs": {
+    "exact_git_blob_sha256": {
+      "scripts/prime_campaign_faults.py": "41220845cc56ca13515baca05666b8800ec7054f05a1b0b9f672b6f8c03f4cd6",
+      "scripts/prime_network_trace.py": "9e51aaf2ffc1a167b7e73f76aa8fe4ba295f52e867ddc7a57d0f098b031461fb",
+      "scripts/run_prime_sandboxes.py": "894fd8f01bf79097f6ecb554bdb957bf3431614e1263606634404c4a2554d57a",
+      "scripts/run_remote_campaign.py": "9aa78cecaa46289fa77a1ce2d55fd711ae86f31acf296b703eee8a63dbcc6b08",
+      "scripts/verify_prime_campaign.py": "323fbafe152a33e626d725ce4cacc5db99b56c10be4ff9c9babe28f7324598f2",
+      "src/continuum/remote_campaign/transport.py": "cd8d9e1d9268283b538356a1af8247845029f21d7b560a571072589bd4ce5b51",
+      "uv.lock": "e89f3b6293b7f9fbde7f72a23dd20a35ce436dec521c624ba44b1983fff349df"
+    },
+    "exact_source_tree": "c5a54012a9339cad4db50ce5edf0f590823ee8c8",
+    "prepared_campaign_records_checked": 8,
+    "staged_guest_and_lock_bytes_match_git": true
+  },
+  "verified_staged_archive": {
+    "archive_bytes": 2950758,
+    "archive_member_count": 9,
+    "archive_sha256": "d93a15a03311b79a1cbdf26d3914bc485bd89a90aca7362b7354848acc5aec2c",
+    "assets": {
+      "ASSETS.sha256": "c6895909259fb0b89fd34fee26e9de974ce21cc427698a164e8af5064390f1a9",
+      "annotated_types-0.8.0-py3-none-any.whl": "f072f4d804ea359e4eaf198b1af7a8b0943881a87f31bb764f8bf219bb9419e0",
+      "continuum_counterfactual-0.1.0.dev0-py3-none-any.whl": "8eb03f12816666ba6a62591ccf8691dcffc89406852f11ed2f08f43bbed67f00",
+      "continuum_m19_consumer-0.1.0-py3-none-any.whl": "d6cfee7f34e176a09e825c0953e52f4bf87da0d737c092b60896c6025ce11c4d",
+      "guest.py": "9aa78cecaa46289fa77a1ce2d55fd711ae86f31acf296b703eee8a63dbcc6b08",
+      "pydantic-2.11.7-py3-none-any.whl": "dde5df002701f6de26248661f6835bbe296a47bf73990135c7d07ce741b9623b",
+      "pydantic_core-2.33.2-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl": "8f57a69461af2a5fa6e6bbd7a5f60d3b7e6cebb687f55106933188e79ad155c1",
+      "typing_extensions-4.16.0-py3-none-any.whl": "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8",
+      "typing_inspection-0.4.5-py3-none-any.whl": "bc210535442b39e1bf2805e0c7a17dfd6a4ace760c84c7f7d16245d23a6b1c39"
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "revision": "22de96133fd5bb35386985f329666b3fbf9d42e1",
+  "tree": "c5a54012a9339cad4db50ce5edf0f590823ee8c8",
+  "launch_driver": "scripts/run_prime_sandboxes.py",
+  "campaign_driver": "scripts/verify_prime_campaign.py",
+  "stage_arguments": [
+    "--stages",
+    "all",
+    "--faults-first"
+  ],
+  "launch_wrapper_sha256": "feb0484931df3c18911758b393fdc441601e9995652c71ac2ddb94cec91b17bb",
+  "worker_replacement_guard_sha256": "11c275202965b196c2097b0c8f42450ef4641f6e31b3fffb3f44e61611d0256c",
+  "authorization_scope": "Original two guests and one conditional replacement only after isolation and stale-result rejection. The fault-first driver stops if that initial control fails. A local exact-run authorization guard runs before the original whole-VM fault and does not change that fault or the campaign implementation.",
+  "approval_wait_seconds": 600,
+  "maximum_run_reserve_usd": 2.5,
+  "maximum_cumulative_usd": 5.0
+}

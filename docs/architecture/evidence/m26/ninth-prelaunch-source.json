@@ -1,0 +1,22 @@
+{
+  "exact_candidate": "22de96133fd5bb35386985f329666b3fbf9d42e1",
+  "tree": "c5a54012a9339cad4db50ce5edf0f590823ee8c8",
+  "source_archive_sha256": "4c27ba559ea8cd64133861053b152b7529e63d7647a520f47872ae56753b5c56",
+  "archive_release_sha256": {
+    "continuum_counterfactual-0.1.0.dev0-py3-none-any.whl": "8eb03f12816666ba6a62591ccf8691dcffc89406852f11ed2f08f43bbed67f00",
+    "continuum_m19_consumer-0.1.0-py3-none-any.whl": "d6cfee7f34e176a09e825c0953e52f4bf87da0d737c092b60896c6025ce11c4d",
+    "run_remote_campaign.py": "9aa78cecaa46289fa77a1ce2d55fd711ae86f31acf296b703eee8a63dbcc6b08",
+    "uv.lock": "e89f3b6293b7f9fbde7f72a23dd20a35ce436dec521c624ba44b1983fff349df"
+  },
+  "successful_hosted_workflow": 49119574058,
+  "hosted_verified_head": "58859fce8e5eae0ee3650cf1d721c1b15c441de9",
+  "hosted_equivalent_tree": "c5a54012a9339cad4db50ce5edf0f590823ee8c8",
+  "planned_stage_order": [
+    "basic",
+    "paired private LAN isolation and stale-result refusal",
+    "recovery",
+    "scaling",
+    "capacity"
+  ],
+  "cloud_mutations": 0
+}

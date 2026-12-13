@@ -375,6 +375,156 @@ def test_faults_first_gates_scaling_and_preserves_automatic_order(
     assert experiment.recorded[0]["faults_first_requested"] is faults_first
 
 
+@pytest.mark.parametrize(
+    ("faults_first", "remaining", "fail_calibration"),
+    [(True, 1020, False), (False, 1100, False), (True, 1019, False), (True, 1020, True)],
+    ids=("opt-in-boundary", "automatic", "insufficient-reserve", "failed-calibration"),
+)
+def test_faults_first_recalibrates_only_after_replacement_before_scaling(
+    driver, monkeypatch, faults_first, remaining, fail_calibration
+):
+    order = []
+    basic = driver.TrialTiming(16, 1, 26, 1)
+    replacement = driver.TrialTiming(16, 5, 256, 4)
+    observed = driver.TrialTiming(128, 20, 48, 16)
+    calibration_error = RuntimeError("replacement did not finish calibration")
+    monkeypatch.setattr(driver, "time", SimpleNamespace(monotonic=lambda: 0))
+    experiment = SimpleNamespace(
+        coordinator="offline-coordinator",
+        worker="offline-worker",
+        deadline=2000,
+        install=lambda *args, **kwargs: None,
+        recorded=[],
+        _usable_seconds=lambda: remaining,
+    )
+
+    def trial(name, jobs, workers, cache, **options):
+        order.append(name)
+        assert (jobs, workers, options["cache_mode"]) == (16, 1, "cold")
+        if name == "basic":
+            assert experiment.worker == "offline-worker" and options["duplicate"] is True
+            return basic
+        assert name == "replacement-calibration"
+        assert experiment.worker == "offline-replacement"
+        assert cache != "basic-cache" and not options.get("duplicate")
+        assert options["estimate"] == driver.TrialEstimate(90, 750, 90)
+        if fail_calibration:
+            raise calibration_error
+        return replacement
+
+    def faults(reserve, *, network_first):
+        assert reserve > 0 and network_first is faults_first
+        order.append("faults")
+        experiment.worker = "offline-replacement"
+        return True
+
+    def scaling(timing, reserved):
+        assert timing is replacement and reserved == 0
+        assert driver.estimate_trial(128, timing).worker_seconds == 2605
+        order.append("scaling")
+        return driver.SCALE_ROUNDS, observed
+
+    def capacity(timing, scale_observation, rounds, verified_faults):
+        assert timing is replacement and scale_observation is observed
+        assert rounds == driver.SCALE_ROUNDS and verified_faults is True
+        order.append("capacity")
+
+    experiment.trial = trial
+    experiment._run_faults = faults
+    experiment._run_scaling = scaling
+    experiment._run_capacity = capacity
+
+    if fail_calibration:
+        with pytest.raises(RuntimeError) as received:
+            driver.Experiment.run(experiment, "all", faults_first=faults_first)
+        assert received.value is calibration_error
+        expected = ["basic", "faults", "replacement-calibration"]
+        status = "failed"
+    elif remaining < 1020:
+        with pytest.raises(TimeoutError, match="insufficient runtime reserve for replacement"):
+            driver.Experiment.run(experiment, "all", faults_first=faults_first)
+        expected = ["basic", "faults"]
+        status = "insufficient_runtime_reserve"
+    else:
+        driver.Experiment.run(experiment, "all", faults_first=faults_first)
+        expected = ["basic", "faults", "replacement-calibration", "scaling", "capacity"]
+        status = "completed"
+        assert experiment.recorded[-1]["duration_seconds"]["worker_seconds"] == 256
+
+    assert order == expected
+    assert experiment.recorded[-1]["stage"] == "replacement_calibration"
+    assert experiment.recorded[-1]["status"] == status
+
+
+@pytest.mark.parametrize(
+    ("remaining", "trace_status"),
+    [(60, "retained"), (7, "download_failed"), (0, "insufficient_runtime_reserve")],
+)
+def test_failed_terminal_worker_keeps_bounded_partial_output_without_promoting_it(
+    driver, tmp_path, remaining, trace_status
+):
+    name = "scale-1-1-cold"
+    root = driver.ROOT / name
+    scratch = root / "offline-scratch"
+    seen_downloads = []
+    seen_stops = []
+    final_line = '{"kind":"worker_summary","target":128,"unmet":8}\n'
+
+    def download_file(guest, remote, local, *, timeout):
+        assert guest == "offline-worker"
+        assert remote == str(scratch / "worker.jsonl")
+        seen_downloads.append(timeout)
+        Path(local).write_text(final_line, encoding="utf-8")
+        if trace_status == "download_failed":
+            raise APITimeoutError("private management detail")
+
+    def stop_server(stopped):
+        seen_stops.append(stopped)
+        if trace_status == "download_failed":
+            raise APITimeoutError("private cleanup detail")
+
+    def unreachable(*args, **kwargs):
+        pytest.fail("failed trial must not run its success evidence path")
+
+    result = SimpleNamespace(exit_code=1, stdout="o" * 5000 + final_line, stderr="worker failure")
+    experiment = driver.Experiment.__new__(driver.Experiment)
+    experiment.args = SimpleNamespace(output=tmp_path)
+    experiment.worker = "offline-worker"
+    experiment.recorded = []
+    experiment.sdk = SimpleNamespace(download_file=download_file)
+    experiment._usable_seconds = lambda: remaining
+    experiment.start_server = lambda started: None
+    experiment.stop_server = stop_server
+    experiment.start_worker = lambda *args, **kwargs: (object(), scratch)
+    experiment.wait = lambda *args, **kwargs: result
+    experiment.keep_worker = experiment.keep_timings = experiment.audit = unreachable
+
+    with pytest.raises(RuntimeError, match="worker rollout failed in scale-1-1-cold") as error:
+        experiment.trial(name, 128, 1, "offline-cache", prepared=root)
+
+    assert str(error.value).endswith("worker failure")
+    assert seen_stops == [root]
+    assert seen_downloads == ([min(15, remaining)] if remaining else [])
+    (recorded,) = experiment.recorded
+    assert recorded["status"] == "failed" and recorded["error_type"] == "RuntimeError"
+    partial = recorded["partial_worker"]
+    assert partial["exit_code"] == 1 and partial["trace_status"] == trace_status
+    assert partial["stdout_tail"] == f"{name}-worker-partial.stdout"
+    stdout = (tmp_path / partial["stdout_tail"]).read_text(encoding="utf-8")
+    assert len(stdout) == 4096 and stdout.endswith(final_line)
+    trace = tmp_path / f"{name}-worker-partial.jsonl"
+    assert trace.exists() is (trace_status == "retained")
+    if trace_status == "retained":
+        assert partial["trace"] == trace.name
+        assert trace.read_text(encoding="utf-8") == final_line
+    if trace_status == "download_failed":
+        assert partial["trace_error_type"] == "APITimeoutError"
+        assert error.value.__notes__ == ["coordinator stop failed: APITimeoutError"]
+    assert not list(tmp_path.glob("*.download"))
+    assert not (tmp_path / f"{name}-worker.jsonl").exists()
+    assert not (tmp_path / f"{name}-audit.json").exists()
+
+
 @pytest.mark.parametrize("stages", ("basic", "scaling", "faults"))
 def test_faults_first_requires_all_stages(driver, monkeypatch, tmp_path, capsys, stages):
     argv = ["verify_prime_campaign.py", "--revision", "0" * 40, "--faults-first"]

@@ -1,0 +1,69 @@
+{
+  "revision": "22de96133fd5bb35386985f329666b3fbf9d42e1",
+  "tree": "c5a54012a9339cad4db50ce5edf0f590823ee8c8",
+  "environment": [
+    [
+      "Coverage.py, version 7.10.7 with C extension",
+      "Full documentation is at https://coverage.readthedocs.io/en/7.10.7"
+    ],
+    "Python 3.12.11",
+    "Microsoft Windows NT 10.0.26300.0"
+  ],
+  "command": [
+    "python",
+    "-m",
+    "coverage",
+    "run",
+    "--branch",
+    "--source=continuum.campaign,continuum.execution,continuum.remote_campaign",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "tests/test_remote_campaign_artifacts.py",
+    "tests/test_remote_campaign_runtime.py",
+    "tests/test_remote_campaign_transport.py",
+    "tests/test_remote_listener_diagnostics.py",
+    "tests/test_prime_network_trace.py",
+    "tests/test_campaign_creation_recovery.py",
+    "tests/test_campaign_process_crashes.py",
+    "tests/test_campaign_registry.py",
+    "tests/test_campaign_runtime.py",
+    "tests/test_execution_conformance.py",
+    "tests/test_execution_outcome_retry.py",
+    "tests/test_execution_sdk.py",
+    "tests/test_execution_store.py",
+    "tests/test_sdk_cli.py",
+    "tests/test_sdk_imports.py",
+    "tests/test_prime_asset_staging.py",
+    "tests/test_prime_provisioning.py"
+  ],
+  "measurement_scope": "Coverage.py on the main Python test process including threads. Spawned processes and guest frames are outside this measurement.",
+  "branch_counts": {
+    "remote_campaign": {
+      "covered": 257,
+      "measured": 372,
+      "percent": 69.09
+    },
+    "campaign": {
+      "covered": 287,
+      "measured": 390,
+      "percent": 73.59
+    },
+    "execution": {
+      "covered": 367,
+      "measured": 464,
+      "percent": 79.09
+    }
+  },
+  "pytest_summary": "190 passed in 218.47s (0:03:38)",
+  "raw_log": {
+    "sha256": "873edd258244526c5b9fcb1e9243b63cf54964d68956fcac0463f5495b4eb1c5",
+    "bytes": 276
+  },
+  "raw_coverage": {
+    "sha256": "0392e5e65f4356e9190b5553b16a0fdc5588fab5e11d06e3cc2357d88583f22c",
+    "bytes": 299232
+  }
+}

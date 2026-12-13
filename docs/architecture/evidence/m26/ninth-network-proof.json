@@ -1,0 +1,143 @@
+{
+  "before_detach": {
+    "held_attempt_active": 1,
+    "reserved_actions": 1,
+    "settled_actions": 0
+  },
+  "bookends": {
+    "attached": {
+      "connection": 3,
+      "enrolled_http_status": 404,
+      "listener_probe_sequence": 19,
+      "same_nonce_and_client_hello_identity": true
+    },
+    "restored": {
+      "connection": 6,
+      "enrolled_http_status": 404,
+      "listener_probe_sequence": 38,
+      "same_nonce_and_client_hello_identity": true
+    }
+  },
+  "evidence_sha256": {
+    "fault-private-network-audit.json": "484cf72e8acc6a8b3e9f19fc9dc5b80992d52813bb25a6e166c4c74d2e1f204c",
+    "fault-private-network-barrier.json": "c18199f10c6f4447f76866707cbfc287dd35701bd8b2d8462481ce324c82b5b1",
+    "fault-private-network-expired.json": "44657d61152ea642a75af5b75666327d9fa548b64a2fcbc303c32c2f04bb9c25",
+    "fault-private-network-fault-verification.json": "c013c9b3bace9d734b27ca79520551822890522d9b3824f250b87a7eac807725",
+    "fault-private-network-listener-attached-after.jsonl": "785f05980297b99f8cc4ff447e2c714ca930261771daf9e136914ff252a648d5",
+    "fault-private-network-listener-attached-before.jsonl": "b43e383de80df59c9f2a65f1f7342d245203244ca3e1d8bfab8b560ee159b932",
+    "fault-private-network-listener-isolated-after.jsonl": "fafbb83857ad277ed9bc0ddc83b768e1758446bcdf8e849185cc7b13abfbc866",
+    "fault-private-network-listener-isolated-before.jsonl": "fafbb83857ad277ed9bc0ddc83b768e1758446bcdf8e849185cc7b13abfbc866",
+    "fault-private-network-listener-isolated-final.jsonl": "adc622287745a6b00e6ccf620c0b309853c2684a8d2506dfc45f43d8af8134b7",
+    "fault-private-network-listener-isolated-health.jsonl": "adc622287745a6b00e6ccf620c0b309853c2684a8d2506dfc45f43d8af8134b7",
+    "fault-private-network-listener-restored-after.jsonl": "a917bf7761e0a5fee6244f22199c727c7bf51f173cd4be42d0d2bb5b9108a686",
+    "fault-private-network-listener-restored-before.jsonl": "d5f792400ffee5b1a062bb0773267f07dc2cbef19f2da80d49ef88d1d4a95596",
+    "fault-private-network-mtls-before.json": "3805f1132064c6efa5bdbb606d1180c3f23c090ed437ad6f085502509c04b558",
+    "fault-private-network-mtls-isolated.json": "7d9fe0b0b4d845ef5dc6994618a56df742e1a2f19a4d00d33fd6f885200040d6",
+    "fault-private-network-mtls-restored.json": "ef82a369d41800a70af02e0130df1a710989b1020fb58cecde98cacb7ffa232a",
+    "fault-private-network-resumed-worker.jsonl": "65aa06b378be28729c5ea3873f28ca47efea51bec3d2ae655468c0a80515abd0",
+    "fault-private-network-setup.json": "c946b2584de81fe4822aa6015384d75ecf5b29d8973c706b8e0fe78c801add8b",
+    "fault-private-network-tcp-before.json": "a6ea7831199dd7ce265625709935944d13f575d2ae3487b554fa8463fbe8cb05",
+    "fault-private-network-tcp-coordinator-listener.json": "a6ea7831199dd7ce265625709935944d13f575d2ae3487b554fa8463fbe8cb05",
+    "fault-private-network-tcp-isolated.json": "a6ea7831199dd7ce265625709935944d13f575d2ae3487b554fa8463fbe8cb05",
+    "fault-private-network-tcp-restored.json": "a6ea7831199dd7ce265625709935944d13f575d2ae3487b554fa8463fbe8cb05",
+    "fault-private-network-timings-0.jsonl": "245dce02198c464a0de86af25e465e4b636b1863a8419ba65e93593a8ecf1493"
+  },
+  "expired_while_isolated": {
+    "active": 0,
+    "attempts": 1,
+    "settled_actions": 1
+  },
+  "implementation_build": {
+    "lock": "sha256:e89f3b6293b7f9fbde7f72a23dd20a35ce436dec521c624ba44b1983fff349df",
+    "revision": "22de96133fd5bb35386985f329666b3fbf9d42e1",
+    "version": "0.1.0.dev0",
+    "wheel": "sha256:8eb03f12816666ba6a62591ccf8691dcffc89406852f11ed2f08f43bbed67f00"
+  },
+  "isolated_listener": {
+    "late_arrivals_before_reattachment": 0,
+    "new_worker_arrivals": 0,
+    "owner_loopback_accept": {
+      "connection": 4,
+      "event": "accept",
+      "loopback": true,
+      "sequence": 23
+    },
+    "prefix_lengths": {
+      "attached-after": 20,
+      "attached-before": 11,
+      "isolated-after": 22,
+      "isolated-before": 22,
+      "isolated-final": 26,
+      "isolated-health": 26,
+      "restored-after": 39,
+      "restored-before": 30
+    }
+  },
+  "isolated_worker_probes": [
+    {
+      "client_hello_sha256": "ea57c1f9acbadd608d23d4dccce3ddbbbdf13d6104b71cbea8913ca3b586adfa",
+      "error": {
+        "class": "SSLEOFError",
+        "errno": 8,
+        "library": "SSL",
+        "reason": "UNEXPECTED_EOF_WHILE_READING",
+        "verify_code": null,
+        "winerror": null
+      },
+      "observation": "tls_transport_error",
+      "phase": "tls",
+      "server_tls_record_headers": 0,
+      "tcp_connected": true,
+      "tls_alerts": [
+        {
+          "description": 50,
+          "direction": "write",
+          "level": 2
+        }
+      ]
+    },
+    {
+      "client_hello_sha256": "353cd0580613cbf3e9d331ff4f7e9367d11c553e00ed91de0a83d7be89483c9b",
+      "error": {
+        "class": "SSLEOFError",
+        "errno": 8,
+        "library": "SSL",
+        "reason": "UNEXPECTED_EOF_WHILE_READING",
+        "verify_code": null,
+        "winerror": null
+      },
+      "observation": "tls_transport_error",
+      "phase": "tls",
+      "server_tls_record_headers": 0,
+      "tcp_connected": true,
+      "tls_alerts": [
+        {
+          "description": 50,
+          "direction": "write",
+          "level": 2
+        }
+      ]
+    }
+  ],
+  "qualification": "Worker TCP connected and produced two outbound ClientHellos. TLS ended before any inbound TLS record. Neither attempt appeared at the independently live coordinator listener. Evidence localizes the closure to the path before that listener without identifying the specific component.",
+  "restored_and_rejected_stale": {
+    "coordinator_error": "LeaseLost",
+    "held_attempt_absent_from_accepted": true,
+    "worker_tls_connections": 3
+  },
+  "settled": {
+    "accepted_generation_numbers": [
+      1,
+      2
+    ],
+    "actions": 3,
+    "attempts": 3,
+    "duplicate_results": 0,
+    "successes": 2
+  },
+  "timing_ns": {
+    "observed_network_fault_ns": 30067571500,
+    "observed_ns": 53042786800,
+    "observed_recovery_ns": 37464407200
+  }
+}

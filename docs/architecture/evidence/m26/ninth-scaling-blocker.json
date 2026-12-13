@@ -1,0 +1,42 @@
+{
+  "raw_source_sha256": {
+    "fault-complete-worker-vm-loss-fault-verification.json": "fa61f6aa551f8aa9e87d358efbf428c67f0ddee593a28f6a00dcdc6e5168b04a",
+    "fault-private-network-fault-verification.json": "c013c9b3bace9d734b27ca79520551822890522d9b3824f250b87a7eac807725",
+    "fault-recovery-matrix.json": "641369f3773b8e4ea586f46615215d7da7316030deca68b71aabbe3c40f53e45",
+    "prime-dual-trace-final-coordinator-rss.jsonl": "5cba79e72d2da18b0f6fcfcd24f8f6a49b0d1288aeb4c7c3c0cfed467db8a832",
+    "trial-summary.json": "f32912050328049e89b1ecc882196665d32db1ff4b384932b95327b82a8ffc53"
+  },
+  "revision": "22de96133fd5bb35386985f329666b3fbf9d42e1",
+  "scaling_blocker": {
+    "available_seconds_on_scheduling": 13174,
+    "basic_serial_driver_worker_seconds": 26.421000000002095,
+    "capacity_started": false,
+    "coordinator_rss_last_timestamp_utc": "2026-12-13T14:34:43.245594+00:00",
+    "coordinator_rss_max_bytes": 59379712,
+    "coordinator_rss_sample_count": 5,
+    "counter_evidence_limit": "The driver raises on nonzero worker exit before downloading the worker JSONL or auditing the trial. The management result interpolates stderr only. Exact partial receipts and the underlying cause of the slowdown are unobserved.",
+    "guest_error": "worker did not reach its requested terminal receipt count",
+    "guest_error_type": "ArtifactWriteError",
+    "guest_source_basis": "The threaded worker runs until its monotonic max-wait deadline, then writes its summary and raises this error only if its failure or unprocessed work count is nonzero.",
+    "management_result": "worker exited nonzero with the typed guest workload error",
+    "requested_terminal_receipts": 128,
+    "round_completed": 0,
+    "rss_limit": "The named coordinator process was sampled alive. Memory sampling does not establish authorization, TLS health, or receipt progress.",
+    "scheduled_round_seconds": 3330,
+    "trial": "scale-1-1-cold",
+    "worker_deadline_seconds": 310
+  },
+  "schema_version": 1,
+  "tree": "c5a54012a9339cad4db50ce5edf0f590823ee8c8",
+  "worker_replacement_guard": {
+    "chronology_basis": "The exact fault scheduler runs and verifies the network control before entering the guarded VM-loss callable. The marker is consumed inside the guarded callable before the original VM-loss code runs.",
+    "distinct_verified_boots": 3,
+    "exact_revision_and_run_binding_matched": true,
+    "first_control_verified": "fault-private-network",
+    "last_control_verified": "fault-complete-worker-vm-loss",
+    "operation": "replace-worker",
+    "original_worker_confirmed_terminal": true,
+    "stale_completion_refused": true,
+    "wait_and_confirmation_log_order_verified": true
+  }
+}

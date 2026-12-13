@@ -1,0 +1,50 @@
+{
+  "source_base": "22de96133fd5bb35386985f329666b3fbf9d42e1",
+  "changed_source_blobs": {
+    "scripts/verify_prime_campaign.py": "155fb323052e820de275d4a0d5db1ca8c97771c3",
+    "tests/test_prime_asset_staging.py": "871a232950c8bf1ff1b8d9638137219d08cfacc2"
+  },
+  "environment": [
+    "Python 3.12.11",
+    "ruff 0.12.2",
+    "pyright 1.1.403",
+    "pytest 8.4.1",
+    "Microsoft Windows NT 10.0.26300.0"
+  ],
+  "command": [
+    "python",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "tests/test_prime_network_trace.py",
+    "tests/test_remote_campaign_transport.py",
+    "tests/test_remote_listener_diagnostics.py",
+    "tests/test_prime_asset_staging.py",
+    "tests/test_prime_provisioning.py",
+    "--junitxml=<report>/focused.xml"
+  ],
+  "new_cases": [
+    "test_faults_first_recalibrates_only_after_replacement_before_scaling[opt-in-boundary]",
+    "test_faults_first_recalibrates_only_after_replacement_before_scaling[automatic]",
+    "test_faults_first_recalibrates_only_after_replacement_before_scaling[insufficient-reserve]",
+    "test_faults_first_recalibrates_only_after_replacement_before_scaling[failed-calibration]",
+    "test_failed_terminal_worker_keeps_bounded_partial_output_without_promoting_it[60-retained]",
+    "test_failed_terminal_worker_keeps_bounded_partial_output_without_promoting_it[7-download_failed]",
+    "test_failed_terminal_worker_keeps_bounded_partial_output_without_promoting_it[0-insufficient_runtime_reserve]"
+  ],
+  "passed": 76,
+  "skipped": 0,
+  "exit_code": 0,
+  "summary": "76 passed in 23.12s",
+  "additional_checks": [
+    "ruff check .",
+    "ruff format --check .",
+    "pyright",
+    "git diff --check"
+  ],
+  "log_sha256": "4e204b250140338975108ac8abf3615db46fbcffc4731db3df8e8bc34fca9160",
+  "junit_sha256": "eb2f90dbbfefdb5740bb3e9d0414cb3a4e836d1c2442c2b6dbe8b631490adce3",
+  "scope": "Local offline fake management and real loopback checks. The correction has no live scaling or capacity verification."
+}
