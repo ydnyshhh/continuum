@@ -1,8 +1,13 @@
 from contextlib import contextmanager
+from importlib.util import module_from_spec, spec_from_file_location
 from io import BytesIO
+from json import loads
 from pathlib import Path
+from socket import create_connection, socket
 from subprocess import run
+from sys import executable, modules
 from threading import Event, Thread
+from types import ModuleType, SimpleNamespace
 
 import pytest
 
@@ -51,7 +56,7 @@ def _certificate(root: Path, name: str, extension: str) -> tuple[Path, Path]:
 @pytest.fixture(scope="module")
 def identities(tmp_path_factory):
     root = tmp_path_factory.mktemp("remote-campaign-tls")
-    coordinator = _certificate(root, "localhost", "subjectAltName=IP:127.0.0.1")
+    coordinator = _certificate(root, "localhost", "subjectAltName=DNS:localhost,IP:127.0.0.1")
     worker = _certificate(root, "registered-worker", "extendedKeyUsage=clientAuth")
     other = _certificate(root, "other-worker", "extendedKeyUsage=clientAuth")
     peers = root / "client-trust.pem"
@@ -189,3 +194,210 @@ def test_streams_and_control_share_one_authenticated_connection(identities):
         assert worker.connections_opened == 1
         worker.close()
     assert service.connections == 1
+
+
+@pytest.fixture
+def prime_faults(monkeypatch):
+    prime = ModuleType("prime_sandboxes")
+    prime.APIError = RuntimeError
+    prime.LanRule = SimpleNamespace
+    monkeypatch.setitem(modules, "prime_sandboxes", prime)
+    script = Path(__file__).parents[1] / "scripts" / "prime_campaign_faults.py"
+    spec = spec_from_file_location("offline_prime_network", script)
+    faults = module_from_spec(spec)
+    monkeypatch.setitem(modules, spec.name, faults)
+    spec.loader.exec_module(faults)
+    return faults
+
+
+def _probe(faults, identities, port, *, host="localhost", other=False, timeout="2"):
+    coordinator, worker, unenrolled, _ = identities
+    certificate, key = unenrolled if other else worker
+    result = run(
+        (
+            executable,
+            "-I",
+            "-c",
+            faults.AUTHENTICATED_PROBE,
+            "127.0.0.1",
+            str(port),
+            host,
+            str(coordinator[0]),
+            str(certificate),
+            str(key),
+            timeout,
+        ),
+        capture_output=True,
+        text=True,
+        timeout=10,
+        check=False,
+    )
+    assert not result.stderr
+    return result.returncode, result.stdout.strip()
+
+
+def test_prime_private_probe_authenticates_enrolled_worker_and_never_dispatches(
+    identities, prime_faults
+):
+    service = _Service()
+    with _serve(identities, service) as (worker, _):
+        assert _probe(prime_faults, identities, worker.port) == (0, "authenticated_404")
+        assert _probe(prime_faults, identities, worker.port, other=True) == (
+            79,
+            "unexpected_http_response",
+        )
+        assert _probe(prime_faults, identities, worker.port, host="wrong-host.invalid") == (
+            79,
+            "tls_identity_error",
+        )
+    assert service.connections == 2
+    assert service.calls == [] and service.received == {}
+
+
+def test_prime_private_probe_does_not_count_a_tls_alert_as_isolation(identities, prime_faults):
+    coordinator, worker, other, _ = identities
+    service = _Service()
+    with _serve((coordinator, worker, other, worker[0]), service) as (client, _):
+        assert _probe(prime_faults, identities, client.port, other=True) == (
+            79,
+            "tls_protocol_error",
+        )
+    assert service.calls == []
+
+
+def test_prime_private_probe_distinguishes_tcp_accept_without_tls_and_refusal(
+    identities, prime_faults
+):
+    accepted = Event()
+    with socket() as listener:
+        listener.bind(("127.0.0.1", 0))
+        address = listener.getsockname()
+        assert _probe(prime_faults, identities, address[1]) in (
+            (78, "connection_refused"),
+            (78, "tcp_timeout"),
+        )
+        listener.listen()
+        with create_connection(address, timeout=2), listener.accept()[0]:
+            pass
+
+        def ignore_tls():
+            with listener.accept()[0] as peer:
+                peer.settimeout(5)
+                accepted.set()
+                while peer.recv(4096):
+                    pass
+
+        accepting = Thread(target=ignore_tls, daemon=True)
+        accepting.start()
+        try:
+            assert _probe(prime_faults, identities, address[1], timeout="0.3") == (
+                78,
+                "tls_timeout",
+            )
+            assert accepted.is_set()
+        finally:
+            accepting.join(5)
+        assert not accepting.is_alive()
+
+
+def test_prime_private_probe_hard_failure_is_preserved_as_distinct_evidence(tmp_path, prime_faults):
+    seen = []
+
+    def probe(guest, *argv, check):
+        assert guest == "offline-worker" and not check
+        assert argv[4:7] == ("198.18.0.42", "8443", "coordinator.sandbox.internal")
+        assert [item.name for item in argv[7:10]] == ["server.crt", "worker.crt", "worker.key"]
+        seen.append(guest)
+        return SimpleNamespace(exit_code=79, stdout="tls_identity_error\n")
+
+    exp = SimpleNamespace(
+        args=SimpleNamespace(output=tmp_path),
+        worker="offline-worker",
+        cli=lambda mode: ("/tmp/continuum-private-campaign/venv/bin/python",),
+        short=probe,
+    )
+    artifact = "mtls-isolated.json"
+    with pytest.raises(prime_faults._FailedControl, match="identity, protocol or setup"):
+        prime_faults._await_authenticated_probe(
+            exp, artifact, "198.18.0.42", "coordinator.sandbox.internal", reachable=False
+        )
+    assert seen == ["offline-worker"]
+    assert loads((tmp_path / artifact).read_bytes()) == {
+        "expected_reachable": False,
+        "observations": ["tls_identity_error"],
+    }
+
+
+@pytest.mark.parametrize("isolated_identity_failure", [False, True])
+def test_prime_network_fault_probes_listener_after_isolation_and_restores_membership(
+    tmp_path, prime_faults, monkeypatch, isolated_identity_failure
+):
+    operations = []
+    exp = SimpleNamespace(
+        args=SimpleNamespace(output=tmp_path),
+        coordinator="coordinator",
+        worker="worker",
+        lan="offline-lan",
+        sdk=SimpleNamespace(
+            remove_lan_member=lambda *args: operations.append("remove"),
+            add_lan_member=lambda *args, **kwargs: operations.append("reattach"),
+        ),
+    )
+    resolved = iter(("198.18.0.42", "198.18.0.43"))
+
+    @contextmanager
+    def trial(*args):
+        yield object()
+
+    def authenticated(_exp, artifact, address, dns, *, reachable):
+        assert dns == "coordinator.sandbox.internal"
+        operations.append((artifact.removeprefix("fault-private-network-"), address))
+        if isolated_identity_failure and not reachable:
+            raise prime_faults._FailedControl("simulated identity failure")
+
+    def raw(_exp, artifact, guest, address):
+        operations.append((artifact.removeprefix("fault-private-network-"), address))
+        return 0
+
+    def expire(_trial):
+        operations.append("expire")
+        return {"active": 0, "spent": {"actions": 1}, "attempts": 1}
+
+    for name, helper in {
+        "_trial": trial,
+        "_held": lambda *_: (object(), object(), {"attempt": "old"}, {"active": 1, "succeeded": 0}),
+        "_await_membership": lambda _exp, *, attached: None,
+        "_overlay_address": lambda *_: next(resolved),
+        "_record_tcp_probe": raw,
+        "_await_authenticated_probe": authenticated,
+        "_wait_expiry": expire,
+        "_release": lambda *_: operations.append("release"),
+        "_wait_rows": lambda *_: [{"kind": "interrupted", "reason": "LeaseLost"}],
+        "_audit": lambda *args, **kwargs: {
+            "status": {},
+            "duplicate_results": 0,
+            "verified_results": [
+                {"attempt": "other", "generation": 1},
+                {"attempt": "successor", "generation": 2},
+            ],
+        },
+    }.items():
+        monkeypatch.setattr(prime_faults, name, helper)
+
+    results = []
+    if isolated_identity_failure:
+        with pytest.raises(prime_faults._FailedControl, match="simulated identity failure"):
+            prime_faults._network_interruption(exp, results)
+        assert "expire" not in operations and "release" not in operations and not results
+    else:
+        prime_faults._network_interruption(exp, results)
+        assert (
+            operations.index("expire") < operations.index("reattach") < operations.index("release")
+        )
+        assert results[0]["tcp_probe_exit_codes_before_during_after"] == [0, 0, 0]
+        assert results[0]["authenticated_probe_before_during_after"] == [True, False, True]
+        assert results[0]["overlay_address_unchanged_after_reattachment"] is False
+    assert operations.index(("mtls-isolated.json", "198.18.0.42")) < operations.index(
+        ("tcp-coordinator-listener.json", "127.0.0.1")
+    )
+    assert ("mtls-restored.json", "198.18.0.43") in operations

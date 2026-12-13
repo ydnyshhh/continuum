@@ -1,0 +1,50 @@
+{
+  "cleanup_verified": false,
+  "driver_exit_code": 1,
+  "guests": [
+    {
+      "cpu": 4.0,
+      "disk_gb": 32.0,
+      "gpu_count": 0,
+      "lifetime_minutes": 240,
+      "memory_gb": 8.0,
+      "role": "coordinator",
+      "status": "TERMINATED",
+      "vm": true
+    },
+    {
+      "cpu": 4.0,
+      "disk_gb": 32.0,
+      "gpu_count": 0,
+      "lifetime_minutes": 240,
+      "memory_gb": 8.0,
+      "role": "worker",
+      "status": "TERMINATED",
+      "vm": true
+    },
+    {
+      "cpu": 4.0,
+      "disk_gb": 32.0,
+      "gpu_count": 0,
+      "lifetime_minutes": 240,
+      "memory_gb": 8.0,
+      "role": "replacement",
+      "status": "TERMINATED",
+      "vm": true
+    }
+  ],
+  "independent_reads": [
+    "SandboxClient.get",
+    "SandboxClient.get_lan_network"
+  ],
+  "lane_verified": true,
+  "manifest_boot_identities_distinct": true,
+  "manifest_boot_identities_observed": 3,
+  "observed_at_utc": "2026-12-13T11:36:05.337692+00:00",
+  "physical_node_placement_verified": false,
+  "private_lan": {
+    "status": "ABSENT"
+  },
+  "revision": "02121d756a0c2bf8d4b39dd516e8e3872c4e74b6",
+  "sdk_version": "0.5.25"
+}

@@ -87,14 +87,22 @@ before warm activation. Use worker throughput, lease-to-commit and transfer
 metrics for matched cache comparisons. Keep the per-trial worker, audit and
 coordinator timing files if a run ends before all stages.
 
+Add `--faults-first` to `--stages all` to run the fault controls immediately
+after Basic. The capacity gate still requires three complete matched scaling
+rounds and every fault control. The default continues to choose stage order
+from the measured runtime and remaining lifetime.
+
 Bootstrap uploads use private staging and publish only after length and SHA-256
 verification. A transient management-channel timeout can be reconciled against an
 exact staged object. Otherwise the driver can retry that immutable upload in a new
 staging directory within the launcher's reserve. This retry has offline fault
-conformance. The fourth deployment independently verified successful publishing,
+conformance. The fifth deployment independently verified successful publishing,
 all nine staged asset digests and the installed releases on both original VMs.
-Retry evidence comes from the offline fault tests. [Live installation readback](../architecture/evidence/m26/fourth-install-readback.json) ·
-[Offline retry controls](../architecture/evidence/m26/fourth-offline-upload-retry.json)
+On the same coordinator, a synthetic live control injected `UploadTimeoutError`
+after a real 2,048-byte partial upload. A fresh private stage uploaded all
+4,096 bytes and verified exact publication. [Live installation readback](../architecture/evidence/m26/fifth-install-readback.json) ·
+[Offline management controls](../architecture/evidence/m26/fifth-offline-management.json) ·
+[Live upload control](../architecture/evidence/m26/fifth-live-upload-control.json)
 
 Each SDK creation is independent and carries a per-run idempotency key.
 The script verifies the provider VM flag, resource allocations, image reference
@@ -130,11 +138,16 @@ and the private network is absent. The provider may retain terminal metadata.
 An ambiguous create whose resource cannot yet be identified stays unresolved
 until its exact resource or provider disposition can be confirmed.
 
-The network recovery control detaches the worker from the existing LAN and
-tests the previously resolved private TCP address while the coordinator still
-responds locally. It then checks synchronized reattachment and TCP reachability
-before releasing the stale worker attempt. Provider control-plane status by
-itself cannot establish a data-plane cut. [Prime network membership](https://docs.primeintellect.ai/sandboxes/networks#managing-networks)
+The revised network recovery control detaches the worker from the existing LAN
+and probes the previously resolved private TCP address using the worker's
+enrolled mTLS credentials and the expected coordinator hostname. An empty HTTP
+404 from the authenticated coordinator confirms end-to-end reachability through a
+request that leaves the ledger untouched. The controller records raw TCP,
+authenticated response, and coordinator listener observations separately. It
+checks authenticated reachability after synchronized reattachment before
+releasing the stale worker attempt. The revised probe has offline conformance.
+[Offline probe verification](../architecture/evidence/m26/mtls-probe-offline-verification.json) ·
+[Prime network membership](https://docs.primeintellect.ai/sandboxes/networks#managing-networks)
 
 In the fourth deployment, the SDK's `get_background_job_status` command timed out during
 the last warm scaling trial with a configured timeout of 15 seconds. The retained worker and
@@ -144,15 +157,29 @@ stage did not start. Teardown was independently verified. [Benchmarks](../archit
 [Polling failure](../architecture/evidence/m26/fourth-scaling-blocker.json) ·
 [Teardown](../architecture/evidence/m26/fourth-teardown.json)
 
-The offline follow-up retries `CommandTimeoutError` and `APITimeoutError` only
+The updated waiter retries `CommandTimeoutError` and `APITimeoutError` only
 while observing the existing background job. An observation can read both job
 status and terminal output. The controller caps the timeout supplied to the SDK
 using the remaining time and accepts a completed result only when observed by
 the deadline. An SDK call already in progress can exceed its requested timeout
 through internal retries. The launcher controls the outer subprocess deadline.
 The controller preserves terminal responses and propagates other errors.
-The controller submits each background job once. Live revalidation is pending.
-[Offline polling verification](../architecture/evidence/m26/job-poll-offline-verification.json)
+The controller submits each background job once. The fifth deployment exercised
+the updated waiter through Basic, all 18 scaling trials and six successful fault
+controls. An SDK command-stream re-attachment was recorded. Its message carries
+no operation type or indication that the controller caught a typed timeout.
+[Offline polling verification](../architecture/evidence/m26/fifth-offline-management.json) ·
+[Fifth benchmarks](../architecture/evidence/m26/fifth-benchmarks.json)
+
+The fifth deployment confirmed that the replacement worker recovered the
+interrupted campaign on a third boot. The LAN control retained successful TCP
+probes before detachment and after restoration. No isolated transcript was
+retained, so the individual failed probe and stale-result rejection after
+reconnection remain unverified. The fault gate stopped the 1,024-job capacity
+trial from starting. API readback confirmed all three VMs terminal and the LAN
+absent. [Fault audits](../architecture/evidence/m26/fifth-basic-and-faults.json) ·
+[Network blocker](../architecture/evidence/m26/fifth-network-blocker.json) ·
+[Teardown](../architecture/evidence/m26/fifth-teardown.json)
 
 ~~~sh
 "$PRIME_PY" scripts/run_prime_sandboxes.py teardown \

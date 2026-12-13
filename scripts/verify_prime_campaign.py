@@ -211,7 +211,9 @@ def _pair_seconds(estimate: TrialEstimate) -> int:
     return 2 * estimate.total_seconds - estimate.prepare_seconds
 
 
-def plan_stages(stages: str, basic: TrialTiming, remaining_seconds: float) -> StagePlan:
+def plan_stages(
+    stages: str, basic: TrialTiming, remaining_seconds: float, *, faults_first: bool = False
+) -> StagePlan:
     """Plan with elapsed-time evidence. Forecasts are never used as reported throughput."""
     if stages not in ("basic", "scaling", "faults", "all") or not math.isfinite(remaining_seconds):
         raise ValueError("invalid stage selection or experiment time limit")
@@ -232,7 +234,9 @@ def plan_stages(stages: str, basic: TrialTiming, remaining_seconds: float) -> St
         faults_first=stages == "faults"
         or (
             stages == "all"
-            and (not scale.worker_limit_allows or full_scale + fault_reserve > usable)
+            and (
+                faults_first or not scale.worker_limit_allows or full_scale + fault_reserve > usable
+            )
         ),
     )
 
@@ -918,15 +922,18 @@ class Experiment:
                 estimate=estimate,
             )
 
-    def run(self, stages):
+    def run(self, stages, *, faults_first: bool = False):
         self.install(self.coordinator, coordinator=True)
         self.install(self.worker)
         basic = self.trial("basic", BASIC_JOBS, 1, "basic-cache", duplicate=True, cache_mode="cold")
-        plan = plan_stages(stages, basic, self.deadline - time.monotonic())
+        plan = plan_stages(
+            stages, basic, self.deadline - time.monotonic(), faults_first=faults_first
+        )
         self.recorded.append(
             {
                 "stage": "timing_calibration",
                 "requested": stages,
+                "faults_first_requested": faults_first,
                 "basic_duration_seconds": asdict(basic),
                 "estimate": asdict(plan),
             }
@@ -939,6 +946,8 @@ class Experiment:
         faults = False
         if plan.faults_first:
             faults = self._run_faults(plan.fault_reserve_seconds)
+            if faults_first and not faults:
+                raise TimeoutError("faults-first requires enough runtime for the full fault matrix")
         reserved = plan.fault_reserve_seconds if stages == "all" and not plan.faults_first else 0
         rounds, capacity = self._run_scaling(basic, reserved)
         if stages == "all":
@@ -953,7 +962,14 @@ def main():
         parser.add_argument(f"--{path}", type=Path, required=True)
     parser.add_argument("--revision", required=True)
     parser.add_argument("--stages", choices=("basic", "scaling", "faults", "all"), default="all")
+    parser.add_argument(
+        "--faults-first",
+        action="store_true",
+        help="require the full fault matrix before scaling (only with --stages all)",
+    )
     args = parser.parse_args()
+    if args.faults_first and args.stages != "all":
+        parser.error("--faults-first requires --stages all")
     if re.fullmatch(r"[0-9a-f]{40}", args.revision) is None:
         parser.error("the experiment requires a full Git revision")
     state_file = Path(os.environ["CONTINUUM_PRIME_STATE"])
@@ -962,7 +978,7 @@ def main():
     try:
         experiment = Experiment(args, state_file, cloud.client)
         try:
-            experiment.run(args.stages)
+            experiment.run(args.stages, faults_first=args.faults_first)
         finally:
             record(args.output / "trial-summary.json", experiment.recorded)
     finally:

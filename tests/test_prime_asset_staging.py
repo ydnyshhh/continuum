@@ -281,3 +281,83 @@ def test_background_job_stops_on_nontransient_failure(poll_job, error):
         wait()
     assert received.value is error
     assert requested == [15]
+
+
+@pytest.mark.parametrize(
+    ("faults_first", "fault_outcome", "expected_order"),
+    [
+        (False, True, ["basic", "scaling", "faults", "capacity"]),
+        (True, True, ["basic", "faults", "scaling", "capacity"]),
+        (True, False, ["basic", "faults"]),
+        (True, RuntimeError("failed fault control"), ["basic", "faults"]),
+    ],
+    ids=("automatic", "opt-in", "insufficient-runtime", "failed-control"),
+)
+def test_faults_first_gates_scaling_and_preserves_automatic_order(
+    driver, monkeypatch, faults_first, fault_outcome, expected_order
+):
+    order = []
+    basic = driver.TrialTiming(16, 1, 6, 1)
+    observed = driver.TrialTiming(128, 2, 16, 2)
+    monkeypatch.setattr(driver, "time", SimpleNamespace(monotonic=lambda: 0))
+
+    def trial(name, *_args, **_kwargs):
+        order.append(name)
+        return basic
+
+    def faults(reserve):
+        assert reserve > 0
+        order.append("faults")
+        if isinstance(fault_outcome, RuntimeError):
+            raise fault_outcome
+        return fault_outcome
+
+    def scaling(timing, reserved):
+        assert timing is basic and (reserved == 0) is faults_first
+        order.append("scaling")
+        return driver.SCALE_ROUNDS, observed
+
+    def capacity(timing, estimate, rounds, verified_faults):
+        assert timing is basic and estimate is observed
+        assert rounds == driver.SCALE_ROUNDS and verified_faults is True
+        order.append("capacity")
+
+    experiment = SimpleNamespace(
+        coordinator="offline-coordinator",
+        worker="offline-worker",
+        deadline=10_000,
+        install=lambda *_args, **_kwargs: None,
+        recorded=[],
+        trial=trial,
+        _run_faults=faults,
+        _run_scaling=scaling,
+        _run_capacity=capacity,
+    )
+    if isinstance(fault_outcome, RuntimeError):
+        with pytest.raises(RuntimeError) as received:
+            driver.Experiment.run(experiment, "all", faults_first=faults_first)
+        assert received.value is fault_outcome
+    elif not fault_outcome:
+        with pytest.raises(TimeoutError, match="full fault matrix"):
+            driver.Experiment.run(experiment, "all", faults_first=faults_first)
+    else:
+        driver.Experiment.run(experiment, "all", faults_first=faults_first)
+    assert order == expected_order
+    assert experiment.recorded[0]["faults_first_requested"] is faults_first
+
+
+@pytest.mark.parametrize("stages", ("basic", "scaling", "faults"))
+def test_faults_first_requires_all_stages(driver, monkeypatch, tmp_path, capsys, stages):
+    argv = ["verify_prime_campaign.py", "--revision", "0" * 40, "--faults-first"]
+    argv.extend(("--stages", stages))
+    for name in ("output", "wheel", "fixture-wheel", "wheelhouse", "lock", "guest"):
+        argv.extend((f"--{name}", str(tmp_path / name)))
+    monkeypatch.setattr(sys, "argv", argv)
+    monkeypatch.delenv("CONTINUUM_PRIME_STATE", raising=False)
+
+    with pytest.raises(SystemExit) as received:
+        driver.main()
+
+    assert received.value.code == 2
+    assert "--faults-first requires --stages all" in capsys.readouterr().err
+    assert not (tmp_path / "output").exists()

@@ -1,0 +1,325 @@
+{
+  "account_active_vm_count": 0,
+  "account_lan_count": 0,
+  "approved_cumulative_usd": "5.00",
+  "exact_lans_absent": 5,
+  "exact_lans_checked": 5,
+  "exact_terminal_vms": 11,
+  "exact_vms_checked": 11,
+  "observed_at_utc": "2026-12-13T11:40:02.071666+00:00",
+  "preexisting_private_image_inventory_unchanged": true,
+  "pricing_source": "https://docs.primeintellect.ai/sandboxes/overview#pricing",
+  "provider_resource_time_ceiling_estimate_within_cap": true,
+  "provider_resource_time_estimate_usd": {
+    "created_to_terminated": "0.534198",
+    "started_to_terminated": "0.532870"
+  },
+  "runs": [
+    {
+      "attributed_posted_amount_usd": "0.049000",
+      "attributed_posted_credits_covered_usd": "0.000000",
+      "billing_roles_posted": [
+        "coordinator",
+        "worker"
+      ],
+      "billing_roles_without_exact_row": [],
+      "created_to_terminated_estimate_usd": "0.049422",
+      "run": "first",
+      "started_to_terminated_estimate_usd": "0.049140",
+      "vm_summary": {
+        "coordinator": {
+          "runtime_estimates": {
+            "created": {
+              "duration_seconds": "481.55",
+              "estimate_usd": "0.02493358888888888888888888889"
+            },
+            "started": {
+              "duration_seconds": "478.16",
+              "estimate_usd": "0.02475806222222222222222222222"
+            }
+          },
+          "shape": {
+            "cpus": 4.0,
+            "disk_gib": 32.0,
+            "gpus": 0,
+            "memory_gib": 8.0,
+            "timeout_minutes": 240
+          },
+          "status": "TERMINATED"
+        },
+        "worker": {
+          "runtime_estimates": {
+            "created": {
+              "duration_seconds": "472.945",
+              "estimate_usd": "0.02448804111111111111111111111"
+            },
+            "started": {
+              "duration_seconds": "470.901",
+              "estimate_usd": "0.02438220733333333333333333333"
+            }
+          },
+          "shape": {
+            "cpus": 4.0,
+            "disk_gib": 32.0,
+            "gpus": 0,
+            "memory_gib": 8.0,
+            "timeout_minutes": 240
+          },
+          "status": "TERMINATED"
+        }
+      }
+    },
+    {
+      "attributed_posted_amount_usd": "0.021900",
+      "attributed_posted_credits_covered_usd": "0.000000",
+      "billing_roles_posted": [
+        "coordinator",
+        "worker"
+      ],
+      "billing_roles_without_exact_row": [],
+      "created_to_terminated_estimate_usd": "0.022249",
+      "run": "second",
+      "started_to_terminated_estimate_usd": "0.021989",
+      "vm_summary": {
+        "coordinator": {
+          "runtime_estimates": {
+            "created": {
+              "duration_seconds": "218.253",
+              "estimate_usd": "0.01130065533333333333333333333"
+            },
+            "started": {
+              "duration_seconds": "215.423",
+              "estimate_usd": "0.01115412422222222222222222222"
+            }
+          },
+          "shape": {
+            "cpus": 4.0,
+            "disk_gib": 32.0,
+            "gpus": 0,
+            "memory_gib": 8.0,
+            "timeout_minutes": 240
+          },
+          "status": "TERMINATED"
+        },
+        "worker": {
+          "runtime_estimates": {
+            "created": {
+              "duration_seconds": "211.444",
+              "estimate_usd": "0.01094810044444444444444444444"
+            },
+            "started": {
+              "duration_seconds": "209.265",
+              "estimate_usd": "0.01083527666666666666666666667"
+            }
+          },
+          "shape": {
+            "cpus": 4.0,
+            "disk_gib": 32.0,
+            "gpus": 0,
+            "memory_gib": 8.0,
+            "timeout_minutes": 240
+          },
+          "status": "TERMINATED"
+        }
+      }
+    },
+    {
+      "attributed_posted_amount_usd": "0.005500",
+      "attributed_posted_credits_covered_usd": "0.000000",
+      "billing_roles_posted": [
+        "coordinator",
+        "worker"
+      ],
+      "billing_roles_without_exact_row": [],
+      "created_to_terminated_estimate_usd": "0.005760",
+      "run": "final",
+      "started_to_terminated_estimate_usd": "0.005534",
+      "vm_summary": {
+        "coordinator": {
+          "runtime_estimates": {
+            "created": {
+              "duration_seconds": "58.879",
+              "estimate_usd": "0.003048623777777777777777777778"
+            },
+            "started": {
+              "duration_seconds": "56.621",
+              "estimate_usd": "0.002931709555555555555555555556"
+            }
+          },
+          "shape": {
+            "cpus": 4.0,
+            "disk_gib": 32.0,
+            "gpus": 0,
+            "memory_gib": 8.0,
+            "timeout_minutes": 240
+          },
+          "status": "TERMINATED"
+        },
+        "worker": {
+          "runtime_estimates": {
+            "created": {
+              "duration_seconds": "52.373",
+              "estimate_usd": "0.002711757555555555555555555556"
+            },
+            "started": {
+              "duration_seconds": "50.267",
+              "estimate_usd": "0.002602713555555555555555555556"
+            }
+          },
+          "shape": {
+            "cpus": 4.0,
+            "disk_gib": 32.0,
+            "gpus": 0,
+            "memory_gib": 8.0,
+            "timeout_minutes": 240
+          },
+          "status": "TERMINATED"
+        }
+      }
+    },
+    {
+      "attributed_posted_amount_usd": "0.127100",
+      "attributed_posted_credits_covered_usd": "0.000000",
+      "billing_roles_posted": [
+        "coordinator",
+        "worker"
+      ],
+      "billing_roles_without_exact_row": [],
+      "created_to_terminated_estimate_usd": "0.238703",
+      "run": "completion",
+      "started_to_terminated_estimate_usd": "0.238463",
+      "vm_summary": {
+        "coordinator": {
+          "runtime_estimates": {
+            "created": {
+              "duration_seconds": "2308.277",
+              "estimate_usd": "0.1195174535555555555555555556"
+            },
+            "started": {
+              "duration_seconds": "2305.892",
+              "estimate_usd": "0.1193939635555555555555555556"
+            }
+          },
+          "shape": {
+            "cpus": 4.0,
+            "disk_gib": 32.0,
+            "gpus": 0,
+            "memory_gib": 8.0,
+            "timeout_minutes": 240
+          },
+          "status": "TERMINATED"
+        },
+        "worker": {
+          "runtime_estimates": {
+            "created": {
+              "duration_seconds": "2301.876",
+              "estimate_usd": "0.119186024"
+            },
+            "started": {
+              "duration_seconds": "2299.61",
+              "estimate_usd": "0.1190686955555555555555555556"
+            }
+          },
+          "shape": {
+            "cpus": 4.0,
+            "disk_gib": 32.0,
+            "gpus": 0,
+            "memory_gib": 8.0,
+            "timeout_minutes": 240
+          },
+          "status": "TERMINATED"
+        }
+      }
+    },
+    {
+      "attributed_posted_amount_usd": "0.002400",
+      "attributed_posted_credits_covered_usd": "0.000000",
+      "billing_roles_posted": [
+        "coordinator",
+        "worker"
+      ],
+      "billing_roles_without_exact_row": [
+        "replacement"
+      ],
+      "created_to_terminated_estimate_usd": "0.218064",
+      "run": "retry-verified",
+      "started_to_terminated_estimate_usd": "0.217743",
+      "vm_summary": {
+        "coordinator": {
+          "runtime_estimates": {
+            "created": {
+              "duration_seconds": "2110.4",
+              "estimate_usd": "0.1092718222222222222222222222"
+            },
+            "started": {
+              "duration_seconds": "2108.123",
+              "estimate_usd": "0.1091539242222222222222222222"
+            }
+          },
+          "shape": {
+            "cpus": 4.0,
+            "disk_gib": 32.0,
+            "gpus": 0,
+            "memory_gib": 8.0,
+            "timeout_minutes": 240
+          },
+          "status": "TERMINATED"
+        },
+        "replacement": {
+          "runtime_estimates": {
+            "created": {
+              "duration_seconds": "38.212",
+              "estimate_usd": "0.001978532444444444444444444444"
+            },
+            "started": {
+              "duration_seconds": "36.357",
+              "estimate_usd": "0.001882484666666666666666666667"
+            }
+          },
+          "shape": {
+            "cpus": 4.0,
+            "disk_gib": 32.0,
+            "gpus": 0,
+            "memory_gib": 8.0,
+            "timeout_minutes": 240
+          },
+          "status": "TERMINATED"
+        },
+        "worker": {
+          "runtime_estimates": {
+            "created": {
+              "duration_seconds": "2062.928",
+              "estimate_usd": "0.1068138275555555555555555556"
+            },
+            "started": {
+              "duration_seconds": "2060.861",
+              "estimate_usd": "0.1067068028888888888888888889"
+            }
+          },
+          "shape": {
+            "cpus": 4.0,
+            "disk_gib": 32.0,
+            "gpus": 0,
+            "memory_gib": 8.0,
+            "timeout_minutes": 240
+          },
+          "status": "TERMINATED"
+        }
+      }
+    }
+  ],
+  "scope": "Exact personal-account IDs from 5 approved Prime experiments",
+  "sdk_version": "0.5.25",
+  "teardown_confirmed": true,
+  "wallet": {
+    "all_exact_vms_have_attributed_rows": false,
+    "final_provider_settled_total_usd": null,
+    "observation_scope": "Posted exact-ID wallet rows at readback. The endpoint has no final-settlement indicator.",
+    "posted_amount_for_observed_rows_usd": "0.205900",
+    "posted_amount_for_observed_rows_within_cap": true,
+    "provider_wallet_total_usd": null,
+    "rows_attributed": 10,
+    "status": "some_exact_rows_observed"
+  },
+  "wallet_source": "https://docs.primeintellect.ai/api-reference/billing/wallet-balance-%2B-most-recent-billing-rows"
+}

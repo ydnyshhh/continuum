@@ -1,0 +1,114 @@
+{
+  "candidate_file_sha256": {
+    "scripts/verify_prime_campaign.py": "250ff977232b5fa98eaebf238ceb59e3c5b1a9272f0e23a1af1c097be8673845",
+    "tests/test_prime_asset_staging.py": "ee8c41c2adc498addce06f43f058339dbe0972ad021d8e07d755693bf0f1e253"
+  },
+  "candidate_scoped_diff_sha256": "7a0aadb3bac9abbf92daf870f1a399cad2a42ffc90411179b82f9242d2f2ecec",
+  "checks": [
+    {
+      "command": [
+        ".venv/Scripts/python.exe",
+        "-m",
+        "pytest",
+        "-p",
+        "no:cacheprovider",
+        "-q",
+        "--junitxml",
+        "[evidence]\\prime-faults-first-focused.private.xml",
+        "tests/test_prime_asset_staging.py",
+        "tests/test_prime_provisioning.py"
+      ],
+      "exit_code": 0,
+      "output_sha256": "0bbacbd6009b1122da3ac646ebe941499385b9c19ec877b414d4988fa9db1d68"
+    },
+    {
+      "command": [
+        ".venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "scripts/verify_prime_campaign.py",
+        "tests/test_prime_asset_staging.py"
+      ],
+      "exit_code": 0,
+      "output_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "command": [
+        ".venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "--no-cache",
+        "scripts/verify_prime_campaign.py",
+        "tests/test_prime_asset_staging.py"
+      ],
+      "exit_code": 0,
+      "output_sha256": "3bc53bf3e981a98a34a852e175bf9b77af841edea74fca595d9aedcbaf9a4938"
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check",
+        "--",
+        "scripts/verify_prime_campaign.py",
+        "tests/test_prime_asset_staging.py"
+      ],
+      "exit_code": 0,
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "completed_at_utc": "2026-12-13T11:48:27.015630+00:00",
+  "control": {
+    "default": "Existing automatic scheduling.",
+    "explicit": "Basic, full fault matrix, matched scaling, gated capacity. Stops before scaling after a failed or skipped fault matrix."
+  },
+  "environment": {
+    "architecture": "AMD64",
+    "os": "Windows",
+    "prime_sdk": "Tests substitute the SDK module, errors and LAN type in the existing driver fixture. Runtime collaborators and provisioning are fakes.",
+    "pytest": "8.4.1",
+    "python": "3.12.11"
+  },
+  "focused_tests": {
+    "errors": 0,
+    "failures": 0,
+    "faults_first_cases": [
+      {
+        "name": "test_faults_first_gates_scaling_and_preserves_automatic_order[automatic]",
+        "outcome": "passed"
+      },
+      {
+        "name": "test_faults_first_gates_scaling_and_preserves_automatic_order[opt-in]",
+        "outcome": "passed"
+      },
+      {
+        "name": "test_faults_first_gates_scaling_and_preserves_automatic_order[insufficient-runtime]",
+        "outcome": "passed"
+      },
+      {
+        "name": "test_faults_first_gates_scaling_and_preserves_automatic_order[failed-control]",
+        "outcome": "passed"
+      },
+      {
+        "name": "test_faults_first_requires_all_stages[basic]",
+        "outcome": "passed"
+      },
+      {
+        "name": "test_faults_first_requires_all_stages[scaling]",
+        "outcome": "passed"
+      },
+      {
+        "name": "test_faults_first_requires_all_stages[faults]",
+        "outcome": "passed"
+      }
+    ],
+    "junit_sha256": "c19a34e441cdf7d0afc6e442da410dc1d4099c177d4b8895bbc6a24c8780da79",
+    "passed": 33,
+    "skipped": 0,
+    "tests": 33
+  },
+  "provider_calls": 0,
+  "scope": "Offline verification of the explicit fault-first operator switch. No provider calls or VM operations.",
+  "source_base_revision": "02121d756a0c2bf8d4b39dd516e8e3872c4e74b6",
+  "started_at_utc": "2026-12-13T11:48:18.483216+00:00"
+}

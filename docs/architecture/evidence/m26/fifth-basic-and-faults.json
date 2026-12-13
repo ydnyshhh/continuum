@@ -1,0 +1,326 @@
+{
+  "basic": {
+    "accepted_receipts": 16,
+    "coordinator_timing_rows": 4700,
+    "duplicate_acknowledgements": 16,
+    "duplicate_results": 0,
+    "jobs_by_fixture": {
+      "report-repair": 8,
+      "scheduling": 8
+    },
+    "spent_actions": 16,
+    "tls_connections_opened": 1,
+    "worker_boot_matches_manifest": true,
+    "worker_elapsed_ns": 19055217303
+  },
+  "basic_and_fault_matrix_complete": false,
+  "failed_faults": {
+    "fault-private-network": {
+      "description": "scoped data-plane TCP probe did not reach the expected state",
+      "failure_kind": "_FailedControl",
+      "safe_to_continue": true
+    }
+  },
+  "faults": {
+    "fault-campaign-cancellation": {
+      "accepted_generations": [],
+      "accepted_receipts": 0,
+      "attempts": 1,
+      "cancelled": 2,
+      "coordinator_timing_rows": 114,
+      "observations": {
+        "active_worker_returned": "cancelled",
+        "durable_admissions_retained": 1
+      },
+      "observed_ns": 12602714700,
+      "spent_actions": 1
+    },
+    "fault-complete-worker-vm-loss": {
+      "accepted_generations": [
+        1,
+        2
+      ],
+      "accepted_receipts": 2,
+      "attempts": 3,
+      "cancelled": 0,
+      "coordinator_timing_rows": 759,
+      "observations": {
+        "observed_distinct_vm_and_boot_count": 3,
+        "replaced_worker_vm_confirmed_terminal": true,
+        "worker_boot_matches_replacement_manifest": true
+      },
+      "observed_ns": 42317979800,
+      "observed_recovery_ns": 35577320900,
+      "observed_replacement_ns": 29278235500,
+      "spent_actions": 3
+    },
+    "fault-coordinator-restart": {
+      "accepted_generations": [
+        1,
+        1
+      ],
+      "accepted_receipts": 2,
+      "attempts": 2,
+      "cancelled": 0,
+      "coordinator_timing_rows": 655,
+      "observations": {
+        "coordinator_server_generations": [
+          0,
+          1
+        ],
+        "exact_duplicate_receipt_acknowledged": true
+      },
+      "observed_ns": 15789680600,
+      "observed_restart_ns": 2943115000,
+      "spent_actions": 2
+    },
+    "fault-lost-completion-reply": {
+      "accepted_generations": [
+        1,
+        1
+      ],
+      "accepted_receipts": 2,
+      "attempts": 2,
+      "cancelled": 0,
+      "coordinator_timing_rows": 649,
+      "observations": {
+        "acknowledgement_withheld_from_worker_runtime": true,
+        "previously_accepted_receipt_preserved": true,
+        "terminated_process_exit_code": 137
+      },
+      "observed_ns": 14872885800,
+      "observed_recovery_ns": 7302226300,
+      "spent_actions": 2
+    },
+    "fault-process-action": {
+      "accepted_generations": [
+        1,
+        2
+      ],
+      "accepted_receipts": 2,
+      "attempts": 3,
+      "cancelled": 0,
+      "coordinator_timing_rows": 1123,
+      "observations": {
+        "durable_abandoned_action_admissions": 1,
+        "terminated_process_exit_code": 137
+      },
+      "observed_ns": 27010486800,
+      "observed_recovery_ns": 19971319300,
+      "spent_actions": 3
+    },
+    "fault-process-restoring": {
+      "accepted_generations": [
+        1,
+        2
+      ],
+      "accepted_receipts": 2,
+      "attempts": 3,
+      "cancelled": 0,
+      "coordinator_timing_rows": 1094,
+      "observations": {
+        "durable_abandoned_action_admissions": 0,
+        "terminated_process_exit_code": 137
+      },
+      "observed_ns": 26679230000,
+      "observed_recovery_ns": 19989909300,
+      "spent_actions": 2
+    }
+  },
+  "files": {
+    "ASSETS.sha256": {
+      "bytes": 879,
+      "sha256": "94ca41442d7b6d651da669169f8112aa1c4fde4c7e69d6138e0addf230c9441a"
+    },
+    "asset-digests.json": {
+      "bytes": 1100,
+      "sha256": "54a15bf909025970006a9a5276ce7bd5d6a6d16650e32bdc1c9b7a5dfc91ce05"
+    },
+    "assets.tar.gz": {
+      "bytes": 2947995,
+      "sha256": "7b5e1e02d6c449a6842db3c2b233feb14210523adcaa4b41ec7c62ef2ca46078"
+    },
+    "basic-audit.json": {
+      "bytes": 11129,
+      "sha256": "41c99d2cf5e62ab0379999dd32ea818bbe1ded415ad37191869a6f367dafc790"
+    },
+    "basic-setup.json": {
+      "bytes": 540,
+      "sha256": "594d29001f9641d3702a1b4c18dc363840ffa26ea177a1ce9783b75621c65fdb"
+    },
+    "basic-timings-0.jsonl": {
+      "bytes": 249477,
+      "sha256": "1e4d784210b5adf9a997d3b2f90a20f0dd2787d230bd8922180e2e1c5da63755"
+    },
+    "basic-worker.jsonl": {
+      "bytes": 11308,
+      "sha256": "6c7bbcbf7267bec8539f739db2c6335b13b719d8b9d73f550b01cc01c5e2020a"
+    },
+    "fault-campaign-cancellation-audit.json": {
+      "bytes": 1257,
+      "sha256": "9e075355e4541e2fd34918e9bf0e0e8cbe2ce59da07360b6495440d834c24238"
+    },
+    "fault-campaign-cancellation-barrier.json": {
+      "bytes": 1384,
+      "sha256": "cf4be5babb6bb6b45b146f174e81e5c2734df6155d0f57ccb20fd9f0b1f6ea54"
+    },
+    "fault-campaign-cancellation-cancelled-worker.jsonl": {
+      "bytes": 1263,
+      "sha256": "ee7f68b66f720a9e868738f9502ecbdaddd6a4d92ab714344dc243bad96b468f"
+    },
+    "fault-campaign-cancellation-fault-verification.json": {
+      "bytes": 1542,
+      "sha256": "80cefed4f647711528d9f6b26ca57f69e52aaec190e6fc55af00ce4886df6dfb"
+    },
+    "fault-campaign-cancellation-setup.json": {
+      "bytes": 551,
+      "sha256": "6850de875126dd7305b08aba4b1979b26904bcac5f209225650bec893bf1e815"
+    },
+    "fault-campaign-cancellation-timings-0.jsonl": {
+      "bytes": 6050,
+      "sha256": "18863a6e0c8b9d45301c63e739ab506967f6841dceaa218027984f9c488e082c"
+    },
+    "fault-complete-worker-vm-loss-audit.json": {
+      "bytes": 2524,
+      "sha256": "da5342393458c113aa6e569f1e563fc43547478c221108bdcc05836295727a5f"
+    },
+    "fault-complete-worker-vm-loss-barrier.json": {
+      "bytes": 1384,
+      "sha256": "a59a827790d884905c8cf459d52b6376753186adec474122829ba2a6109e84d3"
+    },
+    "fault-complete-worker-vm-loss-fault-verification.json": {
+      "bytes": 1727,
+      "sha256": "577b702345e4706a844618f4aeb99e32486070c91f60133b2aa9cf57320bb122"
+    },
+    "fault-complete-worker-vm-loss-replacement-worker.jsonl": {
+      "bytes": 2025,
+      "sha256": "cc865613dfe608d0fce2accf5b0503c8b2850199c79b0a0712c5858f904fda5f"
+    },
+    "fault-complete-worker-vm-loss-setup.json": {
+      "bytes": 550,
+      "sha256": "9d6ed2dd71bc261567085d6898f7bd38bb6fd7726cc39015e155b79a077e5feb"
+    },
+    "fault-complete-worker-vm-loss-timings-0.jsonl": {
+      "bytes": 40224,
+      "sha256": "c8868707e257d50222c5f675d4fb2eb05b6a12c434894d5b1b4040dba06c30a7"
+    },
+    "fault-coordinator-restart-audit.json": {
+      "bytes": 2518,
+      "sha256": "1ec38496ee31f38240278e26c8cd9f3a16a621a1d6fcba77a60343df4ac02e06"
+    },
+    "fault-coordinator-restart-barrier.json": {
+      "bytes": 1390,
+      "sha256": "f53c0e6324aab39bd47f113193fc2d2b317fed822141b97d27217018c8d1b7bc"
+    },
+    "fault-coordinator-restart-fault-verification.json": {
+      "bytes": 1585,
+      "sha256": "22995060ea24b34ce0e20e9e93e81a8d4cd6d35bf58b500e1592eee15fb9d729"
+    },
+    "fault-coordinator-restart-resumed-worker.jsonl": {
+      "bytes": 2023,
+      "sha256": "43ddaeaa10983c399f94fe131f3d178009dc6edc7bc4eae09ae51713afab22d3"
+    },
+    "fault-coordinator-restart-setup.json": {
+      "bytes": 550,
+      "sha256": "ba9345ec2a8a92be4998c7bd0fc338d6e9e6746044d8dad95df7d4c8f5c4ef4e"
+    },
+    "fault-coordinator-restart-timings-0.jsonl": {
+      "bytes": 18128,
+      "sha256": "62db9abeffb3c3f5d001b36b6daaf32e6750bed047f5e09791d4e3b372912466"
+    },
+    "fault-coordinator-restart-timings-1.jsonl": {
+      "bytes": 16592,
+      "sha256": "e9171dbf53d22c378b2d1b2d7b77e75b000a2b04e94aa6d4475ed43ac2a149fc"
+    },
+    "fault-lost-completion-reply-audit.json": {
+      "bytes": 2518,
+      "sha256": "5dabb093bf4fb557fcb8bd3327a1ed4d86a9e6580503a32d2df035f126444b5d"
+    },
+    "fault-lost-completion-reply-barrier.json": {
+      "bytes": 1390,
+      "sha256": "3cd303ad492cc62b837d4d95a4119bb84ffb1468d8a9f0b333535e012d239af5"
+    },
+    "fault-lost-completion-reply-fault-verification.json": {
+      "bytes": 1657,
+      "sha256": "605e776aed37012140c0868e643756479daefdc3fce035c44fd1bc8679b14111"
+    },
+    "fault-lost-completion-reply-recovery-worker.jsonl": {
+      "bytes": 1358,
+      "sha256": "ac9120df2178acfd2d77bb97cd36f1ba0339b721a4e391c8344835fc2dbf2d78"
+    },
+    "fault-lost-completion-reply-setup.json": {
+      "bytes": 550,
+      "sha256": "ff5aa37e91e85e33ba7896696436ec5a5b9e7a49ae6f166e207f1426465ee145"
+    },
+    "fault-lost-completion-reply-timings-0.jsonl": {
+      "bytes": 34399,
+      "sha256": "337cf37cb9fc0a0b7db4a4115f02f0956fc6655ac64a452547dd9f9345a73d21"
+    },
+    "fault-private-network-fault-failure.json": {
+      "bytes": 184,
+      "sha256": "a1a499d9474c331bf0b16f271b4f27237ad8aa9d0dd63dbfe05194b829eb87b5"
+    },
+    "fault-process-action-audit.json": {
+      "bytes": 2524,
+      "sha256": "e5205acddba3034568810352b2f181a25d659778df4a898b10f06a7d3211e5e7"
+    },
+    "fault-process-action-barrier.json": {
+      "bytes": 1384,
+      "sha256": "a46cc9e27bd7851fa30ae3a2b5f3799d4e9b0a4c6f9919f8244d2e6361ef9cb6"
+    },
+    "fault-process-action-fault-verification.json": {
+      "bytes": 1601,
+      "sha256": "791b66ffa4e2f344fa34f0dd04b552fe575180fa25847e40d202a302b35b0964"
+    },
+    "fault-process-action-recovery-worker.jsonl": {
+      "bytes": 2011,
+      "sha256": "834ffba7cd154499d69cbb0d3864c4cdab21522b1a8211c3cf45233f76baaf0b"
+    },
+    "fault-process-action-setup.json": {
+      "bytes": 550,
+      "sha256": "e5c928c0e9230792c932d985449bbcc830af12f04a0cf3770d5c502bb677c8e1"
+    },
+    "fault-process-action-timings-0.jsonl": {
+      "bytes": 59299,
+      "sha256": "258861222a64530abd56a19eed13c3678522cd1fc1bcd4b4169acec530a3523a"
+    },
+    "fault-process-restoring-audit.json": {
+      "bytes": 2524,
+      "sha256": "a255b344cde2e728f7693852709072033040690531f37d92e4ecd60a3b98bec1"
+    },
+    "fault-process-restoring-barrier.json": {
+      "bytes": 1387,
+      "sha256": "c5d2cf6761cee1153d18595bc98aed850896efe78a60825dedd3b35185ddba0f"
+    },
+    "fault-process-restoring-fault-verification.json": {
+      "bytes": 1607,
+      "sha256": "a28cfd2298624fd0704d3970d279e47a30f332081551cc2b6251e8c086a1bdd0"
+    },
+    "fault-process-restoring-recovery-worker.jsonl": {
+      "bytes": 2011,
+      "sha256": "cec58bd1018bd9f4908ad407d9993b9a88156f45ad6ce03d090763cc06bb2e0b"
+    },
+    "fault-process-restoring-setup.json": {
+      "bytes": 551,
+      "sha256": "e1526781206d217853f827d528353bd39cf60921c24a7ff5315be6c79b45447c"
+    },
+    "fault-process-restoring-timings-0.jsonl": {
+      "bytes": 57785,
+      "sha256": "0b0a962282303cd848dde718d2a078b8a74f45b96e9620b8741141de8cc50b22"
+    },
+    "fault-recovery-matrix.json": {
+      "bytes": 11660,
+      "sha256": "8a880f97335cd17a814fb87c7a3cf48e966af11e4c8836c574ac7301d3ba59e7"
+    }
+  },
+  "fixture_wheel": "sha256:d6cfee7f34e176a09e825c0953e52f4bf87da0d737c092b60896c6025ce11c4d",
+  "implementation_build": {
+    "lock": "sha256:e89f3b6293b7f9fbde7f72a23dd20a35ce436dec521c624ba44b1983fff349df",
+    "revision": "02121d756a0c2bf8d4b39dd516e8e3872c4e74b6",
+    "version": "0.1.0.dev0",
+    "wheel": "sha256:8759d035878b6e83af901239e944a2ccc6db79b9136e444242d9686895be7e46"
+  },
+  "missing_faults": [
+    "fault-private-network"
+  ]
+}
