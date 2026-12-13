@@ -1,0 +1,39 @@
+{
+  "baseline_revision": "a3ae598c71973cf7c2ed8db3a390650130164cef",
+  "command": "python scripts/measure_streaming_store.py --output <fresh-ext4-directory> --filesystem ext4 --sizes-mib 1 10 100 --mutation-percent 0 1 10 100 --files 384 --repetitions 3",
+  "environment": {
+    "filesystem": "ext4",
+    "platform": "Ubuntu 24.04 on WSL2",
+    "python": "3.12.11"
+  },
+  "failure": {
+    "backend": "cas",
+    "cache": "fresh",
+    "child_trials_previously_passed": 38,
+    "exception": "RuntimeError: collection did not match the released sibling data",
+    "failed_child_trial": 39,
+    "mutation_percent": 100,
+    "raw_collection_metrics_available": false,
+    "repetition_index": 0,
+    "size_mib_per_tree": 10
+  },
+  "first_run_status": "failed",
+  "first_run_source_sha256": {
+    "scripts/measure_streaming_store.py": "c9a28cf81e5da667bc2086a8ebb193655a434f91d39d509c40cd6d732ec0d98e",
+    "src/continuum/cas_local.py": "3ec5b830cdea8d04eae84cc67652063f0dc6f78360aeb909e644689b0f587d9e",
+    "src/continuum/cas_registry.py": "79896f372c342c8004cd55a19d4771db6443b9ac52d28d8d45dabe076f9190f4",
+    "src/continuum/streaming_store.py": "b5506433bd667b479c3f8ef423230b14abf49f9869cbd73ae7a1cd631109443b"
+  },
+  "notes": [
+    "The first runner printed only the assertion and discarded the rejected child metrics.",
+    "A focused run of the same size and mutation rate passed both fresh and warm workloads. The collector source was identical. The failed collection result was not reproduced by that focused run.",
+    "The updated benchmark retains failed-trial metrics, checks the exact remaining live blob bytes, and records reported retention roots."
+  ],
+  "schema_version": 1,
+  "seed": 20261213,
+  "targeted_rerun": {
+    "arguments": "--sizes-mib 10 --mutation-percent 100 --files 384 --repetitions 1",
+    "child_trials_passed": 4,
+    "report_sha256": "ee8a315d87a507c89a484d0ec60f91c7a12ff054a4eb5108743606adbb7c616b"
+  }
+}
