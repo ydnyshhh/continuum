@@ -9,16 +9,21 @@ from pydantic import ValidationError
 from ..core.canonical import identity
 from ..core.errors import ConfigError, ContinuumError
 from .archive import Archive, ViewerInput, build_archive
+from .execution import EXECUTION_MANIFEST, ExecutionArchive, build_execution_archive
 from .server import ViewerServer
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m continuum.viewer")
     commands = parser.add_subparsers(dest="command", required=True)
-    build = commands.add_parser("build", help="audit fixtures and publish a bounded viewer archive")
+    build = commands.add_parser(
+        "build", help="audit local evidence and publish a bounded viewer archive"
+    )
     build.add_argument("--output", type=Path, required=True)
     build.add_argument("--serial", type=Path, action="append", default=[])
     build.add_argument("--scheduled", type=Path, action="append", default=[])
+    build.add_argument("--execution", type=Path, help="local generic execution source directory")
+    build.add_argument("--experiment-id", help="experiment ID in the generic execution journal")
     build.add_argument("--root-id", help="known root ancestry digest for a single input")
     build.add_argument(
         "--validated-execution", help="M9 validation receipt digest for a single input"
@@ -30,6 +35,23 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         if args.command == "build":
+            if args.execution is not None:
+                if (
+                    args.serial
+                    or args.scheduled
+                    or args.root_id
+                    or args.validated_execution
+                    or args.include_authorized_details
+                    or args.experiment_id is None
+                ):
+                    raise ConfigError(
+                        "generic execution requires one experiment ID and metadata-only projection"
+                    )
+                execution = build_execution_archive(args.output, args.execution, args.experiment_id)
+                print(f"{identity(execution)}  ({len(execution.cuts)} checkpoints)")
+                return 0
+            if args.experiment_id is not None:
+                raise ConfigError("experiment ID requires a generic execution source")
             if (args.root_id or args.validated_execution) and len(args.serial) + len(
                 args.scheduled
             ) != 1:
@@ -46,7 +68,12 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         if not 0 <= args.port <= 65535:
             raise ConfigError("port must be between 0 and 65535")
-        with ViewerServer(Archive(args.archive), args.port) as server:
+        archive = (
+            ExecutionArchive(args.archive)
+            if (args.archive / EXECUTION_MANIFEST).exists()
+            else Archive(args.archive)
+        )
+        with ViewerServer(archive, args.port) as server:
             print(f"http://127.0.0.1:{server.server_port}/", flush=True)
             try:
                 server.serve_forever()

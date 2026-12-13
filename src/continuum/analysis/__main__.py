@@ -11,11 +11,13 @@ from pydantic import ValidationError
 from ..artifacts import staged_output
 from ..core.canonical import encode
 from ..core.errors import ContinuumError
+from ..v2 import encode_record
 from .estimates import analyze
 from .loaders import load_audited_sample
 from .models import RawOutcome
 from .r0 import R0Protocol, run_r0
 from .r3 import R3Protocol, run_r3
+from .r3b import audit_r3b, pilot_protocol, run_r3b
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -37,8 +39,21 @@ def main(argv: list[str] | None = None) -> int:
     fixture.add_argument("--seed", type=int, default=8279)
     allocation = commands.add_parser("r3", help="run the frozen offline allocation study")
     allocation.add_argument("--output", type=Path, required=True)
+    curve = commands.add_parser("r3b", help="run the provider-free adaptive cost pilot")
+    curve.add_argument("--output", type=Path, required=True)
+    curve.add_argument("--preset", choices=("smoke", "registered"), default="smoke")
+    audit_curve = commands.add_parser("audit-r3b", help="verify a saved adaptive cost pilot")
+    audit_curve.add_argument("--source", type=Path, required=True)
     args = parser.parse_args(argv)
     try:
+        if args.command in ("r3b", "audit-r3b"):
+            report = (
+                run_r3b(args.output, pilot_protocol(args.preset))
+                if args.command == "r3b"
+                else audit_r3b(args.source)
+            )
+            print(encode_record(report).decode("utf-8"))
+            return 0
         if args.command == "r3":
             study = run_r3(args.output, R3Protocol())
             print(encode(study).decode("utf-8"))

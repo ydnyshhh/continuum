@@ -6,8 +6,9 @@ from urllib.parse import parse_qs, urlsplit
 
 from ..artifacts import digest_leaf
 from ..core.errors import ContinuumError
-from . import html
+from . import execution_html, html
 from .archive import PAGE_SIZE, Archive, Status
+from .execution import ExecutionArchive
 
 MAX_TARGET = 512
 MAX_RESPONSE = 128 * 1024
@@ -41,13 +42,45 @@ def _id(value: str) -> str:
     return value
 
 
-def render(archive: Archive, target: str) -> str:
+def _render_execution(archive: ExecutionArchive, params: dict[str, str]) -> str:
+    page = _number(params.get("page", "0"), upper=255)
+    if "cut" not in params:
+        if params.keys() - {"parent", "page"}:
+            raise ValueError("unknown checkpoint-list option")
+        parent = _id(params["parent"]) if "parent" in params else None
+        if parent is not None and parent not in archive.cuts:
+            raise KeyError("parent checkpoint")
+        return execution_html.cut_list(archive, archive.children.get(parent, []), parent, page)
+    cut = archive.cut(_id(params["cut"]))
+    if "view" in params:
+        if params.keys() - {"cut", "view", "page"} or params["view"] != "comparison":
+            raise ValueError("unknown comparison-view option")
+        return execution_html.comparison(cut, page)
+    if params.keys() - {"cut", "status", "page", "row"}:
+        raise ValueError("unknown checkpoint option")
+    status = _status(params.get("status", "all"))
+    rows = archive.page(cut, status, page) if cut.pages[status] else None
+    if "row" in params:
+        row = _number(params["row"], upper=PAGE_SIZE - 1)
+        if rows is None or row >= len(rows.rows):
+            raise KeyError("execution attempt row")
+        return execution_html.attempt_detail(cut, rows.rows[row])
+    if rows is None and page:
+        raise KeyError("execution attempt page")
+    return execution_html.cut_detail(
+        cut, len(archive.children.get(cut.cut_id, ())), rows, status, page
+    )
+
+
+def render(archive: Archive | ExecutionArchive, target: str) -> str:
     if len(target) > MAX_TARGET or not target.startswith("/") or target.startswith("//"):
         raise ValueError("invalid viewer request target")
     parts = urlsplit(target)
     if parts.path != "/" or parts.fragment:
         raise KeyError("viewer route")
     params = _query(parts.query)
+    if isinstance(archive, ExecutionArchive):
+        return _render_execution(archive, params)
     status = _status(params.get("status", "all"))
     page = _number(params.get("page", "0"), upper=255)
     if "group" not in params:
@@ -80,7 +113,7 @@ def render(archive: Archive, target: str) -> str:
 class ViewerServer(HTTPServer):
     """The HTTP entry point always binds literal IPv4 loopback."""
 
-    def __init__(self, archive: Archive, port: int) -> None:
+    def __init__(self, archive: Archive | ExecutionArchive, port: int) -> None:
         self.archive = archive
         super().__init__(("127.0.0.1", port), ViewerHandler)
 
