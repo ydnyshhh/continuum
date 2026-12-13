@@ -47,6 +47,7 @@ from .records import (
     Resources,
     TransactionTiming,
     Usage,
+    WorkerClaimScope,
     WorkerProfile,
     rollout_identity,
 )
@@ -67,6 +68,14 @@ _STATES = (
 )
 _MAX_JOBS = 10_000
 _MAX_REQUESTS_PER_ATTEMPT = 512
+_WORKER_LEASES = """
+CREATE TABLE IF NOT EXISTS worker_leases (
+    attempt TEXT PRIMARY KEY REFERENCES attempts(id),
+    owner TEXT NOT NULL,
+    deadline INTEGER NOT NULL CHECK (deadline >= 0),
+    staged_result BLOB
+) STRICT;
+"""
 _SCHEMA = """
 CREATE TABLE campaign (
     singleton INTEGER PRIMARY KEY CHECK (singleton = 1),
@@ -427,10 +436,14 @@ class Campaign:
             occupied += decode_record(CampaignJob, spec).resources
         return len(active), occupied
 
-    def claim(self, worker: WorkerProfile) -> Lease | None:
+    def claim(
+        self, worker: WorkerProfile, *, scope: WorkerClaimScope | None = None
+    ) -> Lease | None:
         """Reserve enough capacity for one compatible job before it can execute."""
         worker = WorkerProfile.model_validate(worker)
-        while (lease := self._claim_compatible(worker)) is not None:
+        if scope is not None:
+            scope = WorkerClaimScope.model_validate(scope)
+        while (lease := self._claim_compatible(worker, scope)) is not None:
             try:
                 self.store.get_blob(lease.job.plan)
             except (OSError, ArtifactIntegrityError):
@@ -458,7 +471,26 @@ class Campaign:
                 return lease
         return None
 
-    def _claim_compatible(self, worker: WorkerProfile) -> Lease | None:
+    @staticmethod
+    def _worker_occupied(db: sqlite3.Connection, owner: str) -> tuple[int, Resources]:
+        db.execute(_WORKER_LEASES)
+        rows = cast(
+            list[tuple[bytes]],
+            db.execute(
+                """SELECT jobs.spec FROM jobs
+                   JOIN worker_leases ON jobs.attempt=worker_leases.attempt
+                   WHERE jobs.expires > 0 AND worker_leases.owner=?""",
+                (owner,),
+            ).fetchall(),
+        )
+        occupied = Resources()
+        for (spec,) in rows:
+            occupied += decode_record(CampaignJob, spec).resources
+        return len(rows), occupied
+
+    def _claim_compatible(
+        self, worker: WorkerProfile, scope: WorkerClaimScope | None
+    ) -> Lease | None:
         with self._transaction() as db:
             self._expire(db)
             settings = self._settings(db)
@@ -468,6 +500,11 @@ class Campaign:
             committed = settings.spent + settings.unresolved + settings.reserved
             if not committed.fits(settings.policy.budget):
                 return None
+            per_worker = Resources()
+            if scope is not None:
+                count, per_worker = self._worker_occupied(db, scope.owner)
+                if count >= scope.workers:
+                    return None
             implementations = tuple(_implementation(item) for item in worker.implementations)
             placeholders = ",".join("?" for _ in implementations)
             rows = db.execute(
@@ -481,11 +518,18 @@ class Campaign:
                 if (
                     job.implementation in worker.implementations
                     and job.resources.fits(worker.resources)
+                    and (
+                        scope is None
+                        or (
+                            job.plan in scope.plans
+                            and (per_worker + job.resources).fits(worker.resources)
+                        )
+                    )
                     and (occupied + job.resources).fits(settings.policy.capacity)
                     and (committed + job.allowance).fits(settings.policy.budget)
                 ):
                     self._verify_queued(db, settings.campaign_id, job, ordinal)
-                    return self._claim(db, settings, job, generation)
+                    return self._claim(db, settings, job, generation, scope)
             return None
 
     @staticmethod
@@ -518,14 +562,17 @@ class Campaign:
         settings: _Settings,
         job: CampaignJob,
         generation: int,
+        scope: WorkerClaimScope | None,
     ) -> Lease:
         lease = Lease(settings.campaign_id, job, "att_" + uuid4().hex, generation + 1)
+        expires = settings.last_clock + settings.policy.lease_ms * 1_000_000
+        deadline = settings.last_clock + job.timeout_ms * 1_000_000
         db.execute(
             "UPDATE jobs SET state='leased',generation=?,attempt=?,expires=? WHERE slot=?",
             (
                 lease.generation,
                 lease.attempt_id,
-                settings.last_clock + settings.policy.lease_ms * 1_000_000,
+                min(expires, deadline) if scope is not None else expires,
                 job.slot,
             ),
         )
@@ -533,6 +580,11 @@ class Campaign:
             "INSERT INTO attempts(id,slot,generation,local_usage) VALUES (?,?,?,?)",
             (lease.attempt_id, job.slot, lease.generation, Usage().model_dump_json()),
         )
+        if scope is not None:
+            db.execute(
+                "INSERT INTO worker_leases(attempt,owner,deadline) VALUES (?,?,?)",
+                (lease.attempt_id, scope.owner, deadline),
+            )
         db.execute(
             "UPDATE campaign SET reserved=?",
             ((settings.reserved + job.allowance).model_dump_json(),),
@@ -579,13 +631,83 @@ class Campaign:
         with self._transaction(write=False) as db:
             self._require(db, lease, update_clock=False)
 
-    def heartbeat(self, lease: Lease) -> None:
+    def worker_assignment(self, owner: str, attempt_id: str) -> tuple[Lease, int] | None:
+        """Look up a trusted worker's durable grant, including after acknowledgement loss."""
+        with self._transaction(write=False) as db:
+            if (
+                db.execute("SELECT 1 FROM sqlite_master WHERE name='worker_leases'").fetchone()
+                is None
+            ):
+                return None
+            row = cast(
+                tuple[str, bytes, int, int, int] | None,
+                db.execute(
+                    """SELECT campaign.id,jobs.spec,attempts.generation,jobs.ordinal,
+                              worker_leases.deadline
+                       FROM attempts JOIN jobs ON jobs.slot = attempts.slot
+                       JOIN worker_leases ON worker_leases.attempt = attempts.id CROSS JOIN campaign
+                       WHERE attempts.id=? AND worker_leases.owner=?""",
+                    (attempt_id, owner),
+                ).fetchone(),
+            )
+            if row is None:
+                return None
+            campaign_id, spec, generation, ordinal, deadline = row
+            job = decode_record(CampaignJob, spec)
+            self._verify_queued(db, campaign_id, job, ordinal)
+            return Lease(campaign_id, job, attempt_id, generation), deadline
+
+    def stage_worker_result(self, lease: Lease, artifact: BlobRef) -> None:
+        """Bind one immutable result inventory to a worker assignment before transfer."""
+        self.store.get_blob(artifact)
+        recorded = artifact.model_dump_json().encode("utf-8")
+        with self._transaction() as db:
+            if self._require(db, lease) != "committing":
+                raise ConfigError("result staging requires the committing phase")
+            prior = db.execute(
+                "SELECT staged_result FROM worker_leases WHERE attempt=?", (lease.attempt_id,)
+            ).fetchone()
+            if prior is None or (prior[0] is not None and prior[0] != recorded):
+                raise ArtifactIntegrityError("worker attempt has another staged result")
+            if prior[0] is None:
+                db.execute(
+                    "UPDATE worker_leases SET staged_result=? WHERE attempt=?",
+                    (recorded, lease.attempt_id),
+                )
+
+    def worker_result(self, lease: Lease) -> BlobRef | None:
+        """Get the exact staged object inventory for a granted remote attempt."""
+        with self._transaction(write=False) as db:
+            row = db.execute(
+                "SELECT staged_result FROM worker_leases WHERE attempt=?", (lease.attempt_id,)
+            ).fetchone()
+            return BlobRef.model_validate_json(row[0]) if row is not None and row[0] else None
+
+    def authorization_remaining(self, lease: Lease, *, phase: str | None = None) -> int:
+        """Return remaining coordinator-relative authorization after checking the current fence."""
+        with self._transaction(write=False) as db:
+            state = self._require(db, lease, update_clock=False)
+            if phase is not None and state != phase:
+                raise ConfigError("operation requires the exact campaign phase")
+            (expires,) = cast(
+                tuple[int],
+                db.execute("SELECT expires FROM jobs WHERE slot=?", (lease.job.slot,)).fetchone(),
+            )
+            remaining = expires - self._clock()
+            if remaining <= 0:
+                raise LeaseLost("campaign attempt lease has expired")
+            return remaining
+
+    def heartbeat(self, lease: Lease, *, maximum_expiry_ns: int | None = None) -> None:
         with self._transaction() as db:
             self._require(db, lease)
             settings = self._settings(db)
+            expires = self._clock() + settings.policy.lease_ms * 1_000_000
+            if maximum_expiry_ns is not None:
+                expires = min(expires, maximum_expiry_ns)
             db.execute(
                 "UPDATE jobs SET expires=? WHERE slot=?",
-                (self._clock() + settings.policy.lease_ms * 1_000_000, lease.job.slot),
+                (expires, lease.job.slot),
             )
 
     def policy(self) -> CampaignPolicy:
@@ -816,6 +938,7 @@ class Campaign:
         result: AttemptResult,
         *,
         deadline: Deadline | None = None,
+        expected_actions: int | None = None,
     ) -> None:
         """Publish one immutable attempt result or an explicit terminal disposition."""
         result = AttemptResult.model_validate(result)
@@ -823,27 +946,18 @@ class Campaign:
             self.store.get_blob(result.artifact)
         with self._transaction() as db:
             # An exact repeat can acknowledge the already completed attempt, never reapply it.
-            prior = cast(
-                tuple[int, bytes | None, bytes, int, str] | None,
-                db.execute(
-                    """SELECT attempts.active,attempts.result,jobs.spec,
-                              attempts.generation,campaign.id
-                       FROM attempts JOIN jobs ON attempts.slot=jobs.slot
-                       CROSS JOIN campaign WHERE attempts.id=?""",
-                    (lease.attempt_id,),
-                ).fetchone(),
-            )
-            if prior == (
-                2,
-                encode_record(result),
-                encode_record(lease.job),
-                lease.generation,
-                lease.campaign_id,
-            ):
+            if self._accepted(db, lease, result):
                 return
             phase = self._require(db, lease, allow_cancel=result.status == "cancelled")
             if result.status == "succeeded" and phase != "committing":
                 raise ConfigError("a successful result requires every campaign phase")
+            if (
+                expected_actions is not None
+                and self._local_usage(db, lease.attempt_id).actions != expected_actions
+            ):
+                raise ArtifactIntegrityError(
+                    "result journal does not match the durable action admissions"
+                )
             if result.status == "succeeded" and deadline is not None:
                 deadline.check()
             if result.status == "evaluator_failed" and phase not in (
@@ -855,6 +969,29 @@ class Campaign:
             self._finish(db, lease, result)
             if result.status == "succeeded" and deadline is not None:
                 deadline.check()
+
+    @staticmethod
+    def _accepted(db: sqlite3.Connection, lease: Lease, result: AttemptResult) -> bool:
+        prior = db.execute(
+            """SELECT attempts.active,attempts.result,jobs.spec,attempts.generation,campaign.id
+               FROM attempts JOIN jobs ON attempts.slot=jobs.slot
+               CROSS JOIN campaign WHERE attempts.id=?""",
+            (lease.attempt_id,),
+        ).fetchone()
+        return prior == (
+            2,
+            encode_record(result),
+            encode_record(lease.job),
+            lease.generation,
+            lease.campaign_id,
+        )
+
+    def acknowledges(self, lease: Lease, result: AttemptResult) -> bool:
+        """Verify an exact previously committed result without reapplying it."""
+        if result.artifact is not None:
+            self.store.get_blob(result.artifact)
+        with self._transaction(write=False) as db:
+            return self._accepted(db, lease, result)
 
     def _finish(
         self,

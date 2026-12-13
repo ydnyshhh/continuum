@@ -1,14 +1,17 @@
 """Bridge local campaign leases to verified execution of immutable branch plans."""
 
 from collections.abc import Callable
+from typing import Protocol
 
 from ..execution import (
     ArtifactIntegrityError,
     BranchSpec,
     CapabilityError,
     ConfigError,
+    Deadline,
     Experiment,
     FrozenState,
+    LocalStore,
     Outcome,
     RestoreMismatchError,
     RestoreReceipt,
@@ -31,18 +34,35 @@ from ..v2 import (
 )
 from .records import (
     AttemptResult,
+    Lease,
+    Phase,
     ProviderAdmission,
     ProviderSettlement,
     ProviderStatus,
     ProviderTicket,
 )
-from .runner import Attempt
 from .store import Campaign
 
 RUNTIME_IMPLEMENTATION = ImplementationRef(
     implementation=SchemaRef(namespace="continuum.campaign", name="local-runtime", version=1),
     configuration_digest=bytes_identity(b"trusted-local-runtime-offline-provider-v1"),
 )
+
+
+class RuntimeAttempt(Protocol):
+    """Authority and local artifacts required by the generic campaign binding."""
+
+    @property
+    def lease(self) -> Lease: ...
+    @property
+    def deadline(self) -> Deadline: ...
+    @property
+    def store(self) -> LocalStore: ...
+    def check(self) -> None: ...
+    def phase(self, name: Phase) -> None: ...
+    def admit_action(self) -> None: ...
+    def admit_provider(self, admission: ProviderAdmission) -> ProviderTicket: ...
+    def settle_provider(self, ticket: ProviderTicket, settlement: ProviderSettlement) -> None: ...
 
 
 def _settlement(receipt: ProviderReceipt) -> ProviderSettlement:
@@ -81,7 +101,7 @@ def _admission(receipt: ProviderReceipt) -> ProviderAdmission:
 
 
 def _reserve(
-    attempt: Attempt, plan: BranchSpec, receipt: ProviderReceipt
+    attempt: RuntimeAttempt, plan: BranchSpec, receipt: ProviderReceipt
 ) -> Callable[[ProviderReceipt], None]:
     request, lease = receipt.request, attempt.lease
     lineage = request.lineage
@@ -166,8 +186,8 @@ def _invalid(outcome: Outcome) -> AttemptResult:
     return AttemptResult(status="invalid", reason=reason.reason.value)
 
 
-def execute_runtime_attempt(attempt: Attempt, experiment: Experiment) -> AttemptResult:
-    """Restore, execute and verify one leased branch in the shared offline store.
+def execute_runtime_attempt(attempt: RuntimeAttempt, experiment: Experiment) -> AttemptResult:
+    """Restore, execute and verify one leased branch in its local attempt store.
 
     This profile accounts for admitted actions and structured mock dispatches made
     synchronously on the calling thread. Phase metrics and deadlines cover elapsed

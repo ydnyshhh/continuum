@@ -28,7 +28,7 @@
 | M23 Generic provider and evaluator adapters | VERIFIED | Registered-tool mock continuations, durable usage and accepted-turn receipts, two pinned SWG visible-input families, and real frozen Inspect scorer parity from exact installed wheels on Windows and Ubuntu. |
 | M24 Installed native harness integration | VERIFIED | Exact installed Windows and Ubuntu conformance, Codex T0–T2 and Claude T0–T1 native canned runs, and a separately verified single-file Claude workspace pilot. |
 | M25 General durable campaign runner and budget ledger | VERIFIED | Reviewed fenced local execution and provider reconciliation. Windows and Ubuntu conformance, initialization and in-flight recovery, and 10,000 audited jobs through 32 workers. [Campaign guide](local-campaigns.md) |
-| M26 Optional trusted multi-host execution | BLOCKED | The next conformance gate requires an approved environment with two independent hosts. The existing loopback fixture covers one host. |
+| M26 Optional trusted multi-host execution | IMPLEMENTED_UNVERIFIED | The local protocol, detached artifact proof, installed fixture path and optional Prime launcher are implemented. The verified two-VM gate and cleanup evidence are pending. [ADR 0040](adr/0040-coordinator-owned-remote-campaigns.md) |
 
 The initial audit found an empty workspace with no Git metadata, license, dependency lock or prior tests. The source specification is revision 0.1 dated 2026-12-12. Public licensing and publication require owner review.
 

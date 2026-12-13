@@ -117,6 +117,14 @@ class WorkerProfile(DomainPayload):
         return self
 
 
+class WorkerClaimScope(DomainPayload):
+    """Coordinator-owned limits and eligible plans for an independently located worker."""
+
+    owner: Name
+    workers: Annotated[int, Field(ge=1, le=32)]
+    plans: Annotated[frozenset[BlobRef], Field(min_length=1, max_length=10_000)]
+
+
 @dataclass(frozen=True, slots=True)
 class Lease:
     campaign_id: str

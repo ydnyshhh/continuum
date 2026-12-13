@@ -100,7 +100,8 @@ class Attempt:
 type Execute = Callable[[Attempt], AttemptResult]
 
 
-def _execution_error(error: Exception) -> AttemptResult:
+def classify_execution_error(error: Exception) -> AttemptResult:
+    """Map a trusted execution failure to the campaign's durable disposition."""
     if isinstance(error, JobCancelled):
         return AttemptResult(status="cancelled", reason="operation_cancelled")
     if isinstance(error, EvaluationError):
@@ -136,7 +137,7 @@ def _execute(
     except LeaseLost:
         return
     except Exception as error:
-        result = _execution_error(error)
+        result = classify_execution_error(error)
     try:
         campaign.complete(lease, result, deadline=deadline)
     except JobCancelled:

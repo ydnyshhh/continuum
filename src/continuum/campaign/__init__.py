@@ -16,6 +16,7 @@ from .records import (
     Resources,
     TransactionTiming,
     Usage,
+    WorkerClaimScope,
     WorkerProfile,
 )
 from .runner import Attempt, Execute
@@ -40,5 +41,6 @@ __all__ = [
     "Resources",
     "TransactionTiming",
     "Usage",
+    "WorkerClaimScope",
     "WorkerProfile",
 ]

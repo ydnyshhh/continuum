@@ -1,0 +1,109 @@
+# Run Continuum conformance on Prime Sandboxes
+
+Prime supplies virtual machines and a private TCP network. Continuum owns the
+campaign ledger, checkpoint verification, worker admission and result audit.
+The same private transport can run on independently managed Linux machines.
+
+## Read-only preflight
+
+Use an SDK environment separate from Continuum's locked development environment.
+The provisioning driver uses the installed Prime CLI login and the preflighted
+personal wallet. Its local manifest contains private sandbox and network IDs.
+Keep it and all TLS material out of Git.
+
+~~~sh
+uv venv --python 3.12.11 .verification/prime-sdk
+uv pip install --python .verification/prime-sdk/bin/python \
+  'prime-sandboxes==0.5.25'
+prime --plain --version
+prime --plain wallet --limit 1 --output json
+prime --plain sandbox list --output json
+~~~
+
+On Windows, replace the SDK interpreter path with
+~~~text
+.verification/prime-sdk/Scripts/python.exe
+~~~
+
+The wallet response can include account and billing details. Keep only
+redacted balance-coverage and billing evidence outside the private operator
+records. Confirm the sandbox-enabled account and sufficient quota before
+provisioning. The current published default quota is 4,096 active sandboxes,
+4,096 vCPUs, 4,096 GiB memory and 32,768 GiB storage. The wallet and list
+commands can confirm access and current usage. They expose no account-specific
+quota override or separate promotional credit eligibility. [Sandbox quotas
+and pricing](https://docs.primeintellect.ai/sandboxes/overview#limits) ·
+[Wallet API](https://docs.primeintellect.ai/api-reference/billing/wallet-balance-%2B-most-recent-billing-rows)
+
+The two-VM plan requests 4 vCPUs, 8 GiB memory and 32 GiB disk per VM for at most
+240 minutes. The documented tariff gives a base estimate of **$1.4912**, or
+**$2.2368** with one full-duration replacement. These estimates cover VM resource
+time. Provider billing remains authoritative. Obtain explicit approval for the
+total experiment before running any mutation. The driver admits at most three
+VM creations and checks a maximum $5 approval, with support bounded to the
+published tariff window. It uses a digest-pinned official Docker Hub Python
+image and provisions no paid inference, persistent volumes, private image
+builds or Prime snapshots. The provider may prepare a VM image cache on the
+first launch. Review the sandbox and billing records during teardown.
+[Sandbox tariffs](https://docs.primeintellect.ai/sandboxes/overview#pricing) ·
+[Image preparation](https://docs.primeintellect.ai/sandboxes/images#vm-images)
+
+## Deploy, run and tear down
+
+Pass the official Docker Hub Python image by digest and use a fresh
+ignored path for the private manifest. Supply an exact, locally controlled
+experiment driver after the argument separator.
+
+~~~sh
+PRIME_PY=.verification/prime-sdk/bin/python
+"$PRIME_PY" scripts/run_prime_sandboxes.py run \
+  --state .verification/prime-campaign/private-run.json \
+  --image "$PINNED_PYTHON_IMAGE" --approved-usd 5 \
+  -- "$PRIME_PY" "$EXPERIMENT_DRIVER"
+~~~
+
+Each SDK creation is independent and carries a per-run idempotency key.
+The script verifies the provider VM flag, resource allocations, image reference
+and distinct Linux boot IDs. Distinct boot IDs support the separately booted VM
+claim. Physical host placement requires confirmation from Prime.
+
+The script creates one private network with a single rule allowing the worker
+tag to initiate TCP connections to the coordinator tag on port **8443**.
+It waits for the rule and memberships to sync before launching the driver.
+VM egress uses the private sandbox overlay names and address range. The driver
+stages the exact wheel, fixtures and credentials over the Prime management API,
+then launches Continuum with its authenticated private transport. Public
+forwarding and shared volumes are outside this deployment profile. [Private
+network and synchronization](https://docs.primeintellect.ai/sandboxes/networks)
+· [Egress policy](https://docs.primeintellect.ai/sandboxes/network-isolation)
+
+The driver receives the absolute path in the environment variable shown below.
+The manifest records the image and port, network ID and guest records with
+role, ID, boot identity, allocation and cleanup status. For an approved
+worker-loss trial, invoke the replacement command below while the experiment
+is alive. It confirms loss of the first worker, starts one new VM and checks
+the synchronized network again. The coordinator and ledger keep their identities.
+
+~~~sh
+"$PRIME_PY" scripts/run_prime_sandboxes.py replace-worker \
+  --state "$CONTINUUM_PRIME_STATE"
+~~~
+
+The launcher attempts cleanup on driver exit, errors and interruption.
+After abrupt launcher loss, use the same private manifest to reconcile and
+tear down. Keep the manifest until every recorded VM is absent or terminal
+and the private network is absent. The provider may retain terminal metadata.
+An ambiguous create whose resource cannot yet be identified stays unresolved
+until its exact resource or provider disposition can be confirmed.
+
+~~~sh
+"$PRIME_PY" scripts/run_prime_sandboxes.py teardown \
+  --state .verification/prime-campaign/private-run.json
+~~~
+
+Check the run's resources and wallet charges independently through the Prime API
+after cleanup. Verify storage and image inventory against the preflight and
+report pending billing rows without assuming the estimate was the charge.
+Keep confirmed cleanup and cost evidence alongside the exact wheel digest,
+Git revision, SDK version and remote results. [Sandbox deletion and
+retained state](https://docs.primeintellect.ai/sandboxes/lifecycle#delete)
