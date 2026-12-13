@@ -1,0 +1,164 @@
+{
+  "environment": {
+    "cache": "uncontrolled, fresh registry for each trial",
+    "context": "Native Windows during the co-resident local WSL2 capacity verification window. Shared host load was not isolated.",
+    "filesystem": "NTFS",
+    "logical_cpus": 16,
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.11",
+    "sqlite": "3.47.1"
+  },
+  "job_action_allowance": 1,
+  "jobs_per_trial": 512,
+  "lease_ms": 60000,
+  "max_attempts": 1,
+  "protocol": {
+    "path": "docs/research/experiments/r6b/registry-boundary.md",
+    "sha256": "aa86a32dcfffa119ecec4e0472ce7a07e359c8b666d9771f3de9976a9759e55c"
+  },
+  "raw_file_count": 1030,
+  "raw_manifest_sha256": "6e604ec0af26c6ae8a4c39f0b33a91d1f114d514a5f55efc3bc28940ac16cd2f",
+  "raw_total_bytes": 7044096,
+  "registered_source": {
+    "driver": "scripts/measure_jobs.py",
+    "driver_sha256": "a2557f7de42ac8b6df1cad1ed06dceb95c0bc3d596b2360e840b5f8fda65fc90",
+    "revision": "19c8d8e1ec78df4cacf839653f205862874dcca6",
+    "tree": "f650cd36550563f78d743a4085ca3c51751355c9"
+  },
+  "runner_sha256": "8d400d2ebcd2107bb6c3308c72a4c48dc8a32d741d2c720d1cc093ce0c52b6c0",
+  "schema": "supplemental-unscored-registry-boundary-v1",
+  "trials": [
+    {
+      "measurement": {
+        "admission_seconds": 0.083,
+        "audit_seconds": 6.836,
+        "committed_results": 512,
+        "duplicate_commits": 0,
+        "execution_seconds": 36.786,
+        "failed_jobs": 0,
+        "job_latency_ms": {
+          "p50": 71.585,
+          "p95": 81.497,
+          "p99": 86.125
+        },
+        "jobs": 512,
+        "jobs_per_second": 13.92,
+        "mean_job_latency_ms": 71.826,
+        "peak_rss_bytes_process_cumulative": null,
+        "provider_calls": 0,
+        "retained_file_bytes": 3476992,
+        "workers": 1
+      },
+      "measurement_finished_utc": "2026-12-13T19:30:08.006+00:00",
+      "readback": {
+        "committed_action_units": 512,
+        "event_count": 5120,
+        "event_counts": {
+          "committing": 512,
+          "completed": 512,
+          "evaluating": 512,
+          "freezing": 512,
+          "leased": 512,
+          "plan_validated": 512,
+          "queued": 512,
+          "restoring": 512,
+          "running": 512,
+          "validating": 512
+        },
+        "ledger_head": "sha256:384592bc58073d357dc3ae4479256028cec81074869a95a0434d42d4e5a3023d",
+        "sqlite_foreign_key_violations": 0,
+        "sqlite_integrity_check": "ok",
+        "status": {
+          "action_cap": 512,
+          "active": 0,
+          "attempts": 512,
+          "campaign": "sha256:77c6cd109e0c7e9aba3953789cbac43e83951aff19f504d772b63457c74e66cb",
+          "cancelled": false,
+          "cancelled_jobs": 0,
+          "completed": 512,
+          "cost_microusd": 0,
+          "failed": 0,
+          "invalid": 0,
+          "model_calls": 0,
+          "queued": 0,
+          "reserved_actions": 0,
+          "schema_version": 1,
+          "spent_actions": 512,
+          "total": 512,
+          "unresolved_actions": 0
+        },
+        "unique_attempt_ids": 512,
+        "unique_result_digests": 512,
+        "unique_rollout_ids": 512
+      },
+      "readback_finished_utc": "2026-12-13T19:30:09.359+00:00",
+      "started_utc": "2026-12-13T19:29:24.068+00:00"
+    },
+    {
+      "measurement": {
+        "admission_seconds": 0.091,
+        "audit_seconds": 5.376,
+        "committed_results": 512,
+        "duplicate_commits": 0,
+        "execution_seconds": 17.003,
+        "failed_jobs": 0,
+        "job_latency_ms": {
+          "p50": 96.397,
+          "p95": 865.528,
+          "p99": 2160.489
+        },
+        "jobs": 512,
+        "jobs_per_second": 30.11,
+        "mean_job_latency_ms": 251.733,
+        "peak_rss_bytes_process_cumulative": null,
+        "provider_calls": 0,
+        "retained_file_bytes": 3501568,
+        "workers": 8
+      },
+      "measurement_finished_utc": "2026-12-13T19:30:32.020+00:00",
+      "readback": {
+        "committed_action_units": 512,
+        "event_count": 5120,
+        "event_counts": {
+          "committing": 512,
+          "completed": 512,
+          "evaluating": 512,
+          "freezing": 512,
+          "leased": 512,
+          "plan_validated": 512,
+          "queued": 512,
+          "restoring": 512,
+          "running": 512,
+          "validating": 512
+        },
+        "ledger_head": "sha256:ce0514c1bde8c5190f66b263259ff7a4c3b9771667eeb5f0732b814f3694351f",
+        "sqlite_foreign_key_violations": 0,
+        "sqlite_integrity_check": "ok",
+        "status": {
+          "action_cap": 512,
+          "active": 0,
+          "attempts": 512,
+          "campaign": "sha256:77c6cd109e0c7e9aba3953789cbac43e83951aff19f504d772b63457c74e66cb",
+          "cancelled": false,
+          "cancelled_jobs": 0,
+          "completed": 512,
+          "cost_microusd": 0,
+          "failed": 0,
+          "invalid": 0,
+          "model_calls": 0,
+          "queued": 0,
+          "reserved_actions": 0,
+          "schema_version": 1,
+          "spent_actions": 512,
+          "total": 512,
+          "unresolved_actions": 0
+        },
+        "unique_attempt_ids": 512,
+        "unique_result_digests": 512,
+        "unique_rollout_ids": 512
+      },
+      "readback_finished_utc": "2026-12-13T19:30:32.928+00:00",
+      "started_utc": "2026-12-13T19:30:09.359+00:00"
+    }
+  ]
+}
