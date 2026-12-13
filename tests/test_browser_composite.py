@@ -1,6 +1,7 @@
 """Controlled Chromium profiles use the same public component and audit contracts."""
 
 import os
+from dataclasses import fields
 from pathlib import Path
 from threading import Event
 
@@ -12,6 +13,28 @@ requires_browser = pytest.mark.skipif(
     os.environ.get("CONTINUUM_TEST_BROWSER") != "1",
     reason="set CONTINUUM_TEST_BROWSER=1 with the pinned Chromium shell installed",
 )
+
+
+def test_frozen_browser_evaluator_has_no_application_owner() -> None:
+    pytest.importorskip("playwright.sync_api")
+    from continuum.browser_fixture.composite import CompositeEvaluator
+    from continuum.browser_fixture.inventory_application import InventoryApplication
+    from continuum.browser_fixture.review_application import ReviewApplication
+    from continuum.v2 import bytes_identity
+
+    for name, projector in (
+        ("inventory", InventoryApplication.project),
+        ("review", ReviewApplication.project),
+    ):
+        fingerprint = bytes_identity(name.encode("ascii"))
+        evaluator = CompositeEvaluator.configured(
+            name=name, fingerprint=fingerprint, project=projector
+        )
+        assert {field.name for field in fields(evaluator)} == {"descriptor", "project"}
+        assert evaluator.project is projector
+        assert getattr(evaluator.project, "__self__", None) is None
+        assert projector.__closure__ is None
+        assert evaluator.descriptor.identity.configuration_digest == fingerprint
 
 
 @requires_browser

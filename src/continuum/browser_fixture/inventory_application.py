@@ -124,7 +124,8 @@ class InventoryApplication:
             resources.callback(session.close)
             yield InventoryBranch(backend, session)
 
-    def project(self, components: Mapping[Component, bytes]) -> Progress:
+    @staticmethod
+    def project(components: Mapping[Component, bytes]) -> Progress:
         clock = read_record(InventoryClock, components["service"])
         inventory = read_record(Inventory, components["database"])
         queue = read_record(Queue, components["queue"])

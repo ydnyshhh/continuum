@@ -1,12 +1,12 @@
 """Controlled browser components composed through the public local execution engine."""
 
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from contextlib import AbstractContextManager
 from dataclasses import dataclass
 from importlib.resources import files
 from pathlib import Path
 from threading import local
-from typing import Literal, Protocol
+from typing import Literal, Protocol, Self
 
 from playwright.sync_api import Browser
 
@@ -52,6 +52,9 @@ class Progress(DomainPayload):
     target_met: bool
 
 
+type Projector = Callable[[Mapping[Component, bytes]], Progress]
+
+
 class RunningApplication(Protocol):
     def quiesce(self, deadline: Deadline, /) -> None: ...
     def resume(self) -> None: ...
@@ -68,7 +71,8 @@ class Application(Protocol):
     def open(
         self, browser: Browser, directory: Path, state: Mapping[Component, bytes] | None, /
     ) -> AbstractContextManager[RunningApplication]: ...
-    def project(self, components: Mapping[Component, bytes], /) -> Progress: ...
+    @property
+    def project(self) -> Projector: ...
 
 
 class _Assembly(local):
@@ -287,28 +291,31 @@ class CompositePolicy:
 
 @dataclass(frozen=True, slots=True)
 class CompositeEvaluator:
-    application: Application
+    descriptor: EvaluatorDescriptor
+    project: Projector
 
-    @property
-    def descriptor(self) -> EvaluatorDescriptor:
-        return EvaluatorDescriptor(
+    @classmethod
+    def configured(cls, *, name: str, fingerprint: str, project: Projector) -> Self:
+        """Bind a frozen projector and its identity without retaining an application owner."""
+        descriptor = EvaluatorDescriptor(
             identity=ImplementationRef(
                 implementation=SchemaRef(
-                    namespace=f"continuum.browser.{self.application.name}",
+                    namespace=f"continuum.browser.{name}",
                     name="frozen-progress",
                     version=1,
                 ),
-                configuration_digest=self.application.fingerprint,
+                configuration_digest=fingerprint,
             ),
             scalar=ScalarDescriptor(
                 name="completed", unit="jobs", direction="maximize", lower=0, upper=1
             ),
         )
+        return cls(descriptor, project)
 
     def score(self, components: Mapping[str, bytes]) -> Scored:
         if set(components) != set(COMPONENTS):
             raise ArtifactIntegrityError("frozen browser state has incompatible component slots")
-        result = self.application.project({name: components[name] for name in COMPONENTS})
+        result = self.project({name: components[name] for name in COMPONENTS})
         success = result.completed == 1 and result.pending == 0 and result.target_met
         return Scored(scalar=float(success), success=success)
 

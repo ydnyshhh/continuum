@@ -35,7 +35,7 @@ from .composite import (
     CompositeDomain,
     CompositeEvaluator,
     CompositePolicy,
-    Progress,
+    Projector,
     RunningApplication,
     read_record,
 )
@@ -116,8 +116,9 @@ class _Drift:
                 raise AssertionError("database drift did not reach the restored native browser")
             yield running
 
-    def project(self, components: Mapping[Component, bytes]) -> Progress:
-        return self.app.project(components)
+    @property
+    def project(self) -> Projector:
+        return self.app.project
 
 
 def _change_inventory(data: bytes) -> bytes:
@@ -134,9 +135,10 @@ def _experiment(
     store: LocalStore, app: Application, browser: Browser, live: Path, identifier: str | None = None
 ) -> Experiment:
     domain = CompositeDomain(app, browser, live)
-    return Experiment(
-        store, domain, CompositePolicy(domain), CompositeEvaluator(app), experiment_id=identifier
+    evaluator = CompositeEvaluator.configured(
+        name=app.name, fingerprint=app.fingerprint, project=app.project
     )
+    return Experiment(store, domain, CompositePolicy(domain), evaluator, experiment_id=identifier)
 
 
 def _trial(

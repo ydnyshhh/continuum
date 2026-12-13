@@ -398,7 +398,8 @@ class ReviewApplication:
             resources.callback(context.close)
             yield ReviewBranch(review, _Page(context, origin, view))
 
-    def project(self, components: Mapping[Component, bytes]) -> Progress:
+    @staticmethod
+    def project(components: Mapping[Component, bytes]) -> Progress:
         clock = read_record(Clock, components["service"])
         ledger = read_record(Ledger, components["database"])
         queue = read_record(Queue, components["queue"])
