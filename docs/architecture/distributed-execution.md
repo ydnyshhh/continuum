@@ -2,6 +2,8 @@
 
 The remote campaign adapter runs the existing generic execution runtime on enrolled workers. The coordinator uses the campaign ledger on its local filesystem. It owns capacity, jobs, attempt generations, admissions and accepted results. Each worker opens a separate scratch directory and creates its own execution store from authenticated immutable artifacts. The transport uses mutually authenticated TLS with explicit leaf-certificate enrollment. [Architecture decision](adr/0040-coordinator-owned-remote-campaigns.md)
 
+Each worker dispatch thread can reuse one TLS connection across fully drained control and artifact requests. Admission, scoped streaming and per-request deadlines remain separate checks. A failed or interrupted exchange closes the connection and leaves the caller responsible for resolving its outcome. The transport never resends an unacknowledged mutation.
+
 ## Lease, effect and result authority
 
 The coordinator issues and expires leases using its own monotonic clock. Workers use local elapsed time to refuse authorization that arrives too late and check again before starting controlled operations. A completed action admission can authorize its one effect. A network partition cannot withdraw an authorization that reached the worker before the effect began. After an ambiguous admission response, the worker abandons that attempt and any committed charge stays in the ledger. The coordinator decides whether to retry under the finite budget and existing provider-exposure rules. [Local campaign guarantees](local-campaigns.md)

@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import math
 import os
 import re
 import shlex
@@ -10,6 +11,7 @@ import subprocess
 import tarfile
 import time
 import tomllib
+from dataclasses import asdict, dataclass
 from pathlib import Path, PurePosixPath
 
 from prime_sandboxes import LanRule
@@ -19,6 +21,16 @@ ROOT = PurePosixPath("/tmp/continuum-private-campaign")
 FILES = ROOT / "assets"
 PYTHON = ROOT / "venv/bin/python"
 GUEST_SCRIPT = FILES / "guest.py"
+
+BASIC_JOBS = 16
+SCALE_JOBS = 128
+SCALE_WORKERS = (1, 4, 8)
+SCALE_ROUNDS = 3
+CAPACITY_JOBS = 1024
+MAX_WORKER_WAIT_SECONDS = 3600
+CLEANUP_RESERVE_SECONDS = 180
+TRIAL_CONTROL_RESERVE_SECONDS = 90
+FAULT_FIXED_RESERVE_SECONDS = 1200
 BASE_PACKAGES = {
     "annotated-types",
     "pydantic",
@@ -35,6 +47,105 @@ if sys.argv[2].encode() not in argv or sys.argv[3].encode() not in argv:
     raise SystemExit('fixture process does not own this pid')
 os.kill(pid, signal.SIGKILL)
 """
+
+
+@dataclass(frozen=True, slots=True)
+class TrialTiming:
+    jobs: int
+    prepare_seconds: float
+    worker_seconds: float
+    audit_seconds: float
+
+    @property
+    def worker_seconds_per_job(self) -> float:
+        return self.worker_seconds / self.jobs
+
+
+@dataclass(frozen=True, slots=True)
+class TrialEstimate:
+    prepare_seconds: int
+    worker_seconds: int
+    audit_seconds: int
+
+    @property
+    def total_seconds(self) -> int:
+        return (
+            self.prepare_seconds
+            + self.worker_seconds
+            + self.audit_seconds
+            + TRIAL_CONTROL_RESERVE_SECONDS
+        )
+
+    @property
+    def worker_limit_allows(self) -> bool:
+        return self.worker_seconds <= MAX_WORKER_WAIT_SECONDS
+
+
+@dataclass(frozen=True, slots=True)
+class StagePlan:
+    usable_seconds: int
+    full_scale_seconds: int
+    paired_round_seconds: int
+    fault_reserve_seconds: int
+    worker_wait_seconds: int
+    worker_limit_allows_scale: bool
+    faults_first: bool
+
+
+def estimate_trial(
+    jobs: int, basic: TrialTiming, observed: TrialTiming | None = None
+) -> TrialEstimate:
+    """Budget setup, execution, and audit from measured wall phases with headroom."""
+    samples = (basic,) if observed is None else (basic, observed)
+    if jobs < 1 or any(
+        sample.jobs < 1
+        or any(
+            not math.isfinite(seconds) or seconds < 0
+            for seconds in (sample.prepare_seconds, sample.worker_seconds, sample.audit_seconds)
+        )
+        for sample in samples
+    ):
+        raise ValueError("experiment timing needs finite phase samples and positive job counts")
+    setup = max(sample.prepare_seconds / sample.jobs for sample in samples)
+    audit = max(sample.audit_seconds / sample.jobs for sample in samples)
+    worker = (observed if observed is not None else basic).worker_seconds_per_job
+    # A first estimate uses the serialized basic rate for every worker count.
+    return TrialEstimate(
+        prepare_seconds=math.ceil(max(90, setup * jobs * 1.25 + 30)),
+        worker_seconds=math.ceil(max(120, worker * jobs * 1.25 + 45)),
+        audit_seconds=math.ceil(max(90, audit * jobs * 1.25 + 30)),
+    )
+
+
+def _pair_seconds(estimate: TrialEstimate) -> int:
+    # Cold and warm share an immutable, quiescent preparation. Both use a fresh ledger.
+    return 2 * estimate.total_seconds - estimate.prepare_seconds
+
+
+def plan_stages(stages: str, basic: TrialTiming, remaining_seconds: float) -> StagePlan:
+    """Plan with elapsed-time evidence. Forecasts are never used as reported throughput."""
+    if stages not in ("basic", "scaling", "faults", "all") or not math.isfinite(remaining_seconds):
+        raise ValueError("invalid stage selection or experiment time limit")
+    scale = estimate_trial(SCALE_JOBS, basic)
+    usable = max(0, math.floor(remaining_seconds) - CLEANUP_RESERVE_SECONDS)
+    paired_round = len(SCALE_WORKERS) * _pair_seconds(scale)
+    full_scale = SCALE_ROUNDS * paired_round
+    fault_reserve = FAULT_FIXED_RESERVE_SECONDS + math.ceil(
+        18 * basic.worker_seconds_per_job * 1.25
+    )
+    return StagePlan(
+        usable_seconds=usable,
+        full_scale_seconds=full_scale,
+        paired_round_seconds=paired_round,
+        fault_reserve_seconds=fault_reserve,
+        worker_wait_seconds=scale.worker_seconds,
+        worker_limit_allows_scale=scale.worker_limit_allows,
+        faults_first=stages == "faults"
+        or (
+            stages == "all"
+            and (not scale.worker_limit_allows or full_scale + fault_reserve > usable)
+        ),
+    )
 
 
 def digest(path):
@@ -135,6 +246,7 @@ class Experiment:
         self.dns = coordinator.id + ".sandbox.internal"
         self.deadline = time.monotonic() + 10_500
         self.recorded = []
+        self._preparations = {}
         self.assets = package_assets(args)
         private = args.output / "private"
         private.mkdir(mode=0o700)
@@ -157,6 +269,9 @@ class Experiment:
         return result
 
     def observe(self, guest, argv, *, timeout=420):
+        timeout = min(timeout, self._usable_seconds())
+        if timeout < 1:
+            raise TimeoutError("management operation no longer fits the experiment deadline")
         result = self.sdk.run_background_job(
             guest, shlex.join(argv), timeout=timeout, poll_interval=1
         )
@@ -243,8 +358,9 @@ class Experiment:
     def kill(self, guest, pid, owner):
         self.short(guest, PYTHON, "-I", "-c", PID_CHECK, pid, GUEST_SCRIPT, owner)
 
-    def prepare(self, name, jobs, workers, *, lease_ms=30_000):
+    def prepare(self, name, jobs, workers, *, lease_ms=30_000, timeout=420):
         root = ROOT / name
+        started = time.monotonic()
         result = self.observe(
             self.coordinator,
             self.cli(
@@ -261,8 +377,12 @@ class Experiment:
                 "--namespace",
                 name,
             ),
+            timeout=timeout,
         )
-        record(self.args.output / f"{name}-setup.json", json.loads(result.stdout))
+        elapsed = time.monotonic() - started
+        self._preparations[root] = elapsed
+        data = json.loads(result.stdout)
+        record(self.args.output / f"{name}-setup.json", {**data, "driver_seconds": elapsed})
         return root
 
     def grant(self, root):
@@ -312,8 +432,22 @@ class Experiment:
         self.kill(self.coordinator, root / f"server-{generation}.pid", root)
 
     def start_worker(
-        self, name, target, workers, cache, *, barrier=None, duplicate=False, cache_mode="reuse"
+        self,
+        name,
+        target,
+        workers,
+        cache,
+        *,
+        barrier=None,
+        duplicate=False,
+        cache_mode="reuse",
+        wait_seconds=None,
     ):
+        remaining = math.floor(self.deadline - time.monotonic()) - CLEANUP_RESERVE_SECONDS
+        requested = max(480, target) if wait_seconds is None else wait_seconds
+        guest_wait = min(requested, MAX_WORKER_WAIT_SECONDS, remaining)
+        if guest_wait < 1 or (wait_seconds is not None and guest_wait != requested):
+            raise TimeoutError("worker run no longer fits the experiment deadline")
         scratch = ROOT / (name + "-worker")
         self.short(self.worker, "mkdir", "-m", "700", "-p", scratch)
         args = self.cli(
@@ -340,7 +474,7 @@ class Experiment:
             "--output",
             scratch / "worker.jsonl",
             "--max-wait",
-            max(480, target),
+            guest_wait,
             "--cache-mode",
             cache_mode,
         )
@@ -350,14 +484,14 @@ class Experiment:
             args += ("--duplicate-complete",)
         return self.spawn(self.worker, args, scratch / "worker.pid"), scratch
 
-    def audit(self, root, expected, *, complete=True):
+    def audit(self, root, expected, *, complete=True, timeout=420):
         target = root / "audit.json"
         args = self.cli(
             "audit", "--root", root, "--grant-key", self.grant(root), "--output", target
         )
         if complete:
             args += ("--require-complete",)
-        self.observe(self.coordinator, args)
+        self.observe(self.coordinator, args, timeout=timeout)
         local = self.download(self.coordinator, target, f"{root.name}-audit.json")
         result = json.loads(local.read_bytes())
         if result["status"]["succeeded"] != expected or result["duplicate_results"] != 0:
@@ -372,34 +506,65 @@ class Experiment:
         self.download(self.coordinator, root / name, f"{root.name}-{name}")
 
     def trial(
-        self, name, jobs, workers, cache, *, duplicate=False, cache_mode="reuse", prepared=None
+        self,
+        name,
+        jobs,
+        workers,
+        cache,
+        *,
+        duplicate=False,
+        cache_mode="reuse",
+        prepared=None,
+        estimate=None,
     ):
-        root = prepared or self.prepare(name, jobs, workers, lease_ms=60_000)
+        prepare_wait = estimate.prepare_seconds if estimate is not None else 420
+        worker_wait = estimate.worker_seconds if estimate is not None else 750
+        audit_wait = estimate.audit_seconds if estimate is not None else 420
+        root = prepared or self.prepare(name, jobs, workers, lease_ms=60_000, timeout=prepare_wait)
         self.start_server(root)
         try:
             started = time.monotonic()
             job, scratch = self.start_worker(
-                name, jobs, workers, cache, duplicate=duplicate, cache_mode=cache_mode
+                name,
+                jobs,
+                workers,
+                cache,
+                duplicate=duplicate,
+                cache_mode=cache_mode,
+                wait_seconds=worker_wait,
             )
-            result = self.wait(self.worker, job, timeout=max(900, jobs * 2))
+            result = self.wait(
+                self.worker, job, timeout=worker_wait + TRIAL_CONTROL_RESERVE_SECONDS
+            )
             if result.exit_code != 0:
                 raise RuntimeError(
-                    f"worker rollout failed in {name}\n{(result.stderr or '')[-1600:]}"
+                    f"worker rollout failed in {name}\\n{(result.stderr or '')[-1600:]}"
                 )
             elapsed = time.monotonic() - started
             self.keep_worker(scratch, name)
-            report = self.audit(root, jobs)
+            audit_started = time.monotonic()
+            report = self.audit(root, jobs, timeout=audit_wait)
+            audit_elapsed = time.monotonic() - audit_started
             self.keep_timings(root)
+            timing = TrialTiming(jobs, self._preparations.get(root, 0.0), elapsed, audit_elapsed)
             self.recorded.append(
                 {
                     "trial": name,
                     "jobs": jobs,
                     "workers": workers,
                     "driver_seconds": elapsed,
+                    "duration_seconds": asdict(timing),
+                    "worker_wait_seconds": worker_wait,
                     "status": report["status"],
                 }
             )
             print(f"Validated {name}: {jobs} accepted jobs", flush=True)
+            return timing
+        except Exception as error:
+            self.recorded.append(
+                {"trial": name, "status": "failed", "error_type": type(error).__name__}
+            )
+            raise
         finally:
             self.stop_server(root)
 
@@ -420,34 +585,189 @@ class Experiment:
         rules = [LanRule(from_="tag:worker", to="tag:coordinator", ports=[8443])] if allowed else []
         self.sdk.set_lan_rules(self.lan, rules)
 
-    def run(self, stages):
-        self.install(self.coordinator, coordinator=True)
-        self.install(self.worker)
-        self.trial("basic", 16, 1, "basic-cache", duplicate=True, cache_mode="cold")
-        if stages == "basic":
-            return
-        for round_number in range(1, 4):
-            for workers in (1, 4, 8):
+    def _usable_seconds(self):
+        return max(0, math.floor(self.deadline - time.monotonic()) - CLEANUP_RESERVE_SECONDS)
+
+    def _run_faults(self, reserve):
+        if self._usable_seconds() < reserve:
+            self.recorded.append(
+                {
+                    "stage": "faults",
+                    "status": "insufficient_runtime_reserve",
+                    "remaining_seconds": self._usable_seconds(),
+                    "reserved_seconds": reserve,
+                }
+            )
+            return False
+        from prime_campaign_faults import verify_faults
+
+        matrix = verify_faults(self)
+        self.recorded.append(
+            {"stage": "faults", "status": "completed", "verified": matrix["verified"]}
+        )
+        return True
+
+    def _run_scaling(self, basic, reserved):
+        measured = {}
+        cold_capacity = None
+        completed = 0
+        for round_number in range(1, SCALE_ROUNDS + 1):
+            forecasts = {
+                workers: estimate_trial(SCALE_JOBS, basic, measured.get(workers))
+                for workers in SCALE_WORKERS
+            }
+            required = sum(_pair_seconds(estimate) for estimate in forecasts.values())
+            remaining = self._usable_seconds() - reserved
+            if not all(estimate.worker_limit_allows for estimate in forecasts.values()):
+                reason = "worker_runtime_limit"
+            elif required > remaining:
+                reason = "insufficient_runtime_reserve"
+            else:
+                reason = "scheduled"
+            self.recorded.append(
+                {
+                    "stage": "scaling",
+                    "round": round_number,
+                    "status": reason,
+                    "completed_rounds": completed,
+                    "available_seconds": max(0, remaining),
+                    "estimated_round_seconds": required,
+                    "worker_wait_seconds": {
+                        workers: estimate.worker_seconds for workers, estimate in forecasts.items()
+                    },
+                }
+            )
+            if reason != "scheduled":
+                break
+            for workers, estimate in forecasts.items():
+                available = self._usable_seconds() - reserved
+                if _pair_seconds(estimate) > available:
+                    self.recorded.append(
+                        {
+                            "stage": "scaling_pair",
+                            "round": round_number,
+                            "workers": workers,
+                            "status": "insufficient_runtime_reserve",
+                            "available_seconds": max(0, available),
+                            "estimated_pair_seconds": _pair_seconds(estimate),
+                        }
+                    )
+                    break
                 cache = f"cache-{round_number}-{workers}"
                 cold_name = f"scale-{round_number}-{workers}-cold"
                 warm_name = f"scale-{round_number}-{workers}-warm"
-                cold = self.prepare(cold_name, 128, workers, lease_ms=60_000)
+                cold = self.prepare(
+                    cold_name,
+                    SCALE_JOBS,
+                    workers,
+                    lease_ms=60_000,
+                    timeout=estimate.prepare_seconds,
+                )
                 warm = ROOT / warm_name
                 self.short(self.coordinator, "cp", "-a", cold, warm)
-                for mode, name, root in (("cold", cold_name, cold), ("warm", warm_name, warm)):
-                    self.trial(name, 128, workers, cache, cache_mode=mode, prepared=root)
-        if stages == "scaling":
-            return
-        from prime_campaign_faults import verify_faults
-
-        verify_faults(self)
-        if stages == "all":
-            if self.deadline - time.monotonic() >= 3600:
-                self.trial("capacity", 1024, 8, "capacity-cache", cache_mode="cold")
-            else:
-                self.recorded.append(
-                    {"trial": "capacity", "status": "insufficient_runtime_reserve"}
+                cold_timing = self.trial(
+                    cold_name,
+                    SCALE_JOBS,
+                    workers,
+                    cache,
+                    cache_mode="cold",
+                    prepared=cold,
+                    estimate=estimate,
                 )
+                warm_timing = self.trial(
+                    warm_name,
+                    SCALE_JOBS,
+                    workers,
+                    cache,
+                    cache_mode="warm",
+                    prepared=warm,
+                    estimate=estimate,
+                )
+                prior = measured.get(workers, cold_timing)
+                measured[workers] = max(
+                    (prior, cold_timing, warm_timing),
+                    key=lambda timing: timing.worker_seconds_per_job,
+                )
+                if workers == max(SCALE_WORKERS):
+                    cold_capacity = max(
+                        (cold_capacity or cold_timing, cold_timing),
+                        key=lambda timing: timing.worker_seconds_per_job,
+                    )
+            else:
+                completed += 1
+                continue
+            break
+        self.recorded.append(
+            {
+                "stage": "scaling",
+                "status": "completed" if completed == SCALE_ROUNDS else "incomplete",
+                "completed_rounds": completed,
+                "required_rounds": SCALE_ROUNDS,
+            }
+        )
+        return completed, cold_capacity
+
+    def _run_capacity(self, basic, observed, rounds, faults):
+        if rounds != SCALE_ROUNDS or not faults or observed is None:
+            self.recorded.append({"trial": "capacity", "status": "prior_gates_unverified"})
+            return
+        estimate = estimate_trial(CAPACITY_JOBS, basic, observed)
+        remaining = self._usable_seconds()
+        if not estimate.worker_limit_allows:
+            reason = "worker_runtime_limit"
+        elif estimate.total_seconds > remaining:
+            reason = "insufficient_runtime_reserve"
+        else:
+            reason = "scheduled"
+        self.recorded.append(
+            {
+                "stage": "capacity",
+                "status": reason,
+                "available_seconds": remaining,
+                "estimated_total_seconds": estimate.total_seconds,
+                "worker_wait_seconds": estimate.worker_seconds,
+                "observed_workers": max(SCALE_WORKERS),
+                "observed_jobs": observed.jobs,
+                "observed_worker_seconds": observed.worker_seconds,
+            }
+        )
+        if reason == "scheduled":
+            self.trial(
+                "capacity",
+                CAPACITY_JOBS,
+                max(SCALE_WORKERS),
+                "capacity-cache",
+                cache_mode="cold",
+                estimate=estimate,
+            )
+
+    def run(self, stages):
+        self.install(self.coordinator, coordinator=True)
+        self.install(self.worker)
+        basic = self.trial("basic", BASIC_JOBS, 1, "basic-cache", duplicate=True, cache_mode="cold")
+        plan = plan_stages(stages, basic, self.deadline - time.monotonic())
+        self.recorded.append(
+            {
+                "stage": "timing_calibration",
+                "requested": stages,
+                "basic_duration_seconds": asdict(basic),
+                "estimate": asdict(plan),
+            }
+        )
+        if stages == "basic":
+            return
+        if stages == "faults":
+            self._run_faults(plan.fault_reserve_seconds)
+            return
+        faults = False
+        if plan.faults_first:
+            faults = self._run_faults(plan.fault_reserve_seconds)
+        reserved = plan.fault_reserve_seconds if stages == "all" and not plan.faults_first else 0
+        rounds, capacity = self._run_scaling(basic, reserved)
+        if stages == "all":
+            if not plan.faults_first:
+                faults = self._run_faults(plan.fault_reserve_seconds)
+            self._run_capacity(basic, capacity, rounds, faults)
 
 
 def main():

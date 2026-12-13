@@ -63,6 +63,7 @@ class _Service:
     def __init__(self):
         self.received = {}
         self.calls = []
+        self.connections = 0
         self.slow_started = Event()
         self.slow_released = Event()
 
@@ -96,7 +97,13 @@ class _Service:
 def _serve(identities, service, *, timeout=5):
     coordinator, worker, other, peers = identities
     limits = TransportLimits(timeout_seconds=timeout)
-    server = RemoteServer(
+
+    class ObservedServer(RemoteServer):
+        def finish_request(self, request, client_address):
+            service.connections += 1
+            super().finish_request(request, client_address)
+
+    server = ObservedServer(
         ("127.0.0.1", 0),
         service,
         server_tls(*coordinator, peers),
@@ -167,3 +174,18 @@ def test_lost_control_acknowledgement_is_bounded_and_never_resent(identities):
             worker.request("slow", b"{}")
         assert service.slow_started.is_set()
     assert service.calls == [("worker", "slow", b"{}")]
+
+
+def test_streams_and_control_share_one_authenticated_connection(identities):
+    service = _Service()
+    content = b"immutable remotely staged bytes"
+    ref = _reference(content)
+    with _serve(identities, service) as (worker, _):
+        assert worker.request("register", b"{}") == b"{}"
+        worker.upload("grant-1", ref, BytesIO(content))
+        with worker.download("grant-1", ref) as incoming:
+            assert incoming.read(len(content)) == content
+        assert worker.request("complete", b"{}") == b"{}"
+        assert worker.connections_opened == 1
+        worker.close()
+    assert service.connections == 1

@@ -345,12 +345,12 @@ class _Barrier:
         self.lock = Lock()
         self.used = False
 
-    def wait(self, stage: str, attempt: str) -> None:
+    def wait(self, stage: str, attempt: str) -> bool:
         if stage != self.stage:
-            return
+            return False
         with self.lock:
             if self.used:
-                return
+                return False
             self.used = True
         _write_json(self.path, {"stage": stage, "attempt": attempt})
         deadline = monotonic() + self.seconds
@@ -359,6 +359,7 @@ class _Barrier:
             if monotonic() >= deadline:
                 raise ArtifactWriteError("conformance fault barrier expired")
             sleep(0.02)
+        return True
 
 
 class _ObservedClient(RemoteClient):
@@ -372,7 +373,8 @@ class _ObservedClient(RemoteClient):
     def request(self, route: str, body: bytes) -> bytes:
         barrier, attempt = self.barrier, self.attempt
         if barrier is not None and route == "complete" and attempt is not None:
-            barrier.wait("before-complete", attempt)
+            if barrier.wait("before-complete", attempt):
+                self.close()
         reply = super().request(route, body)
         if barrier is None:
             return reply
@@ -380,15 +382,19 @@ class _ObservedClient(RemoteClient):
             grant = decode_record(ClaimReply, reply).grant
             if grant is not None:
                 self.attempt = grant.attempt_id
-                barrier.wait("claim", grant.attempt_id)
+                if barrier.wait("claim", grant.attempt_id):
+                    self.close()
         elif attempt is not None:
             match route:
                 case "phase":
-                    barrier.wait(decode_record(Advance, body).phase, attempt)
+                    if barrier.wait(decode_record(Advance, body).phase, attempt):
+                        self.close()
                 case "admit-action":
-                    barrier.wait("action", attempt)
+                    if barrier.wait("action", attempt):
+                        self.close()
                 case "complete":
-                    barrier.wait("complete-ack", attempt)
+                    if barrier.wait("complete-ack", attempt):
+                        self.close()
         return reply
 
 
@@ -420,6 +426,7 @@ def worker(args: argparse.Namespace) -> None:
     deadline = monotonic() + args.max_wait
     profiles = args.profile or PROFILES
     failures = []
+    handshakes = []
     with args.output.open("x", encoding="utf-8") as report:
 
         def output(row: dict[str, object]) -> None:
@@ -429,6 +436,14 @@ def worker(args: argparse.Namespace) -> None:
 
         def drain() -> None:
             client = _ObservedClient(args.host, args.port, tls, barrier=barrier)
+            try:
+                drain_attempts(client)
+            finally:
+                with lock:
+                    handshakes.append(client.connections_opened)
+                client.close()
+
+        def drain_attempts(client: _ObservedClient) -> None:
             engine = Worker(client, cache, args.scratch, build=build, registry=registry, boot=boot)
             for profile in profiles:
                 engine.register(profile)
@@ -498,6 +513,7 @@ def worker(args: argparse.Namespace) -> None:
             "elapsed_ns": perf_counter_ns() - started,
             "process_cpu_ns": process_time_ns() - cpu_started,
             "process_peak_rss_bytes": _rss_bytes(),
+            "tls_connections_opened": sum(handshakes),
         }
         output(summary)
     print(json.dumps(summary, sort_keys=True))

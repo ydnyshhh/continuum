@@ -10,7 +10,8 @@ from dataclasses import dataclass
 from http.client import HTTPException, HTTPResponse, HTTPSConnection
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from threading import BoundedSemaphore, Timer
+from threading import BoundedSemaphore, Timer, local
+from time import monotonic
 from typing import BinaryIO, Protocol, cast
 
 from ..core.errors import (
@@ -182,7 +183,7 @@ def _copy(source: _ReadBody, write: Callable[[bytes], int]) -> None:
 
 
 class RemoteServer(ThreadingHTTPServer):
-    """One admitted peer operation per TLS connection, with a bounded socket pool."""
+    """Bounded mutually authenticated connections with per-request deadlines."""
 
     daemon_threads = True
 
@@ -235,7 +236,7 @@ class RemoteServer(ThreadingHTTPServer):
             ) as secured:
                 with _bounded_socket(secured, self.limits.timeout_seconds):
                     secured.do_handshake()
-                    self.finish_request(secured, client_address)
+                self.finish_request(secured, client_address)
         except (OSError, EOFError):
             # Peer departure or an incomplete handshake carries no authority.
             pass
@@ -246,7 +247,14 @@ class RemoteServer(ThreadingHTTPServer):
 
 class _Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
+    disable_nagle_algorithm = True
     _responding = False
+
+    def handle_one_request(self) -> None:
+        self._responding = False
+        server = cast(RemoteServer, self.server)
+        with _bounded_socket(self.connection, server.limits.timeout_seconds):
+            super().handle_one_request()
 
     def log_message(self, format: str, *args: object) -> None:
         # Leave peer addresses and request paths out of ordinary service logs.
@@ -271,10 +279,13 @@ class _Handler(BaseHTTPRequestHandler):
         self.send_response(status)
         self.send_header("Content-Length", str(size))
         self.send_header("Content-Type", media)
-        self.send_header("Connection", "close")
+        if self.close_connection:
+            self.send_header("Connection", "close")
         self.end_headers()
 
     def _reply(self, status: int, data: bytes = b"") -> None:
+        if status != 200:
+            self.close_connection = True
         if self._responding:
             _stop(self.connection)
             return
@@ -282,7 +293,6 @@ class _Handler(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def _route(self) -> None:
-        self.close_connection = True
         server = cast(RemoteServer, self.server)
         peer = cast(ssl.SSLSocket, self.connection).getpeercert(binary_form=True)
         principal = server.principals.get(hashlib.sha256(peer).hexdigest()) if peer else None
@@ -357,7 +367,7 @@ class _Handler(BaseHTTPRequestHandler):
 
 
 class RemoteClient:
-    """Worker-side transport. Requests deliberately have no automatic retries."""
+    """Worker-side transport with one serial connection per dispatch thread."""
 
     def __init__(
         self,
@@ -370,6 +380,36 @@ class RemoteClient:
         if not context.check_hostname or context.verify_mode != ssl.CERT_REQUIRED:
             raise ValueError("remote client requires verification of the coordinator TLS endpoint")
         self.host, self.port, self.context, self.limits = host, port, context, limits
+        self._thread = local()
+
+    def close(self) -> None:
+        connection = cast(HTTPSConnection | None, getattr(self._thread, "connection", None))
+        if connection is not None:
+            connection.close()
+            self._thread.connection = None
+
+    @property
+    def connections_opened(self) -> int:
+        """Count completed TLS handshakes on the current dispatch thread."""
+        return cast(int, getattr(self._thread, "handshakes", 0))
+
+    def _connection(self) -> HTTPSConnection:
+        current = cast(HTTPSConnection | None, getattr(self._thread, "connection", None))
+        last_request = cast(float, getattr(self._thread, "last_request", 0.0))
+        if (
+            current is not None
+            and current.sock is not None
+            and monotonic() - last_request < self.limits.timeout_seconds / 2
+        ):
+            return current
+        self.close()
+        connection = HTTPSConnection(
+            self.host, self.port, timeout=self.limits.timeout_seconds, context=self.context
+        )
+        self._thread.connection = connection
+        connection.connect()
+        self._thread.handshakes = self.connections_opened + 1
+        return connection
 
     @contextmanager
     def _exchange(
@@ -382,14 +422,11 @@ class RemoteClient:
         grant: str | None = None,
         media: str = _JSON,
     ) -> Iterator[HTTPResponse]:
-        connection = HTTPSConnection(
-            self.host, self.port, timeout=self.limits.timeout_seconds, context=self.context
-        )
-        headers = {"Content-Length": str(size), "Content-Type": media, "Connection": "close"}
+        headers = {"Content-Length": str(size), "Content-Type": media}
         if grant is not None:
             headers[_GRANT_HEADER] = _token(grant)
         try:
-            connection.connect()
+            connection = self._connection()
             secured = connection.sock
             if secured is None:
                 raise RemoteTransportError("coordinator TLS connection is missing")
@@ -402,11 +439,15 @@ class RemoteClient:
                     self._check_response(response)
                     yield response
         except (OSError, HTTPException) as error:
+            self.close()
             raise RemoteTransportError(
                 "coordinator did not acknowledge the remote operation"
             ) from error
-        finally:
-            connection.close()
+        except BaseException:
+            self.close()
+            raise
+        else:
+            self._thread.last_request = monotonic()
 
     @staticmethod
     def _check_response(response: HTTPResponse) -> None:

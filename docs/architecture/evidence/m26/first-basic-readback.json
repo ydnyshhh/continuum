@@ -1,0 +1,135 @@
+{
+  "actions": 16,
+  "attempts": 16,
+  "coordinator_queue_and_lease_ns": {
+    "lease_to_commit_ns": {
+      "p50": 23854528602,
+      "p95": 27559223129,
+      "p99": 27559223129
+    },
+    "queue_to_commit_ns": {
+      "p50": 215164586022,
+      "p95": 387906154297,
+      "p99": 387906154297
+    },
+    "queue_to_lease_ns": {
+      "p50": 191901100810,
+      "p95": 363634970872,
+      "p99": 363634970872
+    }
+  },
+  "coordinator_transaction_spans_ms": {
+    "reader_held": {
+      "count": 4524,
+      "p50": 0.261655,
+      "p95": 1.876496,
+      "p99": 3.569567
+    },
+    "reader_wait": {
+      "count": 4524,
+      "p50": 0.002394,
+      "p95": 0.003946,
+      "p99": 0.009713
+    },
+    "writer_held": {
+      "count": 192,
+      "p50": 4.724586,
+      "p95": 14.149115,
+      "p99": 22.581671
+    },
+    "writer_wait": {
+      "count": 192,
+      "p50": 0.004661,
+      "p95": 0.008081,
+      "p99": 0.01482
+    }
+  },
+  "duplicate_receipts_acknowledged": 16,
+  "duplicate_results": 0,
+  "files": {
+    "asset-digests.json": {
+      "bytes": 1100,
+      "sha256": "05d3c7761a07997b2cb0783e1a64024a3bfc7b4367d279f865925e29dae5bed7"
+    },
+    "basic-audit.json": {
+      "bytes": 11138,
+      "sha256": "9f72813a01db167ee8efd2a16375a500635d0ecd8bc33d7127b491436cda2970"
+    },
+    "basic-setup.json": {
+      "bytes": 513,
+      "sha256": "1119a13ec1403230befc88be344f6fb30faa7b55ce6beafab2175e524a9be419"
+    },
+    "basic-timings-0.jsonl": {
+      "bytes": 250329,
+      "sha256": "851779f64a141bce9c6aabd07c6473a363147f764122f666f0ad4dc81fa1fdb4"
+    },
+    "basic-worker.jsonl": {
+      "bytes": 11387,
+      "sha256": "be575877f67b153645f138b474f679c1f7b265300fe04ddc13ffe2581f8d5a45"
+    }
+  },
+  "fixture_wheel": "sha256:d6cfee7f34e176a09e825c0953e52f4bf87da0d737c092b60896c6025ce11c4d",
+  "journal_events": 176,
+  "local_reference_score_and_restore_matches": 16,
+  "profiles": {
+    "report-repair": 8,
+    "scheduling": 8
+  },
+  "scope": "Exact installed Prime Basic campaign only, 16 synthetic jobs and exact receipt replay",
+  "source_commit": "1ee1b5e5c5f9354ee16a061eb774fd513f5ae4ec",
+  "succeeded": 16,
+  "worker_boot_matches_private_manifest": true,
+  "worker_completed_throughput_jobs_per_second": 0.039429,
+  "worker_installation_build": {
+    "lock": "sha256:e89f3b6293b7f9fbde7f72a23dd20a35ce436dec521c624ba44b1983fff349df",
+    "revision": "1ee1b5e5c5f9354ee16a061eb774fd513f5ae4ec",
+    "version": "0.1.0.dev0",
+    "wheel": "sha256:755727680bd10b41c209fb7a2717059b32bf5e41a98d2169c45d13b2cf16e51d"
+  },
+  "worker_observed_spans_ms": {
+    "branch": {
+      "count": 16,
+      "p50": 13681.005091,
+      "p95": 14118.386042,
+      "p99": 14118.386042
+    },
+    "download": {
+      "count": 16,
+      "p50": 860.320811,
+      "p95": 3013.169718,
+      "p99": 3013.169718
+    },
+    "elapsed": {
+      "count": 16,
+      "p50": 24055.405478,
+      "p95": 28425.495336,
+      "p99": 28425.495336
+    },
+    "restoration": {
+      "count": 16,
+      "p50": 2570.440245,
+      "p95": 3010.107288,
+      "p99": 3010.107288
+    },
+    "source_materialization": {
+      "count": 16,
+      "p50": 14.194428,
+      "p95": 32.994096,
+      "p99": 32.994096
+    },
+    "upload": {
+      "count": 16,
+      "p50": 3467.981873,
+      "p95": 3896.101287,
+      "p99": 3896.101287
+    }
+  },
+  "worker_total": {
+    "cache_hits": 70,
+    "cache_misses": 42,
+    "download_bytes": 124680,
+    "process_cpu_ns": 4233384116,
+    "process_peak_rss_bytes": 54915072,
+    "upload_bytes": 615456
+  }
+}

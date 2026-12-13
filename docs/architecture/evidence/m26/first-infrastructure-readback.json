@@ -1,0 +1,22 @@
+{
+  "observed_at_utc": "2026-12-13T09:16:22.080142+00:00",
+  "revision": "1ee1b5e5c5f9354ee16a061eb774fd513f5ae4ec",
+  "sdk_version": "0.5.25",
+  "independent_reads": ["SandboxClient.get", "SandboxClient.get_lan_network"],
+  "physical_node_placement_verified": false,
+  "manifest_boot_identities_distinct": true,
+  "guests": [
+    {"role": "coordinator", "status": "RUNNING", "vm": true, "cpu": 4, "memory_gb": 8,
+     "disk_gb": 32, "gpu_count": 0, "lifetime_minutes": 240},
+    {"role": "worker", "status": "RUNNING", "vm": true, "cpu": 4, "memory_gb": 8,
+     "disk_gb": 32, "gpu_count": 0, "lifetime_minutes": 240}
+  ],
+  "private_lan": {
+    "synced": true,
+    "rules": [["tag:worker", "tag:coordinator", [8443]]],
+    "members": [
+      {"role": "coordinator", "tags": ["coordinator"], "synced": true},
+      {"role": "worker", "tags": ["worker"], "synced": true}
+    ]
+  }
+}

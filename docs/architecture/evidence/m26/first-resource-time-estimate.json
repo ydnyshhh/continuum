@@ -1,0 +1,32 @@
+{
+  "basis": "Differences of provider terminal lifecycle timestamps multiplied by published runtime resource tariff only. No inferred timezone or provider invoice substitution.",
+  "created_to_terminated_estimate_usd": "0.049422",
+  "guest_metering": {
+    "coordinator": {
+      "created_to_terminated_seconds": 481.55,
+      "provider_timestamps_as_returned": {
+        "created": "2026-12-13T09:15:16.507000",
+        "started": "2026-12-13T09:15:19.897000",
+        "terminated": "2026-12-13T09:23:18.057000"
+      },
+      "provider_timestamps_timezone_aware": false,
+      "started_to_terminated_seconds": 478.16,
+      "status": "TERMINATED"
+    },
+    "worker": {
+      "created_to_terminated_seconds": 472.945,
+      "provider_timestamps_as_returned": {
+        "created": "2026-12-13T09:15:23.387000",
+        "started": "2026-12-13T09:15:25.431000",
+        "terminated": "2026-12-13T09:23:16.332000"
+      },
+      "provider_timestamps_timezone_aware": false,
+      "started_to_terminated_seconds": 470.901,
+      "status": "TERMINATED"
+    }
+  },
+  "observed_at_utc": "2026-12-13T09:26:23.525572+00:00",
+  "rate_usd_per_vm_hour": "0.1864",
+  "source": "https://docs.primeintellect.ai/sandboxes/overview#pricing",
+  "started_to_terminated_estimate_usd": "0.049140"
+}
