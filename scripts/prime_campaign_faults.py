@@ -4,14 +4,23 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from ipaddress import IPv4Address, IPv4Network
 from pathlib import PurePosixPath
 from time import monotonic, perf_counter_ns, sleep
 from typing import TYPE_CHECKING
-from uuid import UUID
+from uuid import UUID, uuid4
 
+from prime_network_trace import (
+    TraceEvidenceError,
+    provisional_tls_closure,
+    verify_isolated,
+    verify_isolation_continues,
+    verify_reachable,
+    verify_trace_continuity,
+)
 from prime_sandboxes import APIError, LanRule
 
 if TYPE_CHECKING:
@@ -30,7 +39,11 @@ PROBE = """
 import socket
 import sys
 try:
-    with socket.create_connection((sys.argv[1], int(sys.argv[2])), timeout=2):
+    with socket.create_connection((sys.argv[1], int(sys.argv[2])), timeout=2) as connection:
+        if sys.argv[3:] == ["observe-eof"]:
+            connection.shutdown(socket.SHUT_WR)
+            if connection.recv(1):
+                raise OSError("listener returned bytes to the raw liveness probe")
         print("reachable")
 except OSError as error:
     print(type(error).__name__)
@@ -38,44 +51,118 @@ except OSError as error:
 """
 AUTHENTICATED_PROBE = r"""
 import errno
+import hashlib
 import http.client
+import json
+import re
 import socket
 import ssl
 import sys
+from contextlib import ExitStack
 from pathlib import Path
+from time import perf_counter_ns
 
 from continuum.remote_campaign.transport import client_tls
 
-address, port, host, server_ca, certificate, key, timeout = sys.argv[1:]
+address, port, host, server_ca, certificate, key, timeout, probe_id = sys.argv[1:]
+started = perf_counter_ns()
+probe = {
+    "probe_id": probe_id, "phase": "setup", "tcp_connected": False,
+    "client_handshake_returned": False, "http_request_sent": False,
+    "http_status": None, "local_port": None, "remote_port": int(port),
+    "socket_open_at_capture": False, "socket_pending_error": None,
+    "tls_message_callback": False, "client_hello_sha256": None,
+    "server_tls_record_headers": 0, "tls_alerts": [], "error": None,
+}
+
+def tls_message(_connection, direction, _version, content_type, message, data):
+    if direction == "read" and content_type == 256:  # OpenSSL record header callback.
+        probe["server_tls_record_headers"] = min(65535, probe["server_tls_record_headers"] + 1)
+    elif direction == "write" and content_type == 22 and message == 1:
+        if probe["client_hello_sha256"] is None and len(data) >= 38 and data[0] == 1:
+            if int.from_bytes(data[1:4], "big") == len(data) - 4:
+                probe["client_hello_sha256"] = hashlib.sha256(data).hexdigest()
+    elif content_type == 21 and len(data) == 2 and len(probe["tls_alerts"]) < 8:
+        probe["tls_alerts"].append(
+            {"direction": direction, "level": data[0], "description": data[1]}
+        )
+
+def error_details(error):
+    def token(value):
+        if isinstance(value, str) and re.fullmatch(r"[A-Za-z0-9_]{1,80}", value):
+            return value
+        return None
+
+    probe["error"] = {"class": token(type(error).__name__)}
+    for field in ("errno", "winerror", "verify_code"):
+        value = getattr(error, field, None)
+        probe["error"][field] = value if type(value) is int else None
+    for field in ("library", "reason"):
+        probe["error"][field] = token(getattr(error, field, None))
 
 def finish(observation, code):
-    print(observation)
+    probe["observation"] = observation
+    probe["elapsed_ns"] = perf_counter_ns() - started
+    print(json.dumps(probe, sort_keys=True, separators=(",", ":")))
     raise SystemExit(code)
 
 def interrupted(observation):
     # A peer authentication failure can surface as an EOF or reset after TCP connects.
-    if phase == "tcp":
+    if probe["phase"] == "tcp":
         finish(observation, 78)
-    finish(f"{phase}_transport_error", 79)
+    finish(f"{probe['phase']}_transport_error", 79)
+
+def capture_socket(connection):
+    if connection is None or connection.fileno() < 0:
+        return
+    probe["socket_open_at_capture"] = True
+    try:
+        probe["socket_pending_error"] = connection.getsockopt(socket.SOL_SOCKET, socket.SO_ERROR)
+    except OSError:
+        pass
 
 try:
     context = client_tls(Path(certificate), Path(key), Path(server_ca))
-except (OSError, ValueError):
+except (OSError, ValueError) as error:
+    error_details(error)
+    finish("credential_configuration_error", 79)
+try:
+    context._msg_callback = tls_message
+    probe["tls_message_callback"] = True
+except (AttributeError, TypeError):
+    pass
+if not re.fullmatch(r"[a-f0-9]{32}", probe_id):
     finish("credential_configuration_error", 79)
 
-phase = "tcp"
+connection = None
+failure = None
 try:
-    with socket.create_connection((address, int(port)), timeout=float(timeout)) as raw:
-        phase = "tls"
-        with context.wrap_socket(raw, server_hostname=host) as secured:
-            phase = "http"
+    with ExitStack() as resources:
+        try:
+            probe["phase"] = "tcp"
+            raw = resources.enter_context(
+                socket.create_connection((address, int(port)), timeout=float(timeout))
+            )
+            connection = raw
+            probe["tcp_connected"] = True
+            probe["local_port"] = raw.getsockname()[1]
+            probe["phase"] = "tls"
+            secured = resources.enter_context(
+                context.wrap_socket(raw, server_hostname=host, do_handshake_on_connect=False)
+            )
+            connection = secured
+            secured.do_handshake()
+            probe["client_handshake_returned"] = True
+            probe["phase"] = "http"
             request = (
                 "GET /__continuum_prime_lan_probe__ HTTP/1.1\r\n"
-                f"Host: {host}\r\nConnection: close\r\n\r\n"
+                f"Host: {host}\r\nX-Continuum-Probe: {probe_id}\r\nConnection: close\r\n\r\n"
             )
             secured.sendall(request.encode("ascii"))
+            probe["http_request_sent"] = True
             with http.client.HTTPResponse(secured) as response:
                 response.begin()
+                probe["http_status"] = response.status
                 if (
                     response.status != 404
                     or response.headers.get_all("Content-Length") != ["0"]
@@ -83,27 +170,35 @@ try:
                     or response.read(1)
                 ):
                     finish("unexpected_http_response", 79)
-except ssl.SSLCertVerificationError:
-    finish("tls_identity_error", 79)
-except ssl.SSLEOFError:
-    interrupted("connection_closed")
-except ssl.SSLError:
-    finish("tls_protocol_error", 79)
-except TimeoutError:
-    if phase == "http":
+        except (OSError, http.client.HTTPException, ValueError) as error:
+            error_details(error)
+            capture_socket(connection)
+            raise
+except (OSError, http.client.HTTPException, ValueError) as error:
+    failure = error
+
+if failure is not None:
+    phase = probe["phase"]
+    if isinstance(failure, ssl.SSLCertVerificationError):
+        finish("tls_identity_error", 79)
+    if isinstance(failure, ssl.SSLEOFError):
+        interrupted("connection_closed")
+    if isinstance(failure, ssl.SSLError):
+        finish("tls_protocol_error", 79)
+    if isinstance(failure, TimeoutError):
+        if phase == "http":
+            finish("http_transport_error", 79)
+        finish(f"{phase}_timeout", 78)
+    if isinstance(failure, ConnectionRefusedError):
+        interrupted("connection_refused")
+    if isinstance(failure, http.client.RemoteDisconnected):
         finish("http_transport_error", 79)
-    finish(f"{phase}_timeout", 78)
-except ConnectionRefusedError:
-    interrupted("connection_refused")
-except http.client.RemoteDisconnected:
-    finish("http_transport_error", 79)
-except (ConnectionResetError, BrokenPipeError):
-    interrupted("connection_closed")
-except OSError as error:
-    if error.errno in (errno.ENETUNREACH, errno.EHOSTUNREACH):
-        interrupted("network_unreachable")
-    finish("unexpected_socket_error", 79)
-except (http.client.HTTPException, ValueError):
+    if isinstance(failure, (ConnectionResetError, BrokenPipeError)):
+        interrupted("connection_closed")
+    if isinstance(failure, OSError):
+        if failure.errno in (errno.ENETUNREACH, errno.EHOSTUNREACH):
+            interrupted("network_unreachable")
+        finish("unexpected_socket_error", 79)
     finish("invalid_http_response", 79)
 finish("authenticated_404", 0)
 """
@@ -131,6 +226,16 @@ AUTHENTICATED_OBSERVATIONS = {
         )
     ),
 }
+PROBE_FLAGS = (
+    "tcp_connected",
+    "client_handshake_returned",
+    "http_request_sent",
+    "socket_open_at_capture",
+    "tls_message_callback",
+)
+PROBE_NUMBERS = ("http_status", "local_port", "remote_port", "socket_pending_error")
+SSL_ERROR_NUMBERS = ("errno", "winerror", "verify_code")
+SSL_ERROR_LABELS = ("class", "library", "reason")
 OVERLAY = IPv4Network("198.18.0.0/15")
 RULE = LanRule(from_="tag:worker", to="tag:coordinator", ports=[8443])
 TERMINAL_VMS = frozenset(("TERMINATED", "TIMEOUT", "ERROR"))
@@ -436,15 +541,98 @@ def _overlay_address(exp, dns):
     return str(address)
 
 
-def _record_tcp_probe(exp, artifact, guest, address):
+def _record_tcp_probe(exp, artifact, guest, address, *, observe_eof=False):
     interpreter = exp.cli("worker")[0]
+    mode = ("observe-eof",) if observe_eof else ()
     codes = []
     try:
-        reply = exp.short(guest, interpreter, "-I", "-c", PROBE, address, "8443", check=False)
+        reply = exp.short(
+            guest, interpreter, "-I", "-c", PROBE, address, "8443", *mode, check=False
+        )
         codes.append(reply.exit_code)
     finally:
         _write(exp, artifact, {"exit_codes": codes})
     return reply.exit_code
+
+
+def _validated_probe(reply, probe_id):
+    stdout = reply.stdout or ""
+    code = reply.exit_code
+    if type(code) is not int or len(stdout) > 4096:
+        return None
+    try:
+        probe = json.loads(stdout)
+    except (ValueError, RecursionError):
+        return None
+    expected_keys = {
+        "probe_id",
+        "phase",
+        "observation",
+        "client_hello_sha256",
+        "server_tls_record_headers",
+        "elapsed_ns",
+        "tls_alerts",
+        "error",
+        *PROBE_FLAGS,
+        *PROBE_NUMBERS,
+    }
+    if (
+        not isinstance(probe, dict)
+        or probe.keys() != expected_keys
+        or probe["probe_id"] != probe_id
+    ):
+        return None
+    phase, observation = probe["phase"], probe["observation"]
+    if phase not in ("setup", "tcp", "tls", "http") or not isinstance(observation, str):
+        return None
+    if observation not in AUTHENTICATED_OBSERVATIONS.get(code, ()):
+        return None
+    hello = probe["client_hello_sha256"]
+    if hello is not None and (
+        not isinstance(hello, str) or re.fullmatch(r"[0-9a-f]{64}", hello) is None
+    ):
+        return None
+    if any(type(probe[key]) is not bool for key in PROBE_FLAGS):
+        return None
+
+    def number(value, minimum, maximum):
+        return type(value) is int and minimum <= value <= maximum
+
+    if any(probe[key] is not None and not number(probe[key], 0, 65535) for key in PROBE_NUMBERS):
+        return None
+    if not number(probe["server_tls_record_headers"], 0, 65535):
+        return None
+    if not number(probe["elapsed_ns"], 0, 2**63 - 1):
+        return None
+    alerts = probe["tls_alerts"]
+    if not isinstance(alerts, list) or len(alerts) > 8:
+        return None
+    for alert in alerts:
+        if not isinstance(alert, dict) or alert.keys() != {"direction", "level", "description"}:
+            return None
+        if alert["direction"] not in ("read", "write") or any(
+            not number(alert[key], 0, 255) for key in ("level", "description")
+        ):
+            return None
+    error = probe["error"]
+    if error is not None:
+        if not isinstance(error, dict) or error.keys() != {*SSL_ERROR_LABELS, *SSL_ERROR_NUMBERS}:
+            return None
+        if any(
+            error[key] is not None and not number(error[key], -65535, 65535)
+            for key in SSL_ERROR_NUMBERS
+        ):
+            return None
+        if any(
+            error[key] is not None
+            and (
+                not isinstance(error[key], str)
+                or re.fullmatch(r"[A-Za-z0-9_]{1,80}", error[key]) is None
+            )
+            for key in SSL_ERROR_LABELS
+        ):
+            return None
+    return {**probe, "exit_code": code}
 
 
 def _await_authenticated_probe(exp, artifact, address, dns, *, reachable):
@@ -453,38 +641,77 @@ def _await_authenticated_probe(exp, artifact, address, dns, *, reachable):
     expected = 0 if reachable else 78
     deadline = monotonic() + 30
     observations = []
+    probes = []
     streak = 0
     try:
         while monotonic() < deadline:
-            reply = exp.short(
-                exp.worker,
-                interpreter,
-                "-I",
-                "-c",
-                AUTHENTICATED_PROBE,
-                address,
-                "8443",
-                dns,
-                root / "server.crt",
-                root / "worker.crt",
-                root / "worker.key",
-                "2",
-                check=False,
-            )
-            code, observation = reply.exit_code, (reply.stdout or "").strip()
-            if observation not in AUTHENTICATED_OBSERVATIONS.get(code, ()):
+            probe_id = uuid4().hex
+            try:
+                reply = exp.short(
+                    exp.worker,
+                    interpreter,
+                    "-I",
+                    "-c",
+                    AUTHENTICATED_PROBE,
+                    address,
+                    "8443",
+                    dns,
+                    root / "server.crt",
+                    root / "worker.crt",
+                    root / "worker.key",
+                    "2",
+                    probe_id,
+                    check=False,
+                )
+            except Exception as error:
+                label = type(error).__name__
+                observations.append("management_command_failure")
+                probes.append(
+                    {
+                        "probe_id": probe_id,
+                        "observation": "management_command_failure",
+                        "error_class": label
+                        if re.fullmatch(r"[A-Za-z0-9_]{1,80}", label)
+                        else None,
+                    }
+                )
+                raise
+            probe = _validated_probe(reply, probe_id)
+            if probe is None:
                 observations.append("invalid_probe_output")
+                probes.append({"probe_id": probe_id, "observation": "invalid_probe_output"})
                 raise _FailedControl("private mTLS probe returned an unrecognized observation")
-            observations.append(observation)
-            if code == 79:
+            probes.append(probe)
+            observations.append(probe["observation"])
+            code = probe["exit_code"]
+            provisional = not reachable and provisional_tls_closure(probe)
+            if code == 79 and not provisional:
                 raise _FailedControl("private mTLS probe failed identity, protocol or setup checks")
-            streak = streak + 1 if code == expected else 0
+            streak = streak + 1 if code == expected or provisional else 0
             if streak >= (1 if reachable else 2):
-                return
+                return probes
             sleep(0.5)
         raise _FailedControl("authenticated private route did not reach the expected state")
     finally:
-        _write(exp, artifact, {"expected_reachable": reachable, "observations": observations})
+        _write(
+            exp,
+            artifact,
+            {"expected_reachable": reachable, "observations": observations, "probes": probes},
+        )
+
+
+def _trace_authenticated_probe(trial, artifact, phase, address, dns, *, reachable):
+    exp = trial.exp
+    before = exp.keep_listener_diagnostics(
+        trial.root, f"{phase}-before", generation=trial.generation
+    )
+    try:
+        probes = _await_authenticated_probe(exp, artifact, address, dns, reachable=reachable)
+    finally:
+        after = exp.keep_listener_diagnostics(
+            trial.root, f"{phase}-after", generation=trial.generation
+        )
+    return before, after, probes
 
 
 def _network_interruption(exp, results):
@@ -497,23 +724,46 @@ def _network_interruption(exp, results):
         dns = f"{exp.coordinator}.sandbox.internal"
         address = _overlay_address(exp, dns)
         tcp_before = _record_tcp_probe(exp, f"{name}-tcp-before.json", exp.worker, address)
-        _await_authenticated_probe(exp, f"{name}-mtls-before.json", address, dns, reachable=True)
+        attached = _trace_authenticated_probe(
+            trial, f"{name}-mtls-before.json", "attached", address, dns, reachable=True
+        )
+        attached_proof = verify_reachable(*attached)
         disconnected = perf_counter_ns()
         try:
             exp.sdk.remove_lan_member(exp.lan, exp.worker)
             _await_membership(exp, attached=False)
+            isolated_before = exp.keep_listener_diagnostics(
+                trial.root, "isolated-before", generation=trial.generation
+            )
             try:
                 tcp_isolated = _record_tcp_probe(
                     exp, f"{name}-tcp-isolated.json", exp.worker, address
                 )
-                _await_authenticated_probe(
+                isolated_probes = _await_authenticated_probe(
                     exp, f"{name}-mtls-isolated.json", address, dns, reachable=False
                 )
             finally:
-                listener = _record_tcp_probe(
-                    exp, f"{name}-tcp-coordinator-listener.json", exp.coordinator, "127.0.0.1"
-                )
+                try:
+                    isolated_after = exp.keep_listener_diagnostics(
+                        trial.root, "isolated-after", generation=trial.generation
+                    )
+                finally:
+                    listener = _record_tcp_probe(
+                        exp,
+                        f"{name}-tcp-coordinator-listener.json",
+                        exp.coordinator,
+                        "127.0.0.1",
+                        observe_eof=True,
+                    )
+                    health = exp.keep_listener_diagnostics(
+                        trial.root, "isolated-health", generation=trial.generation
+                    )
             _require(listener == 0, "coordinator TCP listener was unavailable during isolation")
+            verify_trace_continuity(attached[1], isolated_before)
+            isolation_proof = verify_isolated(
+                isolated_before, isolated_after, health, isolated_probes[-2:]
+            )
+            _write(exp, f"{name}-isolated-proof.json", isolation_proof)
             expired = _wait_expiry(trial)
             _require(
                 expired["active"] == 0
@@ -522,6 +772,10 @@ def _network_interruption(exp, results):
                 "old lease did not expire with its admitted work preserved",
             )
             _write(exp, f"{name}-expired.json", {"coordinator_status": expired})
+            isolated_final = exp.keep_listener_diagnostics(
+                trial.root, "isolated-final", generation=trial.generation
+            )
+            verify_isolation_continues(health, isolated_final)
         finally:
             try:
                 exp.sdk.add_lan_member(exp.lan, exp.worker, tags=["worker"])
@@ -530,13 +784,20 @@ def _network_interruption(exp, results):
                 tcp_restored = _record_tcp_probe(
                     exp, f"{name}-tcp-restored.json", exp.worker, restored_address
                 )
-                _await_authenticated_probe(
-                    exp, f"{name}-mtls-restored.json", restored_address, dns, reachable=True
+                restored = _trace_authenticated_probe(
+                    trial,
+                    f"{name}-mtls-restored.json",
+                    "restored",
+                    restored_address,
+                    dns,
+                    reachable=True,
                 )
             except Exception as error:
                 raise _UnsafeContinuation(
                     "isolated worker LAN restoration was not confirmed"
                 ) from error
+        verify_trace_continuity(isolated_final, restored[0])
+        restored_proof = verify_reachable(*restored)
         reconnected_ns = perf_counter_ns() - disconnected
         _release(trial, scratch)
         rows = _wait_rows(trial, job, scratch, "resumed")
@@ -556,6 +817,11 @@ def _network_interruption(exp, results):
             stopped_at=marker,
             tcp_probe_exit_codes_before_during_after=[tcp_before, tcp_isolated, tcp_restored],
             authenticated_probe_before_during_after=[True, False, True],
+            listener_trace_proof={
+                "attached": attached_proof,
+                "isolated": isolation_proof,
+                "restored": restored_proof,
+            },
             overlay_address_unchanged_after_reattachment=restored_address == address,
             isolation_method="remove then re-add only the experiment worker member",
             observed_network_fault_ns=reconnected_ns,
@@ -711,7 +977,9 @@ def verify_faults(experiment, *, network_first=False):
             failure = {
                 "trial": name,
                 "failure_kind": type(error).__name__,
-                "description": str(error) if isinstance(error, _FailedControl) else None,
+                "description": str(error)
+                if isinstance(error, _FailedControl | TraceEvidenceError)
+                else None,
                 "safe_to_continue": safe,
             }
             _write(experiment, f"{name}-fault-failure.json", failure)
