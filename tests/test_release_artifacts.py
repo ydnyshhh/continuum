@@ -30,6 +30,7 @@ def test_wheel_matches_source_record_and_exact_inventory(tmp_path: Path) -> None
     sources = {
         "continuum/__init__.py": b"\n",
         "continuum/backends/_vm_guest.S": b"# Repository-owned guest source\n",
+        "continuum/campaign/py.typed": b"\n",
         "continuum/execution/py.typed": b"\n",
         "continuum/v2/py.typed": b"\n",
     }
@@ -71,7 +72,11 @@ def test_wheel_matches_source_record_and_exact_inventory(tmp_path: Path) -> None
     verify = VERIFIER["verify_wheel_payload"]
     build(payload)
     verify(wheel, tmp_path)
-    for marker in ("continuum/v2/py.typed", "continuum/execution/py.typed"):
+    for marker in (
+        "continuum/campaign/py.typed",
+        "continuum/execution/py.typed",
+        "continuum/v2/py.typed",
+    ):
         build({name: data for name, data in payload.items() if name != marker})
         with pytest.raises(RuntimeError, match="wheel payload differs"):
             verify(wheel, tmp_path)

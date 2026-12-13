@@ -39,6 +39,8 @@ uv run --offline --no-sync continuum jobs report --run runs/queued
 
 Use `jobs status` to inspect attempts and the action budget, `jobs resume` to recover after an expired lease, and `jobs cancel` to stop new admission. [Local orchestration and recovery](docs/architecture/implementation.md#local-orchestration)
 
+For domain-independent local jobs, the campaign SDK schedules immutable plans, fences attempts and audits resource usage and accepted results. [Durable local campaigns](docs/architecture/local-campaigns.md)
+
 ## Verified integrations and studies
 
 | Area | Verified scope |

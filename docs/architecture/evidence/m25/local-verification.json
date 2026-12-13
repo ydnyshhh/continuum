@@ -1,0 +1,658 @@
+{
+  "benchmark": {
+    "cache": "fresh campaign per trial, operating system caches uncontrolled",
+    "capacity_clock_observation": {
+      "interpretation": "Phase durations use perf_counter_ns. UTC timestamps give nominal Windows and Ubuntu verification windows on the shared physical machine, with the clock discrepancy unattributed.",
+      "monotonic_minus_utc_seconds": 42.271502,
+      "monotonic_phase_sum_seconds": 888.670971,
+      "utc_span_seconds": 846.399469
+    },
+    "environment": {
+      "filesystem": "ext4",
+      "host_note": "Exact capacity trial. Scoped Windows and Ubuntu compatibility gates may share the physical host. See the accompanying overlap record. Host background activity and operating-system caches uncontrolled.",
+      "logical_cpus": 16,
+      "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+      "pydantic": "2.11.7",
+      "python": "3.12.11",
+      "sqlite": "3.50.4"
+    },
+    "environment_overrides": {
+      "LC_ALL": "C",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "PYTHONPATH": "<archived-source>/src",
+      "PYTHONPYCACHEPREFIX": "<archived-source>/empty-bytecode-cache"
+    },
+    "fixture": "verified plan, one action, verified staged mock artifact per job",
+    "fresh_registry_each_trial": true,
+    "frozen_source_manifest": {
+      "bytes": 13543,
+      "file": "ubuntu-campaign-exact-source-manifest.txt",
+      "sha256": "f284b53716a5206e0ec09130287395501890fc7081cec1b400edf72cb0f1a776"
+    },
+    "report_readback": "A separate Python process checked the JSON report digest, exact job and attempt totals, unique accepted count, audited event count, observed concurrency and complete usage and capacity reconciliation recorded by the benchmark.",
+    "reproduction_commands": {
+      "capacity": [
+        "python",
+        "scripts/measure_campaign.py",
+        "--jobs",
+        "10000",
+        "--workers",
+        "32",
+        "--repeats",
+        "1",
+        "--work-directory",
+        "<fresh-ext4-output>",
+        "--filesystem",
+        "ext4",
+        "--host-note",
+        "Exact capacity trial. Scoped Windows and Ubuntu compatibility gates may share the physical host. See the accompanying overlap record. Host background activity and operating-system caches uncontrolled."
+      ],
+      "matched_sweep": [
+        "python",
+        "scripts/measure_campaign.py",
+        "--jobs",
+        "128",
+        "--workers",
+        "1",
+        "4",
+        "8",
+        "16",
+        "32",
+        "--repeats",
+        "5",
+        "--seed",
+        "8785",
+        "--work-directory",
+        "<fresh-ext4-output>",
+        "--filesystem",
+        "ext4",
+        "--host-note",
+        "Local compatibility and install gates had finished before this timing window. Host background activity and operating-system caches uncontrolled. Fresh durable campaign per trial."
+      ]
+    },
+    "same_candidate_code_and_lock": {
+      "scripts/measure_campaign.py": "620cd0220547dc886075d570811a0dcf2502bc80e2ae2b99a6a4ccaab7562178",
+      "src/continuum/__init__.py": "1a8258b7f253a930b61a19e8ce31dd14f2e861d7c6592c822fa362e97ab8d160",
+      "src/continuum/analysis/__init__.py": "888be55a33aa31d99a6848ff6fb923f012f4fd8d882e3e25c41cfa12a4d9f604",
+      "src/continuum/analysis/__main__.py": "52c9d157bf6b9f77268aaea56f5cbbe5f883094c87c0bb7797e7a45130fdb746",
+      "src/continuum/analysis/allocation.py": "490aab0828471b4b87533df05d0308cf20df0be7d8bf03af8e245b4ced94eb65",
+      "src/continuum/analysis/estimates.py": "0c13292fa695c90669e7ac214d97b624c51f8f5618b61327534f6ccf65173c6b",
+      "src/continuum/analysis/loaders.py": "e79c56ecfd8a8e364be5f1ce59b335e4fff2d7011b4dcea4155f74306e2d2f70",
+      "src/continuum/analysis/models.py": "5af1076aa6d84312da37230d4b23fe3cd96c9440387fbd9b4a18555e68cf8241",
+      "src/continuum/analysis/r0.py": "6c06d04161b8ead9967f7138b412cc993aa2dea8edbf23433787ab2a0d13cd15",
+      "src/continuum/analysis/r3.py": "af3d02fc1611efc9f1eed9bc199a166ebd20ae3621e65430657b78e27d363b8b",
+      "src/continuum/artifacts.py": "f875d6b5d21c5b948a6344b02b554cf8cf06f63855d0d106da87c1e3a0568046",
+      "src/continuum/attempt_storage.py": "5c7241229bb8dc66b13e21423f336842e331449d52f2d58ed64740171e314f21",
+      "src/continuum/backends/__init__.py": "69182cc8aadf6229dc06638c6fbac82376f036b40ab5d3c65b1a1eeb1f35de23",
+      "src/continuum/backends/_container_guest.py": "221db691b0953edfd645531bcce2bfc34d944cf42239b76bea042a8a3ed9ab1c",
+      "src/continuum/backends/container.py": "80ab61e45d59a87fb563579e47d3094532c2ba5e5144354d984f3193dac14cf9",
+      "src/continuum/backends/logical.py": "01963f80eee55933ae50cbefc08668341e649424087c25d1f26fbe7ba6fc4b0a",
+      "src/continuum/backends/vm.py": "879d55d22ee292260ca201edf5ed2238d5a5d7282e718e19cdc050a7e022bc08",
+      "src/continuum/backends/workspace.py": "330c2754ab956a2f274498157cc0ad2d773eef1c1aa9873e3054f17d19bbe15b",
+      "src/continuum/browser_fixture/__init__.py": "569a9388ffe94d0b9a05334a9f4ebf1923fb604a10fbafc60aa5386a4c25970a",
+      "src/continuum/browser_fixture/__main__.py": "7e3e7179ba520ed207e9c2331158721e4d47c0f58bfcccc76cd1e2f1df58db79",
+      "src/continuum/browser_fixture/browser.py": "f433c6784bbeace90727cd1aeae12dd0720b33d1c017d97382e27006b2ce7878",
+      "src/continuum/browser_fixture/cut.py": "1f29c205ce952f3050b91cb2167f573f34e320599797e0eb4f7510ad56bbadc5",
+      "src/continuum/browser_fixture/pilot.py": "ca54278272ae832c5764f045f96bd709eec5c5700c3c937f969c8520940add70",
+      "src/continuum/browser_fixture/records.py": "6abfaf077199567c12b1bcc1ca703b9bfcc4247a1d2c841df0adbad10d495e2b",
+      "src/continuum/browser_fixture/service.py": "bcc8f4a7fc964fb50fed0202ac448b22c6740eb800420c36247ad5fadfec2afe",
+      "src/continuum/campaign/__init__.py": "13c411a91b47146853e257eaf7e4cb19377c18e658350ccf8ac0cd44a3e0602e",
+      "src/continuum/campaign/records.py": "17464a015cc45ce77a9654c21d6d6c14193a2dcb6a56b7136daed26289501930",
+      "src/continuum/campaign/runner.py": "7e033d2ddf5bf1ac4f5133fb7b5a20b456f2554239355dd5dabc4df3890e2695",
+      "src/continuum/campaign/runtime.py": "4c3d1b8f90ef783f1681593574f9bb08fe14d22ea3ff5ba6a902ad1a76a21e42",
+      "src/continuum/campaign/store.py": "2f4d1523e4407062594b154adfe3166730d79f1e8ccad7e3fbdd86ed059f87ec",
+      "src/continuum/cas.py": "425a2ae556dc76782b779ee43e34de1fbc09f761e78c229651735e414153cae2",
+      "src/continuum/cas_local.py": "a7f846c445c5b166c93aa5ad8f63e2124ad3af14e5a84b35b0394d9d994227d6",
+      "src/continuum/cas_registry.py": "79896f372c342c8004cd55a19d4771db6443b9ac52d28d8d45dabe076f9190f4",
+      "src/continuum/checkpoints.py": "f8f734792a1418f42845738c52ed4ff84b120933e666bf4e2a253f5c8c669f68",
+      "src/continuum/cli.py": "22d3b2c61a4c7a6a50605f3177e88af601f6083bf098b8182907a44c9564fe7a",
+      "src/continuum/comparison.py": "de1246f0cc1bb00f4fa861423b6dd42f089c5249f1282c04a851348dfedb880f",
+      "src/continuum/config.py": "f7334cfc750eb63f3a89770b9b4a17ddac9925a76ce989f5b8d22eac678300e7",
+      "src/continuum/container_fixture.py": "9dc0c4c72166bcfaece2ec2ae74c3e6a1f8d9cd421e6019dd4551726aab8c1c8",
+      "src/continuum/core/__init__.py": "7a7f49644920ae2591978972ab8c852dd71776ed42de1d2f24c339872f2c8481",
+      "src/continuum/core/canonical.py": "ccef2845e4eef431dbb1340f3b5c41198c04fe950cd4aa54b780619745298135",
+      "src/continuum/core/errors.py": "249895af377766e2a9a386bb0d635ee7db955be5b240f47ef3eaa519dd5a35eb",
+      "src/continuum/core/models.py": "0f8661ee483de78874eaed4f273fc03b434c669891a81c2468398d0797ccc62c",
+      "src/continuum/core/protocols.py": "0b4b90c8db45f877dd37bdbf308d44407ffcb0e0186b796c8da0cca37f30bb7d",
+      "src/continuum/distributed.py": "2a22f52c58003b9f4eaf6d805fe6db868723da520af71177ad9b1ec5ebd4899d",
+      "src/continuum/distributed_fixture.py": "68f4473f030cfaab720311f6796396201ee301023910e50c00c2f8701af74366",
+      "src/continuum/evaluation.py": "9b67d6095d54795adc68556a2b5be74c57641b4edeae03c833d84197475c43a9",
+      "src/continuum/events.py": "ef910ed2ac0220dc77c05579b8e10144be6a43eb8fc129409ceccfae2fa25895",
+      "src/continuum/execution/__init__.py": "47e91dea43a0a3285d3f3d8c74245bf8b404e4bcd4a0274fe8e11fe715080743",
+      "src/continuum/execution/audit.py": "a0dac98d2a33df66eae8e9923c8148f4aded016c42d427db321fb14a3f2243d5",
+      "src/continuum/execution/controls.py": "f81cf4786f38ef79f05e59458d78d0ed5eb37708d9919ddd23b1219fa1ec0c59",
+      "src/continuum/execution/protocols.py": "f9a7b56d06b86348927cfcd50643d6d81c051838f3f3d29cb83cd22a1a718141",
+      "src/continuum/execution/records.py": "9cd743da1fa1552527dd40dd4e515554292ce7a65be56459969e217f496e05bf",
+      "src/continuum/execution/runtime.py": "c3685e08ea5d7122f136c0de49bb064de1ac8b27dbd97d69d763c7a0f6d7398b",
+      "src/continuum/execution/sdk.py": "c31dc2dba5bf795e113fd50dc3e87f7fbe9560e25851b8123de3d134631fa730",
+      "src/continuum/execution/store.py": "695f12588605cade669c3dd6389db2f3db0eff78333dd1a13359936a16b9354b",
+      "src/continuum/exports/__init__.py": "7cfb6cfa267c714348bc17e6eaf30973d113763d7a9aeaece97ae828ae108dd3",
+      "src/continuum/exports/__main__.py": "a2f7557cc3c3a298afe869394c8e99392faf509fbc04e42fde11da499893d609",
+      "src/continuum/exports/fixture.py": "c51a90cf5a4e183e5639afaf7e3d2a89779c485a52ae108ad1de2a62b49ffcca",
+      "src/continuum/exports/models.py": "eae8d005d8ce26d544a3a6f8d386bf6280a23e75043aa8a01edd6705f8cf7e56",
+      "src/continuum/exports/r0.py": "d34b801e3b8f4ab2f69c3c5fd56eddf4aafe734873d76f2039b02cc2f713fb22",
+      "src/continuum/exports/report.py": "ef5b5df3ec78e49dd94d021993541189e4537b6ad2ca78b6da376a1c9a9489b0",
+      "src/continuum/exports/storage.py": "bfafa994cb6e3133f756803fb73e5cc3ca065f948b37af6c2d6530758ff4ceea",
+      "src/continuum/fixture.py": "0baf35e459514a40bd814c0165cb336620baff950d07ee037b83a9eb4e531c3c",
+      "src/continuum/inference.py": "e19900118475e7ccd82d4196450250765b60a8d9e7bba69d09da718407cde87b",
+      "src/continuum/integrations/__init__.py": "fdae9df0b8c72bedcf9ad362c5ccefe4692100bfc85ca3293de351d7105b7db8",
+      "src/continuum/integrations/__main__.py": "c6ea12c20069a847a0f7863e005ca7c300123636c303e9ab4ac13b6ff469fe20",
+      "src/continuum/integrations/_sdk.py": "4e6b72d3bac1aaae3bf6a7588692208e43f6088180c1258172fe43381a9971a6",
+      "src/continuum/integrations/_structured_gateway.py": "e2c761b5bb40c5741a131c31559c4079be82e5b57398dea3d7b2b5ab137d04a4",
+      "src/continuum/integrations/_structured_records.py": "e05977829446c26274e9a399803acc1b18807c0c5027163e3b9d1f8f99b5d68e",
+      "src/continuum/integrations/fixture.py": "89bb08d7ac0ae1ff10b450cbb51472a0498af352ab7ca7775c3d55fefa1d3a4e",
+      "src/continuum/integrations/inspect_adapter.py": "833b817f8e3b07921d23c827e4a92fcd60ecc1e696f4022f2063032c0bfdbb0f",
+      "src/continuum/integrations/inspect_frozen.py": "1157c5194131521213498e6aa3de7ee087c3061c830c67a7b474ba544903267c",
+      "src/continuum/integrations/open_state.py": "ea6e5f58e7cc1174728f67cc9a090084552e9f7da6204534fe5ea62a812864e3",
+      "src/continuum/integrations/structured_provider.py": "60fb513cb873f3413a5e931f9e3cf8ee779dd0fb8976e3f8b9567575a3967f37",
+      "src/continuum/integrations/swg_visible.py": "c69d62ea78c30cd5f564fee9c0c8b6f295f5f2c53992876ad0bc3743b6709007",
+      "src/continuum/integrations/verifiers_adapter.py": "de71edc97a4efa51df5550b59caba421697e38cf9415410f1ca55e65bb9cf7f1",
+      "src/continuum/jobs.py": "7f41d12c27fe0933773cba4bb5d35dd44f26b2e85ef2d767be2850e241cb68a8",
+      "src/continuum/local_sqlite.py": "bf975a8410cce35b0c1bbdca4f2a73c6dcbadaeac175e80ea04076170e90c92f",
+      "src/continuum/m5_fixture.py": "f3c7f346acedb0dca9479e202b08dfc8abd4af77eb226d3cf1d9221bee46037e",
+      "src/continuum/migration.py": "9c728bfa33cfd3d2d9dcafadfcf70039d02c286c6d2804e0e7b9e04da52efda8",
+      "src/continuum/native.py": "c26d5fbfe0652360aedc5a1d14d8c9d8273d1a3a0cd6d429b6a5e78bcc91dc18",
+      "src/continuum/native_harnesses/__init__.py": "97025ff5afa523387b3e90863759141749a6c8a8fbc5a31d3ae75388056ad900",
+      "src/continuum/native_harnesses/__main__.py": "e50233cb3656a865010d1c2a291a69b3600aabcddac44aa3b56934cf643b880b",
+      "src/continuum/native_harnesses/_claude.py": "ccbd93ce0dfc2deb18dcb12e30bd47aec91a4e6a42c8dd1e8a665f88f4172ba8",
+      "src/continuum/native_harnesses/_claude_workspace.py": "d7b78097007f5a98cfa98f73cf03a66cdcfe9f17e70d1d0cd7edfe2c11a13ae6",
+      "src/continuum/native_harnesses/_codex.py": "9e7365e99f68bd89e7703dcc3ee63a1336b2e56f1c84723448be38038ea10392",
+      "src/continuum/native_harnesses/_evidence.py": "eb28dc9b0bd3dc227d7c0054a8bf049d380fc2100a4912c7ccb1e711360770e8",
+      "src/continuum/native_harnesses/_process.py": "4d7f1bf8f0d432fc0e46556b63fe9fbf04ccc28685de8194b9c65dc5765e1d62",
+      "src/continuum/native_harnesses/_profiles.py": "b71ca1c41a4ff4641d29d0f6cc6b41d3bcd3e0f660caa5a99f86f0f9ba85beda",
+      "src/continuum/orchestration.py": "d4ef18936ce23ec45337ae6e2c14a860f34738a4f467749a4996ecee5a1048c5",
+      "src/continuum/remote_protocol.py": "62e2e31c871d4615f8ab1c3543863e9f7202dcc258fe1ebcae97794403fafd3c",
+      "src/continuum/report.py": "2d6f6911dec71cf6db58a0a708dbdca969958574127a4be3f24a4e819c0e49ed",
+      "src/continuum/research/__init__.py": "63bec2eeb249e7d78e0c603bf960394c91b71375e402ac5f4125a14f408776e7",
+      "src/continuum/research/__main__.py": "bc13bc1a2ae60f0d850518517b74d64336cd46f911b3016bb6c6cf4a8c339f47",
+      "src/continuum/research/existing.py": "f69212ac3a39862ada16a6243fb74d26127bd964c3f50a46537a2218d9acf9ce",
+      "src/continuum/research/r0.py": "1b7a2c7cfd81ee2e904650b6122b959b8cd23be6950f128ae59a29bf1cd902b9",
+      "src/continuum/research/r1.py": "b5e2a74a80f66169517a7015760d1cdd42f73d8c3cdb06a05d8927a1084a6cd7",
+      "src/continuum/research/records.py": "fc554cf68699021906ec49986c267daa238439ca8164d9735dfaa66edbe838fd",
+      "src/continuum/run.py": "6964de65bbfdc4cb98a1a0d57559c230f2c187af0cdc8126adbe5c70d1158707",
+      "src/continuum/runtime.py": "515112ca10d3ccb6346cc8e1f4f139dfb64198063fc4e296afaa558c25cc13a7",
+      "src/continuum/sdk_cli.py": "743e06b628fffa6359baf5fb8e464372d670454412c98034f037ae2ada08fae3",
+      "src/continuum/sdk_example.py": "b4f7c54111f91eec81fd7fbfb1fe97cce2f715ebbd6dee374dd6a4af84d27787",
+      "src/continuum/streaming_bundle.py": "b6ccf1c9adb08083eebc20ef46c5c83508b7c9a6dbc64713e0290a18227588c1",
+      "src/continuum/streaming_io.py": "ac50a10ae89dd7547f4149d524c2364b8de61e49afbb2e15aa728bc2aa74ca3e",
+      "src/continuum/streaming_store.py": "6ccd18bb1b1d5fc72e08d0c6be64791517072f6a2c8103f3a0ee6462c0706871",
+      "src/continuum/swg.py": "3bfd41cb79aaa96b8007367ef9ee7df86d78b26c5ec9151fd3794ffd476a8104",
+      "src/continuum/v1.py": "21175c6b9814f95f86dcb541ba7df6343f90b01a8e488b6f006bcb704f8413eb",
+      "src/continuum/v2/__init__.py": "ace1cc74aa69adc54228d180f76f7ceb83d5b39b988780326a276fcc996fe045",
+      "src/continuum/v2/_json.py": "f46bd647e66fc0b0f60e9ec82ab4027bd945e1a6cff4fdac5b03b863045fbed2",
+      "src/continuum/v2/canonical.py": "d2682f9180d260a1dfc052cc236c7cbd79b665cd2e7c875b6bc34b0d45d79595",
+      "src/continuum/v2/codecs.py": "f2940fdc790fa98c1e8db0b87586f0de1b174a5f8e6b6a03cee6478a384783ea",
+      "src/continuum/v2/records.py": "a2e3656976d0ffd35ca60be8c100f0b8322d481b7dbb62a721b047c83b368805",
+      "src/continuum/validation/__init__.py": "0862fa927e5534fc6ca24d8ce013378ffda504dcffbf5ce1dc462d9ae61515ff",
+      "src/continuum/validation/__main__.py": "51b6ed842e30318386bf89c5885a46c40ccc789ee09e55a8e3aa418ffddd12d3",
+      "src/continuum/validation/history.py": "02edeb1bce7eb1e1d3ef17eeab2039464f020e57f74c9a070924f69ee5d64f29",
+      "src/continuum/validation/models.py": "a4e4fa5ce07576bf902bc355e16a67ff93fb5af504b0ebdff4156b6faa6f1760",
+      "src/continuum/validation/pilot.py": "20e426c03a8d0e3ebd590ca4809ed0b935a75284d9ee387bb3cf777f310fcbf1",
+      "src/continuum/validation/probes.py": "30ee135135e70b691098904749ae3a603bef72abbbd38bdea915bb72246db3a7",
+      "src/continuum/validation/replay.py": "2e0685342654fa34c9da0b591bdbc2fc0e9a586e8b61df105ae20a373fc89338",
+      "src/continuum/viewer/__init__.py": "721bde91f42d6c6e01784b4405046fb16b335703755a9aa025891debd26864ad",
+      "src/continuum/viewer/__main__.py": "b420d1c0e5f34db5f6f0cc368d3eeafc7db7aa48d98bd7b534c1cfa2fd60b6ed",
+      "src/continuum/viewer/archive.py": "dec1486b5758965f737090aebff0b2b69e966ffbc3d6a78165528001ae26b018",
+      "src/continuum/viewer/html.py": "7b9c062a71837524bf8ae5af5b4712c12aa2ea1e72926b0d513eb7511e585203",
+      "src/continuum/viewer/server.py": "da49e6508e2c2663134a0a95cfe780b85bba37558f96e1c56ff27236cf71e268",
+      "src/continuum/vm_fixture.py": "9df6bc734cddc0f3b645875c91976ecfc41896914e42a0a6deb6f3bf780736e1",
+      "src/continuum/workspace_paths.py": "2f09c2c586061e0bbff361c084c1d952bfe10c92d21c517e2b5731cf4f397cd3",
+      "uv.lock": "e89f3b6293b7f9fbde7f72a23dd20a35ce436dec521c624ba44b1983fff349df"
+    },
+    "scale_report": {
+      "bytes": 5896,
+      "file": "ubuntu-campaign-exact-10000-jobs.json",
+      "sha256": "e1a5fe4a39a6590d0b87230d762d556361067aa4e64f0c3732be5c64344aa796"
+    },
+    "supplemental_windows_verification_utc": {
+      "ended": "2026-12-13T06:40:01Z",
+      "started": "2026-12-13T06:37:08Z"
+    },
+    "synthetic_no_provider_calls": true,
+    "timing_scope": "Full capacity run shared the physical host with the exact archive gates and supplemental Windows verification. The matched sweep followed the exact and supplemental gates. No OS cache controls.",
+    "worker_sweep_report": {
+      "bytes": 124229,
+      "file": "ubuntu-campaign-exact-matched-128-jobs.json",
+      "sha256": "5c303cd4e14dcb68c405cdd01ded6a1861e25b1d5c9ac3057a1bc259a04a16cb"
+    }
+  },
+  "dependency_install_command": "uv sync --locked --offline --python 3.12.11 --extra browser --extra inspect --extra verifiers",
+  "source_commit": "778de85d8d08fa438a93353fc04d3e5bd499d0eb",
+  "source_tree": "229f99af99736727c5dffb31630685c3306136b5",
+  "ubuntu": {
+    "checks": {
+      "campaign-conformance": {
+        "command": [
+          "uv",
+          "run",
+          "--offline",
+          "--no-sync",
+          "pytest",
+          "-q",
+          "-rs",
+          "--junitxml=<evidence>/campaign-conformance.xml",
+          "tests/test_campaign_creation_recovery.py",
+          "tests/test_campaign_registry.py",
+          "tests/test_campaign_process_crashes.py",
+          "tests/test_campaign_runtime.py"
+        ],
+        "elapsed_seconds": 19.3371,
+        "exit_code": 0,
+        "log": {
+          "bytes": 222,
+          "file": "campaign-conformance.log",
+          "sha256": "8c82b4c225a3fbceb4f645216485590bfb62bc2b5673a6d740e2453b4139a29f"
+        },
+        "peak_sampled_tree_rss_bytes": 141078528
+      },
+      "pyright": {
+        "command": [
+          "uv",
+          "run",
+          "--offline",
+          "--no-sync",
+          "pyright"
+        ],
+        "elapsed_seconds": 21.7776,
+        "exit_code": 0,
+        "log": {
+          "bytes": 38,
+          "file": "pyright.log",
+          "sha256": "1d044deee37a17d52f4dd31d7de6ebd21c68eb5d08e8b3b0822f58940a3392bb"
+        },
+        "peak_sampled_tree_rss_bytes": 576335872
+      },
+      "pytest": {
+        "command": [
+          "uv",
+          "run",
+          "--offline",
+          "--no-sync",
+          "pytest",
+          "-q",
+          "-rs",
+          "--durations=20",
+          "--junitxml=<evidence>/pytest.xml"
+        ],
+        "elapsed_seconds": 257.1398,
+        "exit_code": 0,
+        "log": {
+          "bytes": 4779,
+          "file": "pytest.log",
+          "sha256": "606e18caffbb9bb42c47000a35ae065d4201ab174a9ff3dfdd8a77ac36c1b8f3"
+        },
+        "peak_sampled_tree_rss_bytes": 623312896
+      },
+      "ruff": {
+        "command": [
+          "uv",
+          "run",
+          "--offline",
+          "--no-sync",
+          "ruff",
+          "check",
+          "."
+        ],
+        "elapsed_seconds": 0.7857,
+        "exit_code": 0,
+        "log": {
+          "bytes": 19,
+          "file": "ruff.log",
+          "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+        },
+        "peak_sampled_tree_rss_bytes": 70930432
+      },
+      "ruff-format": {
+        "command": [
+          "uv",
+          "run",
+          "--offline",
+          "--no-sync",
+          "ruff",
+          "format",
+          "--check",
+          "."
+        ],
+        "elapsed_seconds": 0.1895,
+        "exit_code": 0,
+        "log": {
+          "bytes": 28,
+          "file": "ruff-format.log",
+          "sha256": "d375302138d37417a1c095b076d297350e0d3b859c2b4b11bca3e827b2b98b6d"
+        },
+        "peak_sampled_tree_rss_bytes": 72265728
+      },
+      "verify-install": {
+        "command": [
+          "uv",
+          "run",
+          "--offline",
+          "--no-sync",
+          "python",
+          "scripts/verify_install.py"
+        ],
+        "elapsed_seconds": 30.1384,
+        "exit_code": 0,
+        "log": {
+          "bytes": 3237,
+          "file": "verify-install.log",
+          "sha256": "9aa9588999842812a40112cffbd240597616507bf65200a08c7335ed363a1115"
+        },
+        "peak_sampled_tree_rss_bytes": 312381440
+      }
+    },
+    "dependency_install": {
+      "bytes": 3011,
+      "file": "sync.log",
+      "sha256": "ebc1c20e6301bf84c9f1b9d4e8ec57e5c3e279a1889d742cd065bc62b3f2493b"
+    },
+    "installed": {
+      "distributions": {
+        "continuum_counterfactual-0.1.0.dev0-py3-none-any.whl": "c7cb871a8a598da20c6abaa64558e907568ad13bd9c945c4acead3e711c560f3",
+        "continuum_counterfactual-0.1.0.dev0.tar.gz": "8251b9237e3e5d42d56bc17b3929318325a851358c11548db62e71947d21122d"
+      },
+      "observations": [
+        "Installed 5 packages in 148ms",
+        "Installed 1 package in 151ms",
+        "Installed 1 package in 9ms",
+        "Both detached domains passed Continuum v2 conformance.",
+        "Both detached domains passed checkpoint, restore, rollout, and audit conformance.",
+        "Installed campaign scheduled, committed, reopened and audited one offline attempt.",
+        "Installed managed extension reached an audited score in 2.62s.",
+        "Detached package passed runtime and strict typing checks and rejected the wrong type.",
+        "Installed SDK CLI quickstart reached an audited score in 3.42s.",
+        "Installed auditor verified the explicitly supplied local native sample.",
+        "Reproducible source distribution continuum_counterfactual-0.1.0.dev0.tar.gz 8251b9237e3e5d42d56bc17b3929318325a851358c11548db62e71947d21122d",
+        "Reproducible wheel continuum_counterfactual-0.1.0.dev0-py3-none-any.whl c7cb871a8a598da20c6abaa64558e907568ad13bd9c945c4acead3e711c560f3",
+        "Fresh offline installation reproduced the fixtures."
+      ]
+    },
+    "local_verification_utc": {
+      "ended": "2026-12-13T06:42:59Z",
+      "started": "2026-12-13T06:37:35Z"
+    },
+    "runtime_versions": [
+      "PRETTY_NAME=\"Ubuntu 24.04.4 LTS\"",
+      "kernel 6.18.58.1-microsoft-standard-WSL2",
+      "filesystem ext4",
+      "CPU(s):                                  16",
+      "Model name:                              AMD Ryzen 7 5800H with Radeon Graphics",
+      "uv 0.11.4 (x86_64-unknown-linux-gnu)",
+      "Python 3.12.11, SQLite 3.50.4, zlib 1.3.1",
+      "hatchling 1.27.0",
+      "inspect-ai 0.3.167",
+      "playwright 1.56.0",
+      "pydantic 2.11.7",
+      "pyright 1.1.403",
+      "pytest 8.4.1",
+      "ruff 0.12.2",
+      "verifiers 0.1.4",
+      "OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024)",
+      "v22.16.0",
+      "Docker 29.8.2",
+      "Docker image docker.io/library/python@sha256:2f17fc044b579bab302c2e8054d3a686e2cb9a83de48e70534b94cd8ebbe06a9",
+      "Pinned QEMU 8.2.2 runtime and private portable sample provisioned",
+      "Portable sample SHA-256 7459669e208b561a11d8c0a730a746438e56c72fe957a93f8189226fd9ab4da3",
+      "Chromium profile disabled on Linux"
+    ],
+    "source_archive": {
+      "bytes": 4720640,
+      "file": "source.tar",
+      "sha256": "4ed90d0aa0d6c023ca9a9b0137af2aa99f6dc37dc52b81d8d50f94c1fe212ed6"
+    },
+    "tests": {
+      "campaign-conformance": {
+        "campaign_cases": {
+          "test_campaign_creation_recovery": 3,
+          "test_campaign_process_crashes": 11,
+          "test_campaign_registry": 10,
+          "test_campaign_runtime": 20
+        },
+        "collected": 44,
+        "fixed_queue_cases": 0,
+        "historical_corpus_cases": 0,
+        "junit": {
+          "bytes": 6545,
+          "file": "campaign-conformance.xml",
+          "sha256": "0f2e4da237df5edeb41324263e4704ea30199aa99c163cf4015e6e63fe5c7ca5"
+        },
+        "passed": 44,
+        "skip_reasons": {},
+        "skipped": 0,
+        "summary": "44 passed in 18.27s"
+      },
+      "pytest": {
+        "campaign_cases": {
+          "test_campaign_creation_recovery": 3,
+          "test_campaign_process_crashes": 11,
+          "test_campaign_registry": 10,
+          "test_campaign_runtime": 20
+        },
+        "collected": 669,
+        "fixed_queue_cases": 28,
+        "historical_corpus_cases": 10,
+        "junit": {
+          "bytes": 119863,
+          "file": "pytest.xml",
+          "sha256": "3107bf0cd5381680d07fa53fb36b824c43deb085d703baea288ff1d4a02a4720"
+        },
+        "passed": 663,
+        "skip_reasons": {
+          "set CONTINUUM_TEST_BROWSER=1 after installing the pinned Chromium shell": 6
+        },
+        "skipped": 6,
+        "summary": "663 passed, 6 skipped, 6 warnings in 251.99s (0:04:11)"
+      }
+    }
+  },
+  "windows": {
+    "checks": {
+      "campaign-conformance": {
+        "command": [
+          "uv",
+          "run",
+          "--offline",
+          "--no-sync",
+          "pytest",
+          "-q",
+          "-rs",
+          "--junitxml=<evidence>/campaign-conformance.xml",
+          "tests/test_campaign_creation_recovery.py",
+          "tests/test_campaign_registry.py",
+          "tests/test_campaign_process_crashes.py",
+          "tests/test_campaign_runtime.py"
+        ],
+        "elapsed_seconds": 36.939,
+        "exit_code": 0,
+        "log": {
+          "bytes": 213,
+          "file": "campaign-conformance.log",
+          "sha256": "6502f337853d6c22d39d33c2b3f919d5a6b8892898e5f16f221f0f8ea87e464c"
+        }
+      },
+      "pyright": {
+        "command": [
+          "uv",
+          "run",
+          "--offline",
+          "--no-sync",
+          "pyright"
+        ],
+        "elapsed_seconds": 22.661,
+        "exit_code": 0,
+        "log": {
+          "bytes": 39,
+          "file": "pyright.log",
+          "sha256": "a01f30bbac57d739f13300f0e539b797bbaecdfdee20a5c793619124604feb41"
+        }
+      },
+      "pytest": {
+        "command": [
+          "uv",
+          "run",
+          "--offline",
+          "--no-sync",
+          "pytest",
+          "-q",
+          "-rs",
+          "--durations=6",
+          "--junitxml=<evidence>/pytest.xml"
+        ],
+        "elapsed_seconds": 396.935,
+        "exit_code": 0,
+        "log": {
+          "bytes": 3167,
+          "file": "pytest.log",
+          "sha256": "2dcb523573a4ff5b5677a6655c8b0ee3c274911b1461cff90b7280c5932a2823"
+        }
+      },
+      "ruff": {
+        "command": [
+          "uv",
+          "run",
+          "--offline",
+          "--no-sync",
+          "ruff",
+          "check",
+          "."
+        ],
+        "elapsed_seconds": 0.673,
+        "exit_code": 0,
+        "log": {
+          "bytes": 20,
+          "file": "ruff.log",
+          "sha256": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0"
+        }
+      },
+      "ruff-format": {
+        "command": [
+          "uv",
+          "run",
+          "--offline",
+          "--no-sync",
+          "ruff",
+          "format",
+          "--check",
+          "."
+        ],
+        "elapsed_seconds": 0.223,
+        "exit_code": 0,
+        "log": {
+          "bytes": 29,
+          "file": "ruff-format.log",
+          "sha256": "a70d623c293fdb0aee8940a29b3e2519144328a796f3e96f2ff22fa04a00ca95"
+        }
+      },
+      "verify-install": {
+        "command": [
+          "uv",
+          "run",
+          "--offline",
+          "--no-sync",
+          "python",
+          "scripts/verify_install.py"
+        ],
+        "elapsed_seconds": 48.489,
+        "exit_code": 0,
+        "log": {
+          "bytes": 3345,
+          "file": "verify-install.log",
+          "sha256": "0113a25ab1248a7c26df397dbc74563fdcc526e603d4a0af1f193274ec498ad0"
+        }
+      }
+    },
+    "dependency_install": {
+      "bytes": 3206,
+      "file": "locked-install.log",
+      "sha256": "af3fda08509a05f7f42b9756f9214424f325bfb36c17f706190a2af3caa99284"
+    },
+    "installed": {
+      "distributions": {
+        "continuum_counterfactual-0.1.0.dev0-py3-none-any.whl": "c7cb871a8a598da20c6abaa64558e907568ad13bd9c945c4acead3e711c560f3",
+        "continuum_counterfactual-0.1.0.dev0.tar.gz": "8251b9237e3e5d42d56bc17b3929318325a851358c11548db62e71947d21122d"
+      },
+      "observations": [
+        "Installed 5 packages in 191ms",
+        "Installed 1 package in 126ms",
+        "Installed 1 package in 20ms",
+        "Both detached domains passed Continuum v2 conformance.",
+        "Both detached domains passed checkpoint, restore, rollout, and audit conformance.",
+        "Installed campaign scheduled, committed, reopened and audited one offline attempt.",
+        "Installed managed extension reached an audited score in 2.72s.",
+        "Detached package passed runtime and strict typing checks and rejected the wrong type.",
+        "Installed SDK CLI quickstart reached an audited score in 6.56s.",
+        "Installed auditor verified the explicitly supplied local native sample.",
+        "Reproducible source distribution continuum_counterfactual-0.1.0.dev0.tar.gz 8251b9237e3e5d42d56bc17b3929318325a851358c11548db62e71947d21122d",
+        "Reproducible wheel continuum_counterfactual-0.1.0.dev0-py3-none-any.whl c7cb871a8a598da20c6abaa64558e907568ad13bd9c945c4acead3e711c560f3",
+        "Fresh offline installation reproduced the fixtures."
+      ]
+    },
+    "local_verification_utc": {
+      "ended": "2026-12-13T06:46:14.4203518Z",
+      "started": "2026-12-13T06:37:36.0190584Z"
+    },
+    "pinned_chromium_sha256": "ed19d88b4486c39c0265b0c07cbf1d6835d06069e600bede1adb09db0df46c8e",
+    "portable_qemu_sample_sha256": "7459669e208b561a11d8c0a730a746438e56c72fe957a93f8189226fd9ab4da3",
+    "runtime_versions": [
+      "Windows-11-10.0.26300-SP0 AMD64 3.12.11",
+      "SQLite 3.47.1",
+      "ruff 0.12.2",
+      "pyright 1.1.403",
+      "pytest 8.4.1",
+      "playwright 1.56.0",
+      "inspect-ai 0.3.167",
+      "verifiers 0.1.4",
+      "Chromium headless shell 141.0.7390.37 (revision 1194)"
+    ],
+    "source_archive": {
+      "bytes": 1191812,
+      "file": "source.zip",
+      "sha256": "01785363f7240ccb01f2668d987758c022b13d7dcb00b4d8cb0c7670812fac34"
+    },
+    "tests": {
+      "campaign-conformance": {
+        "campaign_cases": {
+          "test_campaign_creation_recovery": 3,
+          "test_campaign_process_crashes": 11,
+          "test_campaign_registry": 10,
+          "test_campaign_runtime": 20
+        },
+        "collected": 44,
+        "fixed_queue_cases": 0,
+        "historical_corpus_cases": 0,
+        "junit": {
+          "bytes": 6545,
+          "file": "campaign-conformance.xml",
+          "sha256": "4a04237d5334f1b6257dff7273eb9498f18ee9e818781d18ffd29f71db84a58b"
+        },
+        "passed": 44,
+        "skip_reasons": {},
+        "skipped": 0,
+        "summary": "44 passed in 29.11s"
+      },
+      "pytest": {
+        "campaign_cases": {
+          "test_campaign_creation_recovery": 3,
+          "test_campaign_process_crashes": 11,
+          "test_campaign_registry": 10,
+          "test_campaign_runtime": 20
+        },
+        "collected": 669,
+        "fixed_queue_cases": 28,
+        "historical_corpus_cases": 10,
+        "junit": {
+          "bytes": 119671,
+          "file": "pytest.xml",
+          "sha256": "e4c472e2037e72086ee78a622428b242b321babf6cdf09b034b5aaf84587bf96"
+        },
+        "passed": 664,
+        "skip_reasons": {
+          "requires explicit Linux Docker conformance with the cached pinned fixture image": 3,
+          "set CONTINUUM_QEMU_ROOT to the verified Ubuntu extraction usr directory": 2
+        },
+        "skipped": 5,
+        "summary": "664 passed, 5 skipped, 6 warnings in 390.89s (0:06:30)"
+      }
+    }
+  }
+}
