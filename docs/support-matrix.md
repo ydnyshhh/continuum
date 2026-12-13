@@ -37,6 +37,6 @@ The [pinned baseline report](architecture/m18-baseline.md) records suite and pac
 
 | Capability | Observed configuration | Scope |
 | --- | --- | --- |
-| Generic private remote campaign adapter | Controlled loopback runtime. Detached Ubuntu WSL2 Continuum and consumer wheels, mutually authenticated TLS, separate coordinator and worker processes, both report and scheduling profiles, exact result acceptance and bounded process restart evidence. [Architecture and conformance](architecture/distributed-execution.md) | Trusted synthetic profiles on one verified host. Independent VM conformance, measured multi-VM performance and provider teardown are separate acceptance gates. |
+| Generic private remote campaign adapter | Controlled local and independent-VM runtime. Detached Continuum and consumer wheels, authenticated private TCP, two 16-job Prime cohorts with local score and restore parity, exact duplicate acknowledgement, and three live process and acknowledgement loss controls. [Architecture and conformance](architecture/distributed-execution.md) | Trusted synthetic profiles and two separately booted VMs per experiment. Matched scaling, full network and VM recovery, and physical placement remain unverified. |
 
 The remote campaign adapter retains the existing local and legacy loopback entry points. [Current verification state](architecture/milestones.md)

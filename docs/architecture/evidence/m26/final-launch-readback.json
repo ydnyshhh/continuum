@@ -1,0 +1,555 @@
+{
+  "basic_comparison": {
+    "status": "candidate_failed_before_basic"
+  },
+  "current_run": {
+    "all_three_repetitions_per_configuration": false,
+    "build": {
+      "fixture_wheel_sha256": "d6cfee7f34e176a09e825c0953e52f4bf87da0d737c092b60896c6025ce11c4d",
+      "guest_script_sha256": "a5cefe0e5d79b6769d0727281e557cff029122875be0011da6e009242aedc1f8",
+      "lock_sha256": "e89f3b6293b7f9fbde7f72a23dd20a35ce436dec521c624ba44b1983fff349df",
+      "revision": "c3c762700ef00be601d7c99b013eb3aa4428be9a",
+      "runtime_wheel_sha256": "8759d035878b6e83af901239e944a2ccc6db79b9136e444242d9686895be7e46"
+    },
+    "completed_cold_warm_pairs": [],
+    "driver_summary": "available",
+    "failed_before_basic": true,
+    "faults": {
+      "cases": [],
+      "failures": [],
+      "matrix_verified": null,
+      "partial_artifacts": {},
+      "pending": [
+        "fault-process-restoring",
+        "fault-process-action",
+        "fault-lost-completion-reply",
+        "fault-private-network",
+        "fault-coordinator-restart",
+        "fault-campaign-cancellation",
+        "fault-complete-worker-vm-loss"
+      ],
+      "verified": 0
+    },
+    "incomplete_trial_artifacts_observed": [],
+    "launcher_lifecycle": {
+      "cleanup_verified": true,
+      "driver_exit_code": 1,
+      "driver_observed_timeout_types": [
+        "UploadTimeoutError"
+      ],
+      "guest_cleanup": [
+        {
+          "cleanup": "provider-terminal",
+          "role": "coordinator"
+        },
+        {
+          "cleanup": "provider-terminal",
+          "role": "worker"
+        }
+      ],
+      "network_cleanup": "absent",
+      "raw_evidence": {
+        "prime-final-run.log": {
+          "bytes": 8848,
+          "sha256": "13cf89be6dec6704b8380744faa9fc4de196b90dced3b825b63e13d9b3140949"
+        },
+        "prime-final-state.json": {
+          "bytes": 1201,
+          "sha256": "7d8c7af1350b562794dc302a26141ba65736f35fee49901a4877f7d03d5453ce"
+        }
+      },
+      "sdk_version": "0.5.25",
+      "verification_scope": "Launcher state and log readback from local files.",
+      "verified_lane": true
+    },
+    "paired_scaling_medians": {},
+    "raw_evidence": {
+      "ASSETS.sha256": {
+        "bytes": 879,
+        "sha256": "94ca41442d7b6d651da669169f8112aa1c4fde4c7e69d6138e0addf230c9441a"
+      },
+      "asset-digests.json": {
+        "bytes": 1100,
+        "sha256": "514b9cdcd31fa8c58fe86439b33ca9d2c811df38d5a56ccfe02f1c69137bb693"
+      },
+      "trial-summary.json": {
+        "bytes": 199,
+        "sha256": "fb693341546f8cf969e2c059e024bcba99bafc82ea5787a07ace5e35b27261fd"
+      }
+    },
+    "scaling_repetitions_by_workers": {
+      "1": 0,
+      "4": 0,
+      "8": 0
+    },
+    "stage_plan_and_dispositions": [
+      {
+        "cleanup_reserve_seconds": 180,
+        "driver_seconds": 13756,
+        "handoff_reserve_seconds": 30,
+        "launcher_seconds": 13786,
+        "source": "launcher",
+        "stage": "runtime_window"
+      }
+    ],
+    "trials": []
+  },
+  "earlier_basic": {
+    "build": {
+      "fixture_wheel_sha256": "d6cfee7f34e176a09e825c0953e52f4bf87da0d737c092b60896c6025ce11c4d",
+      "guest_script_sha256": "6a6df679b93f2133b3ea4975e3d365e9e93a589fe17986e6bbdecb910b360d5e",
+      "lock_sha256": "e89f3b6293b7f9fbde7f72a23dd20a35ce436dec521c624ba44b1983fff349df",
+      "revision": "1ee1b5e5c5f9354ee16a061eb774fd513f5ae4ec",
+      "runtime_wheel_sha256": "755727680bd10b41c209fb7a2717059b32bf5e41a98d2169c45d13b2cf16e51d"
+    },
+    "raw_evidence": {
+      "ASSETS.sha256": {
+        "bytes": 879,
+        "sha256": "3c0d805fbd00068946c3204f6a1c1930c7aae9b41541021121b06455d349e0d3"
+      },
+      "asset-digests.json": {
+        "bytes": 1100,
+        "sha256": "05d3c7761a07997b2cb0783e1a64024a3bfc7b4367d279f865925e29dae5bed7"
+      },
+      "basic-audit.json": {
+        "bytes": 11138,
+        "sha256": "9f72813a01db167ee8efd2a16375a500635d0ecd8bc33d7127b491436cda2970"
+      },
+      "basic-setup.json": {
+        "bytes": 513,
+        "sha256": "1119a13ec1403230befc88be344f6fb30faa7b55ce6beafab2175e524a9be419"
+      },
+      "basic-timings-0.jsonl": {
+        "bytes": 250329,
+        "sha256": "851779f64a141bce9c6aabd07c6473a363147f764122f666f0ad4dc81fa1fdb4"
+      },
+      "basic-worker.jsonl": {
+        "bytes": 11387,
+        "sha256": "be575877f67b153645f138b474f679c1f7b265300fe04ddc13ffe2581f8d5a45"
+      }
+    },
+    "trial": {
+      "cache_hit_fraction": 0.625,
+      "cache_hits": 70,
+      "cache_misses": 42,
+      "coordinator_sqlite": {
+        "read": {
+          "acquire": {
+            "p50_ms": 0.002394,
+            "p95_ms": 0.003946,
+            "p99_ms": 0.009623,
+            "samples": 4524,
+            "sum_ms": 15.832056
+          },
+          "held": {
+            "p50_ms": 0.261645,
+            "p95_ms": 1.874253,
+            "p99_ms": 3.565641,
+            "samples": 4524,
+            "sum_ms": 2410.90099
+          }
+        },
+        "transactions": 4716,
+        "write": {
+          "acquire": {
+            "p50_ms": 0.004657,
+            "p95_ms": 0.007871,
+            "p99_ms": 0.0143,
+            "samples": 192,
+            "sum_ms": 0.984458
+          },
+          "held": {
+            "p50_ms": 4.712619,
+            "p95_ms": 13.958849,
+            "p99_ms": 17.704711,
+            "samples": 192,
+            "sum_ms": 1158.257858
+          }
+        }
+      },
+      "download": {
+        "attempt_transfer_latency": {
+          "p50_ms": 857.456338,
+          "p95_ms": 3012.908012,
+          "p99_ms": 3012.908012,
+          "samples": 16,
+          "sum_ms": 18064.69205
+        },
+        "bytes": 124680,
+        "bytes_per_summed_transfer_second": 6901.861
+      },
+      "driver_jobs_per_second": null,
+      "driver_seconds": null,
+      "duplicate_acknowledgements": 16,
+      "installed_version": "0.1.0.dev0",
+      "ledger": {
+        "accepted": 16,
+        "actions_on_accepted_attempts": 16,
+        "actions_on_other_attempts": 0,
+        "attempts": 16,
+        "cancelled": 0,
+        "charged_actions": 16,
+        "duplicate_accepted": 0,
+        "generation_histogram": {
+          "1": 16
+        },
+        "journal_events": 176,
+        "lease_to_commit": {
+          "p50_ms": 23854.528602,
+          "p95_ms": 27559.223129,
+          "p99_ms": 27559.223129
+        },
+        "planned": 16,
+        "profiles": {
+          "report-repair": {
+            "score_histogram": {
+              "1.0": 8
+            },
+            "verified_rows": 8
+          },
+          "scheduling": {
+            "score_histogram": {
+              "0.5": 8
+            },
+            "verified_rows": 8
+          }
+        },
+        "provider_requests": 0,
+        "queue_to_commit": {
+          "p50_ms": 215164.586022,
+          "p95_ms": 387906.154297,
+          "p99_ms": 387906.154297
+        },
+        "queue_to_lease": {
+          "p50_ms": 191901.10081,
+          "p95_ms": 363634.970872,
+          "p99_ms": 363634.970872
+        },
+        "zero_reserved_or_unresolved_exposure": true
+      },
+      "mode": "cold",
+      "round": 0,
+      "trial": "basic",
+      "upload": {
+        "attempt_transfer_latency": {
+          "p50_ms": 3452.37036,
+          "p95_ms": 3561.264704,
+          "p99_ms": 3561.264704,
+          "samples": 16,
+          "sum_ms": 53319.825958
+        },
+        "bytes": 615456,
+        "bytes_per_summed_transfer_second": 11542.723
+      },
+      "worker_interrupted_attempt_observations": {},
+      "worker_phase_latency": {
+        "branch": {
+          "p50_ms": 13677.560354,
+          "p95_ms": 14041.778887,
+          "p99_ms": 14041.778887,
+          "samples": 16,
+          "sum_ms": 219397.544851
+        },
+        "download": {
+          "p50_ms": 857.456338,
+          "p95_ms": 3012.908012,
+          "p99_ms": 3012.908012,
+          "samples": 16,
+          "sum_ms": 18064.69205
+        },
+        "elapsed": {
+          "p50_ms": 23850.097015,
+          "p95_ms": 27557.365198,
+          "p99_ms": 27557.365198,
+          "samples": 16,
+          "sum_ms": 390543.8853
+        },
+        "restoration": {
+          "p50_ms": 2569.616426,
+          "p95_ms": 2945.72867,
+          "p99_ms": 2945.72867,
+          "samples": 16,
+          "sum_ms": 41739.820169
+        },
+        "source_materialization": {
+          "p50_ms": 13.903402,
+          "p95_ms": 31.931444,
+          "p99_ms": 31.931444,
+          "samples": 16,
+          "sum_ms": 305.013317
+        },
+        "upload": {
+          "p50_ms": 3452.37036,
+          "p95_ms": 3561.264704,
+          "p99_ms": 3561.264704,
+          "samples": 16,
+          "sum_ms": 53319.825958
+        }
+      },
+      "worker_process_cpu_seconds": 4.233384116,
+      "worker_process_elapsed_seconds": 405.797564871,
+      "worker_process_jobs_per_second": 0.039429,
+      "worker_process_peak_rss_bytes": 54915072,
+      "workers": 1
+    }
+  },
+  "intermediate_basic": {
+    "build": {
+      "fixture_wheel_sha256": "d6cfee7f34e176a09e825c0953e52f4bf87da0d737c092b60896c6025ce11c4d",
+      "guest_script_sha256": "a5cefe0e5d79b6769d0727281e557cff029122875be0011da6e009242aedc1f8",
+      "lock_sha256": "e89f3b6293b7f9fbde7f72a23dd20a35ce436dec521c624ba44b1983fff349df",
+      "revision": "274fcb0b7add8404377c9c8741ed1547ea9c2f21",
+      "runtime_wheel_sha256": "8759d035878b6e83af901239e944a2ccc6db79b9136e444242d9686895be7e46"
+    },
+    "comparison_with_current_basic": {
+      "status": "candidate_failed_before_basic"
+    },
+    "raw_evidence": {
+      "asset-digests.json": {
+        "bytes": 1100,
+        "sha256": "e40e2cfa951fd259c1192c481624d42bb8185b133a712dbffa224096e3664c6b"
+      },
+      "basic-audit.json": {
+        "bytes": 11129,
+        "sha256": "d749c4e652a02d8aba6f8460b7bfbd89ed84df037f4af23f9a9bcb5c96692677"
+      },
+      "basic-setup.json": {
+        "bytes": 551,
+        "sha256": "b935102db5a63aa677df7b37fb7043a43d130d3bd69cf17b96ea840abe9bedc1"
+      },
+      "basic-timings-0.jsonl": {
+        "bytes": 249466,
+        "sha256": "ef52ae21a69cf87d2750d7377da7ccb610cc620664760b40037f0bc6b2e6254d"
+      },
+      "basic-worker.jsonl": {
+        "bytes": 11309,
+        "sha256": "d73084b5b69059cada6f2ad2ef55c142797d12bdff29423062bf7100ee48a09f"
+      },
+      "trial-summary.json": {
+        "bytes": 2226,
+        "sha256": "3ed2392ff90f2cc17f9ff47f9cc96083870545aaec4ae7aed284556b1b738152"
+      }
+    },
+    "trial": {
+      "cache_hit_fraction": 0.625,
+      "cache_hits": 70,
+      "cache_misses": 42,
+      "coordinator_sqlite": {
+        "read": {
+          "acquire": {
+            "p50_ms": 0.002313,
+            "p95_ms": 0.003445,
+            "p99_ms": 0.009073,
+            "samples": 4524,
+            "sum_ms": 13.250838
+          },
+          "held": {
+            "p50_ms": 0.256978,
+            "p95_ms": 1.985708,
+            "p99_ms": 3.752982,
+            "samples": 4524,
+            "sum_ms": 2407.204049
+          }
+        },
+        "transactions": 4700,
+        "write": {
+          "acquire": {
+            "p50_ms": 0.004416,
+            "p95_ms": 0.00703,
+            "p99_ms": 0.008522,
+            "samples": 176,
+            "sum_ms": 0.941222
+          },
+          "held": {
+            "p50_ms": 5.09277,
+            "p95_ms": 14.977269,
+            "p99_ms": 20.49436,
+            "samples": 176,
+            "sum_ms": 1105.877518
+          }
+        }
+      },
+      "download": {
+        "attempt_transfer_latency": {
+          "p50_ms": 52.690804,
+          "p95_ms": 116.986065,
+          "p99_ms": 116.986065,
+          "samples": 16,
+          "sum_ms": 1035.627259
+        },
+        "bytes": 124680,
+        "bytes_per_summed_transfer_second": 120390.806
+      },
+      "driver_jobs_per_second": 0.666223,
+      "driver_seconds": 24.015999999988708,
+      "duplicate_acknowledgements": 16,
+      "installed_version": "0.1.0.dev0",
+      "ledger": {
+        "accepted": 16,
+        "actions_on_accepted_attempts": 16,
+        "actions_on_other_attempts": 0,
+        "attempts": 16,
+        "cancelled": 0,
+        "charged_actions": 16,
+        "duplicate_accepted": 0,
+        "generation_histogram": {
+          "1": 16
+        },
+        "journal_events": 176,
+        "lease_to_commit": {
+          "p50_ms": 1133.647696,
+          "p95_ms": 1279.286956,
+          "p99_ms": 1279.286956
+        },
+        "planned": 16,
+        "profiles": {
+          "report-repair": {
+            "score_histogram": {
+              "1.0": 8
+            },
+            "verified_rows": 8
+          },
+          "scheduling": {
+            "score_histogram": {
+              "0.5": 8
+            },
+            "verified_rows": 8
+          }
+        },
+        "provider_requests": 0,
+        "queue_to_commit": {
+          "p50_ms": 17396.32255,
+          "p95_ms": 25530.675526,
+          "p99_ms": 25530.675526
+        },
+        "queue_to_lease": {
+          "p50_ms": 16481.978928,
+          "p95_ms": 24557.008033,
+          "p99_ms": 24557.008033
+        },
+        "zero_reserved_or_unresolved_exposure": true
+      },
+      "mode": "cold",
+      "round": 0,
+      "trial": "basic",
+      "upload": {
+        "attempt_transfer_latency": {
+          "p50_ms": 217.574891,
+          "p95_ms": 306.439535,
+          "p99_ms": 306.439535,
+          "samples": 16,
+          "sum_ms": 3757.620999
+        },
+        "bytes": 615456,
+        "bytes_per_summed_transfer_second": 163788.738
+      },
+      "worker_interrupted_attempt_observations": {},
+      "worker_phase_latency": {
+        "branch": {
+          "p50_ms": 430.341623,
+          "p95_ms": 530.499349,
+          "p99_ms": 530.499349,
+          "samples": 16,
+          "sum_ms": 6754.391874
+        },
+        "download": {
+          "p50_ms": 52.690804,
+          "p95_ms": 116.986065,
+          "p99_ms": 116.986065,
+          "samples": 16,
+          "sum_ms": 1035.627259
+        },
+        "elapsed": {
+          "p50_ms": 1110.947611,
+          "p95_ms": 1271.48511,
+          "p99_ms": 1271.48511,
+          "samples": 16,
+          "sum_ms": 17986.529406
+        },
+        "restoration": {
+          "p50_ms": 86.334266,
+          "p95_ms": 147.511491,
+          "p99_ms": 147.511491,
+          "samples": 16,
+          "sum_ms": 1639.046071
+        },
+        "source_materialization": {
+          "p50_ms": 18.798175,
+          "p95_ms": 37.227167,
+          "p99_ms": 37.227167,
+          "samples": 16,
+          "sum_ms": 335.743958
+        },
+        "upload": {
+          "p50_ms": 217.574891,
+          "p95_ms": 306.439535,
+          "p99_ms": 306.439535,
+          "samples": 16,
+          "sum_ms": 3757.620999
+        }
+      },
+      "worker_process_cpu_seconds": 2.359586314,
+      "worker_process_elapsed_seconds": 19.38803357,
+      "worker_process_jobs_per_second": 0.825251,
+      "worker_process_peak_rss_bytes": 55181312,
+      "workers": 1
+    }
+  },
+  "local_campaign_context": {
+    "128_job_sweep": {
+      "1": {
+        "jobs_per_trial": 128,
+        "median_jobs_per_second": 14.241741,
+        "median_write_wait_p95_ms": 0.012595,
+        "trials": 5
+      },
+      "4": {
+        "jobs_per_trial": 128,
+        "median_jobs_per_second": 25.601331,
+        "median_write_wait_p95_ms": 33.7788,
+        "trials": 5
+      },
+      "8": {
+        "jobs_per_trial": 128,
+        "median_jobs_per_second": 24.605002,
+        "median_write_wait_p95_ms": 103.88079,
+        "trials": 5
+      }
+    },
+    "capacity_timing": {
+      "jobs": 10000,
+      "jobs_per_second": 12.391843,
+      "workers": 32,
+      "write_wait_p95_ms": 1451.018082
+    },
+    "comparison_scope": "The local benchmark used provider-free synthetic action-and-artifact callbacks on one WSL2 ext4 host. The remote workload restores registered report and scheduling environments, performs actual mTLS operations and verifies frozen-state outcomes on separate configured VMs. Timing boundaries, hardware, and callback work differ. These figures do not establish relative speedup.",
+    "hardware_scope": {
+      "filesystem": "ext4",
+      "logical_cpus": 16,
+      "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39"
+    },
+    "raw_evidence": {
+      "local-verification.json": {
+        "bytes": 32390,
+        "sha256": "c1d52f1a1b2723aac1d607062c61968831175791a14507c40eb19b1e2a3c2347"
+      },
+      "ubuntu-campaign-capacity.json": {
+        "bytes": 5896,
+        "sha256": "e1a5fe4a39a6590d0b87230d762d556361067aa4e64f0c3732be5c64344aa796"
+      },
+      "ubuntu-campaign-worker-sweep.json": {
+        "bytes": 124229,
+        "sha256": "5c303cd4e14dcb68c405cdd01ded6a1861e25b1d5c9ac3057a1bc259a04a16cb"
+      }
+    },
+    "source_commit": "778de85d8d08fa438a93353fc04d3e5bd499d0eb"
+  },
+  "schema": "continuum.remote-conformance.benchmark.v1",
+  "scope": {
+    "budgets": "Infrastructure expenditure and lifecycle verification are separate.",
+    "evidence": "This readback checks exact artifacts using local files.",
+    "quantiles": "Sorted observations at floor((samples - 1) * percentile / 100).",
+    "transport_metrics": "Summed call timings can overlap across workers. Bytes count payload only.",
+    "trial_timing": "Worker elapsed is process-local. Driver elapsed includes launch and polling."
+  }
+}

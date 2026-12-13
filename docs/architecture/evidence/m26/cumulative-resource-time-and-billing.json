@@ -1,0 +1,75 @@
+{
+  "estimates_count_resource_time_only": true,
+  "exact_lans_absent": 3,
+  "exact_terminal_vms": 6,
+  "existing_private_image_inventory_unchanged": true,
+  "observed_paid_model_calls": 0,
+  "provider_estimate_totals_usd": {
+    "created_to_terminated_estimate_usd": "0.077431",
+    "started_to_terminated_estimate_usd": "0.076663"
+  },
+  "provider_wallet_status": "No billing rows attributable to the six terminated VMs had posted at the final readback",
+  "provider_wallet_total_usd": null,
+  "runs": [
+    {
+      "created_to_terminated_estimate_usd": "0.049422",
+      "exact_network_absent": true,
+      "files_sha256": {
+        "prime-first-attributed-wallet-final-check.json": "b2257721f58d02c2147bc1c16fb9504618fd200fe472b5e2dacd57b073804d24",
+        "prime-first-independent-teardown.json": "71058ada6b838f988c9f2392280cd794c9d7b26e275e5281f59fab376363203e",
+        "prime-first-resource-time-estimate.json": "4577e790e1fac6c1e2c139cca8eadcbcdd8c0e370e53b7cf2e44c54503598551"
+      },
+      "guest_terminal_statuses": {
+        "coordinator": "TERMINATED",
+        "worker": "TERMINATED"
+      },
+      "provider_billing_status": "no_attributable_rows_posted",
+      "provider_wallet_readback_utc": "2026-12-13T09:45:42.073498+00:00",
+      "provider_wallet_total_usd": null,
+      "run": "first",
+      "source_revision": "1ee1b5e5c5f9354ee16a061eb774fd513f5ae4ec",
+      "started_to_terminated_estimate_usd": "0.049140"
+    },
+    {
+      "created_to_terminated_estimate_usd": "0.022249",
+      "exact_network_absent": true,
+      "files_sha256": {
+        "prime-second-attributed-wallet-final-check.json": "2cf78583048db59e8d17bcd33e9754f35529e1489451ca797639ed4c75d58ad0",
+        "prime-second-independent-teardown.json": "978c0bae7553c9336a5bd343f777905cdd894336285a6e12c5af6cf419053bc4",
+        "prime-second-resource-time-estimate.json": "5bd13d3756b9626baff07d85645c2cda1b749fc091d52b7580107bf9f9797ca2"
+      },
+      "guest_terminal_statuses": {
+        "coordinator": "TERMINATED",
+        "worker": "TERMINATED"
+      },
+      "provider_billing_status": "no_attributable_rows_posted",
+      "provider_wallet_readback_utc": "2026-12-13T09:45:44.147503+00:00",
+      "provider_wallet_total_usd": null,
+      "run": "second",
+      "source_revision": "274fcb0b7add8404377c9c8741ed1547ea9c2f21",
+      "started_to_terminated_estimate_usd": "0.021989"
+    },
+    {
+      "created_to_terminated_estimate_usd": "0.005760",
+      "exact_network_absent": true,
+      "files_sha256": {
+        "prime-final-attributed-wallet-final-check.json": "2cb5af8a1f8f24378fe47b03faeda92124e27ae2b34ab226ddefcddc3f8ee535",
+        "prime-final-independent-teardown.json": "d8e6bf0c55e942914fc0079f89ecb89cace1da235e704e8e7d074ab6ec22ccca",
+        "prime-final-resource-time-estimate.json": "b53d753fa6fab7b4250fe70f1ff784b67e8a23e6639e9bf6c0a867ae1253d951"
+      },
+      "guest_terminal_statuses": {
+        "coordinator": "TERMINATED",
+        "worker": "TERMINATED"
+      },
+      "provider_billing_status": "no_attributable_rows_posted",
+      "provider_wallet_readback_utc": "2026-12-13T09:45:46.197504+00:00",
+      "provider_wallet_total_usd": null,
+      "run": "final",
+      "source_revision": "c3c762700ef00be601d7c99b013eb3aa4428be9a",
+      "started_to_terminated_estimate_usd": "0.005534"
+    }
+  ],
+  "runtime_tariff_source": "https://docs.primeintellect.ai/sandboxes/overview#pricing",
+  "scope": "Three approved Prime verification runs; cumulative published CPU/RAM/disk resource-time estimates",
+  "wallet_source": "https://docs.primeintellect.ai/api-reference/billing/wallet-balance-%2B-most-recent-billing-rows"
+}

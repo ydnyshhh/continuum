@@ -84,6 +84,13 @@ verification requires three completed matched rounds, the fault audit, and
 sufficient remaining lifetime. Keep the per-trial worker, audit and coordinator
 timing files if a run ends before all stages.
 
+Bootstrap uploads use private staging and publish only after length and SHA-256
+verification. A transient management-channel timeout can be reconciled against an
+exact staged object. Otherwise the driver can retry that immutable upload in a new
+staging directory within the launcher's reserve. This retry has offline fault
+conformance. Live bootstrap revalidation is still open after the observed Prime
+management-channel timeout.
+
 Each SDK creation is independent and carries a per-run idempotency key.
 The script verifies the provider VM flag, resource allocations, image reference
 and distinct Linux boot IDs. Distinct boot IDs support the separately booted VM

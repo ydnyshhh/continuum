@@ -1,0 +1,199 @@
+"""Offline checks for bounded bootstrap asset staging in the optional Prime driver."""
+
+import importlib.util
+import shlex
+import subprocess
+import sys
+from collections import deque
+from pathlib import Path, PurePosixPath
+from types import ModuleType, SimpleNamespace
+
+import pytest
+
+
+class UploadTimeoutError(Exception):
+    pass
+
+
+class CommandTimeoutError(Exception):
+    pass
+
+
+class APITimeoutError(Exception):
+    pass
+
+
+class UnauthorizedError(Exception):
+    pass
+
+
+@pytest.fixture
+def driver(monkeypatch):
+    prime = ModuleType("prime_sandboxes")
+    for item in (UploadTimeoutError, CommandTimeoutError, APITimeoutError):
+        setattr(prime, item.__name__, item)
+    prime.LanRule = object
+    provision = ModuleType("run_prime_sandboxes")
+    provision.LIFETIME_MINUTES = 240
+    provision.RUNTIME_ENV = "CONTINUUM_PRIME_RUNTIME_SECONDS"
+    provision.PrimeCloud = provision.RunState = provision.replace_worker = None
+    monkeypatch.setitem(sys.modules, "prime_sandboxes", prime)
+    monkeypatch.setitem(sys.modules, "run_prime_sandboxes", provision)
+    source = Path(__file__).parents[1] / "scripts" / "verify_prime_campaign.py"
+    spec = importlib.util.spec_from_file_location("offline_prime_asset_driver", source)
+    module = importlib.util.module_from_spec(spec)
+    monkeypatch.setitem(sys.modules, spec.name, module)
+    spec.loader.exec_module(module)
+    return module
+
+
+class FakeGuest:
+    def __init__(self, driver, root, uploads, *, lost_verification=False):
+        self.driver = driver
+        self.root = root
+        self.root.mkdir()
+        self.uploads = deque(uploads)
+        self.lost_verification = lost_verification
+        self.upload_paths = []
+        self.command_timeouts = []
+        self.upload_timeouts = []
+        self.verify_count = 0
+        self.snapshot_before_each_upload = []
+
+    def map_path(self, name):
+        return self.root / PurePosixPath(name).relative_to(self.driver.ROOT)
+
+    @property
+    def destination(self):
+        return self.root / "worker.crt"
+
+    def execute_command(self, guest, command, *, timeout):
+        assert guest == "offline-guest"
+        self.command_timeouts.append(timeout)
+        argv = shlex.split(command)
+        if argv[0] == "mkdir":
+            assert argv[1:3] == ["-m", "700"]
+            self.map_path(argv[3]).mkdir(mode=0o700)
+            return SimpleNamespace(exit_code=0)
+        assert argv[:3] == ["python", "-I", "-c"]
+        program = argv[3]
+        if program == self.driver.VERIFY_INSTALL_ASSET:
+            self.verify_count += 1
+            paths = [str(self.map_path(item)) for item in argv[4:6]]
+            args = [*paths, *argv[6:]]
+        else:
+            assert program == self.driver.REMOVE_ASSET_STAGE
+            args = [str(self.map_path(argv[4]))]
+        result = subprocess.run(
+            [sys.executable, "-I", "-c", program, *args],
+            capture_output=True,
+            timeout=10,
+            check=False,
+        )
+        if self.lost_verification and self.verify_count == 1 and result.returncode == 0:
+            self.lost_verification = False
+            assert self.destination.is_file()
+            raise CommandTimeoutError("publication response lost after atomic replace")
+        return SimpleNamespace(exit_code=result.returncode)
+
+    def upload_file(self, guest, remote, local, *, timeout):
+        assert guest == "offline-guest"
+        self.upload_timeouts.append(timeout)
+        self.snapshot_before_each_upload.append(
+            self.destination.read_bytes() if self.destination.exists() else None
+        )
+        target = self.map_path(remote)
+        assert target.parent.is_dir()
+        self.upload_paths.append(target)
+        data = Path(local).read_bytes()
+        match self.uploads.popleft():
+            case "partial":
+                target.write_bytes(data[: len(data) // 2])
+                raise UploadTimeoutError("partial upload")
+            case "lost":
+                target.write_bytes(data)
+                raise UploadTimeoutError("full upload response lost")
+            case "gateway-timeout":
+                raise APITimeoutError("upload gateway timed out")
+            case "unauthorized":
+                raise UnauthorizedError("authorization failure")
+            case "corrupt":
+                target.write_bytes(b"X" + data[1:])
+            case "ok":
+                target.write_bytes(data)
+            case mode:
+                raise AssertionError(f"unexpected test mode {mode}")
+
+
+@pytest.fixture
+def asset(tmp_path):
+    path = tmp_path / "worker.crt"
+    path.write_bytes(b"synthetic public certificate contents")
+    return path
+
+
+def stage(driver, guest, asset, seconds=lambda: 100):
+    driver.stage_asset(guest, "offline-guest", asset, driver.ROOT / "worker.crt", seconds)
+
+
+def test_partial_timeout_retries_in_a_fresh_private_stage_before_replacing(driver, tmp_path, asset):
+    guest = FakeGuest(driver, tmp_path / "guest", ["partial", "ok"])
+    guest.destination.write_bytes(b"prior committed data")
+    stage(driver, guest, asset)
+    assert len(guest.upload_paths) == len(set(p.parent for p in guest.upload_paths)) == 2
+    assert guest.snapshot_before_each_upload == [b"prior committed data"] * 2
+    assert guest.destination.read_bytes() == asset.read_bytes()
+    assert list(guest.root.iterdir()) == [guest.destination]
+
+
+def test_lost_upload_ack_recovers_exact_bytes_without_reupload(driver, tmp_path, asset):
+    guest = FakeGuest(driver, tmp_path / "guest", ["lost"])
+    stage(driver, guest, asset)
+    assert len(guest.upload_paths) == guest.verify_count == 1
+    assert guest.destination.read_bytes() == asset.read_bytes()
+    assert list(guest.root.iterdir()) == [guest.destination]
+
+
+def test_lost_atomic_publish_ack_verifies_existing_receipt(driver, tmp_path, asset):
+    guest = FakeGuest(driver, tmp_path / "guest", ["ok"], lost_verification=True)
+    stage(driver, guest, asset)
+    assert len(guest.upload_paths) == 1 and guest.verify_count == 2
+    assert guest.destination.read_bytes() == asset.read_bytes()
+    assert list(guest.root.iterdir()) == [guest.destination]
+
+
+def test_nontransient_error_is_not_retried_and_prior_bytes_survive(driver, tmp_path, asset):
+    guest = FakeGuest(driver, tmp_path / "guest", ["unauthorized"])
+    guest.destination.write_bytes(b"prior committed data")
+    with pytest.raises(UnauthorizedError):
+        stage(driver, guest, asset)
+    assert len(guest.upload_paths) == 1 and guest.verify_count == 0
+    assert guest.destination.read_bytes() == b"prior committed data"
+    assert list(guest.root.iterdir()) == [guest.destination]
+
+
+def test_wrong_digest_with_successful_upload_is_rejected_without_retry(driver, tmp_path, asset):
+    guest = FakeGuest(driver, tmp_path / "guest", ["corrupt"])
+    with pytest.raises(RuntimeError, match="SHA-256"):
+        stage(driver, guest, asset)
+    assert len(guest.upload_paths) == 1
+    assert list(guest.root.iterdir()) == []
+
+
+def test_documented_timeouts_exhaust_the_bounded_limit(driver, tmp_path, asset):
+    guest = FakeGuest(driver, tmp_path / "guest", ["partial", "gateway-timeout", "partial"])
+    with pytest.raises(TimeoutError, match="retry limit") as received:
+        stage(driver, guest, asset)
+    assert isinstance(received.value.__cause__, UploadTimeoutError)
+    assert len(guest.upload_paths) == len({item.parent for item in guest.upload_paths}) == 3
+    assert list(guest.root.iterdir()) == []
+
+
+def test_every_operation_respects_the_runtime_reserve(driver, tmp_path, asset):
+    guest = FakeGuest(driver, tmp_path / "guest", ["ok"])
+    with pytest.raises(TimeoutError, match="verification runtime reserve"):
+        stage(driver, guest, asset, seconds=lambda: 6)
+    assert guest.command_timeouts == guest.upload_timeouts == []
+    stage(driver, guest, asset, seconds=lambda: 9)
+    assert guest.upload_timeouts == [4]
+    assert all(0 < timeout <= 9 for timeout in guest.command_timeouts)

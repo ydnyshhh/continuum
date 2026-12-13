@@ -13,8 +13,9 @@ import time
 import tomllib
 from dataclasses import asdict, dataclass
 from pathlib import Path, PurePosixPath
+from uuid import uuid4
 
-from prime_sandboxes import LanRule
+from prime_sandboxes import APITimeoutError, CommandTimeoutError, LanRule, UploadTimeoutError
 from run_prime_sandboxes import LIFETIME_MINUTES, RUNTIME_ENV, PrimeCloud, RunState, replace_worker
 
 ROOT = PurePosixPath("/tmp/continuum-private-campaign")
@@ -34,6 +35,11 @@ LAUNCHER_HANDOFF_RESERVE_SECONDS = 30
 LEGACY_DRIVER_RUNTIME_SECONDS = 10_500
 TRIAL_CONTROL_RESERVE_SECONDS = 90
 FAULT_FIXED_RESERVE_SECONDS = 1200
+ASSET_UPLOAD_ATTEMPTS = 3
+ASSET_VERIFY_MISS = 66
+BOOTSTRAP_ASSETS = frozenset(
+    ("assets.tar.gz", "server.crt", "worker.crt", "server.key", "worker.key", "grant.key")
+)
 BASE_PACKAGES = {
     "annotated-types",
     "pydantic",
@@ -49,6 +55,63 @@ argv = Path(f'/proc/{pid}/cmdline').read_bytes().split(b'\\0')
 if sys.argv[2].encode() not in argv or sys.argv[3].encode() not in argv:
     raise SystemExit('fixture process does not own this pid')
 os.kill(pid, signal.SIGKILL)
+"""
+
+
+VERIFY_INSTALL_ASSET = r"""
+import hashlib, os, stat, sys, tempfile
+from pathlib import Path
+
+staged, destination = map(Path, sys.argv[1:3])
+expected_size, expected_hash = int(sys.argv[3]), sys.argv[4]
+missing_status = int(sys.argv[5])
+
+def verify(source, copy=None):
+    try:
+        info = source.lstat()
+    except FileNotFoundError:
+        return False
+    if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+        raise RuntimeError("bootstrap asset path must refer to a private regular file")
+    if info.st_size != expected_size:
+        return False
+    count, digest = 0, hashlib.sha256()
+    with source.open("rb") as payload:
+        while block := payload.read(min(65_536, expected_size - count + 1)):
+            count += len(block)
+            if count > expected_size:
+                return False
+            digest.update(block)
+            if copy is not None:
+                copy.write(block)
+    return count == expected_size and digest.hexdigest() == expected_hash
+
+if not verify(destination):
+    sealed = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            dir=staged.parent, prefix="verified-", delete=False
+        ) as output:
+            sealed = Path(output.name)
+            if not verify(staged, output):
+                raise SystemExit(missing_status)
+            output.flush()
+            os.fsync(output.fileno())
+        os.replace(sealed, destination)
+    finally:
+        if sealed is not None:
+            sealed.unlink(missing_ok=True)
+"""
+
+REMOVE_ASSET_STAGE = r"""
+import sys
+from pathlib import Path
+stage = Path(sys.argv[1])
+if stage.is_dir() and not stage.is_symlink():
+    for item in stage.iterdir():
+        if item.name == "incoming" or item.name.startswith("verified-"):
+            item.unlink()
+    stage.rmdir()
 """
 
 
@@ -177,6 +240,76 @@ def plan_stages(stages: str, basic: TrialTiming, remaining_seconds: float) -> St
 def digest(path):
     with path.open("rb") as stream:
         return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def _asset_command(sdk, guest, usable_seconds, *argv):
+    timeout = min(25, usable_seconds())
+    if timeout < 1:
+        raise TimeoutError("asset staging exceeded the experiment runtime window")
+    return sdk.execute_command(guest, shlex.join(map(str, argv)), timeout=timeout).exit_code
+
+
+def _verify_asset(sdk, guest, usable_seconds, staged, remote, size, expected):
+    command = (
+        "python",
+        "-I",
+        "-c",
+        VERIFY_INSTALL_ASSET,
+        staged,
+        remote,
+        size,
+        expected,
+        ASSET_VERIFY_MISS,
+    )
+    try:
+        return _asset_command(sdk, guest, usable_seconds, *command)
+    except (CommandTimeoutError, APITimeoutError):
+        # A replay reads any committed exact destination before trying to publish.
+        return _asset_command(sdk, guest, usable_seconds, *command)
+
+
+def stage_asset(sdk, guest, local: Path, remote: PurePosixPath, usable_seconds) -> None:
+    """Stage only declared bootstrap assets, with no replay of experiment work."""
+    if remote.parent != ROOT or remote.name not in BOOTSTRAP_ASSETS:
+        raise ValueError("upload destination is outside the bootstrap asset inventory")
+    size, expected = local.stat().st_size, digest(local)
+    latest_timeout = None
+    for _ in range(ASSET_UPLOAD_ATTEMPTS):
+        if usable_seconds() < 7:
+            raise TimeoutError("asset upload would consume the verification runtime reserve")
+        stage = remote.with_name(".upload-" + uuid4().hex)
+        incoming = stage / "incoming"
+        try:
+            try:
+                if _asset_command(sdk, guest, usable_seconds, "mkdir", "-m", "700", stage) != 0:
+                    raise RuntimeError("could not create a private bootstrap staging directory")
+            except (CommandTimeoutError, APITimeoutError) as error:
+                latest_timeout = error
+                continue
+            upload_wait = min(45, usable_seconds() - 5)
+            if upload_wait < 1:
+                raise TimeoutError("asset upload would consume the verification runtime reserve")
+            transient = None
+            try:
+                sdk.upload_file(guest, str(incoming), str(local), timeout=upload_wait)
+            except (UploadTimeoutError, APITimeoutError) as error:
+                transient = error
+            result = _verify_asset(sdk, guest, usable_seconds, incoming, remote, size, expected)
+            if result == 0:
+                return
+            if result != ASSET_VERIFY_MISS or transient is None:
+                raise RuntimeError("bootstrap asset failed exact length or SHA-256 verification")
+            latest_timeout = transient
+        finally:
+            if usable_seconds() > 0:
+                try:
+                    _asset_command(
+                        sdk, guest, usable_seconds, "python", "-I", "-c", REMOVE_ASSET_STAGE, stage
+                    )
+                except Exception:
+                    # Final sandbox teardown owns any unreachable private bootstrap files.
+                    pass
+    raise TimeoutError("bootstrap upload exceeded its retry limit") from latest_timeout
 
 
 def record(path, data):
@@ -315,7 +448,7 @@ class Experiment:
         return result
 
     def upload(self, guest, local, remote):
-        self.sdk.upload_file(guest, str(remote), str(local), timeout=45)
+        stage_asset(self.sdk, guest, local, remote, self._usable_seconds)
 
     def download(self, guest, remote, name):
         path = self.args.output / name
