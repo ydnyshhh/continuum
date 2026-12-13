@@ -1,0 +1,44 @@
+{
+  "capacity_trial_started": false,
+  "evidence_sha256": {
+    "fault-private-network-barrier.json": "35f43d9ef3545e6763eb182af1109cd76ecff34b58dc6a0b4a10723f775473c1",
+    "fault-private-network-fault-failure.json": "a1a499d9474c331bf0b16f271b4f27237ad8aa9d0dd63dbfe05194b829eb87b5",
+    "fault-private-network-tcp-before.json": "a6ea7831199dd7ce265625709935944d13f575d2ae3487b554fa8463fbe8cb05",
+    "fault-private-network-tcp-restored.json": "a6ea7831199dd7ce265625709935944d13f575d2ae3487b554fa8463fbe8cb05",
+    "fault-recovery-matrix.json": "8a880f97335cd17a814fb87c7a3cf48e966af11e4c8836c574ac7301d3ba59e7",
+    "trial-summary.json": "6eb613e1e09f2bdb460e4ca6e5b8cf8a2ca347518b0f01d11042b760e022012b"
+  },
+  "launcher_cleanup": {
+    "guest_roles": [
+      "coordinator",
+      "replacement",
+      "worker"
+    ],
+    "guests_all_provider_terminal": true,
+    "lan_absent": true
+  },
+  "launcher_driver_exit_code": 1,
+  "live_fault_checks": {
+    "passed": 6,
+    "planned": 7
+  },
+  "network_control": {
+    "failure": {
+      "description": "scoped data-plane TCP probe did not reach the expected state",
+      "failure_kind": "_FailedControl",
+      "safe_to_continue": true
+    },
+    "failure_point": "The isolated TCP probe phase did not meet its expected state. The driver records an isolated snapshot only after both the worker-denial and coordinator-listener conditions pass. Neither subprobe can be attributed individually from the retained evidence.",
+    "old_worker_held_at": "before-complete",
+    "post_restoration_worker_tcp_exit_codes": [
+      0
+    ],
+    "pre_removal_worker_tcp_exit_codes": [
+      0
+    ],
+    "stale_complete_rejection_evidence": false
+  },
+  "prime_sdk": "0.5.25",
+  "scaling_trial_count": 18,
+  "tested_revision": "02121d756a0c2bf8d4b39dd516e8e3872c4e74b6"
+}

@@ -1,0 +1,65 @@
+{
+  "basic": {
+    "accepted_receipts": 16,
+    "coordinator_timing_rows": 4700,
+    "duplicate_acknowledgements": 16,
+    "duplicate_results": 0,
+    "jobs_by_fixture": {
+      "report-repair": 8,
+      "scheduling": 8
+    },
+    "spent_actions": 16,
+    "tls_connections_opened": 1,
+    "worker_boot_matches_manifest": true,
+    "worker_elapsed_ns": 15610314754
+  },
+  "basic_and_fault_matrix_complete": false,
+  "failed_faults": [],
+  "faults": {},
+  "files": {
+    "ASSETS.sha256": {
+      "bytes": 879,
+      "sha256": "94ca41442d7b6d651da669169f8112aa1c4fde4c7e69d6138e0addf230c9441a"
+    },
+    "asset-digests.json": {
+      "bytes": 1100,
+      "sha256": "389fb7e3996a5533d345c0245c5a2bd80babd99897777868e8739b32eea09f9b"
+    },
+    "assets.tar.gz": {
+      "bytes": 2947987,
+      "sha256": "3bd0fc76d169ca44ae1d70bda2b76c8e9bb82a80c13cd7d7fec8cd0a6dfd8cf0"
+    },
+    "basic-audit.json": {
+      "bytes": 11128,
+      "sha256": "ef58b02b471175a7d2e96013c0643008071993b5a01a3b5bd6512bdee36e8589"
+    },
+    "basic-setup.json": {
+      "bytes": 552,
+      "sha256": "ad72a11ef868a0dfbed878908e4697c3c59c2f7e37dbf65b5aeaafd3eec5f143"
+    },
+    "basic-timings-0.jsonl": {
+      "bytes": 249359,
+      "sha256": "0acd269d36e0af88974296baa671afb5c8e469604aac4e20095dd21c1888044f"
+    },
+    "basic-worker.jsonl": {
+      "bytes": 11293,
+      "sha256": "07d129eef947b054c2a6d70aac1a5b4f28fedd81aa0f6aa644541c6010275ce6"
+    }
+  },
+  "fixture_wheel": "sha256:d6cfee7f34e176a09e825c0953e52f4bf87da0d737c092b60896c6025ce11c4d",
+  "implementation_build": {
+    "lock": "sha256:e89f3b6293b7f9fbde7f72a23dd20a35ce436dec521c624ba44b1983fff349df",
+    "revision": "a45e74546f513f5ecb9d19a6cc3240d1e014ca6c",
+    "version": "0.1.0.dev0",
+    "wheel": "sha256:8759d035878b6e83af901239e944a2ccc6db79b9136e444242d9686895be7e46"
+  },
+  "missing_faults": [
+    "fault-campaign-cancellation",
+    "fault-complete-worker-vm-loss",
+    "fault-coordinator-restart",
+    "fault-lost-completion-reply",
+    "fault-private-network",
+    "fault-process-action",
+    "fault-process-restoring"
+  ]
+}

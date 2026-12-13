@@ -1,0 +1,27 @@
+{
+  "committed_destination_absent_before_both_uploads": true,
+  "control_directory_removed": true,
+  "deployment_revision": "02121d756a0c2bf8d4b39dd516e8e3872c4e74b6",
+  "distinct_private_stage_paths": true,
+  "driver_sha256": "3312b23b32a00d69dc066fe2104757fc2bb96750ecf940f885662fc01475f05f",
+  "elapsed_seconds": 8.329,
+  "entered_during_worker_replacement": true,
+  "fault": "client injects UploadTimeoutError after successful real management upload of half the fixture bytes",
+  "finished_before_worker_recovery_ledger": true,
+  "kernel_boot_matches_private_manifest": true,
+  "prime_sandboxes_sdk": "0.5.25",
+  "raw_readback_sha256": "fd646e0a2b9664e8efb911e88ac440f5d807f0e1e14b9c980d7a22e10fa65c38",
+  "real_upload_bytes_by_attempt": [
+    2048,
+    4096
+  ],
+  "resource_role": "coordinator",
+  "scope": "Synthetic partial-timeout control against the isolated scratch directory of the deployed owned coordinator. No spontaneous provider timeout was observed in this control.",
+  "verified_publication": {
+    "bytes": 4096,
+    "no_staging_files": true,
+    "private_dir": true,
+    "regular_single_link": true,
+    "sha256": "c8f5d0341d54d951a71b136e6e2afcb14d11ed8489a7ae126a8fee0df6ecf193"
+  }
+}

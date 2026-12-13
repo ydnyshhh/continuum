@@ -1,0 +1,81 @@
+{
+  "candidate_diff_sha256": "e383b0d8518ab5e8b90b919d265329d742c2ab572a698d51dfc65d7d405cd9cc",
+  "candidate_file_sha256": {
+    "scripts/prime_campaign_faults.py": "55d6281cc4b67e761cbbc10e04484472954b75b9a1a641eee2ce454c77cde367",
+    "tests/test_remote_campaign_transport.py": "e0f2520fb3ad40d2e1e9859df611ad4d812717ad465d9b21dda7ba178389dced"
+  },
+  "checks": {
+    "git_diff_check": "passed",
+    "ruff_format": "passed",
+    "ruff_lint": "passed"
+  },
+  "commands": [
+    [
+      "python",
+      "-m",
+      "pytest",
+      "-q",
+      "tests/test_remote_campaign_transport.py",
+      "tests/test_prime_asset_staging.py",
+      "tests/test_prime_provisioning.py",
+      "--junitxml=<evidence>/prime-mtls-probe-offline.xml"
+    ],
+    [
+      "ruff",
+      "check",
+      "scripts/prime_campaign_faults.py",
+      "tests/test_remote_campaign_transport.py"
+    ],
+    [
+      "ruff",
+      "format",
+      "--check",
+      "scripts/prime_campaign_faults.py",
+      "tests/test_remote_campaign_transport.py"
+    ],
+    [
+      "git",
+      "diff",
+      "--check",
+      "--",
+      "scripts/prime_campaign_faults.py",
+      "tests/test_remote_campaign_transport.py"
+    ]
+  ],
+  "environment": {
+    "openssl": "OpenSSL 3.0.16 11 Feb 2025",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "pytest": "8.4.1",
+    "python": "3.12.11"
+  },
+  "evidence_sha256": {
+    "prime-mtls-probe-format.log": "97d85b4b6c185a05396e2d09a3c304ff0f7cc77f8b7b7bb7989ec6cd875b3898",
+    "prime-mtls-probe-offline.log": "8f398b2f32d9b4bbcd37f34d417855f13a7b5a82a5ea1cc45e14960b3f27d4d3",
+    "prime-mtls-probe-offline.xml": "43e9ae98959f2896d8192f5176f44f47fa4412e13c9eadd89459b8027dbc25dc",
+    "prime-mtls-probe-ruff.log": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0"
+  },
+  "limits": "Live private-LAN application isolation, stale-result rejection after that isolation, and capacity remain unverified by this rehearsal.",
+  "observations": [
+    "The exact guest probe obtained the empty 404 from a real loopback server only with the enrolled worker certificate and matching coordinator name. The service observed no operation dispatch or artifact writes.",
+    "The real loopback handshake refused an untrusted client. An otherwise trusted but unenrolled worker was refused by the HTTP transport, and the wrong hostname failed validation. All three are hard probe errors.",
+    "A real listener accepted TCP without forwarding TLS and produced a typed TLS timeout. A bound but non-listening loopback port produced a transport-unavailable result.",
+    "Synthetic orchestration checked the original overlay through isolation, the same TLS identity after a changed reattachment address, and a separately recorded coordinator loopback listener sample after the isolated mTLS probe on both success and hard identity failure."
+  ],
+  "scope": "Offline-only qualification of the revised Prime LAN fault oracle. The fixture was not deployed.",
+  "source_base_revision": "02121d756a0c2bf8d4b39dd516e8e3872c4e74b6",
+  "tests": {
+    "errors": 0,
+    "failures": 0,
+    "new_cases": [
+      "test_prime_private_probe_authenticates_enrolled_worker_and_never_dispatches",
+      "test_prime_private_probe_does_not_count_a_tls_alert_as_isolation",
+      "test_prime_private_probe_distinguishes_tcp_accept_without_tls_and_refusal",
+      "test_prime_private_probe_hard_failure_is_preserved_as_distinct_evidence",
+      "test_prime_network_fault_probes_listener_after_isolation_and_restores_membership[False]",
+      "test_prime_network_fault_probes_listener_after_isolation_and_restores_membership[True]"
+    ],
+    "passed": 36,
+    "pytest_seconds": 15.07,
+    "skipped": 0
+  }
+}

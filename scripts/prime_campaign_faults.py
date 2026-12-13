@@ -36,6 +36,94 @@ except OSError as error:
     print(type(error).__name__)
     raise SystemExit(78)
 """
+AUTHENTICATED_PROBE = r"""
+import errno
+import http.client
+import socket
+import ssl
+import sys
+from pathlib import Path
+
+from continuum.remote_campaign.transport import client_tls
+
+address, port, host, server_ca, certificate, key, timeout = sys.argv[1:]
+
+def finish(observation, code):
+    print(observation)
+    raise SystemExit(code)
+
+try:
+    context = client_tls(Path(certificate), Path(key), Path(server_ca))
+except (OSError, ValueError):
+    finish("credential_configuration_error", 79)
+
+phase = "tcp"
+try:
+    with socket.create_connection((address, int(port)), timeout=float(timeout)) as raw:
+        phase = "tls"
+        with context.wrap_socket(raw, server_hostname=host) as secured:
+            phase = "http"
+            request = (
+                "GET /__continuum_prime_lan_probe__ HTTP/1.1\r\n"
+                f"Host: {host}\r\nConnection: close\r\n\r\n"
+            )
+            secured.sendall(request.encode("ascii"))
+            with http.client.HTTPResponse(secured) as response:
+                response.begin()
+                if (
+                    response.status != 404
+                    or response.headers.get_all("Content-Length") != ["0"]
+                    or response.headers.get_all("Transfer-Encoding") is not None
+                    or response.read(1)
+                ):
+                    finish("unexpected_http_response", 79)
+except ssl.SSLCertVerificationError:
+    finish("tls_identity_error", 79)
+except ssl.SSLEOFError:
+    finish("tls_eof", 78)
+except ssl.SSLError:
+    finish("tls_protocol_error", 79)
+except TimeoutError:
+    finish(f"{phase}_timeout", 78)
+except ConnectionRefusedError:
+    finish("connection_refused", 78)
+except http.client.RemoteDisconnected:
+    finish("http_eof", 78)
+except (ConnectionResetError, BrokenPipeError):
+    finish("connection_closed", 78)
+except OSError as error:
+    if error.errno in (errno.ENETUNREACH, errno.EHOSTUNREACH):
+        finish("network_unreachable", 78)
+    finish("unexpected_socket_error", 79)
+except (http.client.HTTPException, ValueError):
+    finish("invalid_http_response", 79)
+finish("authenticated_404", 0)
+"""
+AUTHENTICATED_OBSERVATIONS = {
+    0: frozenset(("authenticated_404",)),
+    78: frozenset(
+        (
+            "tcp_timeout",
+            "tls_timeout",
+            "http_timeout",
+            "connection_refused",
+            "network_unreachable",
+            "connection_closed",
+            "tls_eof",
+            "http_eof",
+        )
+    ),
+    79: frozenset(
+        (
+            "credential_configuration_error",
+            "tls_identity_error",
+            "tls_protocol_error",
+            "unexpected_http_response",
+            "unexpected_socket_error",
+            "invalid_http_response",
+        )
+    ),
+}
 OVERLAY = IPv4Network("198.18.0.0/15")
 RULE = LanRule(from_="tag:worker", to="tag:coordinator", ports=[8443])
 TERMINAL_VMS = frozenset(("TERMINATED", "TIMEOUT", "ERROR"))
@@ -333,8 +421,7 @@ def _await_membership(exp, *, attached):
     raise _FailedControl("private network did not sync the scoped fixture membership")
 
 
-def _overlay_address(exp):
-    dns = f"{exp.coordinator}.sandbox.internal"
+def _overlay_address(exp, dns):
     interpreter = exp.cli("worker")[0]
     reply = exp.short(exp.worker, interpreter, "-I", "-c", RESOLVE, dns)
     address = IPv4Address(reply.stdout.strip())
@@ -342,27 +429,55 @@ def _overlay_address(exp):
     return str(address)
 
 
-def _probe_code(exp, guest, address):
+def _record_tcp_probe(exp, artifact, guest, address):
     interpreter = exp.cli("worker")[0]
-    reply = exp.short(guest, interpreter, "-I", "-c", PROBE, address, "8443", check=False)
+    codes = []
+    try:
+        reply = exp.short(guest, interpreter, "-I", "-c", PROBE, address, "8443", check=False)
+        codes.append(reply.exit_code)
+    finally:
+        _write(exp, artifact, {"exit_codes": codes})
     return reply.exit_code
 
 
-def _await_probe(exp, guest, address, *, reachable):
+def _await_authenticated_probe(exp, artifact, address, dns, *, reachable):
+    interpreter = PurePosixPath(exp.cli("worker")[0])
+    root = interpreter.parents[2]
     expected = 0 if reachable else 78
     deadline = monotonic() + 30
-    codes = []
+    observations = []
     streak = 0
-    while monotonic() < deadline:
-        code = _probe_code(exp, guest, address)
-        codes.append(code)
-        if code not in (0, 78):
-            raise _FailedControl("isolated TCP probe did not produce a known observation")
-        streak = streak + 1 if code == expected else 0
-        if streak >= (1 if reachable else 2):
-            return codes
-        sleep(0.5)
-    raise _FailedControl("scoped data-plane TCP probe did not reach the expected state")
+    try:
+        while monotonic() < deadline:
+            reply = exp.short(
+                exp.worker,
+                interpreter,
+                "-I",
+                "-c",
+                AUTHENTICATED_PROBE,
+                address,
+                "8443",
+                dns,
+                root / "server.crt",
+                root / "worker.crt",
+                root / "worker.key",
+                "2",
+                check=False,
+            )
+            code, observation = reply.exit_code, (reply.stdout or "").strip()
+            if observation not in AUTHENTICATED_OBSERVATIONS.get(code, ()):
+                observations.append("invalid_probe_output")
+                raise _FailedControl("private mTLS probe returned an unrecognized observation")
+            observations.append(observation)
+            if code == 79:
+                raise _FailedControl("private mTLS probe failed identity, protocol or setup checks")
+            streak = streak + 1 if code == expected else 0
+            if streak >= (1 if reachable else 2):
+                return
+            sleep(0.5)
+        raise _FailedControl("authenticated private route did not reach the expected state")
+    finally:
+        _write(exp, artifact, {"expected_reachable": reachable, "observations": observations})
 
 
 def _network_interruption(exp, results):
@@ -372,20 +487,26 @@ def _network_interruption(exp, results):
         job, scratch, marker, before = _held(trial, "before-complete")
         _require(before["active"] == 1 and before["succeeded"] == 0, "no staged active attempt")
         _await_membership(exp, attached=True)
-        prior_address = _overlay_address(exp)
-        before_probe = _await_probe(exp, exp.worker, prior_address, reachable=True)
-        _write(exp, f"{name}-tcp-before.json", {"exit_codes": before_probe})
+        dns = f"{exp.coordinator}.sandbox.internal"
+        address = _overlay_address(exp, dns)
+        tcp_before = _record_tcp_probe(exp, f"{name}-tcp-before.json", exp.worker, address)
+        _await_authenticated_probe(exp, f"{name}-mtls-before.json", address, dns, reachable=True)
         disconnected = perf_counter_ns()
         try:
             exp.sdk.remove_lan_member(exp.lan, exp.worker)
             _await_membership(exp, attached=False)
-            blocked = _await_probe(exp, exp.worker, prior_address, reachable=False)
-            listener = _await_probe(exp, exp.coordinator, "127.0.0.1", reachable=True)
-            _write(
-                exp,
-                f"{name}-tcp-isolated.json",
-                {"worker_exit_codes": blocked, "coordinator_listener_exit_codes": listener},
-            )
+            try:
+                tcp_isolated = _record_tcp_probe(
+                    exp, f"{name}-tcp-isolated.json", exp.worker, address
+                )
+                _await_authenticated_probe(
+                    exp, f"{name}-mtls-isolated.json", address, dns, reachable=False
+                )
+            finally:
+                listener = _record_tcp_probe(
+                    exp, f"{name}-tcp-coordinator-listener.json", exp.coordinator, "127.0.0.1"
+                )
+            _require(listener == 0, "coordinator TCP listener was unavailable during isolation")
             expired = _wait_expiry(trial)
             _require(
                 expired["active"] == 0
@@ -398,9 +519,13 @@ def _network_interruption(exp, results):
             try:
                 exp.sdk.add_lan_member(exp.lan, exp.worker, tags=["worker"])
                 _await_membership(exp, attached=True)
-                address = _overlay_address(exp)
-                restored = _await_probe(exp, exp.worker, address, reachable=True)
-                _write(exp, f"{name}-tcp-restored.json", {"exit_codes": restored})
+                restored_address = _overlay_address(exp, dns)
+                tcp_restored = _record_tcp_probe(
+                    exp, f"{name}-tcp-restored.json", exp.worker, restored_address
+                )
+                _await_authenticated_probe(
+                    exp, f"{name}-mtls-restored.json", restored_address, dns, reachable=True
+                )
             except Exception as error:
                 raise _UnsafeContinuation(
                     "isolated worker LAN restoration was not confirmed"
@@ -422,7 +547,9 @@ def _network_interruption(exp, results):
             started,
             audit,
             stopped_at=marker,
-            tcp_probe_before_during_after=[True, False, True],
+            tcp_probe_exit_codes_before_during_after=[tcp_before, tcp_isolated, tcp_restored],
+            authenticated_probe_before_during_after=[True, False, True],
+            overlay_address_unchanged_after_reattachment=restored_address == address,
             isolation_method="remove then re-add only the experiment worker member",
             observed_network_fault_ns=reconnected_ns,
             observed_recovery_ns=recovery_ns,

@@ -37,6 +37,6 @@ The [pinned baseline report](architecture/m18-baseline.md) records suite and pac
 
 | Capability | Observed configuration | Scope |
 | --- | --- | --- |
-| Generic private remote campaign adapter | Controlled local and independent-VM runtime. Detached Continuum and consumer wheels, authenticated private TCP, two 16-job Prime cohorts with local score and restore parity, exact duplicate acknowledgement, and three live process and acknowledgement loss controls. [Architecture and conformance](architecture/distributed-execution.md) | Trusted synthetic profiles and two separately booted VMs per experiment. Matched scaling, full network and VM recovery, and physical placement remain unverified. |
+| Generic private remote campaign adapter | Controlled local and independent-VM runtime. Detached Continuum and consumer wheels, authenticated private TCP, four 16-job Prime cohorts with local score and restore parity, and exact duplicate acknowledgements. The fifth campaign verified live injected upload recovery, all 18 scaling trials across nine matched pairs, and six live faults including coordinator restart, cancellation and whole-VM replacement. [Architecture and conformance](architecture/distributed-execution.md) | Trusted synthetic profiles with separately booted coordinator and worker VMs. Live LAN isolation and its stale-result recovery, the 1,024-job capacity gate, and physical host placement remain unverified. |
 
 The remote campaign adapter retains the existing local and legacy loopback entry points. [Current verification state](architecture/milestones.md)
