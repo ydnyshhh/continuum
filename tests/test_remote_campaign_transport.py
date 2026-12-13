@@ -405,7 +405,7 @@ def test_prime_private_probe_hard_failure_is_preserved_as_distinct_evidence(tmp_
     assert evidence["probes"][0]["client_hello_sha256"] == "b" * 64
 
 
-@pytest.mark.parametrize("isolated_failure", [None, "identity", "listener"])
+@pytest.mark.parametrize("isolated_failure", [None, "identity", "listener", "lease"])
 def test_prime_network_fault_probes_listener_after_isolation_and_restores_membership(
     tmp_path, prime_faults, monkeypatch, isolated_failure
 ):
@@ -430,7 +430,8 @@ def test_prime_network_fault_probes_listener_after_isolation_and_restores_member
     resolved = iter(("198.18.0.42", "198.18.0.43"))
 
     @contextmanager
-    def trial(*args):
+    def trial(*args, lease_ms):
+        assert lease_ms == prime_faults.NETWORK_LEASE_MS
         yield SimpleNamespace(exp=exp, root=tmp_path, generation=0)
 
     def authenticated(_exp, artifact, address, dns, *, reachable):
@@ -448,6 +449,16 @@ def test_prime_network_fault_probes_listener_after_isolation_and_restores_member
     def expire(_trial):
         operations.append("expire")
         return {"active": 0, "spent": {"actions": 1}, "attempts": 1}
+
+    def inspect(_trial, option):
+        assert option == "--recover"
+        operations.append("check-live-lease")
+        return {
+            "active": int(isolated_failure != "lease"),
+            "reserved": {"actions": int(isolated_failure != "lease")},
+            "spent": {"actions": int(isolated_failure == "lease")},
+            "attempts": 1,
+        }
 
     def isolated(before, after, health, probes):
         assert (before, after, health) == ("isolated-before", "isolated-after", "isolated-health")
@@ -468,6 +479,7 @@ def test_prime_network_fault_probes_listener_after_isolation_and_restores_member
         "verify_reachable": lambda before, _after, _probes: {"checkpoint": before},
         "verify_trace_continuity": lambda *_: None,
         "verify_isolation_continues": lambda *_: None,
+        "_inspect": inspect,
         "_wait_expiry": expire,
         "_release": lambda *_: operations.append("release"),
         "_wait_rows": lambda *_: [{"kind": "interrupted", "reason": "LeaseLost"}],
@@ -486,16 +498,21 @@ def test_prime_network_fault_probes_listener_after_isolation_and_restores_member
     if isolated_failure:
         kind = (
             prime_faults._FailedControl
-            if isolated_failure == "identity"
+            if isolated_failure in {"identity", "lease"}
             else prime_faults.TraceEvidenceError
         )
         with pytest.raises(kind):
             prime_faults._network_interruption(exp, results)
         assert "expire" not in operations and "release" not in operations and not results
+        if isolated_failure == "lease":
+            assert "check-live-lease" in operations and "remove" not in operations
+            return
     else:
         prime_faults._network_interruption(exp, results)
         assert (
-            operations.index("trace-gate")
+            operations.index("check-live-lease")
+            < operations.index("remove")
+            < operations.index("trace-gate")
             < operations.index("expire")
             < operations.index("reattach")
             < operations.index("release")

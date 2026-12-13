@@ -607,7 +607,7 @@ class Experiment:
             root / f"timings-{generation}.jsonl",
         )
         if root.name == "fault-private-network":
-            args += ("--listener-diagnostics", root / f"listener-{generation}.jsonl")
+            args += ("--listener-diagnostics", str(root / f"listener-{generation}.jsonl"))
         self.spawn(self.coordinator, args, root / f"server-{generation}.pid")
         self.wait_file(self.coordinator, ready)
 

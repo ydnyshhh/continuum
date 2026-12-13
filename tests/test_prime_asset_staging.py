@@ -47,6 +47,35 @@ def driver(monkeypatch):
     return module
 
 
+@pytest.mark.parametrize("name", ["basic", "fault-private-network"])
+def test_coordinator_launch_passes_diagnostic_path_through_real_spawn(driver, name):
+    commands = []
+
+    def start_job(guest, command):
+        assert guest == "synthetic-coordinator"
+        shell, option, script = shlex.split(command)
+        assert (shell, option) == ("sh", "-c")
+        commands.append(shlex.split(script.partition("; exec ")[2]))
+
+    experiment = driver.Experiment.__new__(driver.Experiment)
+    experiment.coordinator = "synthetic-coordinator"
+    experiment.sdk = SimpleNamespace(start_background_job=start_job)
+    experiment.short = lambda *args: None
+    ready = []
+    experiment.wait_file = lambda guest, path: ready.append((guest, path))
+    root = driver.ROOT / name
+
+    experiment.start_server(root, generation=2)
+
+    (command,) = commands
+    assert command[:4] == [str(driver.PYTHON), "-I", str(driver.GUEST_SCRIPT), "serve"]
+    assert ready == [(experiment.coordinator, root / "ready-2")]
+    if name == "fault-private-network":
+        assert command[-2:] == ["--listener-diagnostics", str(root / "listener-2.jsonl")]
+    else:
+        assert "--listener-diagnostics" not in command
+
+
 class FakeGuest:
     def __init__(self, driver, root, uploads, *, lost_verification=False):
         self.driver = driver

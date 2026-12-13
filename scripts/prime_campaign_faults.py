@@ -28,6 +28,7 @@ if TYPE_CHECKING:
 
 JOBS = 2
 LEASE_MS = 18_000
+NETWORK_LEASE_MS = 30_000
 RESTART_LEASE_MS = 60_000
 FAULT_CACHE = PurePosixPath("fault-cache")
 RESOLVE = """
@@ -275,7 +276,9 @@ class _Trial:
         try:
             self.exp.start_server(self.root, generation=self.generation)
         except Exception as error:
-            raise _UnsafeContinuation("coordinator startup was not confirmed") from error
+            raise _UnsafeContinuation(
+                f"coordinator startup was not confirmed ({type(error).__name__})"
+            ) from error
         self.online = True
 
     def stop(self):
@@ -716,7 +719,7 @@ def _trace_authenticated_probe(trial, artifact, phase, address, dns, *, reachabl
 
 def _network_interruption(exp, results):
     name = "fault-private-network"
-    with _trial(exp, name) as trial:
+    with _trial(exp, name, lease_ms=NETWORK_LEASE_MS) as trial:
         started = perf_counter_ns()
         job, scratch, marker, before = _held(trial, "before-complete")
         _require(before["active"] == 1 and before["succeeded"] == 0, "no staged active attempt")
@@ -728,6 +731,14 @@ def _network_interruption(exp, results):
             trial, f"{name}-mtls-before.json", "attached", address, dns, reachable=True
         )
         attached_proof = verify_reachable(*attached)
+        pre_detach = _inspect(trial, "--recover")
+        _write(exp, f"{name}-pre-detach.json", {"coordinator_status": pre_detach})
+        _require(
+            pre_detach["active"] == 1
+            and pre_detach["attempts"] == 1
+            and pre_detach["reserved"]["actions"] == 1,
+            "held attempt did not have a live lease with one reserved action before detachment",
+        )
         disconnected = perf_counter_ns()
         try:
             exp.sdk.remove_lan_member(exp.lan, exp.worker)
