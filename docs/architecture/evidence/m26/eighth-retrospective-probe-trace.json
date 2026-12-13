@@ -1,0 +1,42 @@
+{
+  "calls_to_prime": 0,
+  "exact_validator_source_sha256": "9e51aaf2ffc1a167b7e73f76aa8fe4ba295f52e867ddc7a57d0f098b031461fb",
+  "implementation_revision": "d9236e8081336347ed0a809dc771d6c09a5ca03a",
+  "inputs_sha256": {
+    "fault-private-network-listener-attached-after.jsonl": "3c1fda8bc682f91007b219d47909c6e63a4b17930c3e7c9dc4d0a1701a8bd99a",
+    "fault-private-network-listener-attached-before.jsonl": "62b8d7cff66b2ef77b91581c74378d77c2ed91764827fa9dcc65d6335f7ad84c",
+    "fault-private-network-listener-isolated-after.jsonl": "292b282a75965607416f2d0755fb4b05ab8a2a6e699250b3105aa4d2b4c40807",
+    "fault-private-network-listener-isolated-before.jsonl": "3c1fda8bc682f91007b219d47909c6e63a4b17930c3e7c9dc4d0a1701a8bd99a",
+    "fault-private-network-listener-isolated-health.jsonl": "f18ed55684ffbba68713892d1ee88d126035a30ab7d94e23b33d1b8329e29e0b",
+    "fault-private-network-listener-restored-after.jsonl": "0ea74caa3ab6cd50009b730498bb92f28c9ebcfcd0a52f5923a570a0a2b3a204",
+    "fault-private-network-listener-restored-before.jsonl": "e8a73be5bad10a34cf0e095c6cfc45be727c764c3a07b2e01440bcb259ad9164",
+    "fault-private-network-mtls-before.json": "625febbe0dc4b84d7471f1583707feb13f1f96eaf311c65ade2b685a571a412c",
+    "fault-private-network-mtls-isolated.json": "eaf102cbf0ef226ddffe5fc67f1a6c0418fdc79466c5ceece27116382f65cf9b",
+    "fault-private-network-mtls-restored.json": "03f9822bde4f046368f51989de5989ebdeed0335a1ed63af11913f02f7afbf1f",
+    "fault-private-network-tcp-coordinator-listener.json": "bb4756bd2e7a05df8e0d2c0e759e2da758acff8313b4c6f756eaa4c11cd385cd"
+  },
+  "live_coordinator_health_exit_codes": [
+    78
+  ],
+  "live_fault_control_verified": false,
+  "observation_time_utc": "2026-12-13T14:03:37.827796+00:00",
+  "offline_reanalysis_of_recorded_probe_window_only": true,
+  "paired_authenticated_after": {
+    "connection": 6,
+    "listener_probe_sequence": 38
+  },
+  "paired_authenticated_before": {
+    "connection": 3,
+    "listener_probe_sequence": 19
+  },
+  "paired_quiet_cut_window": {
+    "listener_after_sequence": 22,
+    "listener_before_sequence": 20,
+    "loopback_accept_sequence": 23,
+    "provisional_tls_closures": 2,
+    "worker_attempts": 2,
+    "worker_connections_observed_by_coordinator": 0
+  },
+  "post_expiration_ledger_observed": false,
+  "retained_final_isolation_checkpoint": false
+}

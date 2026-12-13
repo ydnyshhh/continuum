@@ -1,0 +1,95 @@
+{
+  "basic": {
+    "accepted_receipts": 16,
+    "coordinator_timing_rows": 4700,
+    "duplicate_acknowledgements": 16,
+    "duplicate_results": 0,
+    "jobs_by_fixture": {
+      "report-repair": 8,
+      "scheduling": 8
+    },
+    "spent_actions": 16,
+    "tls_connections_opened": 1,
+    "worker_boot_matches_manifest": true,
+    "worker_elapsed_ns": 8344978797
+  },
+  "basic_and_fault_matrix_complete": false,
+  "failed_faults": {
+    "fault-private-network": {
+      "description": "coordinator startup was not confirmed",
+      "failure_kind": "_UnsafeContinuation",
+      "safe_to_continue": false
+    }
+  },
+  "fault_matrix_order": {
+    "failed": [
+      "fault-private-network"
+    ],
+    "skipped": [
+      "fault-process-restoring",
+      "fault-process-action",
+      "fault-lost-completion-reply",
+      "fault-coordinator-restart",
+      "fault-campaign-cancellation",
+      "fault-complete-worker-vm-loss"
+    ],
+    "verified": []
+  },
+  "faults": {},
+  "files": {
+    "ASSETS.sha256": {
+      "bytes": 879,
+      "sha256": "c6895909259fb0b89fd34fee26e9de974ce21cc427698a164e8af5064390f1a9"
+    },
+    "asset-digests.json": {
+      "bytes": 1100,
+      "sha256": "65f74f1809ca81bd0a7d02519404aa9493c4981c60abf7fda82bce0e240cd8b0"
+    },
+    "assets.tar.gz": {
+      "bytes": 2950739,
+      "sha256": "536a1b7c73c905af1af0c2bee19cbc7909c57557b748d5ce97bcb00e4b281cb0"
+    },
+    "basic-audit.json": {
+      "bytes": 11125,
+      "sha256": "76d0cda3d11f7132fffca1fc0971769f253938b5d77c697650cd53fea29bf861"
+    },
+    "basic-setup.json": {
+      "bytes": 552,
+      "sha256": "4523ed655995f6f0c2046f962671409c24f712509509fe3f4713970fb62719f7"
+    },
+    "basic-timings-0.jsonl": {
+      "bytes": 249048,
+      "sha256": "10da2441c920b05cfcc1e22a13276738d5d7f2b7cc34f756cc2fa641ffca78d2"
+    },
+    "basic-worker.jsonl": {
+      "bytes": 11272,
+      "sha256": "6e21233d1fd319d6e3c40055ee864202e7cb3c7ef97c2ed30656492ea13214cf"
+    },
+    "fault-private-network-fault-failure.json": {
+      "bytes": 167,
+      "sha256": "9423c4dcbcdba205d19f8232dcb9fb65e7426debd6f906fa171179631904730f"
+    },
+    "fault-recovery-matrix.json": {
+      "bytes": 469,
+      "sha256": "8b98324da908112366b82f162567049b66154d0bcc47ec2d8eeae257d25ba531"
+    }
+  },
+  "fixture_wheel": "sha256:d6cfee7f34e176a09e825c0953e52f4bf87da0d737c092b60896c6025ce11c4d",
+  "implementation_build": {
+    "lock": "sha256:e89f3b6293b7f9fbde7f72a23dd20a35ce436dec521c624ba44b1983fff349df",
+    "revision": "794709e2db89b5b77d9beeda21711babf7872ec3",
+    "version": "0.1.0.dev0",
+    "wheel": "sha256:8eb03f12816666ba6a62591ccf8691dcffc89406852f11ed2f08f43bbed67f00"
+  },
+  "incomplete_network_dual_trace": null,
+  "incomplete_network_probes": {},
+  "missing_faults": [
+    "fault-campaign-cancellation",
+    "fault-complete-worker-vm-loss",
+    "fault-coordinator-restart",
+    "fault-lost-completion-reply",
+    "fault-private-network",
+    "fault-process-action",
+    "fault-process-restoring"
+  ]
+}

@@ -1,16 +1,19 @@
 """Private, mutually authenticated transport for a trusted campaign coordinator."""
 
 import hashlib
+import json
 import re
 import socket
 import ssl
 from collections.abc import Callable, Iterator, Mapping
 from contextlib import AbstractContextManager, contextmanager, suppress
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from http.client import HTTPException, HTTPResponse, HTTPSConnection
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from ipaddress import ip_address
 from pathlib import Path
-from threading import BoundedSemaphore, Timer, local
+from queue import SimpleQueue
+from threading import BoundedSemaphore, Event, Lock, Thread, Timer, local
 from time import monotonic
 from typing import BinaryIO, Protocol, cast
 
@@ -34,6 +37,118 @@ _LENGTH = re.compile(r"[0-9]{1,9}", re.ASCII)
 _JSON = "application/json"
 _BINARY = "application/octet-stream"
 _GRANT_HEADER = "X-Continuum-Grant"
+_PROBE_HEADER = "X-Continuum-Probe"
+_PROBE_PATH = "/__continuum_prime_lan_probe__"
+_PROBE_ID = re.compile(r"[0-9a-f]{32}", re.ASCII)
+_TLS_MESSAGE_CALLBACK_ATTR = "_msg_callback"
+_SSL_DIAGNOSTIC_REASONS = frozenset(
+    (
+        "CERTIFICATE_VERIFY_FAILED",
+        "PEER_DID_NOT_RETURN_A_CERTIFICATE",
+        "SSLV3_ALERT_BAD_CERTIFICATE",
+        "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+        "TLSV13_ALERT_CERTIFICATE_REQUIRED",
+        "TLSV1_ALERT_UNKNOWN_CA",
+        "UNEXPECTED_EOF_WHILE_READING",
+        "WRONG_VERSION_NUMBER",
+    )
+)
+
+
+class ListenerDiagnostics:
+    """Optional bounded JSONL trace with file writes outside the listener threads."""
+
+    def __init__(self, stream: BinaryIO, *, record_limit: int = 1024) -> None:
+        if not 2 <= record_limit <= 1024:
+            raise ValueError("listener diagnostics must retain between 2 and 1024 records")
+        self.record_limit = record_limit
+        self._stream = stream
+        self._rows: SimpleQueue[bytes | None] = SimpleQueue()
+        self._lock = Lock()
+        self._sequence = 0
+        self._connections = 0
+        self._closed = False
+        self._truncated = False
+        self._writer = Thread(
+            target=self._write, name="continuum-listener-diagnostics", daemon=True
+        )
+        self._writer.start()
+
+    def _record(
+        self, event: str, connection: int | None, fields: Mapping[str, str | int | bool | None]
+    ) -> None:
+        if self._closed or self._truncated:
+            return
+        self._sequence += 1
+        row = {"sequence": self._sequence, "connection": connection, "event": event, **fields}
+        encoded = (json.dumps(row, separators=(",", ":")) + "\n").encode("ascii")
+        if self._sequence == self.record_limit or len(encoded) > 512:
+            self._truncated = True
+            row = {"sequence": self._sequence, "connection": None, "event": "truncated"}
+            encoded = (json.dumps(row, separators=(",", ":")) + "\n").encode("ascii")
+        self._rows.put_nowait(encoded)
+
+    def accept(self, *, loopback: bool) -> int:
+        with self._lock:
+            self._connections += 1
+            self._record("accept", self._connections, {"loopback": loopback})
+            return self._connections
+
+    def record(self, event: str, connection: int | None, **fields: str | int | bool | None) -> None:
+        with self._lock:
+            self._record(event, connection, fields)
+
+    def _write(self) -> None:
+        while (row := self._rows.get()) is not None:
+            try:
+                if self._stream.write(row) != len(row):
+                    break
+                self._stream.flush()
+            except (OSError, ValueError):
+                break
+        with self._lock:
+            self._closed = True
+
+    def close(self) -> None:
+        with self._lock:
+            if not self._closed:
+                self._closed = True
+                self._rows.put_nowait(None)
+        self._writer.join(timeout=1)
+
+
+@dataclass(slots=True)
+class _ConnectionDiagnostic:
+    number: int
+    hello_recorded: bool = False
+    authentication_recorded: bool = False
+    reason: str = "request_complete"
+    deadline_shutdown: Event = field(default_factory=Event)
+
+
+def _connection_failure(error: OSError | EOFError) -> dict[str, str | int]:
+    if isinstance(error, ssl.SSLEOFError | EOFError) or (
+        isinstance(error, ssl.SSLError) and error.reason == "UNEXPECTED_EOF_WHILE_READING"
+    ):
+        reason = "peer_eof"
+    elif isinstance(error, ssl.SSLCertVerificationError):
+        reason = "certificate_verification_failed"
+    elif isinstance(error, ssl.SSLError):
+        reason = "tls_error"
+    elif isinstance(error, TimeoutError):
+        reason = "timeout"
+    elif isinstance(error, ConnectionResetError):
+        reason = "connection_reset"
+    elif isinstance(error, BrokenPipeError):
+        reason = "broken_pipe"
+    else:
+        reason = "socket_error"
+    result: dict[str, str | int] = {"reason": reason}
+    if isinstance(error, ssl.SSLError) and error.reason in _SSL_DIAGNOSTIC_REASONS:
+        result["ssl_reason"] = error.reason
+    if isinstance(error, OSError) and type(error.errno) is int:
+        result["errno"] = error.errno
+    return result
 
 
 class RemoteTransportError(ArtifactWriteError):
@@ -144,14 +259,19 @@ def certificate_fingerprint(certificate: Path) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def _stop(connection: socket.socket) -> None:
+def _stop(connection: socket.socket, expired: Event | None = None) -> None:
+    if expired is not None:
+        expired.set()
     with suppress(OSError):
         connection.shutdown(socket.SHUT_RDWR)
 
 
 @contextmanager
-def _bounded_socket(connection: socket.socket, seconds: float) -> Iterator[None]:
-    timer = Timer(seconds, _stop, args=(connection,))
+def _bounded_socket(
+    connection: socket.socket, seconds: float, *, expired: Event | None = None
+) -> Iterator[None]:
+    args = (connection,) if expired is None else (connection, expired)
+    timer = Timer(seconds, _stop, args=args)
     timer.daemon = True
     timer.start()
     try:
@@ -195,6 +315,7 @@ class RemoteServer(ThreadingHTTPServer):
         principals: Mapping[str, str],
         *,
         limits: TransportLimits = DEFAULT_LIMITS,
+        listener_diagnostics: ListenerDiagnostics | None = None,
     ) -> None:
         if (
             context.verify_mode != ssl.CERT_REQUIRED
@@ -210,18 +331,107 @@ class RemoteServer(ThreadingHTTPServer):
         self.principals = dict(principals)
         self.limits = limits
         self._slots = BoundedSemaphore(limits.connections)
+        self._diagnostics = listener_diagnostics
+        self._listener_pending: dict[socket.socket, int] = {}
+        self._listener_lock = Lock()
+        self._listener_scope = local()
+        self._listener_started = False
+        self._observes_tls_messages = False
         super().__init__(address, _Handler)
+        if self._diagnostics is not None:
+            self._observes_tls_messages = self._enable_tls_observer()
+            self._diagnostics.record(
+                "listener_started",
+                None,
+                schema="continuum.listener-diagnostics.v1",
+                record_limit=self._diagnostics.record_limit,
+                client_hello_available=self._observes_tls_messages,
+            )
+            self._listener_started = True
+
+    def _enable_tls_observer(self) -> bool:
+        # The pinned CPython callback exposes TLS messages, but we only retain selected fields.
+        try:
+            if getattr(self.tls_context, _TLS_MESSAGE_CALLBACK_ATTR) is not None:
+                return False
+            setattr(self.tls_context, _TLS_MESSAGE_CALLBACK_ATTR, self._tls_message)
+        except (AttributeError, NotImplementedError, TypeError):
+            return False
+        return True
+
+    def server_close(self) -> None:
+        super().server_close()
+        if self._observes_tls_messages:
+            with suppress(AttributeError, NotImplementedError, TypeError):
+                if getattr(self.tls_context, _TLS_MESSAGE_CALLBACK_ATTR) == self._tls_message:
+                    setattr(self.tls_context, _TLS_MESSAGE_CALLBACK_ATTR, None)
+            self._observes_tls_messages = False
+        if self._listener_started and self._diagnostics is not None:
+            self._diagnostics.record("listener_stopped", None)
+            self._listener_started = False
+
+    def connection_diagnostic(self) -> _ConnectionDiagnostic | None:
+        if self._diagnostics is None:
+            return None
+        return cast(_ConnectionDiagnostic | None, getattr(self._listener_scope, "connection", None))
+
+    def observe_listener_event(self, event: str, **fields: str | int | bool | None) -> None:
+        if (
+            self._diagnostics is not None
+            and (connection := self.connection_diagnostic()) is not None
+        ):
+            self._diagnostics.record(event, connection.number, **fields)
+
+    def _tls_message(
+        self,
+        _connection: ssl.SSLSocket,
+        direction: str,
+        _version: int,
+        content_type: int,
+        message_type: int,
+        data: bytes,
+    ) -> None:
+        trace = self.connection_diagnostic()
+        if trace is None:
+            return
+        if direction == "read" and content_type == 22 and message_type == 1:
+            if not trace.hello_recorded and len(data) >= 38:
+                trace.hello_recorded = True
+                self.observe_listener_event(
+                    "client_hello", client_hello_sha256=hashlib.sha256(data).hexdigest()
+                )
+        elif direction == "write" and content_type == 22 and message_type == 2:
+            self.observe_listener_event("server_hello")
+        elif content_type == 21 and direction in ("read", "write") and len(data) == 2:
+            self.observe_listener_event(
+                "tls_alert", direction=direction, level=data[0], description=data[1]
+            )
 
     def process_request(
         self, request: socket.socket | tuple[bytes, socket.socket], client_address: tuple[str, int]
     ) -> None:
         request = cast(socket.socket, request)  # ThreadingHTTPServer uses TCP sockets.
+        diagnostics = self._diagnostics
+        number = (
+            diagnostics.accept(loopback=ip_address(client_address[0]).is_loopback)
+            if diagnostics is not None
+            else None
+        )
         if not self._slots.acquire(blocking=False):
+            if diagnostics is not None:
+                diagnostics.record("close", number, phase="tcp", reason="connection_capacity")
             self.shutdown_request(request)
             return
+        if number is not None:
+            with self._listener_lock:
+                self._listener_pending[request] = number
         try:
             super().process_request(request, client_address)
         except BaseException:
+            if diagnostics is not None:
+                with self._listener_lock:
+                    self._listener_pending.pop(request, None)
+                diagnostics.record("close", number, phase="tcp", reason="worker_start_failed")
             self._slots.release()
             raise
 
@@ -229,18 +439,42 @@ class RemoteServer(ThreadingHTTPServer):
         self, request: socket.socket | tuple[bytes, socket.socket], client_address: tuple[str, int]
     ) -> None:
         request = cast(socket.socket, request)
+        trace = None
+        if self._diagnostics is not None:
+            with self._listener_lock:
+                number = self._listener_pending.pop(request, None)
+            if number is not None:
+                trace = _ConnectionDiagnostic(number)
+                self._listener_scope.connection = trace
+        phase = "tcp"
+        failure = None
         try:
             request.settimeout(self.limits.timeout_seconds)
             with self.tls_context.wrap_socket(
                 request, server_side=True, do_handshake_on_connect=False
             ) as secured:
-                with _bounded_socket(secured, self.limits.timeout_seconds):
+                phase = "handshake"
+                self.observe_listener_event("handshake_started")
+                with _bounded_socket(
+                    secured,
+                    self.limits.timeout_seconds,
+                    expired=trace.deadline_shutdown if trace is not None else None,
+                ):
                     secured.do_handshake()
+                self.observe_listener_event("handshake_complete")
+                phase = "http"
                 self.finish_request(secured, client_address)
-        except (OSError, EOFError):
+        except (OSError, EOFError) as error:
             # Peer departure or an incomplete handshake carries no authority.
-            pass
+            if trace is not None:
+                failure = _connection_failure(error)
         finally:
+            if trace is not None:
+                details = failure if failure is not None else {"reason": trace.reason}
+                if trace.deadline_shutdown.is_set():
+                    details["reason"] = "listener_deadline"
+                self.observe_listener_event("close", phase=phase, **details)
+                del self._listener_scope.connection
             self.shutdown_request(request)
             self._slots.release()
 
@@ -253,12 +487,30 @@ class _Handler(BaseHTTPRequestHandler):
     def handle_one_request(self) -> None:
         self._responding = False
         server = cast(RemoteServer, self.server)
-        with _bounded_socket(self.connection, server.limits.timeout_seconds):
+        trace = server.connection_diagnostic()
+        with _bounded_socket(
+            self.connection,
+            server.limits.timeout_seconds,
+            expired=trace.deadline_shutdown if trace is not None else None,
+        ):
             super().handle_one_request()
+        if (
+            trace is not None
+            and trace.reason == "request_complete"
+            and getattr(self, "raw_requestline", None) == b""
+        ):
+            trace.reason = "http_read_eof"
 
     def log_message(self, format: str, *args: object) -> None:
         # Leave peer addresses and request paths out of ordinary service logs.
         pass
+
+    def log_error(self, format: str, *args: object) -> None:
+        server = cast(RemoteServer, self.server)
+        if format == "Request timed out: %r":
+            if (trace := server.connection_diagnostic()) is not None:
+                trace.reason = "http_read_timeout"
+        super().log_error(format, *args)
 
     def handle_expect_100(self) -> bool:
         self.close_connection = True
@@ -296,13 +548,25 @@ class _Handler(BaseHTTPRequestHandler):
         server = cast(RemoteServer, self.server)
         peer = cast(ssl.SSLSocket, self.connection).getpeercert(binary_form=True)
         principal = server.principals.get(hashlib.sha256(peer).hexdigest()) if peer else None
+        trace = server.connection_diagnostic()
+        if trace is not None and not trace.authentication_recorded:
+            trace.authentication_recorded = True
+            server.observe_listener_event("authentication", enrolled=principal is not None)
         if principal is None:
             self._reply(403)
             return
         try:
             if self.headers.get_all("Transfer-Encoding"):
                 raise ArtifactIntegrityError("remote requests do not use transfer encoding")
+            probe_id = None
+            if trace is not None and self.command == "GET" and self.path == _PROBE_PATH:
+                candidates = self.headers.get_all(_PROBE_HEADER) or []
+                if len(candidates) == 1 and _PROBE_ID.fullmatch(candidates[0]):
+                    probe_id = candidates[0]
+                    server.observe_listener_event("probe_received", probe_id=probe_id)
             self._dispatch(server, principal)
+            if probe_id is not None:
+                server.observe_listener_event("probe_replied", probe_id=probe_id, status=404)
         except RemoteAuthorityError:
             self._reply(403)
         except LeaseLost:

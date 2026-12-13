@@ -1,7 +1,8 @@
 from contextlib import contextmanager
+from hashlib import sha256
 from importlib.util import module_from_spec, spec_from_file_location
 from io import BytesIO
-from json import loads
+from json import dumps, loads
 from pathlib import Path
 from socket import create_connection, socket
 from subprocess import run
@@ -99,7 +100,7 @@ class _Service:
 
 
 @contextmanager
-def _serve(identities, service, *, timeout=5):
+def _serve(identities, service, *, timeout=5, tls_callback=None):
     coordinator, worker, other, peers = identities
     limits = TransportLimits(timeout_seconds=timeout)
 
@@ -108,10 +109,13 @@ def _serve(identities, service, *, timeout=5):
             service.connections += 1
             super().finish_request(request, client_address)
 
+    tls = server_tls(*coordinator, peers)
+    if tls_callback is not None:
+        tls._msg_callback = tls_callback
     server = ObservedServer(
         ("127.0.0.1", 0),
         service,
-        server_tls(*coordinator, peers),
+        tls,
         {certificate_fingerprint(worker[0]): "worker"},
         limits=limits,
     )
@@ -204,6 +208,7 @@ def prime_faults(monkeypatch):
     prime.LanRule = SimpleNamespace
     monkeypatch.setitem(modules, "prime_sandboxes", prime)
     script = Path(__file__).parents[1] / "scripts" / "prime_campaign_faults.py"
+    monkeypatch.syspath_prepend(str(script.parent))
     spec = spec_from_file_location("offline_prime_network", script)
     faults = module_from_spec(spec)
     monkeypatch.setitem(modules, spec.name, faults)
@@ -211,9 +216,10 @@ def prime_faults(monkeypatch):
     return faults
 
 
-def _probe(faults, identities, port, *, host="localhost", other=False, timeout="2"):
+def _probe(faults, identities, port, *, host="localhost", other=False, timeout="2", trace=False):
     coordinator, worker, unenrolled, _ = identities
     certificate, key = unenrolled if other else worker
+    probe_id = "a" * 32
     result = run(
         (
             executable,
@@ -227,6 +233,7 @@ def _probe(faults, identities, port, *, host="localhost", other=False, timeout="
             str(certificate),
             str(key),
             timeout,
+            probe_id,
         ),
         capture_output=True,
         text=True,
@@ -234,15 +241,28 @@ def _probe(faults, identities, port, *, host="localhost", other=False, timeout="
         check=False,
     )
     assert not result.stderr
-    return result.returncode, result.stdout.strip()
+    reply = SimpleNamespace(stdout=result.stdout, exit_code=result.returncode)
+    telemetry = faults._validated_probe(reply, probe_id)
+    assert telemetry is not None
+    return result.returncode, telemetry if trace else telemetry["observation"]
 
 
 def test_prime_private_probe_authenticates_enrolled_worker_and_never_dispatches(
     identities, prime_faults
 ):
     service = _Service()
-    with _serve(identities, service) as (worker, _):
-        assert _probe(prime_faults, identities, worker.port) == (0, "authenticated_404")
+    received = []
+
+    def tls_message(_connection, direction, _version, content_type, message, data):
+        if direction == "read" and content_type == 22 and message == 1:
+            received.append(sha256(data).hexdigest())
+
+    with _serve(identities, service, tls_callback=tls_message) as (worker, _):
+        code, probe = _probe(prime_faults, identities, worker.port, trace=True)
+        assert (code, probe["observation"], probe["http_status"]) == (0, "authenticated_404", 404)
+        assert probe["client_hello_sha256"] == received[0]
+        assert probe["server_tls_record_headers"] > 0 and probe["client_handshake_returned"]
+        assert probe["error"] is None
         assert _probe(prime_faults, identities, worker.port, other=True) == (
             79,
             "unexpected_http_response",
@@ -345,7 +365,26 @@ def test_prime_private_probe_hard_failure_is_preserved_as_distinct_evidence(tmp_
         assert argv[4:7] == ("198.18.0.42", "8443", "coordinator.sandbox.internal")
         assert [item.name for item in argv[7:10]] == ["server.crt", "worker.crt", "worker.key"]
         seen.append(guest)
-        return SimpleNamespace(exit_code=79, stdout="tls_identity_error\n")
+        result = {
+            **dict.fromkeys(prime_faults.PROBE_FLAGS, False),
+            **dict.fromkeys(prime_faults.PROBE_NUMBERS),
+            "probe_id": argv[-1],
+            "phase": "tls",
+            "observation": "tls_identity_error",
+            "elapsed_ns": 10,
+            "tls_alerts": [],
+            "client_hello_sha256": "b" * 64,
+            "server_tls_record_headers": 2,
+            "error": {
+                "class": "SSLCertVerificationError",
+                "errno": 1,
+                "winerror": None,
+                "verify_code": 62,
+                "library": "SSL",
+                "reason": "CERTIFICATE_VERIFY_FAILED",
+            },
+        }
+        return SimpleNamespace(exit_code=79, stdout=dumps(result))
 
     exp = SimpleNamespace(
         args=SimpleNamespace(output=tmp_path),
@@ -359,22 +398,30 @@ def test_prime_private_probe_hard_failure_is_preserved_as_distinct_evidence(tmp_
             exp, artifact, "198.18.0.42", "coordinator.sandbox.internal", reachable=False
         )
     assert seen == ["offline-worker"]
-    assert loads((tmp_path / artifact).read_bytes()) == {
-        "expected_reachable": False,
-        "observations": ["tls_identity_error"],
-    }
+    evidence = loads((tmp_path / artifact).read_bytes())
+    assert evidence["expected_reachable"] is False
+    assert evidence["observations"] == ["tls_identity_error"]
+    assert evidence["probes"][0]["error"]["class"] == "SSLCertVerificationError"
+    assert evidence["probes"][0]["client_hello_sha256"] == "b" * 64
 
 
-@pytest.mark.parametrize("isolated_identity_failure", [False, True])
+@pytest.mark.parametrize("isolated_failure", [None, "identity", "listener", "lease"])
 def test_prime_network_fault_probes_listener_after_isolation_and_restores_membership(
-    tmp_path, prime_faults, monkeypatch, isolated_identity_failure
+    tmp_path, prime_faults, monkeypatch, isolated_failure
 ):
     operations = []
+
+    def capture(_root, phase, *, generation):
+        assert generation == 0
+        operations.append(phase)
+        return phase
+
     exp = SimpleNamespace(
         args=SimpleNamespace(output=tmp_path),
         coordinator="coordinator",
         worker="worker",
         lan="offline-lan",
+        keep_listener_diagnostics=capture,
         sdk=SimpleNamespace(
             remove_lan_member=lambda *args: operations.append("remove"),
             add_lan_member=lambda *args, **kwargs: operations.append("reattach"),
@@ -383,22 +430,43 @@ def test_prime_network_fault_probes_listener_after_isolation_and_restores_member
     resolved = iter(("198.18.0.42", "198.18.0.43"))
 
     @contextmanager
-    def trial(*args):
-        yield object()
+    def trial(*args, lease_ms):
+        assert lease_ms == prime_faults.NETWORK_LEASE_MS
+        yield SimpleNamespace(exp=exp, root=tmp_path, generation=0)
 
     def authenticated(_exp, artifact, address, dns, *, reachable):
         assert dns == "coordinator.sandbox.internal"
         operations.append((artifact.removeprefix("fault-private-network-"), address))
-        if isolated_identity_failure and not reachable:
+        if isolated_failure == "identity" and not reachable:
             raise prime_faults._FailedControl("simulated identity failure")
+        return [{"exit_code": 0 if reachable else 79}] * (1 if reachable else 2)
 
-    def raw(_exp, artifact, guest, address):
+    def raw(_exp, artifact, guest, address, *, observe_eof=False):
+        assert observe_eof == (guest == "coordinator")
         operations.append((artifact.removeprefix("fault-private-network-"), address))
         return 0
 
     def expire(_trial):
         operations.append("expire")
         return {"active": 0, "spent": {"actions": 1}, "attempts": 1}
+
+    def inspect(_trial, option):
+        assert option == "--recover"
+        operations.append("check-live-lease")
+        return {
+            "active": int(isolated_failure != "lease"),
+            "reserved": {"actions": int(isolated_failure != "lease")},
+            "spent": {"actions": int(isolated_failure == "lease")},
+            "attempts": 1,
+        }
+
+    def isolated(before, after, health, probes):
+        assert (before, after, health) == ("isolated-before", "isolated-after", "isolated-health")
+        assert probes == [{"exit_code": 79}, {"exit_code": 79}]
+        operations.append("trace-gate")
+        if isolated_failure == "listener":
+            raise prime_faults.TraceEvidenceError("listener observed a connection")
+        return {"provisional_tls_closures": 2}
 
     for name, helper in {
         "_trial": trial,
@@ -407,6 +475,11 @@ def test_prime_network_fault_probes_listener_after_isolation_and_restores_member
         "_overlay_address": lambda *_: next(resolved),
         "_record_tcp_probe": raw,
         "_await_authenticated_probe": authenticated,
+        "verify_isolated": isolated,
+        "verify_reachable": lambda before, _after, _probes: {"checkpoint": before},
+        "verify_trace_continuity": lambda *_: None,
+        "verify_isolation_continues": lambda *_: None,
+        "_inspect": inspect,
         "_wait_expiry": expire,
         "_release": lambda *_: operations.append("release"),
         "_wait_rows": lambda *_: [{"kind": "interrupted", "reason": "LeaseLost"}],
@@ -422,22 +495,37 @@ def test_prime_network_fault_probes_listener_after_isolation_and_restores_member
         monkeypatch.setattr(prime_faults, name, helper)
 
     results = []
-    if isolated_identity_failure:
-        with pytest.raises(prime_faults._FailedControl, match="simulated identity failure"):
+    if isolated_failure:
+        kind = (
+            prime_faults._FailedControl
+            if isolated_failure in {"identity", "lease"}
+            else prime_faults.TraceEvidenceError
+        )
+        with pytest.raises(kind):
             prime_faults._network_interruption(exp, results)
         assert "expire" not in operations and "release" not in operations and not results
+        if isolated_failure == "lease":
+            assert "check-live-lease" in operations and "remove" not in operations
+            return
     else:
         prime_faults._network_interruption(exp, results)
         assert (
-            operations.index("expire") < operations.index("reattach") < operations.index("release")
+            operations.index("check-live-lease")
+            < operations.index("remove")
+            < operations.index("trace-gate")
+            < operations.index("expire")
+            < operations.index("reattach")
+            < operations.index("release")
         )
         assert results[0]["tcp_probe_exit_codes_before_during_after"] == [0, 0, 0]
         assert results[0]["authenticated_probe_before_during_after"] == [True, False, True]
+        assert results[0]["listener_trace_proof"]["isolated"]["provisional_tls_closures"] == 2
         assert results[0]["overlay_address_unchanged_after_reattachment"] is False
     assert operations.index(("mtls-isolated.json", "198.18.0.42")) < operations.index(
         ("tcp-coordinator-listener.json", "127.0.0.1")
     )
     assert ("mtls-restored.json", "198.18.0.43") in operations
+    assert operations.index("isolated-after") < operations.index("isolated-health")
 
 
 @pytest.mark.parametrize(

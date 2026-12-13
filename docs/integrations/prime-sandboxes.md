@@ -144,14 +144,21 @@ The revised network recovery control detaches the worker from the existing LAN
 and probes the previously resolved private TCP address using the worker's
 enrolled mTLS credentials and the expected coordinator hostname. An empty HTTP
 404 from the authenticated coordinator confirms end-to-end reachability through a
-request that leaves the ledger untouched. The controller records raw TCP,
-authenticated response, and coordinator listener observations separately. The
-isolation gate requires two consecutive recognized connection failures or TLS
-handshake timeouts and a separate successful coordinator loopback probe during
-detachment.
-Certificate and protocol failures, including ambiguous closures after TCP
-establishment, fail the control. The controller checks authenticated reachability
-after synchronized reattachment before releasing the stale worker attempt.
+request that leaves the ledger untouched. The opt-in listener trace links each
+successful authenticated probe to the worker's ClientHello digest and HTTP
+nonce. The driver takes ordered trace snapshots around the raw TCP diagnostic
+and both detached probes. It requires the same listener to remain quiet across
+that interval and to accept an independent management-channel loopback probe.
+The loopback probe half-closes its write side and accepts either a response byte
+or EOF. A TLS listener can emit an alert for the incomplete handshake. The
+receiver trace confirms acceptance independently of the raw response.
+Each worker observation must show unavailability before any server TLS record.
+A connected TLS closure qualifies only with a recorded outgoing ClientHello,
+no inbound record, and the independent quiet-listener evidence. Certificate,
+protocol and post-handshake errors fail the control. The controller checks
+authenticated reachability after synchronized reattachment before releasing
+the stale worker attempt. The trace localizes reachability relative to the
+observed listener and does not identify internal provider components.
 [Offline probe verification](../architecture/evidence/m26/mtls-probe-offline-verification.json) ·
 [Prime network membership](https://docs.primeintellect.ai/sandboxes/networks#managing-networks)
 

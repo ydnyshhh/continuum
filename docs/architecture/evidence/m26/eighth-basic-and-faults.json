@@ -1,0 +1,254 @@
+{
+  "all_named_faults_read_back": false,
+  "basic": {
+    "boot_matches_manifest": true,
+    "duplicate_acknowledgements": 16,
+    "jobs_per_second": 1.339523,
+    "successes": 16
+  },
+  "failed_network_listener_windows": {
+    "attached-after": {
+      "accepts": 3,
+      "input_saturated": false,
+      "loopback_accepts": 0,
+      "matched_isolated_worker_hellos": 0,
+      "rows": 20,
+      "sequence_integrity_observed": true
+    },
+    "attached-before": {
+      "accepts": 2,
+      "input_saturated": false,
+      "loopback_accepts": 0,
+      "matched_isolated_worker_hellos": 0,
+      "rows": 11,
+      "sequence_integrity_observed": true
+    },
+    "isolated-after": {
+      "accepts": 3,
+      "input_saturated": false,
+      "loopback_accepts": 0,
+      "matched_isolated_worker_hellos": 0,
+      "rows": 22,
+      "sequence_integrity_observed": true
+    },
+    "isolated-before": {
+      "accepts": 3,
+      "input_saturated": false,
+      "loopback_accepts": 0,
+      "matched_isolated_worker_hellos": 0,
+      "rows": 20,
+      "sequence_integrity_observed": true
+    },
+    "isolated-health": {
+      "accepts": 4,
+      "input_saturated": false,
+      "loopback_accepts": 1,
+      "matched_isolated_worker_hellos": 0,
+      "rows": 26,
+      "sequence_integrity_observed": true
+    },
+    "isolated_delta": {
+      "accepts": 0,
+      "authenticated_probe_requests": 0,
+      "client_hellos": 0
+    },
+    "restored-after": {
+      "accepts": 6,
+      "input_saturated": false,
+      "loopback_accepts": 1,
+      "matched_isolated_worker_hellos": 0,
+      "rows": 39,
+      "sequence_integrity_observed": true
+    },
+    "restored-before": {
+      "accepts": 5,
+      "input_saturated": false,
+      "loopback_accepts": 1,
+      "matched_isolated_worker_hellos": 0,
+      "rows": 30,
+      "sequence_integrity_observed": true
+    }
+  },
+  "failed_network_probe": {
+    "before": [
+      "authenticated_404"
+    ],
+    "isolated": [
+      "tls_transport_error",
+      "tls_transport_error"
+    ],
+    "restored": [
+      "authenticated_404"
+    ]
+  },
+  "failed_network_probe_details": {
+    "before": [
+      {
+        "exit_code": 0,
+        "http_status": 404,
+        "observation": "authenticated_404",
+        "phase": "http",
+        "server_tls_record_headers": 10,
+        "tcp_connected": true,
+        "tls_alerts": []
+      }
+    ],
+    "isolated": [
+      {
+        "error": {
+          "class": "SSLEOFError",
+          "errno": 8,
+          "library": "SSL",
+          "reason": "UNEXPECTED_EOF_WHILE_READING",
+          "verify_code": null,
+          "winerror": null
+        },
+        "exit_code": 79,
+        "http_status": null,
+        "observation": "tls_transport_error",
+        "phase": "tls",
+        "server_tls_record_headers": 0,
+        "tcp_connected": true,
+        "tls_alerts": [
+          {
+            "description": 50,
+            "direction": "write",
+            "level": 2
+          }
+        ]
+      },
+      {
+        "error": {
+          "class": "SSLEOFError",
+          "errno": 8,
+          "library": "SSL",
+          "reason": "UNEXPECTED_EOF_WHILE_READING",
+          "verify_code": null,
+          "winerror": null
+        },
+        "exit_code": 79,
+        "http_status": null,
+        "observation": "tls_transport_error",
+        "phase": "tls",
+        "server_tls_record_headers": 0,
+        "tcp_connected": true,
+        "tls_alerts": [
+          {
+            "description": 50,
+            "direction": "write",
+            "level": 2
+          }
+        ]
+      }
+    ],
+    "restored": [
+      {
+        "exit_code": 0,
+        "http_status": 404,
+        "observation": "authenticated_404",
+        "phase": "http",
+        "server_tls_record_headers": 10,
+        "tcp_connected": true,
+        "tls_alerts": []
+      }
+    ]
+  },
+  "failed_network_tcp_observations": {
+    "before": [
+      0
+    ],
+    "coordinator-listener": [
+      78
+    ],
+    "isolated": [
+      0
+    ],
+    "restored": [
+      0
+    ]
+  },
+  "fault_proofs": {},
+  "files": {
+    "basic-audit.json": {
+      "bytes": 11126,
+      "sha256": "c731e36bcd893d144ab68233663e628bbe1266762479673ac9409084a2b43cee"
+    },
+    "basic-worker.jsonl": {
+      "bytes": 11286,
+      "sha256": "4bf7437da98938b75f037137da3e06c91fbd81a37e6282845eb1a43823e2ac5f"
+    },
+    "fault-private-network-listener-attached-after.jsonl": {
+      "bytes": 1722,
+      "sha256": "3c1fda8bc682f91007b219d47909c6e63a4b17930c3e7c9dc4d0a1701a8bd99a"
+    },
+    "fault-private-network-listener-attached-before.jsonl": {
+      "bytes": 963,
+      "sha256": "62b8d7cff66b2ef77b91581c74378d77c2ed91764827fa9dcc65d6335f7ad84c"
+    },
+    "fault-private-network-listener-isolated-after.jsonl": {
+      "bytes": 1907,
+      "sha256": "292b282a75965607416f2d0755fb4b05ab8a2a6e699250b3105aa4d2b4c40807"
+    },
+    "fault-private-network-listener-isolated-before.jsonl": {
+      "bytes": 1722,
+      "sha256": "3c1fda8bc682f91007b219d47909c6e63a4b17930c3e7c9dc4d0a1701a8bd99a"
+    },
+    "fault-private-network-listener-isolated-health.jsonl": {
+      "bytes": 2269,
+      "sha256": "f18ed55684ffbba68713892d1ee88d126035a30ab7d94e23b33d1b8329e29e0b"
+    },
+    "fault-private-network-listener-restored-after.jsonl": {
+      "bytes": 3391,
+      "sha256": "0ea74caa3ab6cd50009b730498bb92f28c9ebcfcd0a52f5923a570a0a2b3a204"
+    },
+    "fault-private-network-listener-restored-before.jsonl": {
+      "bytes": 2632,
+      "sha256": "e8a73be5bad10a34cf0e095c6cfc45be727c764c3a07b2e01440bcb259ad9164"
+    },
+    "fault-private-network-mtls-before.json": {
+      "bytes": 759,
+      "sha256": "625febbe0dc4b84d7471f1583707feb13f1f96eaf311c65ade2b685a571a412c"
+    },
+    "fault-private-network-mtls-isolated.json": {
+      "bytes": 2037,
+      "sha256": "eaf102cbf0ef226ddffe5fc67f1a6c0418fdc79466c5ceece27116382f65cf9b"
+    },
+    "fault-private-network-mtls-restored.json": {
+      "bytes": 759,
+      "sha256": "03f9822bde4f046368f51989de5989ebdeed0335a1ed63af11913f02f7afbf1f"
+    },
+    "fault-private-network-pre-detach.json": {
+      "bytes": 1287,
+      "sha256": "b0d56ddd4347d86364ba70f83cffccad603911999368256ab0f4af73d0d575cb"
+    },
+    "fault-private-network-tcp-before.json": {
+      "bytes": 32,
+      "sha256": "a6ea7831199dd7ce265625709935944d13f575d2ae3487b554fa8463fbe8cb05"
+    },
+    "fault-private-network-tcp-coordinator-listener.json": {
+      "bytes": 33,
+      "sha256": "bb4756bd2e7a05df8e0d2c0e759e2da758acff8313b4c6f756eaa4c11cd385cd"
+    },
+    "fault-private-network-tcp-isolated.json": {
+      "bytes": 32,
+      "sha256": "a6ea7831199dd7ce265625709935944d13f575d2ae3487b554fa8463fbe8cb05"
+    },
+    "fault-private-network-tcp-restored.json": {
+      "bytes": 32,
+      "sha256": "a6ea7831199dd7ce265625709935944d13f575d2ae3487b554fa8463fbe8cb05"
+    },
+    "fault-recovery-matrix.json": {
+      "bytes": 483,
+      "sha256": "f6eab92188f409df665eb2a184c4127c2734532d28f5e7cf2d83f68b77a4c28f"
+    }
+  },
+  "implementation_revision": "d9236e8081336347ed0a809dc771d6c09a5ca03a",
+  "pre_detach_ledger": {
+    "active": 1,
+    "attempts": 1,
+    "live_lease_and_reserved_action_observed": true,
+    "reserved_actions": 1,
+    "spent_actions": 0
+  },
+  "verified_faults": {}
+}

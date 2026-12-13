@@ -606,6 +606,8 @@ class Experiment:
             "--timings",
             root / f"timings-{generation}.jsonl",
         )
+        if root.name == "fault-private-network":
+            args += ("--listener-diagnostics", str(root / f"listener-{generation}.jsonl"))
         self.spawn(self.coordinator, args, root / f"server-{generation}.pid")
         self.wait_file(self.coordinator, ready)
 
@@ -685,6 +687,10 @@ class Experiment:
     def keep_timings(self, root, generation=0):
         name = f"timings-{generation}.jsonl"
         self.download(self.coordinator, root / name, f"{root.name}-{name}")
+
+    def keep_listener_diagnostics(self, root, phase, *, generation=0):
+        source = root / f"listener-{generation}.jsonl"
+        return self.download(self.coordinator, source, f"{root.name}-listener-{phase}.jsonl")
 
     def trial(
         self,

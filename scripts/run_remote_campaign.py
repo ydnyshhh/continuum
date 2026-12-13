@@ -54,6 +54,7 @@ from continuum.remote_campaign import (
 )
 from continuum.remote_campaign.records import Advance, ClaimReply
 from continuum.remote_campaign.transport import (
+    ListenerDiagnostics,
     RemoteClient,
     RemoteServer,
     certificate_fingerprint,
@@ -304,6 +305,11 @@ def serve(args: argparse.Namespace) -> None:
     if len(principals) != len(args.worker_cert):
         raise ArtifactIntegrityError("each enrolled worker needs a distinct leaf certificate")
     with ExitStack() as stack:
+        diagnostics = None
+        if path := getattr(args, "listener_diagnostics", None):
+            stream = stack.enter_context(path.open("xb", buffering=0))
+            diagnostics = ListenerDiagnostics(stream)
+            stack.callback(diagnostics.close)
         timing = (
             stack.enter_context(args.timings.open("a", encoding="utf-8")) if args.timings else None
         )
@@ -323,7 +329,9 @@ def serve(args: argparse.Namespace) -> None:
         campaign = Campaign(args.root, on_transaction=record if timing else None)
         coordinator = _coordinator(prepared, campaign, args.grant_key, tuple(principals.values()))
         tls = server_tls(args.server_cert, args.server_key, args.client_ca)
-        with RemoteServer((args.bind, args.port), coordinator, tls, principals) as server:
+        with RemoteServer(
+            (args.bind, args.port), coordinator, tls, principals, listener_diagnostics=diagnostics
+        ) as server:
             ready = {
                 "boot": _boot(args.boot_id_file),
                 "kernel_boot_id": args.boot_id_file == BOOT_FILE,
@@ -670,6 +678,9 @@ def main() -> None:
     serving.add_argument("--grant-key", type=Path, required=True)
     serving.add_argument("--ready-file", type=Path)
     serving.add_argument("--timings", type=Path)
+    serving.add_argument(
+        "--listener-diagnostics", type=Path, help="write bounded listener diagnostics to a new file"
+    )
     _boot_arg(serving)
 
     execute = command.add_parser("worker")
