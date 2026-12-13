@@ -1,0 +1,357 @@
+{
+  "cross_host_reproduction": {
+    "changed_package_input_paths": [],
+    "changed_source_paths": [],
+    "distribution_identity_note": "Each package hash was reproduced within its own exact lane. Different source commits require separate source-distribution identities even when their packaged source and wheel agree.",
+    "identical_sdist": true,
+    "identical_wheel": true,
+    "same_revision": true
+  },
+  "scope": "Offline archive verification. This does not certify a paid two-VM deployment or the software version of another revision.",
+  "ubuntu": {
+    "checks": {
+      "pyright": {
+        "command": [
+          "uv",
+          "run",
+          "--offline",
+          "--no-sync",
+          "pyright"
+        ],
+        "elapsed_seconds": 33.5154,
+        "log": {
+          "bytes": 38,
+          "sha256": "1d044deee37a17d52f4dd31d7de6ebd21c68eb5d08e8b3b0822f58940a3392bb"
+        },
+        "status": 0
+      },
+      "pytest": {
+        "command": [
+          "uv",
+          "run",
+          "--offline",
+          "--no-sync",
+          "pytest",
+          "-q",
+          "-rs",
+          "--durations=20",
+          "--junitxml=<report>/pytest.xml"
+        ],
+        "elapsed_seconds": 256.7653,
+        "log": {
+          "bytes": 4850,
+          "sha256": "04eb1a02ab38cd7eb8e789cdb594135cb573c4220dbab38e152d383fe390c963"
+        },
+        "status": 0
+      },
+      "remote-conformance": {
+        "command": [
+          "uv",
+          "run",
+          "--offline",
+          "--no-sync",
+          "pytest",
+          "-q",
+          "-rs",
+          "--junitxml=<report>/remote-conformance.xml",
+          "tests/test_campaign_creation_recovery.py",
+          "tests/test_campaign_registry.py",
+          "tests/test_campaign_process_crashes.py",
+          "tests/test_campaign_runtime.py",
+          "tests/test_remote_campaign_runtime.py",
+          "tests/test_remote_campaign_artifacts.py",
+          "tests/test_remote_campaign_transport.py",
+          "tests/test_prime_provisioning.py"
+        ],
+        "elapsed_seconds": 36.2646,
+        "log": {
+          "bytes": 300,
+          "sha256": "60b8a6b9f2ab9740978926df1d231533076d89b6c5ce8069dc92dc149a0c4744"
+        },
+        "status": 0
+      },
+      "ruff": {
+        "command": [
+          "uv",
+          "run",
+          "--offline",
+          "--no-sync",
+          "ruff",
+          "check",
+          "."
+        ],
+        "elapsed_seconds": 0.4164,
+        "log": {
+          "bytes": 19,
+          "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+        },
+        "status": 0
+      },
+      "ruff-format": {
+        "command": [
+          "uv",
+          "run",
+          "--offline",
+          "--no-sync",
+          "ruff",
+          "format",
+          "--check",
+          "."
+        ],
+        "elapsed_seconds": 0.1689,
+        "log": {
+          "bytes": 28,
+          "sha256": "b5440adc36860e6f7ae6b6ce188412d110e98814ba4cd83bc02324d2121e27be"
+        },
+        "status": 0
+      },
+      "verify-install": {
+        "command": [
+          "uv",
+          "run",
+          "--offline",
+          "--no-sync",
+          "python",
+          "scripts/verify_install.py"
+        ],
+        "elapsed_seconds": 24.6728,
+        "log": {
+          "bytes": 3346,
+          "sha256": "e13cbedd048f8764394c7590e3ede523a7b6f12d31276f063d5eafba27e0db44"
+        },
+        "status": 0
+      }
+    },
+    "detached_remote_base_import_and_strict_typecheck": true,
+    "ended_utc": "2026-12-13T09:47:26Z",
+    "environment": [
+      "PRETTY_NAME=\"Ubuntu 24.04.4 LTS\"",
+      "kernel 6.18.58.1-microsoft-standard-WSL2",
+      "filesystem ext4",
+      "CPU(s):                                  16",
+      "Model name:                              AMD Ryzen 7 5800H with Radeon Graphics",
+      "uv 0.11.4 (x86_64-unknown-linux-gnu)",
+      "Python 3.12.11, SQLite 3.50.4, zlib 1.3.1",
+      "hatchling 1.27.0",
+      "inspect-ai 0.3.167",
+      "playwright 1.56.0",
+      "pydantic 2.11.7",
+      "pyright 1.1.403",
+      "pytest 8.4.1",
+      "ruff 0.12.2",
+      "verifiers 0.1.4",
+      "OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024)",
+      "v22.16.0",
+      "Docker 29.8.2",
+      "Docker image docker.io/library/python@sha256:2f17fc044b579bab302c2e8054d3a686e2cb9a83de48e70534b94cd8ebbe06a9",
+      "Pinned QEMU 8.2.2 runtime and private portable sample provisioned",
+      "Portable sample SHA-256 7459669e208b561a11d8c0a730a746438e56c72fe957a93f8189226fd9ab4da3",
+      "Chromium profile disabled on Linux"
+    ],
+    "focused_test_suite": {
+      "junit": {
+        "bytes": 11187,
+        "sha256": "fae749b6809bc39ce1c42cd0934eb7c2499a13d4754d9026d777db0b52096b13"
+      },
+      "passed": 76,
+      "seconds_reported_by_pytest": 33.2,
+      "skipped": 0,
+      "skips": [],
+      "warnings": 0
+    },
+    "full_test_suite": {
+      "junit": {
+        "bytes": 124489,
+        "sha256": "969384c26533dcb83d43c22829b5eb7c39cad68b057436fedcf1e75844b1fa86"
+      },
+      "passed": 695,
+      "seconds_reported_by_pytest": 250.99,
+      "skipped": 6,
+      "skips": [
+        "SKIPPED [1] tests/test_browser_fixture.py:40: set CONTINUUM_TEST_BROWSER=1 after installing the pinned Chromium shell",
+        "SKIPPED [1] tests/test_browser_fixture.py:88: set CONTINUUM_TEST_BROWSER=1 after installing the pinned Chromium shell",
+        "SKIPPED [1] tests/test_browser_fixture.py:127: set CONTINUUM_TEST_BROWSER=1 after installing the pinned Chromium shell",
+        "SKIPPED [1] tests/test_browser_fixture.py:158: set CONTINUUM_TEST_BROWSER=1 after installing the pinned Chromium shell",
+        "SKIPPED [1] tests/test_browser_fixture.py:186: set CONTINUUM_TEST_BROWSER=1 after installing the pinned Chromium shell",
+        "SKIPPED [1] tests/test_browser_fixture.py:262: set CONTINUUM_TEST_BROWSER=1 after installing the pinned Chromium shell"
+      ],
+      "warnings": 6
+    },
+    "repeat_build_hashes": {
+      "continuum_counterfactual-0.1.0.dev0-py3-none-any.whl": "8759d035878b6e83af901239e944a2ccc6db79b9136e444242d9686895be7e46",
+      "continuum_counterfactual-0.1.0.dev0.tar.gz": "ce2f3d5694187fdf4c32d56f01607c84c2184f1cabacd612f73acc9b55b69037"
+    },
+    "source_archive": {
+      "bytes": 5232640,
+      "sha256": "96a03d713ab75a36fb488e2816a6b5fb34348e05bf3e516d1b36038a46888e9d"
+    },
+    "started_utc": "2026-12-13T09:41:44Z",
+    "tested_source_revision": "c3c762700ef00be601d7c99b013eb3aa4428be9a"
+  },
+  "windows": {
+    "checks": {
+      "campaign-conformance": {
+        "command": [
+          "uv",
+          "run",
+          "--offline",
+          "--no-sync",
+          "pytest",
+          "-q",
+          "-rs",
+          "--junitxml=<report>/campaign-conformance.xml",
+          "tests/test_campaign_creation_recovery.py",
+          "tests/test_campaign_registry.py",
+          "tests/test_campaign_process_crashes.py",
+          "tests/test_campaign_runtime.py",
+          "tests/test_remote_campaign_artifacts.py",
+          "tests/test_remote_campaign_runtime.py",
+          "tests/test_remote_campaign_transport.py",
+          "tests/test_prime_provisioning.py"
+        ],
+        "elapsed_seconds": 69.917,
+        "log": {
+          "bytes": 304,
+          "sha256": "bf1fc357ce655dca7d79ed4719037be31d5814289f8225cf3efa002a8bbe33f6"
+        },
+        "status": 0
+      },
+      "pyright": {
+        "command": [
+          "uv",
+          "run",
+          "--offline",
+          "--no-sync",
+          "pyright"
+        ],
+        "elapsed_seconds": 33.974,
+        "log": {
+          "bytes": 39,
+          "sha256": "a01f30bbac57d739f13300f0e539b797bbaecdfdee20a5c793619124604feb41"
+        },
+        "status": 0
+      },
+      "pytest": {
+        "command": [
+          "uv",
+          "run",
+          "--offline",
+          "--no-sync",
+          "pytest",
+          "-q",
+          "-rs",
+          "--durations=6",
+          "--junitxml=<report>/pytest.xml"
+        ],
+        "elapsed_seconds": 352.406,
+        "log": {
+          "bytes": 3206,
+          "sha256": "167515a9c327746d2c3dd17da734a4414574565b64f0b1a8d9982961504673e1"
+        },
+        "status": 0
+      },
+      "ruff": {
+        "command": [
+          "uv",
+          "run",
+          "--offline",
+          "--no-sync",
+          "ruff",
+          "check",
+          "."
+        ],
+        "elapsed_seconds": 0.568,
+        "log": {
+          "bytes": 20,
+          "sha256": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0"
+        },
+        "status": 0
+      },
+      "ruff-format": {
+        "command": [
+          "uv",
+          "run",
+          "--offline",
+          "--no-sync",
+          "ruff",
+          "format",
+          "--check",
+          "."
+        ],
+        "elapsed_seconds": 0.236,
+        "log": {
+          "bytes": 29,
+          "sha256": "ebd20770a14ea59496bc956b778fd071fa0f10d9353f1ba58344ae3f58af07cf"
+        },
+        "status": 0
+      },
+      "verify-install": {
+        "command": [
+          "uv",
+          "run",
+          "--offline",
+          "--no-sync",
+          "python",
+          "scripts/verify_install.py"
+        ],
+        "elapsed_seconds": 63.539,
+        "log": {
+          "bytes": 3469,
+          "sha256": "4b5bb5bf700cf517487d59fde8bde4f4f2ee277cbc82596faef2da113773df25"
+        },
+        "status": 0
+      }
+    },
+    "detached_remote_base_import_and_strict_typecheck": true,
+    "ended_utc": "2026-12-13T09:50:41.5989946Z",
+    "environment": [
+      "Windows-11-10.0.26300-SP0 AMD64 3.12.11",
+      "SQLite 3.47.1",
+      "ruff 0.12.2",
+      "pyright 1.1.403",
+      "pytest 8.4.1",
+      "playwright 1.56.0",
+      "inspect-ai 0.3.167",
+      "verifiers 0.1.4",
+      "Chromium headless shell 141.0.7390.37 (revision 1194)"
+    ],
+    "focused_test_suite": {
+      "junit": {
+        "bytes": 11187,
+        "sha256": "1f88ee8e6677edd3106a9d493e8d9b721204b5519d3c27584a75b6e13194c754"
+      },
+      "passed": 76,
+      "seconds_reported_by_pytest": 63.4,
+      "skipped": 0,
+      "skips": [],
+      "warnings": 0
+    },
+    "full_test_suite": {
+      "junit": {
+        "bytes": 124315,
+        "sha256": "f81cb3366b5d2216bdd3c4cb85094bde90186e42315986d952642dd2bc723eb0"
+      },
+      "passed": 696,
+      "seconds_reported_by_pytest": 345.3,
+      "skipped": 5,
+      "skips": [
+        "SKIPPED [1] tests\\test_container_backend.py:101: requires explicit Linux Docker conformance with the cached pinned fixture image",
+        "SKIPPED [1] tests\\test_container_backend.py:135: requires explicit Linux Docker conformance with the cached pinned fixture image",
+        "SKIPPED [1] tests\\test_container_backend.py:181: requires explicit Linux Docker conformance with the cached pinned fixture image",
+        "SKIPPED [1] tests\\test_vm_fixture.py:82: set CONTINUUM_QEMU_ROOT to the verified Ubuntu extraction usr directory",
+        "SKIPPED [1] tests\\test_vm_fixture.py:106: set CONTINUUM_QEMU_ROOT to the verified Ubuntu extraction usr directory"
+      ],
+      "warnings": 6
+    },
+    "repeat_build_hashes": {
+      "continuum_counterfactual-0.1.0.dev0-py3-none-any.whl": "8759d035878b6e83af901239e944a2ccc6db79b9136e444242d9686895be7e46",
+      "continuum_counterfactual-0.1.0.dev0.tar.gz": "ce2f3d5694187fdf4c32d56f01607c84c2184f1cabacd612f73acc9b55b69037"
+    },
+    "source_archive": {
+      "bytes": 1317747,
+      "sha256": "1ec60b4af5168ade8b5af2cbfce94ef749162ae962561d206186c844788d0eb8"
+    },
+    "started_utc": "2026-12-13T09:41:47.6832712Z",
+    "tested_source_revision": "c3c762700ef00be601d7c99b013eb3aa4428be9a"
+  }
+}

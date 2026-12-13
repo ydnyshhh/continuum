@@ -15,6 +15,10 @@ from .v2.records import BlobRef
 BUFFER_BYTES = 1024 * 1024
 
 
+class BinarySource(Protocol):
+    def read(self, size: int, /) -> bytes: ...
+
+
 class BinarySink(Protocol):
     def write(self, data: bytes, /) -> int: ...
 
@@ -62,7 +66,7 @@ def regular_file(path: Path, *, expected: os.stat_result | None = None) -> Itera
 
 
 def copy_stream(
-    source: BinaryIO,
+    source: BinarySource,
     target: BinarySink | None = None,
     *,
     limit: int,

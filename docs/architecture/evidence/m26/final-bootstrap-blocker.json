@@ -1,0 +1,17 @@
+{
+  "source_commit": "c3c762700ef00be601d7c99b013eb3aa4428be9a",
+  "driver_exit_code": 1,
+  "provider": "Prime Intellect",
+  "verified_private_lan_at_start": true,
+  "sdk_version": "0.5.25",
+  "phase": "offline worker package bootstrap",
+  "error": "UploadTimeoutError",
+  "wrapped_error": "httpx.ConnectTimeout",
+  "operation": "Upload the worker public TLS certificate over the Prime management channel",
+  "upload_timeout_seconds": 45,
+  "accepted_jobs": 0,
+  "guest_campaign_prepared": false,
+  "tested_network_membership_cut": false,
+  "cleanup_independently_verified": true,
+  "retained_log_sha256": "13cf89be6dec6704b8380744faa9fc4de196b90dced3b825b63e13d9b3140949"
+}

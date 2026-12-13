@@ -32,6 +32,7 @@ def test_wheel_matches_source_record_and_exact_inventory(tmp_path: Path) -> None
         "continuum/backends/_vm_guest.S": b"# Repository-owned guest source\n",
         "continuum/campaign/py.typed": b"\n",
         "continuum/execution/py.typed": b"\n",
+        "continuum/remote_campaign/py.typed": b"\n",
         "continuum/v2/py.typed": b"\n",
     }
     for name, data in sources.items():
@@ -75,6 +76,7 @@ def test_wheel_matches_source_record_and_exact_inventory(tmp_path: Path) -> None
     for marker in (
         "continuum/campaign/py.typed",
         "continuum/execution/py.typed",
+        "continuum/remote_campaign/py.typed",
         "continuum/v2/py.typed",
     ):
         build({name: data for name, data in payload.items() if name != marker})

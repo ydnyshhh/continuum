@@ -1,0 +1,33 @@
+{
+  "basis": "Provider lifecycle intervals multiplied by the published CPU/RAM/disk VM resource tariff. No inferred timezone or provider invoice substitution.",
+  "created_to_terminated_estimate_usd": "0.005760",
+  "guest_metering": {
+    "coordinator": {
+      "created_to_terminated_seconds": 58.879,
+      "provider_timestamps_as_returned": {
+        "created": "2026-12-13T09:42:25.647000",
+        "started": "2026-12-13T09:42:27.905000",
+        "terminated": "2026-12-13T09:43:24.526000"
+      },
+      "provider_timestamps_timezone_aware": false,
+      "rate_usd_per_vm_hour": "0.18640",
+      "started_to_terminated_seconds": 56.621,
+      "status": "TERMINATED"
+    },
+    "worker": {
+      "created_to_terminated_seconds": 52.373,
+      "provider_timestamps_as_returned": {
+        "created": "2026-12-13T09:42:30.444000",
+        "started": "2026-12-13T09:42:32.550000",
+        "terminated": "2026-12-13T09:43:22.817000"
+      },
+      "provider_timestamps_timezone_aware": false,
+      "rate_usd_per_vm_hour": "0.18640",
+      "started_to_terminated_seconds": 50.267,
+      "status": "TERMINATED"
+    }
+  },
+  "observed_at_utc": "2026-12-13T09:45:20.014868+00:00",
+  "source": "https://docs.primeintellect.ai/sandboxes/overview#pricing",
+  "started_to_terminated_estimate_usd": "0.005534"
+}

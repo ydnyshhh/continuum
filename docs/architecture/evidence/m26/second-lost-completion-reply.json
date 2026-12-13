@@ -1,0 +1,69 @@
+{
+  "acknowledgement_withheld_from_worker_runtime": true,
+  "duplicate_results": 0,
+  "killed_process_exit_code": 137,
+  "observed_ns": 18893531100,
+  "observed_recovery_ns": 8271981600,
+  "previously_accepted_receipt_preserved": true,
+  "status": {
+    "active": 0,
+    "attempts": 2,
+    "budget": {
+      "actions": 6,
+      "active_ms": 0,
+      "environment_ms": 0,
+      "input_tokens": 0,
+      "model_requests": 0,
+      "output_tokens": 0
+    },
+    "campaign_id": "sha256:907dc3c11b896e6acc23da93e7fb18eeff2d0028ee5e255f61fb99de892ab5b9",
+    "cancellation_requested": false,
+    "cancelled": 0,
+    "evaluator_failed": 0,
+    "failed": 0,
+    "invalid": 0,
+    "occupied": {
+      "cpu": 0,
+      "disk_bytes": 0,
+      "environment_slots": 0,
+      "memory_bytes": 0,
+      "provider_slots": 0
+    },
+    "planned": 2,
+    "provider_overage": false,
+    "queued": 0,
+    "record_kind": "campaign-status",
+    "reserved": {
+      "actions": 0,
+      "active_ms": 0,
+      "environment_ms": 0,
+      "input_tokens": 0,
+      "model_requests": 0,
+      "output_tokens": 0
+    },
+    "schema_version": 2,
+    "spent": {
+      "actions": 2,
+      "active_ms": 0,
+      "environment_ms": 0,
+      "input_tokens": 0,
+      "model_requests": 0,
+      "output_tokens": 0
+    },
+    "succeeded": 2,
+    "unattributed_tokens": 0,
+    "unresolved": {
+      "actions": 0,
+      "active_ms": 0,
+      "environment_ms": 0,
+      "input_tokens": 0,
+      "model_requests": 0,
+      "output_tokens": 0
+    }
+  },
+  "stopped_at": {
+    "attempt": "att_e910197fdf104c7a9706532cf5315c8e",
+    "stage": "complete-ack"
+  },
+  "trial": "fault-lost-completion-reply"
+}

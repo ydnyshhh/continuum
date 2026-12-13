@@ -31,6 +31,7 @@ TYPING_MARKERS = (
     Path("continuum/v2/py.typed"),
     Path("continuum/execution/py.typed"),
     Path("continuum/campaign/py.typed"),
+    Path("continuum/remote_campaign/py.typed"),
 )
 DOWNSTREAM_CONSUMER = Path("tests/fixtures/m19_consumer")
 REQUIRED_SOURCE_EVIDENCE = (
@@ -468,6 +469,54 @@ def verify_installed_campaign(python: str, work: Path) -> None:
     run(python, "-I", "-c", source, cwd=work)
 
 
+def verify_installed_remote_campaign(python: str, work: Path) -> None:
+    """Check the detached base wheel's typed remote surface without starting services."""
+    source = dedent("""\
+        import sys
+        from importlib.resources import files
+        from importlib.util import find_spec
+        from pathlib import Path
+        from typing import assert_type
+
+        import continuum.remote_campaign as remote
+        from continuum.remote_campaign import Coordinator, Grant, Transport, Worker, WorkerExecution
+        from continuum.remote_campaign.transport import RemoteClient
+
+        def client_surface(client: RemoteClient) -> Transport:
+            return client
+
+        def worker_surface(worker: Worker, grant: Grant) -> None:
+            assert_type(worker.claim("synthetic"), Grant | None)
+            assert_type(worker.execute(grant, "synthetic"), WorkerExecution)
+
+        def coordinator_surface(coordinator: Coordinator) -> None:
+            assert_type(coordinator.dispatch("worker", "check", b""), bytes)
+
+        origin = remote.__file__
+        assert origin is not None and Path(origin).is_relative_to(Path(sys.prefix))
+        assert files(remote).joinpath("py.typed").is_file()
+        assert find_spec("prime_sandboxes") is None
+        print("Installed remote campaign exposes its typed surface from the offline base wheel.")
+    """)
+    run(python, "-I", "-c", source, cwd=work)
+    smoke = work / "remote_surface.py"
+    smoke.write_text(source, encoding="utf-8")
+    configuration = work / "remote-pyright.json"
+    configuration.write_text(
+        json.dumps({"include": [smoke.name], "typeCheckingMode": "strict"}), encoding="utf-8"
+    )
+    run(
+        sys.executable,
+        "-m",
+        "pyright",
+        "--project",
+        str(configuration),
+        "--pythonpath",
+        python,
+        cwd=work,
+    )
+
+
 def verify_installed_research(python: str, work: Path) -> None:
     adapters = json.loads(
         run(
@@ -611,6 +660,7 @@ def main() -> None:
         verify_installed_experiment(cli, run_cwd)
         verify_installed_queue(cli, run_cwd)
         verify_installed_campaign(python, run_cwd)
+        verify_installed_remote_campaign(python, run_cwd)
         verify_installed_research(python, run_cwd)
         run(python, "-I", "-m", "continuum.research", "audit-r0", "--help", cwd=run_cwd)
         run(python, "-I", "-m", "continuum.vm_fixture", "audit", "--help", cwd=run_cwd)

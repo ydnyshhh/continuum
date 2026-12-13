@@ -28,6 +28,7 @@ from .core.canonical import decode, digest, encode
 from .core.errors import ArtifactIntegrityError, ArtifactWriteError, IsolationError
 from .core.models import Record, VersionedRecord
 from .streaming_io import (
+    BinarySource,
     CancelCheck,
     check_cancel,
     copy_stream,
@@ -166,7 +167,7 @@ class StreamingStore(LocalCAS):
     def _put_stream(
         self,
         connection: sqlite3.Connection,
-        source: BinaryIO,
+        source: BinarySource,
         *,
         limit: int,
         cancelled: CancelCheck | None = None,
@@ -203,7 +204,7 @@ class StreamingStore(LocalCAS):
             if stage is not None:
                 stage.unlink(missing_ok=True)
 
-    def put_blob(self, source: BinaryIO, *, cancelled: CancelCheck | None = None) -> BlobRef:
+    def put_blob(self, source: BinarySource, *, cancelled: CancelCheck | None = None) -> BlobRef:
         """Store detached bytes using a bounded read buffer and the configured entry limit."""
         with self._catalog.transaction(initialize=True) as connection:
             ref = self._put_stream(
@@ -211,6 +212,21 @@ class StreamingStore(LocalCAS):
             )
             check_cancel(cancelled)
             return ref
+
+    def contains_blob(self, ref: BlobRef) -> bool:
+        """Check indexed presence. Open the blob to verify its retained bytes."""
+        item = blob_object(ref)
+        if ref.size > self.profile.max_entry_bytes:
+            raise ArtifactIntegrityError("streaming blob exceeds this profile's byte limit")
+        if not os.path.lexists(self._catalog.path):
+            return False
+        with self._catalog.transaction() as connection:
+            prior = catalog.lookup(connection, item.key)
+            if prior is not None and prior != item:
+                raise ArtifactIntegrityError(
+                    "streaming blob metadata differs from its exact reference"
+                )
+            return prior is not None
 
     @contextmanager
     def open_blob(self, ref: BlobRef) -> Iterator[BinaryIO]:

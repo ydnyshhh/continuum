@@ -1,0 +1,69 @@
+{
+  "abandoned_action_admissions": 1,
+  "duplicate_results": 0,
+  "killed_process_exit_code": 137,
+  "observed_ns": 31783729500,
+  "observed_recovery_ns": 21993711900,
+  "retry_generation": 2,
+  "status": {
+    "active": 0,
+    "attempts": 3,
+    "budget": {
+      "actions": 6,
+      "active_ms": 0,
+      "environment_ms": 0,
+      "input_tokens": 0,
+      "model_requests": 0,
+      "output_tokens": 0
+    },
+    "campaign_id": "sha256:8f4c25ea1e6724f6167cd9b614d6557f03d06d83ef1e15f0a909000389401845",
+    "cancellation_requested": false,
+    "cancelled": 0,
+    "evaluator_failed": 0,
+    "failed": 0,
+    "invalid": 0,
+    "occupied": {
+      "cpu": 0,
+      "disk_bytes": 0,
+      "environment_slots": 0,
+      "memory_bytes": 0,
+      "provider_slots": 0
+    },
+    "planned": 2,
+    "provider_overage": false,
+    "queued": 0,
+    "record_kind": "campaign-status",
+    "reserved": {
+      "actions": 0,
+      "active_ms": 0,
+      "environment_ms": 0,
+      "input_tokens": 0,
+      "model_requests": 0,
+      "output_tokens": 0
+    },
+    "schema_version": 2,
+    "spent": {
+      "actions": 3,
+      "active_ms": 0,
+      "environment_ms": 0,
+      "input_tokens": 0,
+      "model_requests": 0,
+      "output_tokens": 0
+    },
+    "succeeded": 2,
+    "unattributed_tokens": 0,
+    "unresolved": {
+      "actions": 0,
+      "active_ms": 0,
+      "environment_ms": 0,
+      "input_tokens": 0,
+      "model_requests": 0,
+      "output_tokens": 0
+    }
+  },
+  "stopped_at": {
+    "attempt": "att_09ef2f5cab72451b8ab0c04e8eca5409",
+    "stage": "action"
+  },
+  "trial": "fault-process-action"
+}

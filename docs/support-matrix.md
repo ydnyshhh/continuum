@@ -32,3 +32,11 @@ This matrix covers the M18 pinned baseline at `510972e5979554cb5fd16a939d620c37d
 | Production verification | Unverified. | M17 remains blocked on release decisions. [Release checklist](architecture/release-0.1.0.dev0.md#release-checklist) |
 
 The [pinned baseline report](architecture/m18-baseline.md) records suite and package-gate results. A skipped test gives no evidence of the omitted capability. [Known limitations](architecture/limitations.md) · [Historical compatibility and reader evidence](compatibility.md)
+
+## Post-baseline remote campaign conformance
+
+| Capability | Observed configuration | Scope |
+| --- | --- | --- |
+| Generic private remote campaign adapter | Controlled local and independent-VM runtime. Detached Continuum and consumer wheels, authenticated private TCP, two 16-job Prime cohorts with local score and restore parity, exact duplicate acknowledgement, and three live process and acknowledgement loss controls. [Architecture and conformance](architecture/distributed-execution.md) | Trusted synthetic profiles and two separately booted VMs per experiment. Matched scaling, full network and VM recovery, and physical placement remain unverified. |
+
+The remote campaign adapter retains the existing local and legacy loopback entry points. [Current verification state](architecture/milestones.md)
