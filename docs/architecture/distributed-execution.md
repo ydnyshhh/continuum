@@ -71,4 +71,42 @@ The eighth deployment matched the worker's authenticated probes to separate coor
 
 The ninth deployment passed all seven live fault controls. The authenticated path became unavailable during detachment while the instrumented listener stayed live. The coordinator settled the expired attempt's charge and rejected its stale completion after reattachment. The whole-VM control established a distinct replacement boot and accounted for the lost attempt plus both accepted outcomes. The first scaling trial on that replacement hit its 310-second receipt deadline. The earlier completed scaling sweep remains historical evidence. The 1,024-job capacity stage remains unverified. [Network proof](evidence/m26/ninth-network-proof.json) · [Recovery and ledger audit](evidence/m26/ninth-basic-and-faults.json) · [Scaling blocker](evidence/m26/ninth-scaling-blocker.json)
 
-The matched replacement cohorts show that the ninth run spent substantially more time in operations coupled to the coordinator despite identical payload sizes and one TLS handshake per cohort. The archived worker performed a redundant check before each of the 29 transfers in a two-job cold loopback workload. Removing those checks reduced median attempt time by **19.1%** in the Linux WSL2 arm and **15.8%** in the Windows arm with 65 ms of artificial forwarding delay in each direction. Both arms retained two audited outcomes and two durable charges over one connection. These measurements cover the offline test profiles. The cause of the live Prime path delay and the 1,024-job capacity stage remain unverified. [Retained live comparison](evidence/m26/replacement-latency-forensics.json) · [Controlled loopback results](evidence/m26/replacement-latency-offline.json)
+The matched replacement cohorts show that the ninth run spent substantially more time in operations coupled to the coordinator despite identical payload sizes and one TLS handshake per cohort. The archived worker performed a redundant check before each of the 29 transfers in a two-job cold loopback workload. Removing those checks reduced median attempt time by **19.1%** in the Linux WSL2 arm and **15.8%** in the Windows arm with 65 ms of artificial forwarding delay in each direction. Both arms retained two audited outcomes and two durable charges over one connection. These measurements cover the offline test profiles. The cause of the live Prime path delay and live Prime capacity remain unverified. [Retained live comparison](evidence/m26/replacement-latency-forensics.json) · [Controlled loopback results](evidence/m26/replacement-latency-offline.json)
+
+## Offline capacity rehearsal
+
+The rehearsal runs the 1,024-job synthetic capacity workload on one Linux host. Separate worker and coordinator processes communicate over mutual TLS through a loopback TCP relay. The relay forwards ciphertext and adds 65 ms of delay in each direction. It accepts the eight dispatch connections concurrently. The worker starts with an empty artifact cache. The guest uses 60-second leases and per-attempt deadlines, up to three attempts per job and the existing 3,600-second worker limit. The test creates its own localhost credentials and requires a Linux network namespace with only loopback and no external routes. [Offline runner](../../scripts/run_offline_capacity_rehearsal.py)
+
+Build the pinned inputs from the tested source revision with the cached CPython 3.12.11 toolchain and locked packages. Run these Bash commands from the repository that contains the rehearsal script. The Linux host needs `unshare`, `ip` and the OpenSSL command-line tool. The working directories under `/tmp` retain the evidence for readback.
+
+```sh
+set -euo pipefail
+umask 077
+export UV_PYTHON_DOWNLOADS=never
+repo=$(pwd -P)
+revision=0026e9cb7635829198bdfcfb6818fbcc0a845f19
+archive=$(mktemp -d /tmp/continuum-capacity-source.XXXXXXXX)
+bundle=$(mktemp -d /tmp/continuum-capacity-release.XXXXXXXX)
+run_parent=$(mktemp -d /tmp/continuum-capacity.XXXXXXXX)
+git -C "$repo" archive "$revision" | tar -x -C "$archive"
+cd "$archive"
+uv sync --locked --offline --python 3.12.11 \
+    --extra browser --extra inspect --extra verifiers
+mkdir "$bundle/release"
+uv build --offline --no-sources --wheel --out-dir "$bundle/release"
+(
+    cd tests/fixtures/m19_consumer
+    uv build --offline --wheel --no-build-isolation \
+        --python "$archive/.venv/bin/python" --out-dir "$bundle/release"
+)
+cp scripts/run_remote_campaign.py uv.lock "$bundle/release/"
+printf 'source commit %s\nsource tree %s\n' "$revision" \
+    "$(git -C "$repo" rev-parse "$revision^{tree}")" > "$bundle/versions.txt"
+unshare -Urn bash -c 'ip link set lo up && exec "$@"' bash \
+    "$archive/.venv/bin/python" "$repo/scripts/run_offline_capacity_rehearsal.py" \
+    "$bundle/release" "$run_parent/run" "$run_parent/evidence"
+```
+
+The guest creates a local reference for each branch and independently reopens the accepted outcomes to check score, restored state, frozen state, lineage and action charges. The rehearsal compares the worker receipts with those audited results and records route counts, transferred bytes, relay delay and local resource samples. The local namespace and shared host define the scope of the measurement.
+
+The rehearsal passed all **1,024 jobs** with one attempt and one charged action per result, eight TLS connections and zero duplicates or unresolved usage. It recorded **7,680 uploads**, each following staging or a prior upload in the same dispatch thread. An independent SQLite and artifact readback corroborated all 1,024 receipts. This verifies the transfer change under the tested synthetic latency and concurrency. [Verified run](evidence/m26/offline-capacity-run.json) · [Independent audit](evidence/m26/offline-capacity-independent-audit.json) · [Transport evidence](evidence/m26/offline-capacity-transport.json)
