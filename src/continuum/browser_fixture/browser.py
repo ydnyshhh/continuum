@@ -50,6 +50,35 @@ def launch_browser() -> Iterator[Browser]:
             browser.close()
 
 
+def scoped_context(
+    browser: Browser, allowed: frozenset[str], storage: StorageState | None = None
+) -> BrowserContext:
+    """Open a fresh context whose requests are limited to its own declared loopback routes."""
+    context = browser.new_context(
+        storage_state=storage,
+        viewport={"width": 1024, "height": 768},
+        locale="en-US",
+        timezone_id="UTC",
+        service_workers="block",
+        accept_downloads=False,
+    )
+    try:
+
+        def route(request: Route) -> None:
+            if request.request.url in allowed:
+                request.continue_()
+            else:
+                request.abort()
+
+        context.route("**/*", route)
+        context.route_web_socket("**/*", lambda connection: connection.close())
+        context.set_default_timeout(5_000)
+        return context
+    except BaseException:
+        context.close()
+        raise
+
+
 class BrowserSession:
     def __init__(
         self,
@@ -61,39 +90,12 @@ class BrowserSession:
     ) -> None:
         self.origin = origin
         self.url = prefix + APP_PATH
-        self.context = browser.new_context(
-            storage_state=self._storage(profile),
-            viewport={"width": 1024, "height": 768},
-            locale="en-US",
-            timezone_id="UTC",
-            service_workers="block",
-            accept_downloads=False,
+        self.context = scoped_context(
+            browser,
+            frozenset(prefix + path for path in (APP_PATH, "/state", "/edit", "/enqueue", "/work")),
+            self._storage(profile),
         )
         try:
-            allowed = frozenset(
-                (
-                    self.url,
-                    *(
-                        prefix + path
-                        for path in (
-                            "/state",
-                            "/edit",
-                            "/enqueue",
-                            "/work",
-                        )
-                    ),
-                )
-            )
-
-            def route(request: Route) -> None:
-                if request.request.url in allowed:
-                    request.continue_()
-                else:
-                    request.abort()
-
-            self.context.route("**/*", route)
-            self.context.route_web_socket("**/*", lambda connection: connection.close())
-            self.context.set_default_timeout(5_000)
             self.page = self.context.new_page()
             response = self.page.goto(self.url)
             if response is None or not response.ok:
@@ -152,8 +154,10 @@ class BrowserSession:
             raise QuiescenceError("browser profile does not match approved synthetic storage")
         return profile
 
-    def wait_ready(self) -> None:
-        self.page.wait_for_function("() => window.fixtureSnapshot?.().ready === true")
+    def wait_ready(self, *, timeout: float = 5_000) -> None:
+        self.page.wait_for_function(
+            "() => window.fixtureSnapshot?.().ready === true", timeout=timeout
+        )
 
     def require_ready(self) -> None:
         if self.page.evaluate("() => window.fixtureSnapshot?.().ready === true") is not True:
@@ -173,9 +177,11 @@ class BrowserSession:
             app=AppState(page=APP_PATH, panel=data.panel, draft=data.draft, quantity=data.quantity),
         )
 
-    def action(self, name: Literal["save", "queue", "work", "refresh"]) -> None:
-        self.page.click("#" + name)
-        self.wait_ready()
+    def action(
+        self, name: Literal["save", "queue", "work", "refresh"], *, timeout: float = 5_000
+    ) -> None:
+        self.page.click("#" + name, timeout=timeout)
+        self.wait_ready(timeout=timeout)
 
     def close(self) -> None:
         self.context.close()

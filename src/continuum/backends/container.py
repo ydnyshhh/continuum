@@ -1,4 +1,4 @@
-"""A digest-pinned local Linux container backend for the report fixture."""
+"""Digest-pinned local Linux containers and the historical report adapter."""
 
 from __future__ import annotations
 
@@ -58,6 +58,9 @@ _EXPIRES = "io.continuum.m10.expires"
 _PREFIX = "continuum-m10-"
 _HASH = re.compile(r"(?:sha256:)?[0-9a-f]{64}")
 _NAMESPACE = re.compile(r"[0-9a-f]{32}")
+_IMAGE_REFERENCE = re.compile(
+    r"[a-z0-9][a-z0-9.-]*(?::[0-9]+)?(?:/[a-z0-9][a-z0-9._-]*)+@sha256:[0-9a-f]{64}"
+)
 _MODES = Literal["probe", "action", "timeout_fixture"]
 _TMPFS = f"rw,nodev,nosuid,noexec,size={_WORKSPACE_BYTES},mode=1777"
 
@@ -78,6 +81,41 @@ class ContainerLimits(VersionedRecord):
         if self.command_deadline_seconds <= self.fixture_deadline_seconds:
             raise ValueError("Docker command deadline must exceed the guest action deadline")
         return self
+
+
+class PinnedContainerImage(VersionedRecord):
+    """Explicit immutable image reference and selected Linux platform identity."""
+
+    reference: Text
+    platform_digest: Digest
+    platform: Literal["linux/amd64"] = "linux/amd64"
+
+    @model_validator(mode="after")
+    def digest_pin(self) -> Self:
+        registry = self.reference.partition("/")[0]
+        if not _IMAGE_REFERENCE.fullmatch(self.reference) or (
+            registry != "localhost" and "." not in registry and ":" not in registry
+        ):
+            raise ValueError("a fully qualified digest-pinned container image is required")
+        return self
+
+
+class ContainerRuntime(VersionedRecord):
+    """Observed runtime bindings for one trusted guest program."""
+
+    image: PinnedContainerImage
+    docker_client: Text
+    docker_engine: Text
+    cgroup_version: Literal["2"] = "2"
+    source_digest: Digest
+    limits: ContainerLimits
+    mount_policy: Literal["readonly_root_ephemeral_workspace_no_host_mounts"] = (
+        "readonly_root_ephemeral_workspace_no_host_mounts"
+    )
+    restoration: Literal["new_process_from_declared_files"] = "new_process_from_declared_files"
+
+
+_REPORT_IMAGE = PinnedContainerImage(reference=IMAGE, platform_digest=AMD64_MANIFEST)
 
 
 class ContainerProfile(VersionedRecord):
@@ -253,11 +291,20 @@ def _fixture_files(fragment: WorkspaceFragment) -> dict[str, str]:
     return values
 
 
-class DockerReportBackend:
-    """Reconstruct report file state in an isolated, one-action Linux guest."""
+class PinnedDockerSandbox:
+    """Run bounded requests against trusted package code in fresh local containers.
+
+    The program is supplied by registered Python code and is part of the runtime
+    fingerprint. Experiment documents and action payloads have no program selector.
+    """
 
     def __init__(
-        self, *, limits: ContainerLimits | None = None, namespace: str | None = None
+        self,
+        image: PinnedContainerImage,
+        program: str,
+        *,
+        limits: ContainerLimits | None = None,
+        namespace: str | None = None,
     ) -> None:
         self.namespace = namespace if namespace is not None else uuid4().hex
         if not _NAMESPACE.fullmatch(self.namespace):
@@ -274,14 +321,12 @@ class DockerReportBackend:
                 raise CapabilityError("the local Docker engine socket is unavailable")
         except OSError as error:
             raise CapabilityError("the local Docker engine socket is unavailable") from error
-        self._guest = (
-            files("continuum.backends").joinpath("_container_guest.py").read_text(encoding="utf-8")
-        )
+        self._guest = program
+        self._image = image
         self._config = TemporaryDirectory(prefix="continuum-docker-config-")
         self._prefix = (docker, "--config", self._config.name, "--host", f"unix://{socket}")
         try:
-            self.profile = self._open()
-            self.isolation_evidence = self.probe()
+            self.runtime = self._open()
         except (OSError, ExecutionError, IsolationError) as error:
             self.close()
             raise CapabilityError(
@@ -305,7 +350,7 @@ class DockerReportBackend:
         except OSError as error:
             raise ExecutionError(f"local Docker {operation} could not start") from error
 
-    def _open(self) -> ContainerProfile:
+    def _open(self) -> ContainerRuntime:
         format_string = (
             "{{.Client.Os}} {{.Client.Version}} {{.Server.Os}} {{.Server.Arch}} {{.Server.Version}}"
         )
@@ -319,36 +364,35 @@ class DockerReportBackend:
         ):
             raise CapabilityError("the fixture requires a Linux amd64 Docker engine with cgroup v2")
         image = _inspection(
-            self._call("image inspection", "image", "inspect", "--platform", "linux/amd64", IMAGE)
+            self._call(
+                "image inspection",
+                "image",
+                "inspect",
+                "--platform",
+                self._image.platform,
+                self._image.reference,
+            )
         )
         image_id = image.get("Id")
         digests = image.get("RepoDigests")
         references = cast(list[object], digests) if isinstance(digests, list) else []
         config = _object(image.get("Config"))
-        registered = IMAGE.removeprefix("docker.io/library/")
+        reference = self._image.reference
+        registered = reference.removeprefix("docker.io/library/")
         if (
             image.get("Os") != "linux"
             or image.get("Architecture") != "amd64"
-            or image_id != AMD64_MANIFEST
-            or not any(image_reference in (IMAGE, registered) for image_reference in references)
+            or image_id != self._image.platform_digest
+            or not any(image_reference in (reference, registered) for image_reference in references)
             or config.get("Volumes")
         ):
             raise CapabilityError("the cached image differs from the pinned fixture image policy")
-        return ContainerProfile(
-            image=IMAGE,
-            amd64_manifest=AMD64_MANIFEST,
+        return ContainerRuntime(
+            image=self._image,
             docker_client=version[1],
             docker_engine=version[4],
             source_digest=digest(self._guest.encode("utf-8")),
             limits=self._limits,
-        )
-
-    @property
-    def capabilities(self) -> Capabilities:
-        return Capabilities(
-            backend=self.profile.backend_identity,
-            capture_method="filesystem",
-            components=("workspace",),
         )
 
     def __enter__(self) -> Self:
@@ -396,9 +440,9 @@ class DockerReportBackend:
         if (
             info is None
             or info.get("Id") != identifier
-            or info.get("Image") != IMAGE.rsplit("@", 1)[1]
+            or info.get("Image") != self._image.reference.rsplit("@", 1)[1]
             or _object(info.get("ImageManifestDescriptor")).get("digest")
-            != self.profile.amd64_manifest
+            != self._image.platform_digest
         ):
             raise IsolationError("Docker created an unexpected fixture container")
         host = _object(info.get("HostConfig"))
@@ -414,34 +458,36 @@ class DockerReportBackend:
             or host.get("Tmpfs") != {_WORKSPACE: _TMPFS}
             or host.get("Binds")
             or host.get("Devices")
+            or host.get("Memory") != _MEMORY
+            or host.get("MemorySwap") != _MEMORY
+            or host.get("CpuQuota") != _CPU_QUOTA
+            or host.get("CpuPeriod") != _CPU_PERIOD
+            or host.get("PidsLimit") != _PIDS
+            or host.get("CapDrop") != ["ALL"]
+            or host.get("Ulimits") != [{"Name": "fsize", "Hard": _FILE_BYTES, "Soft": _FILE_BYTES}]
             or host.get("Mounts")
             or info.get("Mounts")
             or host.get("SecurityOpt") != ["no-new-privileges"]
             or _object(host.get("LogConfig")).get("Type") != "none"
             or _object(host.get("RestartPolicy")).get("Name") not in ("", "no")
             or host.get("PortBindings")
-            or configuration.get("Image") != IMAGE
+            or configuration.get("Image") != self._image.reference
             or configuration.get("User") != f"{_UID}:{_UID}"
         ):
             raise IsolationError("Docker did not create the requested private container boundary")
 
-    def _invoke(
-        self, mode: _MODES, file_data: dict[str, str], action: Action | None = None
-    ) -> _GuestReply:
+    @property
+    def required_isolation(self) -> IsolationProbe:
+        """The resource and isolation profile claimed by a registered guest."""
+        return _REQUIRED
+
+    def exchange(self, request: bytes) -> bytes:
+        """Run one bounded request and tear down the exact owned guest before returning."""
         with self._lock:
             if self._closed:
                 raise IsolationError("container backend is closed")
             name = _PREFIX + uuid4().hex
             expires = int(time()) + self._limits.command_deadline_seconds * 4 + 30
-            request = json_bytes(
-                {
-                    "mode": mode,
-                    "limits": _REQUIRED.model_dump(mode="json"),
-                    "files": file_data,
-                    "kind": action.kind if action else None,
-                    "method": action.method if action else None,
-                }
-            )
             if len(request) > _GUEST_OUTPUT:
                 raise IsolationError("container input exceeds its transport limit")
             try:
@@ -459,7 +505,7 @@ class DockerReportBackend:
                         "--interactive",
                         "--rm",
                         "--pull=never",
-                        "--platform=linux/amd64",
+                        f"--platform={self._image.platform}",
                         "--network=none",
                         "--read-only",
                         "--ipc=none",
@@ -487,7 +533,7 @@ class DockerReportBackend:
                         "--workdir",
                         _WORKSPACE,
                         "--entrypoint=/usr/local/bin/python",
-                        IMAGE,
+                        self._image.reference,
                         "-I",
                         "-B",
                         "-c",
@@ -512,45 +558,7 @@ class DockerReportBackend:
                 )
             finally:
                 self._remove(name)
-            try:
-                reply = _GuestReply.model_validate_json(data)
-            except ValidationError as error:
-                raise IsolationError("container output violates its fixture schema") from error
-            if not reply.isolation.verified:
-                raise IsolationError("container did not verify the requested isolation profile")
-            return reply
-
-    def probe(self) -> IsolationProbe:
-        reply = self._invoke("probe", {})
-        if reply.observation is not None or reply.files:
-            raise IsolationError("unexpected output from a read-only container probe")
-        return reply.isolation
-
-    def prepare(self) -> ContainerReportEnvironment:
-        orders = ("quantity\n" + "\n".join(map(str, QUANTITIES)) + "\n").encode("ascii")
-        fragment = WorkspaceFragment(
-            backend=self.capabilities.backend,
-            entries=(
-                TreeEntry(
-                    path="orders.csv",
-                    kind="file",
-                    content_b64=base64.b64encode(orders).decode("ascii"),
-                ),
-            ),
-        )
-        return self.restore(fragment)
-
-    def restore(self, fragment: StateFragment) -> ContainerReportEnvironment:
-        if self._closed:
-            raise IsolationError("container backend is closed")
-        if (
-            not isinstance(fragment, WorkspaceFragment)
-            or fragment.backend != self.capabilities.backend
-        ):
-            raise RestoreMismatchError(
-                "container checkpoint belongs to a different fixture profile"
-            )
-        return ContainerReportEnvironment(self, _fixture_files(fragment))
+            return data
 
     def reclaim_expired(self) -> int:
         """Reclaim expired fixtures within this explicit ownership scope."""
@@ -585,6 +593,97 @@ class DockerReportBackend:
                     self._remove(name)
                     removed += 1
             return removed
+
+
+class DockerReportBackend(PinnedDockerSandbox):
+    """Reconstruct report file state with the historical profile and guest bytes."""
+
+    def __init__(
+        self, *, limits: ContainerLimits | None = None, namespace: str | None = None
+    ) -> None:
+        guest = (
+            files("continuum.backends").joinpath("_container_guest.py").read_text(encoding="utf-8")
+        )
+        super().__init__(_REPORT_IMAGE, guest, limits=limits, namespace=namespace)
+        try:
+            self.profile = ContainerProfile(
+                image=IMAGE,
+                amd64_manifest=AMD64_MANIFEST,
+                docker_client=self.runtime.docker_client,
+                docker_engine=self.runtime.docker_engine,
+                source_digest=self.runtime.source_digest,
+                limits=self.runtime.limits,
+            )
+            self.isolation_evidence = self.probe()
+        except (OSError, ExecutionError, IsolationError) as error:
+            self.close()
+            raise CapabilityError(
+                f"the pinned Linux container fixture is unavailable: {error}"
+            ) from error
+        except BaseException:
+            self.close()
+            raise
+
+    @property
+    def capabilities(self) -> Capabilities:
+        return Capabilities(
+            backend=self.profile.backend_identity,
+            capture_method="filesystem",
+            components=("workspace",),
+        )
+
+    def _invoke(
+        self, mode: _MODES, file_data: dict[str, str], action: Action | None = None
+    ) -> _GuestReply:
+        request = json_bytes(
+            {
+                "mode": mode,
+                "limits": _REQUIRED.model_dump(mode="json"),
+                "files": file_data,
+                "kind": action.kind if action else None,
+                "method": action.method if action else None,
+            }
+        )
+        data = self.exchange(request)
+        try:
+            reply = _GuestReply.model_validate_json(data)
+        except ValidationError as error:
+            raise IsolationError("container output violates its fixture schema") from error
+        if not reply.isolation.verified:
+            raise IsolationError("container did not verify the requested isolation profile")
+        return reply
+
+    def probe(self) -> IsolationProbe:
+        reply = self._invoke("probe", {})
+        if reply.observation is not None or reply.files:
+            raise IsolationError("unexpected output from a read-only container probe")
+        return reply.isolation
+
+    def prepare(self) -> ContainerReportEnvironment:
+        orders = ("quantity\n" + "\n".join(map(str, QUANTITIES)) + "\n").encode("ascii")
+        fragment = WorkspaceFragment(
+            backend=self.capabilities.backend,
+            entries=(
+                TreeEntry(
+                    path="orders.csv",
+                    kind="file",
+                    content_b64=base64.b64encode(orders).decode("ascii"),
+                ),
+            ),
+        )
+        return self.restore(fragment)
+
+    def restore(self, fragment: StateFragment) -> ContainerReportEnvironment:
+        if self._closed:
+            raise IsolationError("container backend is closed")
+        if (
+            not isinstance(fragment, WorkspaceFragment)
+            or fragment.backend != self.capabilities.backend
+        ):
+            raise RestoreMismatchError(
+                "container checkpoint belongs to a different fixture profile"
+            )
+        return ContainerReportEnvironment(self, _fixture_files(fragment))
 
 
 class ContainerReportEnvironment:
