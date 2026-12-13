@@ -1,0 +1,161 @@
+{
+  "chromium_executable_sha256": "ed19d88b4486c39c0265b0c07cbf1d6835d06069e600bede1adb09db0df46c8e",
+  "cleanup": {
+    "pilot_live_resource_directory_absent": true
+  },
+  "pilot_report_bytes": 47104,
+  "pilot_report_sha256": "5efc0b5e8ce83c376f6782c2de3aa9944949e13aa156b73dab29e86b98c1e212",
+  "profiles": [
+    {
+      "capture_ns": {
+        "maximum": 1133522900,
+        "median": 413616400.0,
+        "minimum": 292007000,
+        "p95_nearest_rank": 883902400
+      },
+      "component_bytes": {
+        "browser": {
+          "maximum": 207,
+          "median": 207.0,
+          "minimum": 207,
+          "p95_nearest_rank": 207
+        },
+        "database": {
+          "maximum": 64,
+          "median": 64.0,
+          "minimum": 64,
+          "p95_nearest_rank": 64
+        },
+        "queue": {
+          "maximum": 55,
+          "median": 55.0,
+          "minimum": 55,
+          "p95_nearest_rank": 55
+        },
+        "service": {
+          "maximum": 16,
+          "median": 16.0,
+          "minimum": 16,
+          "p95_nearest_rank": 16
+        }
+      },
+      "cut_bytes": {
+        "maximum": 3598,
+        "median": 3598.0,
+        "minimum": 3596,
+        "p95_nearest_rank": 3598
+      },
+      "event_counts": {
+        "action_admitted": 60,
+        "branch_created": 90,
+        "checkpoint": 30,
+        "closed": 120,
+        "failed": 30,
+        "frozen": 30,
+        "observation": 60,
+        "outcome": 60,
+        "proposed": 90,
+        "record_started": 30,
+        "restore_succeeded": 60
+      },
+      "fingerprint": "sha256:a16edb4227a7c9b7632c35523a6a296246c5b09196aa9b010071836a53d5b4b3",
+      "journal_sha256": "4466a64fd5e7ef546cb0a276c8385c555eb3dc99656f47c8c88a2101d7fd819e",
+      "profile": "inventory",
+      "rejected_durable_drift": 30,
+      "restore_ns": {
+        "maximum": 2296286400,
+        "median": 1496542000.0,
+        "minimum": 1052917900,
+        "p95_nearest_rank": 2128658900
+      },
+      "scored_targets": 30,
+      "trials": 30,
+      "validated_restores": 60,
+      "withheld_queue_artifact_rejections": 30
+    },
+    {
+      "capture_ns": {
+        "maximum": 481659300,
+        "median": 328006650.0,
+        "minimum": 266441600,
+        "p95_nearest_rank": 402556800
+      },
+      "component_bytes": {
+        "browser": {
+          "maximum": 132,
+          "median": 132.0,
+          "minimum": 132,
+          "p95_nearest_rank": 132
+        },
+        "database": {
+          "maximum": 52,
+          "median": 52.0,
+          "minimum": 52,
+          "p95_nearest_rank": 52
+        },
+        "queue": {
+          "maximum": 59,
+          "median": 59.0,
+          "minimum": 59,
+          "p95_nearest_rank": 59
+        },
+        "service": {
+          "maximum": 10,
+          "median": 10.0,
+          "minimum": 10,
+          "p95_nearest_rank": 10
+        }
+      },
+      "cut_bytes": {
+        "maximum": 3488,
+        "median": 3488.0,
+        "minimum": 3486,
+        "p95_nearest_rank": 3488
+      },
+      "event_counts": {
+        "action_admitted": 60,
+        "branch_created": 90,
+        "checkpoint": 30,
+        "closed": 120,
+        "failed": 30,
+        "frozen": 30,
+        "observation": 60,
+        "outcome": 60,
+        "proposed": 90,
+        "record_started": 30,
+        "restore_succeeded": 60
+      },
+      "fingerprint": "sha256:f91ed02fd21aaac70bb2dd13a90ee0ad91ca9f55fd51de60290118652d22bc74",
+      "journal_sha256": "77fe97f714646294fc7a74701be34a12e0601ebc1fa44307ae71d20fc87f01d0",
+      "profile": "review",
+      "rejected_durable_drift": 30,
+      "restore_ns": {
+        "maximum": 1461393600,
+        "median": 838126350.0,
+        "minimum": 503302000,
+        "p95_nearest_rank": 1374034500
+      },
+      "scored_targets": 30,
+      "trials": 30,
+      "validated_restores": 60,
+      "withheld_queue_artifact_rejections": 30
+    }
+  ],
+  "runtime": {
+    "chromium": "141.0.7390.37",
+    "host": "Windows-11-10.0.26300-SP0",
+    "playwright": "1.56.0",
+    "python": "3.12.11",
+    "sqlite": "3.47.1"
+  },
+  "schema_version": 1,
+  "scope": "exact archived source, controlled loopback browsers, native Windows",
+  "source_revision": "8e917cc5b86e5558dce399f2fb0c1298cb297de3",
+  "source_tar_sha256": "150b3d64a020bdfb796d70bb023732e45af578a6faa367240528e3cef1e09383",
+  "source_tree": "80c06a981f78b526883c12b2485bff3ab9113cd3",
+  "timing_scope": "One observed host with concurrent independent verification. No speed comparison.",
+  "verification_commands": [
+    "python -m continuum.browser_fixture.composite_pilot run --output <fresh> --trials 30",
+    "python -m continuum.browser_fixture.composite_pilot audit --output <retained>"
+  ]
+}
