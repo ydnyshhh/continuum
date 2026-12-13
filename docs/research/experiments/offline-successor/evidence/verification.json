@@ -1,0 +1,98 @@
+{
+  "independent_result_sha256": "e9bb1f097b8723f2066189f2bbb3f117909249eb58069784494cea8204175355",
+  "independent_schema": "continuum-offline-independent-verification-v1",
+  "initial_study_revision": {
+    "archive": "technical-ceab692a7b1b.tar",
+    "revision": "ceab692a7b1bf0b116164358b0a6a54d50a29388",
+    "sha256": "b76fa40915f9b5d269d01c2bb89a6b55251a541830470ef5f2812aa09d0b502d",
+    "tree": "3669a59f9b9c0dda5a8a4042416b1aa993538772"
+  },
+  "legacy_publication_manifest_sha256": "4aab577e4b5987e8e7edb5fd799d30e8b2e33789a21ca12841577199b520fe05",
+  "legacy_publication_members": 38,
+  "legacy_subtree": "a6bf298ba5aaab60121b58353ee3d2d3bd8716b6",
+  "paid_provider_calls": 0,
+  "registered_grid_raw_files": 803,
+  "runtime_baseline": {
+    "archive_sha256": "168e2b3f5a90e6be5b388bb3816024d39fec137aea83ada7e59118f39174d662",
+    "revision": "19c8d8e1ec78df4cacf839653f205862874dcca6",
+    "tree": "f650cd36550563f78d743a4085ca3c51751355c9"
+  },
+  "schema_version": 1,
+  "systems_charged_actions": 18960,
+  "systems_trial_count": 26,
+  "systems_verified_outcomes": 17040,
+  "ubuntu_exact_source": {
+    "dependency_command": "uv sync --locked --offline --python 3.12.11 --extra browser --extra inspect --extra verifiers",
+    "environment": [
+      "6.18.58.1-microsoft-standard-WSL2",
+      "PRETTY_NAME=\"Ubuntu 24.04.4 LTS\"",
+      "uv 0.11.4 (x86_64-unknown-linux-gnu)",
+      "3.12.11 3.50.4"
+    ],
+    "format": {
+      "outcome": "passed",
+      "sha256": "999a839c35dc03f3f34663ba68a8a3ed1913c9e7c466b22b04a16eb263bb9eec"
+    },
+    "install": {
+      "command": "uv run --offline --no-sync python scripts/verify_install.py",
+      "distribution_sha256": {
+        "source distribution": "ec1a432c8842263666405a7c4b716fc43d14d5da32f2e876ef2bbcd9571b0cd1",
+        "wheel": "d210a904b378b0b6398b72513a166cc5e581eddc66ba2cfa7c7059bb3865abd8"
+      },
+      "sha256": "0f0d64b27916523f7d314a38b67d957964746ebdfe85b296844cbfd5905aee3b"
+    },
+    "lint": {
+      "outcome": "passed",
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    "profile": "ext4, native Chromium, Docker, and QEMU opt-in suites disabled",
+    "pyright": {
+      "outcome": "passed",
+      "sha256": "1d044deee37a17d52f4dd31d7de6ebd21c68eb5d08e8b3b0822f58940a3392bb"
+    },
+    "pytest": {
+      "command": "uv run --offline --no-sync pytest -q -rs --durations=15 --junitxml=pytest.xml",
+      "junit_sha256": "b401db3de494717d7ace656d6a79f220b98cef4e2955cc0f521209d475060b8f",
+      "passed": 801,
+      "seconds_junit": 200.722,
+      "skipped": 16
+    }
+  },
+  "windows_exact_source": {
+    "cache": "Pinned local Chromium headless shell and offline dependencies",
+    "chromium": "141.0.7390.37",
+    "environment": "Windows-11-10.0.26300-SP0 3.12.11 3.47.1 1.56.0",
+    "format": {
+      "outcome": "passed",
+      "sha256": "999a839c35dc03f3f34663ba68a8a3ed1913c9e7c466b22b04a16eb263bb9eec"
+    },
+    "lint": {
+      "outcome": "passed",
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    "pytest": {
+      "command": "python -m pytest -q -rs -p no:cacheprovider --junitxml=focused.xml",
+      "junit_sha256": "b03afb405ec12bfe952fbfc8418414f385e1084c24b66051c54db04a1e0f40b4",
+      "passed": 38,
+      "seconds_junit": 107.281,
+      "selection": [
+        "tests/test_attribution_calibration.py",
+        "tests/test_offline_workspace_studies.py",
+        "tests/test_research_benchmark_driver.py",
+        "tests/test_allocation.py",
+        "tests/test_cost_pilot.py",
+        "tests/test_research_baseline.py",
+        "tests/test_v1_compatibility.py",
+        "tests/test_browser_composite.py"
+      ],
+      "skipped": 0
+    }
+  },
+  "workspace_clock_revision": {
+    "archive": "technical-e1d6a384b06a.tar",
+    "revision": "e1d6a384b06a89adfa87e4aa56577b1be7988fde",
+    "sha256": "596734e9a83b509a3755f1561e23f90bd52baa4db67646f50fb01c9363b05a66",
+    "tree": "2b0786442ebd3364f98d4a48472a75117df15fa0",
+    "workspace_driver_sha256": "ad64a31c7f0d6064387aef6d02262b681878fa95a7d776dc9f20d6dd38fce391"
+  }
+}

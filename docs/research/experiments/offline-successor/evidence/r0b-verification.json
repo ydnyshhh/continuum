@@ -1,0 +1,157 @@
+{
+  "measurements": {
+    "confirmation_action_units": 75520,
+    "confirmation_rollouts": 27648,
+    "cuts": 161,
+    "dev_roots": 12,
+    "discovery_rollouts": 29952,
+    "enumerated_reference_matches": 468,
+    "held_out_roots": 36,
+    "historical_action_units": 161,
+    "prefix_64": {
+      "confirmation": {
+        "action_units": 13568,
+        "covered": 35,
+        "exact_positive": 26,
+        "false_positive": 0,
+        "null_positive": 0,
+        "positive": 12,
+        "selected": 36,
+        "selected_null": 10
+      },
+      "contrasts": 307,
+      "discovery_action_units": 85760,
+      "effect_intervals_covering_truth": 307,
+      "effect_mae": 0.006671321508550488,
+      "null_contrasts": 261,
+      "null_excluded_zero": 0,
+      "null_mean_absolute_estimate": 0.002454501915708812,
+      "null_mean_estimate": -0.00041906130268199235,
+      "paired_repeats": 64,
+      "paired_root_bootstrap_replay_minus_terminal_mae_95": [
+        -0.38363818762201496,
+        -0.25645491159337575
+      ],
+      "ranking": [
+        {
+          "method": "terminal",
+          "spearman": 0.08496056417437829,
+          "top_k": 32,
+          "top_k_recall": 0.2727272727272727
+        },
+        {
+          "method": "random",
+          "spearman": -0.024659178746157365,
+          "top_k": 32,
+          "top_k_recall": 0.15625
+        },
+        {
+          "method": "mutation",
+          "spearman": -0.06219331577173056,
+          "top_k": 32,
+          "top_k_recall": 0.1657608695652174
+        },
+        {
+          "method": "position",
+          "spearman": 0.06401559440983384,
+          "top_k": 32,
+          "top_k_recall": 0.05555555555555555
+        },
+        {
+          "method": "replay",
+          "spearman": 0.918273190622526,
+          "top_k": 32,
+          "top_k_recall": 0.9375
+        }
+      ],
+      "replay_q": {
+        "mae": 0.04496535283599842,
+        "rmse": 0.057495168165803204,
+        "root_bootstrap_mae_95": [
+          0.039297368330709556,
+          0.05044467563436805
+        ]
+      },
+      "sign_correct": 285,
+      "stochastic_null_contrasts": 24,
+      "stochastic_null_excluded_zero": 0,
+      "terminal_q": {
+        "mae": 0.36153197943913207,
+        "rmse": 0.42176191511482314,
+        "root_bootstrap_mae_95": [
+          0.2997714442065638,
+          0.42848506726716695
+        ]
+      }
+    }
+  },
+  "provider_calls": 0,
+  "raw_evidence": {
+    "confirmation.jsonl": {
+      "bytes": 94205,
+      "sha256": "b82e54cb40b56da85e79b3688548c7cc9175a72fe1f344209e1bc8fb2ed6690e"
+    },
+    "cuts.jsonl": {
+      "bytes": 45457,
+      "sha256": "479539714c2052e81f82511036a806c6d12713435068c78119c8845036ee59df"
+    },
+    "discovery.jsonl": {
+      "bytes": 155614,
+      "sha256": "2bf9fd3348e27929f5dec676c8c37fdddd1044f2334f8f7ea1f167d9e83fb0f8"
+    },
+    "exact.jsonl": {
+      "bytes": 134185,
+      "sha256": "1573940b6339972c8f56c3337c66133be41feac714a2819bb8fc4c952c62d5e1"
+    },
+    "manifest.json": {
+      "bytes": 619,
+      "sha256": "98e22e1ee34b819bac2df7dfd22bacc2565f0352511c1450b4136640f6611c03"
+    },
+    "protocol.json": {
+      "bytes": 446,
+      "sha256": "1e08eca551a039c8881e1fbac85feb013a93e9a5499b690702778d1068a910a9"
+    },
+    "report.json": {
+      "bytes": 9215,
+      "sha256": "f2cff941724149dc89726a71a2775701fb8872fc1098552c4e99a8655f36b4e3"
+    },
+    "roots.jsonl": {
+      "bytes": 22609,
+      "sha256": "957b50305eb719c5626e5ea62266e5b752f3dde9990c68e9d13e24f14972238b"
+    }
+  },
+  "schema_version": 1,
+  "technical_source_files": {
+    "docs/research/experiments/r0b/protocol.md": "2784ba79431e339c31fe27394a658924c921fb1318a8e78265ad580b2d58dc9d",
+    "src/continuum/research/_r0b_fixture.py": "6caa7ff465c58dc2a8c9e6b0a1aef462fee31a94c80f7125f9f12fefc1dd253c",
+    "src/continuum/research/r0b.py": "4c2eb539f99050f4d073b0ecb7a3b1f4c5ec9e7f10da2178e41ecc1819676486",
+    "tests/test_attribution_calibration.py": "b1a0ddfa9862d373e1719bac36ed03a190d93af2083ce65c41ea7336045611f6"
+  },
+  "verification": {
+    "ruff_check_and_format_passed": true,
+    "scoped_strict_pyright_passed": true,
+    "windows": {
+      "commands": [
+        "python -m continuum.research.r0b run --preset registered --output <fresh-run>",
+        "python -m continuum.research.r0b audit --source <fresh-run>",
+        "python -m pytest -q -p no:cacheprovider tests/test_attribution_calibration.py"
+      ],
+      "platform": "Windows 11 build 26300 AMD64",
+      "pytest_seconds": 2.38,
+      "python": "3.12.11 MSVC 1943",
+      "scope": "native working-source run with file-level canonical source hashes",
+      "tests_passed": 6
+    },
+    "wsl": {
+      "all_eight_files_byte_identical": true,
+      "commands": [
+        "python -m continuum.research.r0b run --preset registered --output <fresh-run>",
+        "python -m continuum.research.r0b audit --source <fresh-run>",
+        "diff --brief --recursive <fresh-wsl-run> <windows-run>"
+      ],
+      "platform": "WSL2 Linux 6.18.58.1 x86-64 with glibc 2.39",
+      "python": "3.12.11 Clang 20.1.4",
+      "scope": "same source with an already-installed offline environment, independent fresh ext4 output"
+    }
+  }
+}

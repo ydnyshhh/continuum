@@ -1,0 +1,255 @@
+{
+  "schema": "continuum.r6b-workspace-clock-diagnostic.v1",
+  "registered_source": {
+    "revision": "19c8d8e1ec78df4cacf839653f205862874dcca6",
+    "tree": "f650cd36550563f78d743a4085ca3c51751355c9",
+    "archive_sha256": "168e2b3f5a90e6be5b388bb3816024d39fec137aea83ada7e59118f39174d662",
+    "files_sha256": {
+      "scripts/measure_workspace.py": "54434be7e71a1c8a02eabd75175fbbede0a4ee8b3c42b879b9c970545244580b",
+      "src/continuum/jobs.py": "7f41d12c27fe0933773cba4bb5d35dd44f26b2e85ef2d767be2850e241cb68a8",
+      "src/continuum/orchestration.py": "d4ef18936ce23ec45337ae6e2c14a860f34738a4f467749a4996ecee5a1048c5"
+    }
+  },
+  "environment": {
+    "os": "Ubuntu 24.04.4 LTS",
+    "kernel": "6.18.58.1-microsoft-standard-WSL2",
+    "python": "3.12.11",
+    "filesystem": "ext4"
+  },
+  "original_failure": {
+    "setting": {
+      "profile": "workspace",
+      "repetition": 1,
+      "jobs": 128,
+      "workers": 8
+    },
+    "error_type": "RuntimeError",
+    "error_message": "durable lease clocks cannot measure this trial",
+    "negative_lease_to_commit_duration": "established by the benchmark gate after the earlier completed-outcome audit",
+    "staged_ledger_retained": false,
+    "original_clock_step_trigger": null,
+    "original_clock_step_magnitude_ns": null
+  },
+  "same_setting_retry": {
+    "started_utc": "2026-12-13T19:37:28Z",
+    "gate_passed": true,
+    "attempts": 128,
+    "valid": 128,
+    "invalid": 0,
+    "failed": 0,
+    "duplicate_commits": 0,
+    "charged_action_units": 256,
+    "unresolved_action_units": 0,
+    "provider_calls": 0,
+    "cost_microusd": 0,
+    "report_sha256": "13d50f1ffed5c62cae65a0ef046b60e6671964611752f68a66a92939480cc995",
+    "raw_jobs_sha256": "ea2b7f31fe985e714c4b98946fdaab0fdb3bc7f5faa3732d7bf73d4a98985617"
+  },
+  "injected_diagnostic": {
+    "jobs": 8,
+    "workers": 1,
+    "registry_clock_offset_step_ns": -2000000000,
+    "injection_point": "first committing event",
+    "event_backstep": {
+      "from_sequence": 22,
+      "to_sequence": 23,
+      "delta_ns": -1955927050
+    },
+    "negative_duration": {
+      "lease_sequence": 16,
+      "commit_sequence": 24,
+      "delta_ns": -1885073085
+    },
+    "matched_original_error": true,
+    "reproducer_exit_code": 0,
+    "ledger_readback_exit_code": 0,
+    "readback": {
+      "event_chain_verified": true,
+      "events": 86,
+      "leases": 8,
+      "attempts": 8,
+      "commits": 8,
+      "unique_result_digests": 8,
+      "valid": 8,
+      "invalid": 0,
+      "failed": 0,
+      "tested_regret": 1.0,
+      "charged_action_units": 16,
+      "reserved_action_units": 0,
+      "unresolved_action_units": 0,
+      "provider_calls": 0,
+      "cost_microusd": 0
+    },
+    "observed_stdout_sha256": "0623f20d90f73e290288ca41c30cfa7af7d867b57cf6ca0045ed7d7266dfa32f",
+    "observed_readback_sha256": "9f4ebc935f239d79efe9d696cb496647700cce56292d7a5ad9eaca332fc36a08",
+    "reproduction_instructions": "../independent/workspace-clock.md"
+  },
+  "second_registered_failure": {
+    "setting": {
+      "profile": "workspace",
+      "repetition": 2,
+      "jobs": 128,
+      "workers": 8
+    },
+    "started_utc": "2026-12-13T19:39:12Z",
+    "error_type": "RuntimeError",
+    "error_message": "durable lease clocks cannot measure this trial",
+    "staged_ledger_retained": false,
+    "original_clock_step_trigger": null,
+    "original_clock_step_magnitude_ns": null
+  },
+  "observed_unmodified_cli": {
+    "command_arguments": [
+      "--workers",
+      "8",
+      "--repeats",
+      "32",
+      "--filesystem",
+      "ext4"
+    ],
+    "diagnostic_only": true,
+    "attempts": [
+      {
+        "attempt": 1,
+        "exit_code": 0,
+        "ledger_commits": 128,
+        "negative_durations": 0,
+        "detected_clock_steps": 0
+      },
+      {
+        "attempt": 2,
+        "exit_code": 0,
+        "ledger_commits": 128,
+        "negative_durations": 0,
+        "detected_clock_steps": 0
+      },
+      {
+        "attempt": 3,
+        "exit_code": 1,
+        "ledger_commits": 128,
+        "negative_durations": 8,
+        "detected_clock_steps": 2
+      }
+    ],
+    "failed_attempt_started_utc": "2026-12-13T19:41:31.262879+00:00",
+    "failed_attempt_retained_ledger": {
+      "event_chain_verified": true,
+      "events": 1376,
+      "commits": 128,
+      "unique_result_digests": 128,
+      "valid": 128,
+      "invalid": 0,
+      "failed": 0,
+      "tested_regret": 1.0,
+      "charged_action_units": 256,
+      "reserved_action_units": 0,
+      "unresolved_action_units": 0,
+      "provider_calls": 0,
+      "cost_microusd": 0,
+      "minimum_claim_to_commit_ns": -1110510268
+    },
+    "observer": {
+      "method": "independent process sampled guest realtime, monotonic, raw monotonic and boottime with a monotonic read bracket and 2 ms sleep",
+      "kernel_clocksource": "tsc",
+      "samples": 5884,
+      "maximum_sampling_gap_ns": 3550187,
+      "guest_cpus_observed": [
+        0,
+        2,
+        3,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14
+      ],
+      "nonincreasing_monotonic_samples": 0,
+      "nonincreasing_raw_monotonic_samples": 0,
+      "nonincreasing_boottime_samples": 0,
+      "segments": [
+        {
+          "cpus": [
+            0,
+            2,
+            3,
+            4,
+            6,
+            8,
+            10,
+            12,
+            14
+          ],
+          "samples": 2987,
+          "monotonic_elapsed_ns": 6668448010,
+          "minimum_cpu_median_offset_ns": 4059,
+          "maximum_cpu_median_offset_ns": 5880
+        },
+        {
+          "cpus": [
+            3,
+            4
+          ],
+          "samples": 59,
+          "monotonic_elapsed_ns": 130211320,
+          "minimum_cpu_median_offset_ns": -869954225,
+          "maximum_cpu_median_offset_ns": -869953586
+        },
+        {
+          "cpus": [
+            0,
+            2,
+            3,
+            4,
+            6,
+            8,
+            10,
+            12,
+            14
+          ],
+          "samples": 2838,
+          "monotonic_elapsed_ns": 6281746351,
+          "minimum_cpu_median_offset_ns": -1574600758,
+          "maximum_cpu_median_offset_ns": -1574600064
+        }
+      ],
+      "steps": [
+        {
+          "before_realtime_utc": "2026-12-13T19:41:37.931330+00:00",
+          "after_realtime_utc": "2026-12-13T19:41:37.063708+00:00",
+          "realtime_minus_monotonic_delta_ns": -869959136,
+          "raw_minus_monotonic_delta_ns": -120833,
+          "boottime_minus_monotonic_delta_ns": 32,
+          "monotonic_sample_spacing_ns": 2336691,
+          "combined_half_bracket_ns": 17289,
+          "ledger_sequence_before": 720,
+          "ledger_sequence_after": 721,
+          "ledger_realtime_delta_ns": -860971898
+        },
+        {
+          "before_realtime_utc": "2026-12-13T19:41:37.193920+00:00",
+          "after_realtime_utc": "2026-12-13T19:41:36.491571+00:00",
+          "realtime_minus_monotonic_delta_ns": -704649089,
+          "raw_minus_monotonic_delta_ns": -118698,
+          "boottime_minus_monotonic_delta_ns": -1907,
+          "monotonic_sample_spacing_ns": 2300076,
+          "combined_half_bracket_ns": 18371,
+          "ledger_sequence_before": 731,
+          "ledger_sequence_after": 732,
+          "ledger_realtime_delta_ns": -694796676
+        }
+      ]
+    },
+    "diagnosis": "Two persistent guest realtime steps changed registry wall timestamps while elapsed monotonic clocks advanced. Both step magnitudes appeared across CPU samples and in the independently verified workspace ledger. The initiating component was unobserved. The queried Windows System time-change and guest timesyncd logs had no matching entries.",
+    "observed_cli_stderr_sha256": "089d0e7ceb24274c1958267b4ef3bee5e622357f9340dd2742f4c69e17468c44",
+    "observed_clock_samples_sha256": "37a989eab6405aa1618eeec5ff523798c044b2dbd0d3aea9121adf6cb4f3e307",
+    "observed_clock_summary_sha256": "296eab4d6b3395906c186f44c5e602ad9ebc62e0d1b048ca31c1d2fab71ff0e4",
+    "observed_ledger_readback_sha256": "5ac19c03ae312aeeab3c9e28c8ea4714ca37421d97e1fa1f3e53d51c9db01ad7"
+  },
+  "workspace_timing_revision": {
+    "driver": "scripts/measure_research_baseline.py",
+    "driver_sha256": "ad64a31c7f0d6064387aef6d02262b681878fa95a7d776dc9f20d6dd38fce391",
+    "protocol_workspace_registry_clock": "realtime_epoch_plus_monotonic_elapsed_ns",
+    "clock_scope": "one shared epoch projection in each fresh workspace trial process"
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "runtime_baseline": "19c8d8e1ec78df4cacf839653f205862874dcca6",
+  "protocol_sha256": "ab9cf86f4b2cb817d4c09e71ddc6a1141d767a46fc78a61f763232d62d6a1ac7",
+  "commands_use": "Repository working directory, PYTHONPATH=src, an isolated Python 3.12.11 environment, and fresh offline run directories. CHROMIUM_CACHE and QEMU_ROOT denote the installed pinned local toolchains.",
+  "studies": [
+    {
+      "study": "workspace-continuations",
+      "capture_command": "python -m continuum.research.workspace_studies run --output WORKSPACE_RUN",
+      "audit_command": "python -m continuum.research.workspace_studies audit --output WORKSPACE_RUN",
+      "capture_exit": 0,
+      "audit_exit": 0,
+      "audit_result": "864/864 scored offline workspace continuations",
+      "environment": "Ubuntu 24.04.4 LTS, WSL2 6.18.58.1, Linux x86-64, ext4 evidence, Python 3.12.11",
+      "started_at_utc": "2026-12-13T19:25:14Z",
+      "completed_at_utc": "2026-12-13T19:27:19Z",
+      "published_report": "r1b-workspace-report.json",
+      "published_report_sha256": "3dc35b8f1b96e16655e5e3bf3299dec3fbd78f3fd3e276e264efc995183187aa",
+      "published_samples": "r1b-workspace-samples.jsonl",
+      "published_samples_sha256": "f7e26c6172dfff1f9c7c592279ace8d3343cfa3a02740de7f064ce8835d4aa2a"
+    },
+    {
+      "study": "workspace-restoration",
+      "capture_command": "python -m continuum.research.restoration_study run --output FIDELITY_RUN",
+      "audit_command": "python -m continuum.research.restoration_study audit --output FIDELITY_RUN",
+      "capture_exit": 0,
+      "audit_exit": 0,
+      "audit_result": "180 verified workspace restore trials",
+      "environment": "Windows 11 build 26300, Python 3.12.11, SQLite 3.47.1",
+      "started_at_utc": "2026-12-13T19:28:23.1588622Z",
+      "completed_at_utc": "2026-12-13T19:30:07.3787171Z",
+      "published_report": "r2b-workspace-report.json",
+      "published_report_sha256": "e74e498a97d5ab0463b758df04ffd05e4b691062cfa552377ddf8bdfb9ede0f2",
+      "published_samples": "r2b-workspace-trials.jsonl",
+      "published_samples_sha256": "7d422070cf1a3898cacd7fc512171f53345aa5011050734ca31caa8f83dac1f7"
+    },
+    {
+      "study": "chromium-service-restoration",
+      "capture_command": "python -m continuum.browser_fixture.composite_pilot run --output BROWSER_RUN --trials 30",
+      "audit_command": "python -m continuum.browser_fixture.composite_pilot audit --output BROWSER_RUN",
+      "capture_exit": 0,
+      "audit_exit": 0,
+      "audit_result": "inventory: 30 audited trials; review: 30 audited trials",
+      "environment": "Windows 11 build 26300, Python 3.12.11, SQLite 3.47.1, Playwright 1.56.0, Chromium 141.0.7390.37; PLAYWRIGHT_BROWSERS_PATH=CHROMIUM_CACHE",
+      "published_report": "r2b-browser-report.json",
+      "published_report_sha256": "856475027bcda8734d42021485fe3c6d752a495543d31f9931fb1dbcb21bbdcc"
+    },
+    {
+      "study": "headless-qemu-restoration",
+      "capture_command": "python -m continuum.vm_fixture run --qemu-root QEMU_ROOT --trials 30 --output VM_RUN",
+      "audit_command": "python -m continuum.vm_fixture audit --run VM_RUN",
+      "capture_exit": 0,
+      "audit_exit": 0,
+      "audit_result": "30 audited restorations with disk-only initial serial-state divergence and retained sibling controls",
+      "environment": "Ubuntu 24.04.4 LTS, WSL2 6.18.58.1, Linux x86-64, ext4 evidence, Python 3.12.11, QEMU 8.2.2, Debian package 1:8.2.2+ds-0ubuntu1.20, pc-i440fx-8.2 with 32 MiB guest RAM",
+      "guest_sha256": "1187981082ddbd16c33bcad7e13d5479b5886fd2e3f93582d9644dd907ee35c6",
+      "published_report": "r2b-vm-report.json",
+      "published_report_sha256": "d2a1601ee4b25c972b94eb30eb9b07b193fad026230b5e977e62788a4cf31bc4"
+    }
+  ],
+  "conformance": {
+    "environment": "Windows 11 build 26300, Python 3.12.11",
+    "pytest_command": "python -m pytest -q tests/test_offline_workspace_studies.py",
+    "pytest_result": "2 passed in 57.87s",
+    "ruff_command": "python -m ruff check src/continuum/research/restoration_study.py src/continuum/research/workspace_studies.py tests/test_offline_workspace_studies.py",
+    "ruff_result": "All checks passed",
+    "pyright_command": "python -m pyright src/continuum/research/restoration_study.py src/continuum/research/workspace_studies.py",
+    "pyright_result": "0 errors, 0 warnings, 0 informations"
+  },
+  "scope": "Compact reports and canonical row streams accompany the source. Full stores remain local. Each study uses synthetic fixtures and zero provider calls. The workspace timing run shared the physical host with other offline verification."
+}

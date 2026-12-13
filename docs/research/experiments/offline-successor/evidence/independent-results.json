@@ -1,0 +1,304 @@
+{
+  "independent_wheel_builds": {
+    "windows": {
+      "archive_sha256": "b76fa40915f9b5d269d01c2bb89a6b55251a541830470ef5f2812aa09d0b502d",
+      "cases": {
+        "allocation": {
+          "detached_audit": true,
+          "independent_raw_readback": false,
+          "report_sha256": "4072c2fcc47198ba904bb395e58d5d43824c7c70da978dd16fdc59cc0b05cc7e"
+        },
+        "attribution": {
+          "detached_audit": true,
+          "independent_raw_readback": true,
+          "report_sha256": "701fd68c74364bad17d0aa33e81f071245e05f2ef2b2bcf299c28b5d795ad24d"
+        },
+        "restoration": {
+          "detached_audit": true,
+          "independent_raw_readback": true,
+          "report_sha256": "2a728c734cac8c7aca8736ea7377f570f07da807d28ae3c4f94f7fdb8bb2a997"
+        },
+        "workspace": {
+          "detached_audit": true,
+          "independent_raw_readback": true,
+          "report_sha256": "19fafaf09108a1163c8eac2874281c98ba2527a4f95f2a268358a38bcccbe464"
+        }
+      },
+      "historical_publication_manifest_sha256": "4aab577e4b5987e8e7edb5fd799d30e8b2e33789a21ca12841577199b520fe05",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "python": "3.12.11",
+      "revision": "ceab692a7b1bf0b116164358b0a6a54d50a29388",
+      "sqlite": "3.47.1",
+      "tree": "3669a59f9b9c0dda5a8a4042416b1aa993538772",
+      "wheel_distribution_version": "0.1.0.dev0",
+      "wheel_sha256": "d210a904b378b0b6398b72513a166cc5e581eddc66ba2cfa7c7059bb3865abd8"
+    },
+    "wsl2_ext4": {
+      "archive_sha256": "b76fa40915f9b5d269d01c2bb89a6b55251a541830470ef5f2812aa09d0b502d",
+      "cases": {
+        "allocation": {
+          "detached_audit": true,
+          "independent_raw_readback": false,
+          "report_sha256": "4072c2fcc47198ba904bb395e58d5d43824c7c70da978dd16fdc59cc0b05cc7e"
+        },
+        "attribution": {
+          "detached_audit": true,
+          "independent_raw_readback": true,
+          "report_sha256": "701fd68c74364bad17d0aa33e81f071245e05f2ef2b2bcf299c28b5d795ad24d"
+        },
+        "restoration": {
+          "detached_audit": true,
+          "independent_raw_readback": true,
+          "report_sha256": "386ec67f33af69f313394f456e88a0ec20e7de4099a7d3e9253f2fc19ae949c9"
+        },
+        "workspace": {
+          "detached_audit": true,
+          "independent_raw_readback": true,
+          "report_sha256": "41484d507f25e4cf3a250e3fa718151ed397d42d50630cfde1e3ab0f6db46bd8"
+        }
+      },
+      "historical_publication_manifest_sha256": "4aab577e4b5987e8e7edb5fd799d30e8b2e33789a21ca12841577199b520fe05",
+      "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+      "python": "3.12.11",
+      "revision": "ceab692a7b1bf0b116164358b0a6a54d50a29388",
+      "sqlite": "3.50.4",
+      "tree": "3669a59f9b9c0dda5a8a4042416b1aa993538772",
+      "wheel_distribution_version": "0.1.0.dev0",
+      "wheel_sha256": "d210a904b378b0b6398b72513a166cc5e581eddc66ba2cfa7c7059bb3865abd8"
+    }
+  },
+  "outside_independent_claims": [
+    "paid judge or provider inference",
+    "training",
+    "fresh matched two-host scaling",
+    "64- or 128-worker capacity"
+  ],
+  "prerequisite_historical_publication": {
+    "manifest_sha256": "sha256:4aab577e4b5987e8e7edb5fd799d30e8b2e33789a21ca12841577199b520fe05",
+    "subtree": "a6bf298ba5aaab60121b58353ee3d2d3bd8716b6",
+    "verified_files": 38
+  },
+  "registered_and_native": {
+    "allocation_registered": {
+      "cell_table_sha256": "sha256:301316943b712a45d4420ec4546159ba2b9af4e7569ad1e26b9d12c20c0cb8ee",
+      "confirmation_pair_receipts": 3200,
+      "confirmation_units": 18704,
+      "confirmed_intervals_with_exact_effect": 400,
+      "discovery_pair_receipts": 61271,
+      "discovery_units": 359674,
+      "exact_receipt_inventory_files": 803,
+      "exact_receipt_inventory_sha256": "sha256:3c1f42721777d8216318755568467c5e278637c84c06d5c4f3add8430ac2aa2e",
+      "median_confirmation_interval_width": 1.8353227913199208,
+      "paid_provider_calls": 0,
+      "paired_target_cost_reduction_vs_uniform": {
+        "boundary": -0.00038051750380496685,
+        "confidence": 0.0003805175038052999,
+        "mutation": 0.0026636225266362112,
+        "uniform": 0.0,
+        "variance-cost": -0.002473363774733617
+      },
+      "phase_streams_independently_replayed": true,
+      "raw_cells_reconciled": 400,
+      "registered_budgets": [
+        240,
+        480,
+        960,
+        1920
+      ],
+      "registered_roots": [
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59
+      ],
+      "registered_seeds": [
+        4100,
+        4101,
+        4102,
+        4103,
+        4104,
+        4105,
+        4106,
+        4107,
+        4108,
+        4109,
+        4110,
+        4111,
+        4112,
+        4113,
+        4114,
+        4115,
+        4116,
+        4117,
+        4118,
+        4119
+      ],
+      "report_sha256": "sha256:7ce4d6dddff9b8a615393834d0af09852a5410974f495b2e89a3dd3d9779bf0d",
+      "root_count": 12
+    },
+    "attribution_registered": {
+      "cuts": 161,
+      "exact_arms": 468,
+      "mae_k64": 0.04496535283599842,
+      "manifest_sha256": "sha256:98e22e1ee34b819bac2df7dfd22bacc2565f0352511c1450b4136640f6611c03",
+      "paid_provider_calls": 0,
+      "reconciled_rankings": 30,
+      "replayed_confirmation_rollouts": 27648,
+      "replayed_discovery_rollouts": 29952,
+      "report_sha256": "sha256:f2cff941724149dc89726a71a2775701fb8872fc1098552c4e99a8655f36b4e3",
+      "roots": 48,
+      "terminal_mae": 0.36153197943913207,
+      "test_roots": 36,
+      "verified_prefixes": [
+        2,
+        4,
+        8,
+        16,
+        32,
+        64
+      ]
+    },
+    "campaign_tamper_controls": {
+      "immutable_payload": {
+        "exit_status": 1,
+        "reason": "CAS bytes or length differ"
+      },
+      "ledger_event_chain": {
+        "exit_status": 1,
+        "reason": "broken event-chain identity"
+      },
+      "non_quiescent_capture": {
+        "exit_status": 1,
+        "reason": "retain a closed quiescent database"
+      },
+      "receipt_with_rehashed_report": {
+        "exit_status": 1,
+        "reason": "raw receipt differs from the ledger"
+      }
+    },
+    "chromium_component_fidelity": {
+      "audited_events": 1320,
+      "chromium": "141.0.7390.37",
+      "native_trials": 60,
+      "omission_rejections": 60,
+      "original_sibling_restore_matches": 60,
+      "playwright": "1.56.0",
+      "report_sha256": "sha256:856475027bcda8734d42021485fe3c6d752a495543d31f9931fb1dbcb21bbdcc"
+    },
+    "durable_mock_capacity_wsl": {
+      "actions": 10000,
+      "audited_events": 110000,
+      "database_sha256": "sha256:391fc074e571e82fc8be5fcc9bf534e661bd6e5e68aaf414755b913134018722",
+      "event_head": "sha256:3df67c022de63c5ebccc0a3c7a2121c02ddb4d67f746855633178a3b53a83021",
+      "jobs": 10000,
+      "ledger_latency": {
+        "cleanup": {
+          "p50_ms": 11.277126,
+          "p95_ms": 1245.104638,
+          "p99_ms": 2961.41458,
+          "samples": 10000
+        },
+        "commit": {
+          "p50_ms": 47.756722,
+          "p95_ms": 1948.047015,
+          "p99_ms": 4050.564292,
+          "samples": 10000
+        },
+        "lease_to_commit": {
+          "p50_ms": 1692.207501,
+          "p95_ms": 7309.013605,
+          "p99_ms": 12344.395685,
+          "samples": 10000
+        },
+        "queue_to_lease": {
+          "p50_ms": 287561.951582,
+          "p95_ms": 740796.891271,
+          "p99_ms": 813101.377185,
+          "samples": 10000
+        }
+      },
+      "paid_provider_calls": 0,
+      "peak_concurrent_leases": 32,
+      "terminal_duplicates": 0,
+      "trial_protocol_sha256": "sha256:ddc108a4a8ecc0145364a53f8caa9a7206c28f9422da6e4ee09c2c7ddb03f94e",
+      "trial_receipts_sha256": "sha256:65277138fbdf61ea5546435ed2f55fb84b7dbddb63fb07f9bbecd33158e23e4f",
+      "trial_report_sha256": "sha256:de13479b7a8785444508d8bd72b31587d19c9a1bece668bac2aba2003cee39ea",
+      "trial_runtime_archive_sha256": "168e2b3f5a90e6be5b388bb3816024d39fec137aea83ada7e59118f39174d662",
+      "trial_runtime_revision": "19c8d8e1ec78df4cacf839653f205862874dcca6",
+      "unique_plan_objects": 1,
+      "unique_result_objects": 10000,
+      "workers": 32
+    },
+    "qemu_fidelity": {
+      "cold_state_divergences": 30,
+      "native_trials": 30,
+      "report_sha256": "sha256:d2a1601ee4b25c972b94eb30eb9b07b193fad026230b5e977e62788a4cf31bc4",
+      "sibling_isolation_matches": 30,
+      "verified_cas_bytes": 37574366,
+      "verified_cas_objects": 61
+    },
+    "registry_boundary_windows": {
+      "manifest_sha256": "sha256:6e604ec0af26c6ae8a4c39f0b33a91d1f114d514a5f55efc3bc28940ac16cd2f",
+      "paid_provider_calls": 0,
+      "raw_bytes": 7044096,
+      "raw_files": 1030,
+      "report_sha256": "sha256:8e88a9702fe9ca154fe3c94f0097cbdc8fb2f17b8d792f8b752b045ae1111c7a",
+      "trials": [
+        {
+          "accepted": 512,
+          "audited_events": 5120,
+          "charges": 512,
+          "duration_s": 36.786,
+          "ledger_head": "sha256:384592bc58073d357dc3ae4479256028cec81074869a95a0434d42d4e5a3023d",
+          "unique_result_objects": 512,
+          "workers": 1
+        },
+        {
+          "accepted": 512,
+          "audited_events": 5120,
+          "charges": 512,
+          "duration_s": 17.003,
+          "ledger_head": "sha256:ce0514c1bde8c5190f66b263259ff7a4c3b9771667eeb5f0732b814f3694351f",
+          "unique_result_objects": 512,
+          "workers": 8
+        }
+      ]
+    },
+    "workspace_continuations": {
+      "action_admissions": 1296,
+      "attempts": 864,
+      "events": 8352,
+      "paid_provider_calls": 0,
+      "phase_counts": {
+        "confirmation": 192,
+        "discovery": 384,
+        "reference": 288
+      },
+      "report_sha256": "sha256:3dc35b8f1b96e16655e5e3bf3299dec3fbd78f3fd3e276e264efc995183187aa",
+      "roots": 12,
+      "samples_sha256": "sha256:f7e26c6172dfff1f9c7c592279ace8d3343cfa3a02740de7f064ce8835d4aa2a"
+    },
+    "workspace_fidelity": {
+      "reconciled_trials": 180,
+      "report_sha256": "sha256:e74e498a97d5ab0463b758df04ffd05e4b691062cfa552377ddf8bdfb9ede0f2",
+      "samples_sha256": "sha256:7d422070cf1a3898cacd7fc512171f53345aa5011050734ca31caa8f83dac1f7",
+      "verified_file_blobs": 77,
+      "verified_manifests": 60
+    }
+  },
+  "schema": "continuum-offline-independent-verification-v1",
+  "scripts": {
+    "verify-attribution.py": "sha256:e9a34775a295dcd12d60eb06fba2613eab2b0c901d0aa4267c36f654c7a128e5",
+    "verify-campaign-ledger.py": "sha256:1e5e140ff68a5ccaff0f62c54312a42b7bcf6e53577c32bcd9349b2327701c3a",
+    "verify-registered-grid.py": "sha256:6e8800ba55ffdea9763637720c5f9b409db19af43cf2d95343e21774b87048f6",
+    "verify-runtime-studies.py": "sha256:da988e1ef2968eeefd69086365293fc5953a0e33983ac5f951db650813780031"
+  }
+}
