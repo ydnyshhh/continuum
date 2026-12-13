@@ -1,0 +1,314 @@
+{
+  "arms": {
+    "direct_default": {
+      "attempts": 2,
+      "charged_actions": 2,
+      "duplicate_results": 0,
+      "median_attempt_ms": {
+        "branch_ns": 983.854,
+        "download_ns": 627.157,
+        "elapsed_ns": 4581.904,
+        "restoration_ns": 261.759,
+        "upload_ns": 1033.442
+      },
+      "nodelay": {
+        "client": [
+          1
+        ],
+        "server": [
+          0
+        ]
+      },
+      "one_way_delay_ms": null,
+      "rpcs": {
+        "admit-action": {
+          "calls": 2,
+          "median_ms": 29.18,
+          "total_ms": 58.36
+        },
+        "check": {
+          "calls": 81,
+          "median_ms": 15.425,
+          "total_ms": 1292.993
+        },
+        "claim": {
+          "calls": 2,
+          "median_ms": 33.933,
+          "total_ms": 67.867
+        },
+        "complete": {
+          "calls": 2,
+          "median_ms": 994.525,
+          "total_ms": 1989.05
+        },
+        "download": {
+          "calls": 14,
+          "median_ms": 85.178,
+          "total_ms": 1255.173
+        },
+        "phase": {
+          "calls": 14,
+          "median_ms": 26.659,
+          "total_ms": 372.068
+        },
+        "register": {
+          "calls": 2,
+          "median_ms": 6.787,
+          "total_ms": 13.573
+        },
+        "stage": {
+          "calls": 2,
+          "median_ms": 59.211,
+          "total_ms": 118.423
+        },
+        "upload": {
+          "calls": 15,
+          "median_ms": 129.623,
+          "total_ms": 2066.794
+        }
+      },
+      "timed_transactions": 648,
+      "transaction_held_total_ms": 561.159,
+      "transaction_wait_total_ms": 2.534,
+      "verified_receipts": 2,
+      "worker_cpu_ms": 8640.625,
+      "worker_tls_connections": 1,
+      "worker_wall_ms": 9319.215
+    },
+    "direct_server_nodelay": {
+      "attempts": 2,
+      "charged_actions": 2,
+      "duplicate_results": 0,
+      "median_attempt_ms": {
+        "branch_ns": 1110.503,
+        "download_ns": 647.636,
+        "elapsed_ns": 4932.899,
+        "restoration_ns": 297.478,
+        "upload_ns": 1190.354
+      },
+      "nodelay": {
+        "client": [
+          1
+        ],
+        "server": [
+          1
+        ]
+      },
+      "one_way_delay_ms": null,
+      "rpcs": {
+        "admit-action": {
+          "calls": 2,
+          "median_ms": 30.969,
+          "total_ms": 61.937
+        },
+        "check": {
+          "calls": 81,
+          "median_ms": 16.705,
+          "total_ms": 1413.751
+        },
+        "claim": {
+          "calls": 2,
+          "median_ms": 34.569,
+          "total_ms": 69.138
+        },
+        "complete": {
+          "calls": 2,
+          "median_ms": 1013.797,
+          "total_ms": 2027.594
+        },
+        "download": {
+          "calls": 14,
+          "median_ms": 90.519,
+          "total_ms": 1296.166
+        },
+        "phase": {
+          "calls": 14,
+          "median_ms": 27.882,
+          "total_ms": 420.298
+        },
+        "register": {
+          "calls": 2,
+          "median_ms": 7.5,
+          "total_ms": 14.999
+        },
+        "stage": {
+          "calls": 2,
+          "median_ms": 63.143,
+          "total_ms": 126.286
+        },
+        "upload": {
+          "calls": 15,
+          "median_ms": 150.107,
+          "total_ms": 2380.615
+        }
+      },
+      "timed_transactions": 648,
+      "transaction_held_total_ms": 609.319,
+      "transaction_wait_total_ms": 2.817,
+      "verified_receipts": 2,
+      "worker_cpu_ms": 9156.25,
+      "worker_tls_connections": 1,
+      "worker_wall_ms": 10020.999
+    },
+    "forward_0.065": {
+      "attempts": 2,
+      "charged_actions": 2,
+      "duplicate_results": 0,
+      "median_attempt_ms": {
+        "branch_ns": 5808.162,
+        "download_ns": 1712.385,
+        "elapsed_ns": 14248.986,
+        "restoration_ns": 1148.115,
+        "upload_ns": 2126.062
+      },
+      "nodelay": {
+        "client": [
+          1
+        ],
+        "server": [
+          0
+        ]
+      },
+      "one_way_delay_ms": 65.0,
+      "rpcs": {
+        "admit-action": {
+          "calls": 2,
+          "median_ms": 191.642,
+          "total_ms": 383.284
+        },
+        "check": {
+          "calls": 81,
+          "median_ms": 166.58,
+          "total_ms": 13473.92
+        },
+        "claim": {
+          "calls": 2,
+          "median_ms": 181.085,
+          "total_ms": 362.17
+        },
+        "complete": {
+          "calls": 2,
+          "median_ms": 1063.336,
+          "total_ms": 2126.672
+        },
+        "download": {
+          "calls": 14,
+          "median_ms": 242.906,
+          "total_ms": 3425.708
+        },
+        "phase": {
+          "calls": 14,
+          "median_ms": 172.247,
+          "total_ms": 2397.244
+        },
+        "register": {
+          "calls": 2,
+          "median_ms": 245.384,
+          "total_ms": 490.768
+        },
+        "stage": {
+          "calls": 2,
+          "median_ms": 207.774,
+          "total_ms": 415.548
+        },
+        "upload": {
+          "calls": 15,
+          "median_ms": 275.734,
+          "total_ms": 4252.044
+        }
+      },
+      "timed_transactions": 648,
+      "transaction_held_total_ms": 564.809,
+      "transaction_wait_total_ms": 2.595,
+      "verified_receipts": 2,
+      "worker_cpu_ms": 8156.25,
+      "worker_tls_connections": 1,
+      "worker_wall_ms": 29426.409
+    },
+    "variant_0.065": {
+      "attempts": 2,
+      "charged_actions": 2,
+      "duplicate_results": 0,
+      "median_attempt_ms": {
+        "branch_ns": 5844.923,
+        "download_ns": 1725.86,
+        "elapsed_ns": 11994.331,
+        "restoration_ns": 1194.553,
+        "upload_ns": 2117.187
+      },
+      "nodelay": {
+        "client": [
+          1
+        ],
+        "server": [
+          0
+        ]
+      },
+      "one_way_delay_ms": 65.0,
+      "rpcs": {
+        "admit-action": {
+          "calls": 2,
+          "median_ms": 186.313,
+          "total_ms": 372.627
+        },
+        "check": {
+          "calls": 52,
+          "median_ms": 167.404,
+          "total_ms": 8631.657
+        },
+        "claim": {
+          "calls": 2,
+          "median_ms": 186.764,
+          "total_ms": 373.528
+        },
+        "complete": {
+          "calls": 2,
+          "median_ms": 1125.881,
+          "total_ms": 2251.763
+        },
+        "download": {
+          "calls": 14,
+          "median_ms": 246.711,
+          "total_ms": 3452.572
+        },
+        "phase": {
+          "calls": 14,
+          "median_ms": 182.541,
+          "total_ms": 2504.421
+        },
+        "register": {
+          "calls": 2,
+          "median_ms": 242.879,
+          "total_ms": 485.758
+        },
+        "stage": {
+          "calls": 2,
+          "median_ms": 206.084,
+          "total_ms": 412.168
+        },
+        "upload": {
+          "calls": 15,
+          "median_ms": 274.453,
+          "total_ms": 4234.276
+        }
+      },
+      "timed_transactions": 590,
+      "transaction_held_total_ms": 518.499,
+      "transaction_wait_total_ms": 2.309,
+      "verified_receipts": 2,
+      "worker_cpu_ms": 8187.5,
+      "worker_tls_connections": 1,
+      "worker_wall_ms": 24912.541
+    }
+  },
+  "fixture_wheel_sha256": "d6cfee7f34e176a09e825c0953e52f4bf87da0d737c092b60896c6025ce11c4d",
+  "guest_sha256": "9aa78cecaa46289fa77a1ce2d55fd711ae86f31acf296b703eee8a63dbcc6b08",
+  "openssl": "OpenSSL 3.0.16 11 Feb 2025",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.11",
+  "revision": "22de96133fd5bb35386985f329666b3fbf9d42e1",
+  "schema_version": 1,
+  "scope": "Local loopback only. Two synthetic jobs with full output audit per arm. Artificial forwarding is a sensitivity test, not a Prime packet trace.",
+  "variant_worker_sha256": "eabc39efa354a467d912a2619fd6c7acb537ac1311ac857624bc039d1553be7e",
+  "wheel_sha256": "8eb03f12816666ba6a62591ccf8691dcffc89406852f11ed2f08f43bbed67f00"
+}

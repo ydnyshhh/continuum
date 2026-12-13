@@ -1,0 +1,75 @@
+{
+  "source_base": "60bcd0adb45ad5fb47ff7a82d16e4f3319b75950",
+  "tested_source_blobs": {
+    "src/continuum/remote_campaign/worker.py": "d53b174c9586a5189cb242ac0f6b4b9d5d3e0bcb",
+    "tests/test_remote_campaign_runtime.py": "6e236c0fa690d7ba87922ea885dacf4581f17e26"
+  },
+  "windows_environment": [
+    "Python 3.12.11",
+    "pytest 8.4.1",
+    "Microsoft Windows NT 10.0.26300.0"
+  ],
+  "command": [
+    "python",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "tests/test_remote_campaign_runtime.py",
+    "tests/test_remote_campaign_artifacts.py",
+    "tests/test_remote_campaign_transport.py",
+    "tests/test_remote_listener_diagnostics.py",
+    "tests/test_prime_network_trace.py",
+    "tests/test_prime_asset_staging.py",
+    "tests/test_prime_provisioning.py",
+    "--junitxml=<report>/focused.xml"
+  ],
+  "new_cases": [
+    "test_artifact_transfers_renew_when_due_without_a_separate_check",
+    "test_coordinator_fences_artifacts_when_authority_changes_before_transfer[expiry-download]",
+    "test_coordinator_fences_artifacts_when_authority_changes_before_transfer[expiry-upload]",
+    "test_coordinator_fences_artifacts_when_authority_changes_before_transfer[cancellation-download]",
+    "test_coordinator_fences_artifacts_when_authority_changes_before_transfer[cancellation-upload]"
+  ],
+  "exit_code": 0,
+  "passed": 96,
+  "skipped": 0,
+  "summary": "96 passed in 94.08s (0:01:34)",
+  "analysis_checks": [
+    "ruff check .",
+    "ruff format --check .",
+    "pyright",
+    "git diff --check"
+  ],
+  "log_sha256": "accf503d1df79e9eb02e1ff5fec748e3a960d2594e2656a513782c68185abcda",
+  "junit_sha256": "43448841207fe0112961a3713bb4c9c316759cd6c8d8e900386da1566680ae56",
+  "benchmark_reproduction": {
+    "harness": "reproduce-prime-rpc-latency.py",
+    "harness_sha256": "f64f389dadbda37bafb3fceb36440f9798792732fbfc7a0bb0da862de057de51",
+    "baseline_deployed_revision": "22de96133fd5bb35386985f329666b3fbf9d42e1",
+    "candidate_worker_sha256": "eabc39efa354a467d912a2619fd6c7acb537ac1311ac857624bc039d1553be7e",
+    "windows_command": [
+      "python",
+      "<harness>/reproduce-prime-rpc-latency.py",
+      "<deployed-release>/release",
+      "<output>/windows-ab.json",
+      "--variant-worker",
+      "src/continuum/remote_campaign/worker.py",
+      "--delays",
+      "0.065"
+    ],
+    "wsl_command": [
+      "python",
+      "<harness>/reproduce-prime-rpc-latency.py",
+      "<deployed-release>/release",
+      "<output>/wsl-ab.json",
+      "--variant-worker",
+      "src/continuum/remote_campaign/worker.py"
+    ],
+    "windows_raw_sha256": "5c4be1c58c0fc0a4d89344a447aa663e47330654fa61d5728a9958fb6416c28f",
+    "windows_published_lf_sha256": "830a133401bd045679ed617298d79e55ec41f253b218e6eae284508d132d795f",
+    "wsl_raw_sha256": "28abbee1760be58e92c8e55458176ebf7901eba3ef87074d2fd01be3328aa09b"
+  },
+  "scope": "Offline application tests and local mutually authenticated two-job latency controls. No Prime resources used."
+}

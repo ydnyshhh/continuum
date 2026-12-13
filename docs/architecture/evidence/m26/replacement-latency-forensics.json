@@ -1,0 +1,990 @@
+{
+  "completed_cohorts": {
+    "final_original_basic": {
+      "all_attempts_by_profile": {
+        "report-repair": {
+          "attempts": 8,
+          "cache_hits": 35,
+          "cache_misses": 21,
+          "download_bytes": 95964,
+          "elapsed_total_seconds": 11.403308813,
+          "median_seconds": {
+            "branch": 0.58599235,
+            "download": 0.057484271,
+            "elapsed": 1.336802786,
+            "restoration": 0.140528366,
+            "source_materialization": 0.024028713,
+            "upload": 0.297500669
+          },
+          "other_unattributed_seconds_excluding_nested_restoration": 3.448833525,
+          "upload_bytes": 580040
+        },
+        "scheduling": {
+          "attempts": 8,
+          "cache_hits": 35,
+          "cache_misses": 21,
+          "download_bytes": 28716,
+          "elapsed_total_seconds": 10.404534781,
+          "median_seconds": {
+            "branch": 0.56039454,
+            "download": 0.060717764,
+            "elapsed": 1.323088774,
+            "restoration": 0.127461544,
+            "source_materialization": 0.018828543,
+            "upload": 0.27951437
+          },
+          "other_unattributed_seconds_excluding_nested_restoration": 3.307760424,
+          "upload_bytes": 35416
+        }
+      },
+      "cache_mode": "cold",
+      "cache_present_at_start": false,
+      "completed_handshakes": 1,
+      "coordinator_raw": {
+        "bytes": 249640,
+        "sha256": "804df0e8d7e7d5f2fdf45e3897eaf78e9b0894ee47f17e3b989ff6bb31d3052e"
+      },
+      "coordinator_transactions": {
+        "read": {
+          "count": 4524,
+          "held": {
+            "max_ms": 7.886694,
+            "p95_ms": 2.33159,
+            "total_seconds": 2.782397023
+          },
+          "wait": {
+            "max_ms": 2.672195,
+            "p95_ms": 0.003565,
+            "total_seconds": 0.023300077
+          }
+        },
+        "write": {
+          "count": 176,
+          "held": {
+            "max_ms": 30.033148,
+            "p95_ms": 17.475582,
+            "total_seconds": 1.217330208
+          },
+          "wait": {
+            "max_ms": 2.193458,
+            "p95_ms": 0.010364,
+            "total_seconds": 0.003229265
+          }
+        }
+      },
+      "exact_duplicate_acknowledgement_requested": true,
+      "first_attempt_by_profile": {
+        "report-repair": {
+          "attempts": 1,
+          "cache_hits": 0,
+          "cache_misses": 7,
+          "download_bytes": 74961,
+          "elapsed_total_seconds": 1.246713907,
+          "median_seconds": {
+            "branch": 0.414349449,
+            "download": 0.173915076,
+            "elapsed": 1.246713907,
+            "restoration": 0.106699756,
+            "source_materialization": 0.029083303,
+            "upload": 0.249711865
+          },
+          "other_unattributed_seconds_excluding_nested_restoration": 0.379654214,
+          "upload_bytes": 72505
+        },
+        "scheduling": {
+          "attempts": 1,
+          "cache_hits": 0,
+          "cache_misses": 7,
+          "download_bytes": 7517,
+          "elapsed_total_seconds": 1.498163884,
+          "median_seconds": {
+            "branch": 0.571872676,
+            "download": 0.117142784,
+            "elapsed": 1.498163884,
+            "restoration": 0.153392349,
+            "source_materialization": 0.017902467,
+            "upload": 0.281167975
+          },
+          "other_unattributed_seconds_excluding_nested_restoration": 0.510077982,
+          "upload_bytes": 4427
+        }
+      },
+      "revision": "22de96133fd5bb35386985f329666b3fbf9d42e1",
+      "worker_attempts": {
+        "attempts": 16,
+        "cache_hits": 70,
+        "cache_misses": 42,
+        "download_bytes": 124680,
+        "elapsed_total_seconds": 21.807843594,
+        "median_seconds": {
+          "branch": 0.567828028,
+          "download": 0.057484271,
+          "elapsed": 1.323088774,
+          "restoration": 0.135997124,
+          "source_materialization": 0.020334898,
+          "upload": 0.2796151
+        },
+        "other_unattributed_seconds_excluding_nested_restoration": 6.756593949,
+        "upload_bytes": 615456
+      },
+      "worker_cpu_to_elapsed_fraction": 0.116679069,
+      "worker_elapsed_seconds": 23.188086721,
+      "worker_process_cpu_seconds": 2.705564382,
+      "worker_raw": {
+        "bytes": 11316,
+        "sha256": "9ec97eb84ec725327a65cbd2808d5e47394489abc50ff8101f0214909dd4e6f8"
+      }
+    },
+    "final_original_process_action_recovery": {
+      "all_attempts_by_profile": {
+        "report-repair": {
+          "attempts": 1,
+          "cache_hits": 7,
+          "cache_misses": 0,
+          "download_bytes": 0,
+          "elapsed_total_seconds": 1.239179564,
+          "median_seconds": {
+            "branch": 0.453484306,
+            "download": 0.0,
+            "elapsed": 1.239179564,
+            "restoration": 0.092949227,
+            "source_materialization": 0.028744512,
+            "upload": 0.25615829
+          },
+          "other_unattributed_seconds_excluding_nested_restoration": 0.500792456,
+          "upload_bytes": 72505
+        },
+        "scheduling": {
+          "attempts": 1,
+          "cache_hits": 0,
+          "cache_misses": 7,
+          "download_bytes": 7517,
+          "elapsed_total_seconds": 1.433976763,
+          "median_seconds": {
+            "branch": 0.463832211,
+            "download": 0.228085996,
+            "elapsed": 1.433976763,
+            "restoration": 0.114907098,
+            "source_materialization": 0.025829288,
+            "upload": 0.223049616
+          },
+          "other_unattributed_seconds_excluding_nested_restoration": 0.493179652,
+          "upload_bytes": 4427
+        }
+      },
+      "cache_mode": "reuse",
+      "cache_present_at_start": true,
+      "completed_handshakes": 1,
+      "coordinator_raw": {
+        "bytes": 50765,
+        "sha256": "48b83f72893ad99ff0ef098b25cd53e4ad576a7fd46e651536f07ea3f5d429c9"
+      },
+      "coordinator_transactions": {
+        "read": {
+          "count": 660,
+          "held": {
+            "max_ms": 6.045237,
+            "p95_ms": 2.357917,
+            "total_seconds": 0.394871961
+          },
+          "wait": {
+            "max_ms": 2.005295,
+            "p95_ms": 0.003595,
+            "total_seconds": 0.005707971
+          }
+        },
+        "write": {
+          "count": 295,
+          "held": {
+            "max_ms": 27.672297,
+            "p95_ms": 14.572184,
+            "total_seconds": 2.102286492
+          },
+          "wait": {
+            "max_ms": 0.070798,
+            "p95_ms": 0.009002,
+            "total_seconds": 0.001803487
+          }
+        }
+      },
+      "exact_duplicate_acknowledgement_requested": false,
+      "first_attempt_by_profile": {
+        "report-repair": {
+          "attempts": 1,
+          "cache_hits": 7,
+          "cache_misses": 0,
+          "download_bytes": 0,
+          "elapsed_total_seconds": 1.239179564,
+          "median_seconds": {
+            "branch": 0.453484306,
+            "download": 0.0,
+            "elapsed": 1.239179564,
+            "restoration": 0.092949227,
+            "source_materialization": 0.028744512,
+            "upload": 0.25615829
+          },
+          "other_unattributed_seconds_excluding_nested_restoration": 0.500792456,
+          "upload_bytes": 72505
+        },
+        "scheduling": {
+          "attempts": 1,
+          "cache_hits": 0,
+          "cache_misses": 7,
+          "download_bytes": 7517,
+          "elapsed_total_seconds": 1.433976763,
+          "median_seconds": {
+            "branch": 0.463832211,
+            "download": 0.228085996,
+            "elapsed": 1.433976763,
+            "restoration": 0.114907098,
+            "source_materialization": 0.025829288,
+            "upload": 0.223049616
+          },
+          "other_unattributed_seconds_excluding_nested_restoration": 0.493179652,
+          "upload_bytes": 4427
+        }
+      },
+      "revision": "22de96133fd5bb35386985f329666b3fbf9d42e1",
+      "worker_attempts": {
+        "attempts": 2,
+        "cache_hits": 7,
+        "cache_misses": 7,
+        "download_bytes": 7517,
+        "elapsed_total_seconds": 2.673156327,
+        "median_seconds": {
+          "branch": 0.458658259,
+          "download": 0.114042998,
+          "elapsed": 1.336578164,
+          "restoration": 0.103928163,
+          "source_materialization": 0.0272869,
+          "upload": 0.239603953
+        },
+        "other_unattributed_seconds_excluding_nested_restoration": 0.993972108,
+        "upload_bytes": 76932
+      },
+      "worker_cpu_to_elapsed_fraction": 0.067138045,
+      "worker_elapsed_seconds": 14.785038167,
+      "worker_process_cpu_seconds": 0.992638563,
+      "worker_raw": {
+        "bytes": 2019,
+        "sha256": "fbb954c89db48acc5696ec2aa3f0aec8df42f28372a04212378b78b7bc966563"
+      }
+    },
+    "final_replacement_vm_recovery": {
+      "all_attempts_by_profile": {
+        "report-repair": {
+          "attempts": 1,
+          "cache_hits": 0,
+          "cache_misses": 7,
+          "download_bytes": 74961,
+          "elapsed_total_seconds": 16.608286563,
+          "median_seconds": {
+            "branch": 7.632686146,
+            "download": 1.955311766,
+            "elapsed": 16.608286563,
+            "restoration": 1.445255642,
+            "source_materialization": 0.010696851,
+            "upload": 2.308643228
+          },
+          "other_unattributed_seconds_excluding_nested_restoration": 4.700948572,
+          "upload_bytes": 72505
+        },
+        "scheduling": {
+          "attempts": 1,
+          "cache_hits": 0,
+          "cache_misses": 7,
+          "download_bytes": 7517,
+          "elapsed_total_seconds": 15.619343317,
+          "median_seconds": {
+            "branch": 7.584600769,
+            "download": 1.727173737,
+            "elapsed": 15.619343317,
+            "restoration": 1.438282326,
+            "source_materialization": 0.011390731,
+            "upload": 1.807770283
+          },
+          "other_unattributed_seconds_excluding_nested_restoration": 4.488407797,
+          "upload_bytes": 4427
+        }
+      },
+      "cache_mode": "reuse",
+      "cache_present_at_start": false,
+      "completed_handshakes": 1,
+      "coordinator_raw": {
+        "bytes": 40547,
+        "sha256": "697413aaf1d23b32dd1561027db0977a343c63843d996bcd8fa395a9fb9b39db"
+      },
+      "coordinator_transactions": {
+        "read": {
+          "count": 730,
+          "held": {
+            "max_ms": 7.985282,
+            "p95_ms": 2.751777,
+            "total_seconds": 0.50951483
+          },
+          "wait": {
+            "max_ms": 0.022722,
+            "p95_ms": 0.004056,
+            "total_seconds": 0.002036711
+          }
+        },
+        "write": {
+          "count": 33,
+          "held": {
+            "max_ms": 22.287701,
+            "p95_ms": 15.476676,
+            "total_seconds": 0.283593207
+          },
+          "wait": {
+            "max_ms": 0.019527,
+            "p95_ms": 0.00752,
+            "total_seconds": 0.000183817
+          }
+        }
+      },
+      "exact_duplicate_acknowledgement_requested": false,
+      "first_attempt_by_profile": {
+        "report-repair": {
+          "attempts": 1,
+          "cache_hits": 0,
+          "cache_misses": 7,
+          "download_bytes": 74961,
+          "elapsed_total_seconds": 16.608286563,
+          "median_seconds": {
+            "branch": 7.632686146,
+            "download": 1.955311766,
+            "elapsed": 16.608286563,
+            "restoration": 1.445255642,
+            "source_materialization": 0.010696851,
+            "upload": 2.308643228
+          },
+          "other_unattributed_seconds_excluding_nested_restoration": 4.700948572,
+          "upload_bytes": 72505
+        },
+        "scheduling": {
+          "attempts": 1,
+          "cache_hits": 0,
+          "cache_misses": 7,
+          "download_bytes": 7517,
+          "elapsed_total_seconds": 15.619343317,
+          "median_seconds": {
+            "branch": 7.584600769,
+            "download": 1.727173737,
+            "elapsed": 15.619343317,
+            "restoration": 1.438282326,
+            "source_materialization": 0.011390731,
+            "upload": 1.807770283
+          },
+          "other_unattributed_seconds_excluding_nested_restoration": 4.488407797,
+          "upload_bytes": 4427
+        }
+      },
+      "revision": "22de96133fd5bb35386985f329666b3fbf9d42e1",
+      "worker_attempts": {
+        "attempts": 2,
+        "cache_hits": 0,
+        "cache_misses": 14,
+        "download_bytes": 82478,
+        "elapsed_total_seconds": 32.22762988,
+        "median_seconds": {
+          "branch": 7.608643458,
+          "download": 1.841242752,
+          "elapsed": 16.11381494,
+          "restoration": 1.441768984,
+          "source_materialization": 0.011043791,
+          "upload": 2.058206756
+        },
+        "other_unattributed_seconds_excluding_nested_restoration": 9.189356369,
+        "upload_bytes": 76932
+      },
+      "worker_cpu_to_elapsed_fraction": 0.011360285,
+      "worker_elapsed_seconds": 34.838717326,
+      "worker_process_cpu_seconds": 0.395777752,
+      "worker_raw": {
+        "bytes": 2043,
+        "sha256": "1908aed2c89fad92b14291590766f5160ada113cd1de342e39909f9c334dbfba"
+      }
+    },
+    "fourth_original_scale_1_1_cold": {
+      "all_attempts_by_profile": {
+        "report-repair": {
+          "attempts": 64,
+          "cache_hits": 315,
+          "cache_misses": 133,
+          "download_bytes": 264034,
+          "elapsed_total_seconds": 61.996780721,
+          "median_seconds": {
+            "branch": 0.335947977,
+            "download": 0.039351469,
+            "elapsed": 0.956011069,
+            "restoration": 0.087004244,
+            "source_materialization": 0.01832351,
+            "upload": 0.214008865
+          },
+          "other_unattributed_seconds_excluding_nested_restoration": 20.666375216,
+          "upload_bytes": 4640320
+        },
+        "scheduling": {
+          "attempts": 64,
+          "cache_hits": 315,
+          "cache_misses": 133,
+          "download_bytes": 198354,
+          "elapsed_total_seconds": 58.509519203,
+          "median_seconds": {
+            "branch": 0.314040563,
+            "download": 0.039471831,
+            "elapsed": 0.876802528,
+            "restoration": 0.072869144,
+            "source_materialization": 0.015948768,
+            "upload": 0.190270262
+          },
+          "other_unattributed_seconds_excluding_nested_restoration": 20.276368052,
+          "upload_bytes": 283328
+        }
+      },
+      "cache_mode": "cold",
+      "cache_present_at_start": false,
+      "completed_handshakes": 1,
+      "coordinator_raw": {
+        "bytes": 1946562,
+        "sha256": "4ede42efd0f3ad53c08afdd07b5d80e79ace08c8b17057eebbfaac38856ff800"
+      },
+      "coordinator_transactions": {
+        "read": {
+          "count": 35276,
+          "held": {
+            "max_ms": 13.129673,
+            "p95_ms": 1.72145,
+            "total_seconds": 17.907084669
+          },
+          "wait": {
+            "max_ms": 5.022592,
+            "p95_ms": 0.003425,
+            "total_seconds": 0.142909838
+          }
+        },
+        "write": {
+          "count": 1408,
+          "held": {
+            "max_ms": 34.94849,
+            "p95_ms": 11.89319,
+            "total_seconds": 6.334242392
+          },
+          "wait": {
+            "max_ms": 3.549028,
+            "p95_ms": 0.0072,
+            "total_seconds": 0.011657573
+          }
+        }
+      },
+      "exact_duplicate_acknowledgement_requested": false,
+      "first_attempt_by_profile": {
+        "report-repair": {
+          "attempts": 1,
+          "cache_hits": 0,
+          "cache_misses": 7,
+          "download_bytes": 74961,
+          "elapsed_total_seconds": 0.967404111,
+          "median_seconds": {
+            "branch": 0.309321433,
+            "download": 0.118833993,
+            "elapsed": 0.967404111,
+            "restoration": 0.062466853,
+            "source_materialization": 0.015426185,
+            "upload": 0.175757198
+          },
+          "other_unattributed_seconds_excluding_nested_restoration": 0.348065302,
+          "upload_bytes": 72505
+        },
+        "scheduling": {
+          "attempts": 1,
+          "cache_hits": 0,
+          "cache_misses": 7,
+          "download_bytes": 7517,
+          "elapsed_total_seconds": 1.339327566,
+          "median_seconds": {
+            "branch": 0.510774471,
+            "download": 0.185237773,
+            "elapsed": 1.339327566,
+            "restoration": 0.162515266,
+            "source_materialization": 0.051550925,
+            "upload": 0.189269342
+          },
+          "other_unattributed_seconds_excluding_nested_restoration": 0.402495055,
+          "upload_bytes": 4427
+        }
+      },
+      "revision": "a45e74546f513f5ecb9d19a6cc3240d1e014ca6c",
+      "worker_attempts": {
+        "attempts": 128,
+        "cache_hits": 630,
+        "cache_misses": 266,
+        "download_bytes": 462388,
+        "elapsed_total_seconds": 120.506299924,
+        "median_seconds": {
+          "branch": 0.327390658,
+          "download": 0.039351469,
+          "elapsed": 0.910784079,
+          "restoration": 0.080992649,
+          "source_materialization": 0.016707876,
+          "upload": 0.201681587
+        },
+        "other_unattributed_seconds_excluding_nested_restoration": 40.942743268,
+        "upload_bytes": 4923648
+      },
+      "worker_cpu_to_elapsed_fraction": 0.138830719,
+      "worker_elapsed_seconds": 124.024106932,
+      "worker_process_cpu_seconds": 17.218355891,
+      "worker_raw": {
+        "bytes": 85570,
+        "sha256": "2de0835cadcbee9a0f93435c0641b5eff614360ab2c716d70bbcd96f093cbe88"
+      }
+    },
+    "historical_original_basic": {
+      "all_attempts_by_profile": {
+        "report-repair": {
+          "attempts": 8,
+          "cache_hits": 35,
+          "cache_misses": 21,
+          "download_bytes": 95964,
+          "elapsed_total_seconds": 9.503055634,
+          "median_seconds": {
+            "branch": 0.448983877,
+            "download": 0.057577822,
+            "elapsed": 1.240980614,
+            "restoration": 0.115902155,
+            "source_materialization": 0.023956972,
+            "upload": 0.265867711
+          },
+          "other_unattributed_seconds_excluding_nested_restoration": 2.938661195,
+          "upload_bytes": 580040
+        },
+        "scheduling": {
+          "attempts": 8,
+          "cache_hits": 35,
+          "cache_misses": 21,
+          "download_bytes": 28716,
+          "elapsed_total_seconds": 8.223294316,
+          "median_seconds": {
+            "branch": 0.429591372,
+            "download": 0.057212272,
+            "elapsed": 1.058365227,
+            "restoration": 0.096763484,
+            "source_materialization": 0.0211751,
+            "upload": 0.189694104
+          },
+          "other_unattributed_seconds_excluding_nested_restoration": 2.715357228,
+          "upload_bytes": 35416
+        }
+      },
+      "cache_mode": "cold",
+      "cache_present_at_start": false,
+      "completed_handshakes": 1,
+      "coordinator_raw": {
+        "bytes": 249477,
+        "sha256": "1e4d784210b5adf9a997d3b2f90a20f0dd2787d230bd8922180e2e1c5da63755"
+      },
+      "coordinator_transactions": {
+        "read": {
+          "count": 4524,
+          "held": {
+            "max_ms": 16.998167,
+            "p95_ms": 2.100779,
+            "total_seconds": 2.454262936
+          },
+          "wait": {
+            "max_ms": 3.081936,
+            "p95_ms": 0.003405,
+            "total_seconds": 0.023742415
+          }
+        },
+        "write": {
+          "count": 176,
+          "held": {
+            "max_ms": 51.973545,
+            "p95_ms": 11.726488,
+            "total_seconds": 1.021880396
+          },
+          "wait": {
+            "max_ms": 0.033106,
+            "p95_ms": 0.00716,
+            "total_seconds": 0.000900679
+          }
+        }
+      },
+      "exact_duplicate_acknowledgement_requested": true,
+      "first_attempt_by_profile": {
+        "report-repair": {
+          "attempts": 1,
+          "cache_hits": 0,
+          "cache_misses": 7,
+          "download_bytes": 74961,
+          "elapsed_total_seconds": 1.359913244,
+          "median_seconds": {
+            "branch": 0.399215772,
+            "download": 0.150248596,
+            "elapsed": 1.359913244,
+            "restoration": 0.089570397,
+            "source_materialization": 0.037448276,
+            "upload": 0.324353088
+          },
+          "other_unattributed_seconds_excluding_nested_restoration": 0.448647512,
+          "upload_bytes": 72505
+        },
+        "scheduling": {
+          "attempts": 1,
+          "cache_hits": 0,
+          "cache_misses": 7,
+          "download_bytes": 7517,
+          "elapsed_total_seconds": 1.390581177,
+          "median_seconds": {
+            "branch": 0.532191999,
+            "download": 0.19398743,
+            "elapsed": 1.390581177,
+            "restoration": 0.111087683,
+            "source_materialization": 0.041310339,
+            "upload": 0.205677698
+          },
+          "other_unattributed_seconds_excluding_nested_restoration": 0.417413711,
+          "upload_bytes": 4427
+        }
+      },
+      "revision": "02121d756a0c2bf8d4b39dd516e8e3872c4e74b6",
+      "worker_attempts": {
+        "attempts": 16,
+        "cache_hits": 70,
+        "cache_misses": 42,
+        "download_bytes": 124680,
+        "elapsed_total_seconds": 17.72634995,
+        "median_seconds": {
+          "branch": 0.431155397,
+          "download": 0.05742884,
+          "elapsed": 1.132808656,
+          "restoration": 0.103423755,
+          "source_materialization": 0.023601838,
+          "upload": 0.204454618
+        },
+        "other_unattributed_seconds_excluding_nested_restoration": 5.654018423,
+        "upload_bytes": 615456
+      },
+      "worker_cpu_to_elapsed_fraction": 0.129623754,
+      "worker_elapsed_seconds": 19.055217303,
+      "worker_process_cpu_seconds": 2.470008798,
+      "worker_raw": {
+        "bytes": 11308,
+        "sha256": "6c7bbcbf7267bec8539f739db2c6335b13b719d8b9d73f550b01cc01c5e2020a"
+      }
+    },
+    "historical_original_scale_1_1_cold": {
+      "all_attempts_by_profile": {
+        "report-repair": {
+          "attempts": 64,
+          "cache_hits": 315,
+          "cache_misses": 133,
+          "download_bytes": 264034,
+          "elapsed_total_seconds": 47.628182283,
+          "median_seconds": {
+            "branch": 0.24798104,
+            "download": 0.028240574,
+            "elapsed": 0.712974932,
+            "restoration": 0.060649719,
+            "source_materialization": 0.012199672,
+            "upload": 0.174033348
+          },
+          "other_unattributed_seconds_excluding_nested_restoration": 16.046213231,
+          "upload_bytes": 4640320
+        },
+        "scheduling": {
+          "attempts": 64,
+          "cache_hits": 315,
+          "cache_misses": 133,
+          "download_bytes": 198354,
+          "elapsed_total_seconds": 43.769473769,
+          "median_seconds": {
+            "branch": 0.232126879,
+            "download": 0.030716786,
+            "elapsed": 0.662183555,
+            "restoration": 0.05782044,
+            "source_materialization": 0.011357383,
+            "upload": 0.141430517
+          },
+          "other_unattributed_seconds_excluding_nested_restoration": 15.523358718,
+          "upload_bytes": 283328
+        }
+      },
+      "cache_mode": "cold",
+      "cache_present_at_start": false,
+      "completed_handshakes": 1,
+      "coordinator_raw": {
+        "bytes": 1945230,
+        "sha256": "dcf113b62f7122870be5e695a6388249da5adfd1964069195a942cbd6b23f1f7"
+      },
+      "coordinator_transactions": {
+        "read": {
+          "count": 35276,
+          "held": {
+            "max_ms": 11.52032,
+            "p95_ms": 1.069771,
+            "total_seconds": 15.010816876
+          },
+          "wait": {
+            "max_ms": 3.021152,
+            "p95_ms": 0.003255,
+            "total_seconds": 0.115408006
+          }
+        },
+        "write": {
+          "count": 1408,
+          "held": {
+            "max_ms": 23.648187,
+            "p95_ms": 8.102035,
+            "total_seconds": 4.590259746
+          },
+          "wait": {
+            "max_ms": 2.019195,
+            "p95_ms": 0.006629,
+            "total_seconds": 0.009469427
+          }
+        }
+      },
+      "exact_duplicate_acknowledgement_requested": false,
+      "first_attempt_by_profile": {
+        "report-repair": {
+          "attempts": 1,
+          "cache_hits": 0,
+          "cache_misses": 7,
+          "download_bytes": 74961,
+          "elapsed_total_seconds": 0.647101319,
+          "median_seconds": {
+            "branch": 0.176935199,
+            "download": 0.113529277,
+            "elapsed": 0.647101319,
+            "restoration": 0.040523262,
+            "source_materialization": 0.007402399,
+            "upload": 0.134050496
+          },
+          "other_unattributed_seconds_excluding_nested_restoration": 0.215183948,
+          "upload_bytes": 72505
+        },
+        "scheduling": {
+          "attempts": 1,
+          "cache_hits": 0,
+          "cache_misses": 7,
+          "download_bytes": 7517,
+          "elapsed_total_seconds": 0.66235943,
+          "median_seconds": {
+            "branch": 0.173280083,
+            "download": 0.093845607,
+            "elapsed": 0.66235943,
+            "restoration": 0.038839605,
+            "source_materialization": 0.009463413,
+            "upload": 0.147514405
+          },
+          "other_unattributed_seconds_excluding_nested_restoration": 0.238255922,
+          "upload_bytes": 4427
+        }
+      },
+      "revision": "02121d756a0c2bf8d4b39dd516e8e3872c4e74b6",
+      "worker_attempts": {
+        "attempts": 128,
+        "cache_hits": 630,
+        "cache_misses": 266,
+        "download_bytes": 462388,
+        "elapsed_total_seconds": 91.397656052,
+        "median_seconds": {
+          "branch": 0.236885018,
+          "download": 0.028969756,
+          "elapsed": 0.671563953,
+          "restoration": 0.058404934,
+          "source_materialization": 0.012071294,
+          "upload": 0.156608226
+        },
+        "other_unattributed_seconds_excluding_nested_restoration": 31.569571949,
+        "upload_bytes": 4923648
+      },
+      "worker_cpu_to_elapsed_fraction": 0.158103113,
+      "worker_elapsed_seconds": 94.299223267,
+      "worker_process_cpu_seconds": 14.909000756,
+      "worker_raw": {
+        "bytes": 85480,
+        "sha256": "121f7b38ff8e995c0c305dbcecf2cff11a4fbad24aa250d23f7b126e78843d7a"
+      }
+    },
+    "historical_replacement_vm_recovery": {
+      "all_attempts_by_profile": {
+        "report-repair": {
+          "attempts": 1,
+          "cache_hits": 0,
+          "cache_misses": 7,
+          "download_bytes": 74961,
+          "elapsed_total_seconds": 0.519931968,
+          "median_seconds": {
+            "branch": 0.13355183,
+            "download": 0.063176492,
+            "elapsed": 0.519931968,
+            "restoration": 0.030805946,
+            "source_materialization": 0.007535836,
+            "upload": 0.12846579
+          },
+          "other_unattributed_seconds_excluding_nested_restoration": 0.18720202,
+          "upload_bytes": 72505
+        },
+        "scheduling": {
+          "attempts": 1,
+          "cache_hits": 0,
+          "cache_misses": 7,
+          "download_bytes": 7517,
+          "elapsed_total_seconds": 0.468203335,
+          "median_seconds": {
+            "branch": 0.122751493,
+            "download": 0.06420053,
+            "elapsed": 0.468203335,
+            "restoration": 0.029226223,
+            "source_materialization": 0.010715058,
+            "upload": 0.100811606
+          },
+          "other_unattributed_seconds_excluding_nested_restoration": 0.169724648,
+          "upload_bytes": 4427
+        }
+      },
+      "cache_mode": "reuse",
+      "cache_present_at_start": false,
+      "completed_handshakes": 1,
+      "coordinator_raw": {
+        "bytes": 40224,
+        "sha256": "c8868707e257d50222c5f675d4fb2eb05b6a12c434894d5b1b4040dba06c30a7"
+      },
+      "coordinator_transactions": {
+        "read": {
+          "count": 730,
+          "held": {
+            "max_ms": 4.28967,
+            "p95_ms": 0.639161,
+            "total_seconds": 0.232637409
+          },
+          "wait": {
+            "max_ms": 0.049359,
+            "p95_ms": 0.002894,
+            "total_seconds": 0.00167625
+          }
+        },
+        "write": {
+          "count": 29,
+          "held": {
+            "max_ms": 20.323882,
+            "p95_ms": 5.202022,
+            "total_seconds": 0.07634641
+          },
+          "wait": {
+            "max_ms": 0.005728,
+            "p95_ms": 0.005178,
+            "total_seconds": 0.000114723
+          }
+        }
+      },
+      "exact_duplicate_acknowledgement_requested": false,
+      "first_attempt_by_profile": {
+        "report-repair": {
+          "attempts": 1,
+          "cache_hits": 0,
+          "cache_misses": 7,
+          "download_bytes": 74961,
+          "elapsed_total_seconds": 0.519931968,
+          "median_seconds": {
+            "branch": 0.13355183,
+            "download": 0.063176492,
+            "elapsed": 0.519931968,
+            "restoration": 0.030805946,
+            "source_materialization": 0.007535836,
+            "upload": 0.12846579
+          },
+          "other_unattributed_seconds_excluding_nested_restoration": 0.18720202,
+          "upload_bytes": 72505
+        },
+        "scheduling": {
+          "attempts": 1,
+          "cache_hits": 0,
+          "cache_misses": 7,
+          "download_bytes": 7517,
+          "elapsed_total_seconds": 0.468203335,
+          "median_seconds": {
+            "branch": 0.122751493,
+            "download": 0.06420053,
+            "elapsed": 0.468203335,
+            "restoration": 0.029226223,
+            "source_materialization": 0.010715058,
+            "upload": 0.100811606
+          },
+          "other_unattributed_seconds_excluding_nested_restoration": 0.169724648,
+          "upload_bytes": 4427
+        }
+      },
+      "revision": "02121d756a0c2bf8d4b39dd516e8e3872c4e74b6",
+      "worker_attempts": {
+        "attempts": 2,
+        "cache_hits": 0,
+        "cache_misses": 14,
+        "download_bytes": 82478,
+        "elapsed_total_seconds": 0.988135303,
+        "median_seconds": {
+          "branch": 0.128151662,
+          "download": 0.063688511,
+          "elapsed": 0.494067651,
+          "restoration": 0.030016085,
+          "source_materialization": 0.009125447,
+          "upload": 0.114638698
+        },
+        "other_unattributed_seconds_excluding_nested_restoration": 0.356926668,
+        "upload_bytes": 76932
+      },
+      "worker_cpu_to_elapsed_fraction": 0.122256884,
+      "worker_elapsed_seconds": 1.921634758,
+      "worker_process_cpu_seconds": 0.234933077,
+      "worker_raw": {
+        "bytes": 2025,
+        "sha256": "cc865613dfe608d0fce2accf5b0503c8b2850199c79b0a0712c5858f904fda5f"
+      }
+    }
+  },
+  "failed_scaling_progress": {
+    "complete_attempt_rows_observed": 16,
+    "final_worker_summary_and_ledger_available": false,
+    "independent_readback": {
+      "bytes": 1590,
+      "sha256": "ea387b5bb98f0e0bb843a45411ae63c712d2912b435a903478eadc6bbd2d05e5"
+    },
+    "observation_time_bracket": {
+      "after_utc": "2026-12-13T14:33:36Z",
+      "approximate_utc": "2026-12-13T14:34:00Z",
+      "before_utc": "2026-12-13T14:35:14Z",
+      "precision": "bounded by two independently recorded host UTC observations; the progress command did not emit a timestamp"
+    }
+  },
+  "first_attempt_profiles_with_identical_transfer_and_cache_counts": {
+    "report-repair": {
+      "cache_hits_each": 0,
+      "cache_misses_each": 7,
+      "download_bytes_each": 74961,
+      "final_original_elapsed_seconds": 1.246713907,
+      "final_replacement_elapsed_seconds": 16.608286563,
+      "historical_replacement_elapsed_seconds": 0.519931968,
+      "upload_bytes_each": 72505
+    },
+    "scheduling": {
+      "cache_hits_each": 0,
+      "cache_misses_each": 7,
+      "download_bytes_each": 7517,
+      "final_original_elapsed_seconds": 1.498163884,
+      "final_replacement_elapsed_seconds": 15.619343317,
+      "historical_replacement_elapsed_seconds": 0.468203335,
+      "upload_bytes_each": 4427
+    }
+  },
+  "scope": {
+    "comparison": "Two replacement attempts are from a fault-recovery campaign. Compare identical profiles and report bytes while retaining the differences in cache and campaign history. No profile timing or transaction sample survives from the failed scaling trial.",
+    "nested_timing": "Restoration is within branch time. Branch time includes remote lease checks, phase advancement and action admission.",
+    "transaction_clock": "SQLite timings are full-cohort sums across read/write transactions without attempt, route, or timestamp keys. They cannot be subtracted from an individual worker attempt. Quantiles use the sorted floor rank.",
+    "worker_cpu": "CPU time is worker process usage. A low CPU-to-elapsed fraction admits remote wait, I/O and scheduler delay."
+  },
+  "source_sha256": "e32eb216228aa5464c998d1303a664a36f33769511e2c5c4a5ccda5744aef21b"
+}
