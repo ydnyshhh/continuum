@@ -1,0 +1,73 @@
+{
+  "docker_code_continuity": {
+    "installed_wheel_difference_scope": "Four controlled-browser modules and the wheel RECORD. The installed entry inventories are identical.",
+    "verified_empty_source_diff": [
+      "src/continuum/backends",
+      "src/continuum/execution",
+      "src/continuum/v2",
+      "tests/test_container_backend.py",
+      "tests/test_container_route.py"
+    ]
+  },
+  "exact_linux_regression": {
+    "archive": "docker",
+    "command": [
+      "python",
+      "-m",
+      "pytest",
+      "-q",
+      "-rs",
+      "-p",
+      "no:cacheprovider",
+      "--basetemp=<fresh runtime>",
+      "--junitxml=<report>",
+      "tests/test_container_backend.py",
+      "tests/test_container_route.py"
+    ],
+    "console_sha256": "7fa2370cb23dd788132fa60deda2a8aa1f964b59c8400bf4aa88783bbc0a54c9",
+    "environment": {
+      "CONTINUUM_DOCKER_CONFORMANCE": "1",
+      "CONTINUUM_ROUTE_PILOT_REPEATS": "1",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "PYTHONPATH": "archived src"
+    },
+    "errors": 0,
+    "failures": 0,
+    "junit_sha256": "60801166ccaf4ee6b0d4c3f8f082480cd4d3c9724c268feb384abb13cd5ee808",
+    "passed": 10,
+    "platform": "Ubuntu 24.04.4 WSL2, ext4, CPython 3.12.11, local Linux AMD64 Docker 29.8.2, cgroup v2",
+    "pytest_elapsed_seconds": 214.25,
+    "skipped": 0
+  },
+  "prerequisite": {
+    "revision": "dcbc22d9fd70bdcbe506a855954610ed96cfdef2",
+    "tree": "a8f7294e054ff6928be3558c4b62c20bdd4592e8"
+  },
+  "published_native_reports": {
+    "browser-pilot.json": {
+      "captured_sha256": "129822a108ec398fbd3b9a8d15fcd3b6a189b6a55e3d20f6d4cdb33d4158e2d0",
+      "published_bytes": 4680,
+      "published_sha256": "129822a108ec398fbd3b9a8d15fcd3b6a189b6a55e3d20f6d4cdb33d4158e2d0"
+    },
+    "independent-native-readback.json": {
+      "captured_sha256": "e3b22746745901885534d5362b695ef35154696e115cd60d3e77818b5a9e5733",
+      "published_bytes": 6046,
+      "published_sha256": "e3b22746745901885534d5362b695ef35154696e115cd60d3e77818b5a9e5733"
+    }
+  },
+  "schema_version": 1,
+  "source_archives": {
+    "browser": {
+      "installed_wheel_sha256": "05eef8cbd26bbba63446098bf6fb4f7ae98881402d5621b16bb8df6c3ab27e88",
+      "revision": "8e917cc5b86e5558dce399f2fb0c1298cb297de3",
+      "source_archive_sha256": "150b3d64a020bdfb796d70bb023732e45af578a6faa367240528e3cef1e09383",
+      "tree": "80c06a981f78b526883c12b2485bff3ab9113cd3"
+    },
+    "docker": {
+      "installed_wheel_sha256": "bae1025ef48a23099c92978b877f01f79e0f00d59b779b839216a99f538800f6",
+      "revision": "5593e76ce293a47f43f980daffc26af6e436418e",
+      "source_archive_sha256": "a595e8354db97a514b0ed5336acecee0d517a282ecf42bd0c9cbcea7f31854c9",
+      "tree": "e6cbe2759c7e73a085b6b9a6bff042ad2c2bf2fb"
+    }
+  }
+}

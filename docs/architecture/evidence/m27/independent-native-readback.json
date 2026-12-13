@@ -1,0 +1,139 @@
+{
+  "browser": {
+    "full_trial_wall_ms": 360047.907,
+    "host": "Windows 11 build 26300, CPython 3.12.11, SQLite 3.47.1, Playwright 1.56.0 and Chromium headless shell 141.0.7390.37 (build 1194)",
+    "independent_checker_sha256": "b7779d9661430e6e3280edec50ec5f28b66f0dd6a68e831b6c9917cd75bfcfc6",
+    "installed_wheel_sha256": "05eef8cbd26bbba63446098bf6fb4f7ae98881402d5621b16bb8df6c3ab27e88",
+    "operator_log_sha256": "70e8db656d3ccababf153e3a6e44429d5c628d3ae7bf7bdab5b7c3c7767a007d",
+    "profiles": {
+      "inventory": {
+        "admitted_actions_in_rejected_attempts": 0,
+        "audited_events": 611,
+        "declared_components": {
+          "browser": "sha256:f2b1badc66010888e2bfe0b954a84bf37809572f8abe5ba88f7f8f5f94c320a2",
+          "database": "sha256:ac57ad036ea6547d346670949b890ef2fec83be83d8cdab3e6bc23bc1dcffae9",
+          "queue": "sha256:575362df9d08a8395110b6af7492a056c91381c7ea0895a0ec3f1642d49d94ff",
+          "service": "sha256:fa02354bd70e0b908b245c66be4bbc6626f0e5c7dae4b4953d802d0b647b1ffb"
+        },
+        "declared_state_control": "changed-database-with-original-browser",
+        "probes": [
+          "causal-progress",
+          "rendered-observation"
+        ],
+        "restore_p50_ms": 1503.43,
+        "restore_p95_ms": 1994.031,
+        "scored_branches": 60,
+        "scored_isolated_siblings": 30,
+        "scored_treatments": 30,
+        "unscored_rejected_branches": 30
+      },
+      "review": {
+        "admitted_actions_in_rejected_attempts": 0,
+        "audited_events": 611,
+        "declared_components": {
+          "browser": "sha256:b6e1a3ec13cd099459eb6d223d04b25744d3dfe083abff9948b70dae0dabc01c",
+          "database": "sha256:6e83111dab85db2d6c34d7df7715db5425d501e481e85884911e70211b30c69d",
+          "queue": "sha256:b4e52cafcc0e5b1a1a85f0767e26d39e92f74d3c330f066fec2046d3ec5118ee",
+          "service": "sha256:b66af75e10be46aa4c5e6b6373bc678f9b6e129fd7693f57182e7af144161a28"
+        },
+        "declared_state_control": "stale-pending-decision-with-original-browser",
+        "probes": [
+          "causal-progress",
+          "rendered-observation"
+        ],
+        "restore_p50_ms": 855.25,
+        "restore_p95_ms": 1338.241,
+        "scored_branches": 60,
+        "scored_isolated_siblings": 30,
+        "scored_treatments": 30,
+        "unscored_rejected_branches": 30
+      }
+    },
+    "raw_report_sha256": "deccffdb3b0b10733bbf743c3beee3282e0fb59071d65f8d7c95d2aff3cdd2e5",
+    "source_archive_sha256": "150b3d64a020bdfb796d70bb023732e45af578a6faa367240528e3cef1e09383",
+    "technical_revision": "8e917cc5b86e5558dce399f2fb0c1298cb297de3",
+    "technical_tree": "80c06a981f78b526883c12b2485bff3ab9113cd3"
+  },
+  "container": {
+    "full_trial_wall_ms": 519989.919,
+    "host": "Ubuntu 24.04.4 WSL2 ext4, CPython 3.12.11, SQLite 3.50.4, Docker Engine 29.8.2 and cgroup v2",
+    "independent_checker_sha256": "56ba703b2ba47942f22a350b5bab5d1af5928ce4d5c83aff50bcad19622c14ec",
+    "installed_wheel_sha256": "bae1025ef48a23099c92978b877f01f79e0f00d59b779b839216a99f538800f6",
+    "operator_log_sha256": "32c8ec501b7a2a8ff8d6351f8f6975486a5fee0fcdbcb99e75280e9e594c1d6f",
+    "profiles": {
+      "native-route-selection": {
+        "admitted_actions_in_rejected_attempts": 0,
+        "audited_events": 608,
+        "declared_components": {
+          "route-workspace": "sha256:fa0efeda7222072492edbebc778e4d5a6ffafdf8cb488b6e9cbf9ccda9180f81"
+        },
+        "declared_state_control": "stale-declared-selection-file",
+        "isolation": {
+          "capabilities_dropped": true,
+          "cpu_millis": 500,
+          "cpu_period": 100000,
+          "cpu_quota": 50000,
+          "file_bytes": 1024,
+          "gid": 65534,
+          "interfaces": [
+            "lo"
+          ],
+          "memory_bytes": 67108864,
+          "no_new_privileges": true,
+          "pids": 16,
+          "protected_workspace": true,
+          "readonly_root": true,
+          "schema_version": 1,
+          "seccomp_filter": true,
+          "swap_bytes": 0,
+          "uid": 65534,
+          "workspace_bytes": 65536
+        },
+        "owned_containers_after_teardown": 0,
+        "probes": [
+          "route-workspace"
+        ],
+        "restore_p50_ms": 3190.027,
+        "restore_p95_ms": 4110.1,
+        "runtime": {
+          "cgroup_version": "2",
+          "docker_client": "29.8.2",
+          "docker_engine": "29.8.2",
+          "image": {
+            "platform": "linux/amd64",
+            "platform_digest": "sha256:44ff437bba879d4941b710a369a8f19266aea34b29002807f0c487fabc9eec9b",
+            "reference": "docker.io/library/python@sha256:2f17fc044b579bab302c2e8054d3a686e2cb9a83de48e70534b94cd8ebbe06a9",
+            "schema_version": 1
+          },
+          "limits": {
+            "command_deadline_seconds": 15,
+            "fixture_deadline_seconds": 3,
+            "schema_version": 1
+          },
+          "mount_policy": "readonly_root_ephemeral_workspace_no_host_mounts",
+          "restoration": "new_process_from_declared_files",
+          "schema_version": 1,
+          "source_digest": "sha256:8b46234afbd5dcfb1b8724f167cef56a14b3a75a177922a67e43200df2bd6d3c"
+        },
+        "scored_branches": 60,
+        "scored_isolated_siblings": 30,
+        "scored_treatments": 30,
+        "unscored_rejected_branches": 30
+      }
+    },
+    "raw_report_sha256": "5b135e7ea7955758f97f2f69214992c8a6dc1e55faa9f564aeaf4aecea959604",
+    "source_archive_sha256": "a595e8354db97a514b0ed5336acecee0d517a282ecf42bd0c9cbcea7f31854c9",
+    "technical_revision": "5593e76ce293a47f43f980daffc26af6e436418e",
+    "technical_tree": "e6cbe2759c7e73a085b6b9a6bff042ad2c2bf2fb"
+  },
+  "wheel_crosscheck": {
+    "different_members": [
+      "continuum/browser_fixture/composite.py",
+      "continuum/browser_fixture/composite_pilot.py",
+      "continuum/browser_fixture/inventory_application.py",
+      "continuum/browser_fixture/review_application.py",
+      "continuum_counterfactual-0.1.0.dev0.dist-info/RECORD"
+    ],
+    "same_member_names_and_order": true
+  }
+}
