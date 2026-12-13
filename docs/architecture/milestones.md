@@ -26,6 +26,7 @@
 | M21 Public SDK and CLI | VERIFIED | Independent review, Windows and Ubuntu SDK and historical conformance, detached installed extension, measured offline first replay, and byte-identical archived and checkout builds. |
 | M22 Streaming artifacts and portable evidence | VERIFIED | Reviewed bounded local capture, restore, retention, and portable bundle recovery. Exact Windows and Ubuntu gates passed, with matched workloads and a verified two-root 100 MiB import on ext4. |
 | M23 Generic provider and evaluator adapters | VERIFIED | Registered-tool mock continuations, durable usage and accepted-turn receipts, two pinned SWG visible-input families, and real frozen Inspect scorer parity from exact installed wheels on Windows and Ubuntu. |
+| M24 Installed native harness integration | IMPLEMENTED_UNVERIFIED | Pinned isolated native runs, capability negotiation and portable audits. Exact installed candidate gates pending. |
 
 The initial audit found an empty workspace with no Git metadata, license, dependency lock or prior tests. The source specification is revision 0.1 dated 2026-12-12. Public licensing and publication require owner review.
 

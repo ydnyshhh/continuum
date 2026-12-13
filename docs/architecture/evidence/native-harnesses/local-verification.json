@@ -1,0 +1,125 @@
+{
+  "artifact_digests": {
+    "claude-workspace/cas/manifests/sha256/3a/3aa52abc738b22d94aae583045f6c7339ff00a082a41f4d06a0cd9c9b1de737b": "sha256:3aa52abc738b22d94aae583045f6c7339ff00a082a41f4d06a0cd9c9b1de737b",
+    "claude-workspace/objects/sha256/be/bec45d9776e6c103118c2e351466fdd7c49299a8699ec3649ee431e9e7f03a2f": "sha256:bec45d9776e6c103118c2e351466fdd7c49299a8699ec3649ee431e9e7f03a2f",
+    "claude-workspace/report.json": "sha256:339abb5de031a04f92284af08c767cbac802ba4aa40d68f8fbbdd35d4c67fcc0",
+    "claude/observations.jsonl": "sha256:5e9d6edf7cce5923e834f8273f71894a3806d6307e691c865c763db75432338a",
+    "claude/report.json": "sha256:31dd1c122cce8a37c8c72dd6bc01c45299f15d825c7422006e441f9bcd61f3e5",
+    "codex/cas/manifests/sha256/23/236a81967cbb958686b75366b8c96769035e471bedf38f72d0d49709c55663f9": "sha256:236a81967cbb958686b75366b8c96769035e471bedf38f72d0d49709c55663f9",
+    "codex/objects/sha256/98/98415eca80a0469e7d623e7b81fc2a208b5f13a7cac0a866a81f36fdfa4ac140": "sha256:98415eca80a0469e7d623e7b81fc2a208b5f13a7cac0a866a81f36fdfa4ac140",
+    "codex/observations.jsonl": "sha256:0d4e70d11f6d0258d6e2f2340e69b77e45deeafe5ec93e86f4b2132a6324c873",
+    "codex/report.json": "sha256:bb1da25de5cfcbd9e4bf7bb90658340236a12e4992e33b249326d4eae8828ad2"
+  },
+  "date": "2026-12-13",
+  "native_execution": {
+    "claude": {
+      "binary_digest": "sha256:bfcf0ae2dbf94b2b6a106074aabf3938b9a10889c3b678e4cb5a00c03274d5d5",
+      "cli_version": "2.1.235",
+      "harness": "claude-code",
+      "model_requests": 2,
+      "observation_count": 2,
+      "observations_digest": "sha256:5e9d6edf7cce5923e834f8273f71894a3806d6307e691c865c763db75432338a",
+      "report_digest": "sha256:31dd1c122cce8a37c8c72dd6bc01c45299f15d825c7422006e441f9bcd61f3e5",
+      "schema_version": 1,
+      "wall_seconds": 5.529,
+      "workspace_digest": null
+    },
+    "claude_workspace": {
+      "forks": 2,
+      "model_requests": 5,
+      "read_only_tool_allowlist": [
+        "Read"
+      ],
+      "report_digest": "sha256:339abb5de031a04f92284af08c767cbac802ba4aa40d68f8fbbdd35d4c67fcc0",
+      "wall_seconds": 3.614
+    },
+    "codex": {
+      "binary_digest": "sha256:a2a05dafaa1acb002a45eaec0a462de5b13694fcfcd7bc43305f14781ce7be14",
+      "cli_version": "0.145.0",
+      "harness": "codex-app-server",
+      "model_requests": 3,
+      "observation_count": 20,
+      "observations_digest": "sha256:0d4e70d11f6d0258d6e2f2340e69b77e45deeafe5ec93e86f4b2132a6324c873",
+      "report_digest": "sha256:bb1da25de5cfcbd9e4bf7bb90658340236a12e4992e33b249326d4eae8828ad2",
+      "schema_version": 1,
+      "wall_seconds": 2.997,
+      "workspace_digest": "sha256:236a81967cbb958686b75366b8c96769035e471bedf38f72d0d49709c55663f9"
+    },
+    "commands": [
+      "python -m continuum.native_harnesses capabilities codex-app-server --version 0.145.0 --binary codex-0.145.0",
+      "python -m continuum.native_harnesses capabilities claude-code --version 2.1.235 --binary claude-sdk-0.2.140",
+      "python -m continuum.native_harnesses run codex-app-server --binary codex-0.145.0 --output codex",
+      "python -m continuum.native_harnesses run claude-code --binary claude-sdk-0.2.140 --output claude",
+      "python -m continuum.native_harnesses probe-claude-workspace --binary claude-sdk-0.2.140 --output claude-workspace",
+      "python -m continuum.native_harnesses audit codex-app-server --input codex",
+      "python -m continuum.native_harnesses audit claude-code --input claude"
+    ],
+    "hosted_model_requests": 0,
+    "paid_calls": 0,
+    "platform": "Ubuntu 24.04.4 LTS AMD64 WSL2 6.18.58.1-microsoft-standard-WSL2 ext4"
+  },
+  "portable_conformance": {
+    "command": "<environment-python> -m pytest -q ../tests/test_native.py ../tests/test_native_harnesses.py ../tests/test_cas.py ../tests/test_checkpoints.py",
+    "pytest_version": "8.4.1",
+    "scoped_static_checks": {
+      "commands": [
+        "ruff check src/continuum/native_harnesses tests/test_native_harnesses.py scripts/run_m7_fixture.py scripts/run_m7_claude_fixture.py",
+        "ruff format --check src/continuum/native_harnesses tests/test_native_harnesses.py scripts/run_m7_fixture.py scripts/run_m7_claude_fixture.py",
+        "pyright src/continuum/native.py src/continuum/native_harnesses"
+      ],
+      "passed_on_both_hosts": true,
+      "pyright": "1.1.403",
+      "ruff": "0.12.2"
+    },
+    "ubuntu": {
+      "passed": 86,
+      "platform": "Ubuntu 24.04.4 LTS AMD64 WSL2 6.18.58.1-microsoft-standard-WSL2 ext4",
+      "seconds": 9.48,
+      "skipped": 0,
+      "uv": "0.11.4"
+    },
+    "windows": {
+      "passed": 86,
+      "platform": "Windows 11 AMD64 NT 10.0.26300.0",
+      "seconds": 47.01,
+      "skipped": 0,
+      "uv": "0.7.15"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "baseline_git_revision": "a3ae598c71973cf7c2ed8db3a390650130164cef",
+    "conformance_test_digest": "sha256:6ca81e91dfc588a52ea4cc155d30bac025f41784f2b1fda004070848153609a5",
+    "native_module_digests": {
+      "src/continuum/native_harnesses/__init__.py": "sha256:97025ff5afa523387b3e90863759141749a6c8a8fbc5a31d3ae75388056ad900",
+      "src/continuum/native_harnesses/__main__.py": "sha256:e50233cb3656a865010d1c2a291a69b3600aabcddac44aa3b56934cf643b880b",
+      "src/continuum/native_harnesses/_claude.py": "sha256:ccbd93ce0dfc2deb18dcb12e30bd47aec91a4e6a42c8dd1e8a665f88f4172ba8",
+      "src/continuum/native_harnesses/_claude_workspace.py": "sha256:d7b78097007f5a98cfa98f73cf03a66cdcfe9f17e70d1d0cd7edfe2c11a13ae6",
+      "src/continuum/native_harnesses/_codex.py": "sha256:9e7365e99f68bd89e7703dcc3ee63a1336b2e56f1c84723448be38038ea10392",
+      "src/continuum/native_harnesses/_evidence.py": "sha256:eb28dc9b0bd3dc227d7c0054a8bf049d380fc2100a4912c7ccb1e711360770e8",
+      "src/continuum/native_harnesses/_process.py": "sha256:4d7f1bf8f0d432fc0e46556b63fe9fbf04ccc28685de8194b9c65dc5765e1d62",
+      "src/continuum/native_harnesses/_profiles.py": "sha256:b71ca1c41a4ff4641d29d0f6cc6b41d3bcd3e0f660caa5a99f86f0f9ba85beda"
+    },
+    "profile": "independent Git archive plus native integration source and conformance tests"
+  },
+  "verification_notes": [
+    "An initial Pyright provisioning selected Node 26, which lacked libatomic.so.1 on this host. The successful rerun used the existing offline Playwright driver Node with pinned Pyright 1.1.403.",
+    "An initial ZIP comparison found equal payload bytes and different POSIX permissions on files copied from a Windows volume. Applying Git-equivalent 0644 modes to the Linux source overlay restored full wheel equality.",
+    "Run bundles omit the SQLite catalogs. The portable evidence audit reads the checked report, observations and declared digest-addressed payloads."
+  ],
+  "wheel": {
+    "commands": [
+      "uv sync --locked --offline --no-dev --no-install-project --python 3.12.11 (Ubuntu)",
+      "uv sync --locked --offline --no-install-project --python 3.12.11 (Windows)",
+      "uv build --wheel --offline --out-dir dist",
+      "uv pip install --offline --no-deps --python <environment-python> <wheel>",
+      "uv pip check --offline --python <environment-python>",
+      "uv sync --locked --offline --no-install-project --inexact --python 3.12.11 (Ubuntu dev-tool provision)"
+    ],
+    "filename": "continuum_counterfactual-0.1.0.dev0-py3-none-any.whl",
+    "hatchling_version": "1.27.0",
+    "matches_across_hosts": true,
+    "python_version": "3.12.11",
+    "sha256": "eb6b9fbf3c121353799a8ef1c25a4aace8b483747e6aefac7cc5d50e71763595"
+  }
+}

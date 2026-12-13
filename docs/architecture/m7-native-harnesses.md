@@ -2,6 +2,8 @@
 
 Continuum verifies public native session boundaries with the actual vendor executables and canned model responses. Both runners accept pinned Linux AMD64 binaries and create a private filesystem and loopback-only network. Each check uses a disposable synthetic profile and makes zero paid calls.
 
+The wheel now includes the runners, capability negotiation and a portable audit command. [Installed native harness integrations](native-harnesses.md)
+
 | Harness | Verified native tier | Boundary | Additional limits |
 | --- | --- | --- | --- |
 | Codex App Server 0.145.0 | T0 observations, T1 session forks, T2 paired workspace restoration | Completed foreground turns with visible plain-text messages | Linux AMD64 on Ubuntu 24.04.4 WSL2. The source and both forks are bound to fresh fixture working directories. |

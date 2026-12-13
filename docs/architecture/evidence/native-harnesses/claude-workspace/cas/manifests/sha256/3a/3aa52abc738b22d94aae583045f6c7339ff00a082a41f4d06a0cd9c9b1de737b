@@ -1,0 +1,1 @@
+{"backend":{"name":"report-workspace","version":1},"entries":[{"blob":{"digest":"sha256:bec45d9776e6c103118c2e351466fdd7c49299a8699ec3649ee431e9e7f03a2f","encoding":"raw","media_type":"application/octet-stream","size":37},"kind":"file","path":"marker.txt"}],"format":"file-cas-v1","schema_version":1}
