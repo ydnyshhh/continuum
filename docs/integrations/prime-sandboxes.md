@@ -90,9 +90,30 @@ coordinator timing files if a run ends before all stages.
 Add `--faults-first` to `--stages all` to run authenticated network recovery
 immediately after Basic. A failed network control stops the run before other
 fault injections. On success, the remaining fault controls run before scaling.
-The capacity gate still requires three complete matched scaling rounds and
+The stock all-stage capacity gate requires three complete matched scaling rounds and
 every fault control. The default continues to choose stage order from the
 measured runtime and remaining lifetime.
+
+### Recheck capacity on an authorized two-VM lane
+
+Use the capacity-focused driver after the applicable matched scaling and recovery controls are already recorded. The focused run exercises a fresh coordinator and worker. It runs the 16-job Basic parity and exact receipt replay gate, rechecks authenticated LAN isolation and stale-result refusal, then measures one cold 128-job cohort with eight dispatch threads. It uses the fresh cohort to forecast a cold 1,024-job trial on the same worker. The setup and audit estimates use the recorded Basic and calibration timings. The worker estimate uses the parallel calibration. The driver stops if a prerequisite fails, the forecast exceeds the worker limit, or the launcher's usable time cannot cover the estimate.
+
+The private provisioning manifest records the verified coordinator and worker guest IDs and boot identities. At each gate the driver checks the original guest IDs and LAN and requires two distinct, recorded boot identities. The worker receipt summaries retain the observed worker boot so the independent audit can compare it with the provisioned worker. Both measured cohorts use fresh caches and the standard 60-second lease and attempt bounds. The focused driver leaves the stock all-stage runner and its complete fault and matched-scaling requirements in place. Replacing a VM requires a different authorized run.
+
+Pass the exact merged Git revision and tree, the matching archive builder's `release.sha256`, the archived guest and lock, and the independently prepared Linux wheelhouse. Set `APPROVED_USD` to the explicit budget for this two-VM run. Invoke the wrapper with `--validate-only` and the same arguments to check the checkout and asset digests before connecting. The stock launcher checks a three-creation cost reserve before starting. The focused driver admits the original two VMs. The launcher owns both VMs and the private LAN and performs teardown after the driver exits.
+
+~~~sh
+"$PRIME_PY" scripts/run_prime_sandboxes.py run \
+  --state "$FRESH_PRIVATE_STATE" --image "$PINNED_PYTHON_IMAGE" \
+  --approved-usd "$APPROVED_USD" -- \
+  "$PRIME_PY" scripts/verify_prime_capacity.py \
+  --checkout "$EXACT_CHECKOUT" --revision "$GIT_SHA" --expected-tree "$GIT_TREE" \
+  --release-manifest "$ARCHIVE_REPORT/release.sha256" --output "$FRESH_RESULTS" \
+  --wheel "$CONTINUUM_WHEEL" --fixture-wheel "$DETACHED_CONSUMER_WHEEL" \
+  --wheelhouse "$LINUX_WHEELHOUSE" --lock "$ARCHIVED_LOCK" --guest "$ARCHIVED_GUEST_SCRIPT"
+~~~
+
+Retain `capacity-focused-scope.json`, `capacity-focused-stages.jsonl`, and `trial-summary.json` alongside the Basic, network, calibration and capacity artifacts. A `started` marker records entry to the gate before lane checks and planning. Use the native worker output to establish that the load job launched. Count the capacity cohort only after its stock final audit, independent reconciliation of exact accepted receipts and action charges, and provider-confirmed teardown. Keep private state and TLS material outside Git.
 
 Bootstrap uploads use private staging and publish only after length and SHA-256
 verification. A transient management-channel timeout can be reconciled against an
@@ -215,6 +236,16 @@ before producing the required 128 receipts. Capacity did not start.
 [Live network proof](../architecture/evidence/m26/ninth-network-proof.json) ·
 [Recovery audit](../architecture/evidence/m26/ninth-basic-and-faults.json) ·
 [Scaling blocker](../architecture/evidence/m26/ninth-scaling-blocker.json)
+
+A later focused run passed the fresh Basic and network recovery gates, the cold
+128-job calibration, and the cold 1,024-job capacity trial on the same two VMs.
+The independent audit reconciled 1,024 unique outcomes and 1,024 action charges
+in the capacity cohort. Provider readback confirmed both VMs terminal and the
+LAN absent. The historical scaling and fault matrices retain their separate
+run evidence.
+[Live stage outcomes](../architecture/evidence/m26/live-capacity-benchmarks.json) ·
+[Independent audit](../architecture/evidence/m26/live-capacity-independent-audit.json) ·
+[Teardown](../architecture/evidence/m26/live-capacity-teardown.json)
 
 After a successful fault-first matrix that replaced the worker, the controller
 now runs a separate bounded, cold 16-job calibration on that worker. Scaling

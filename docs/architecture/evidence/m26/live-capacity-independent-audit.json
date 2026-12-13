@@ -1,0 +1,119 @@
+{
+  "basic": {
+    "boot_matches_manifest": true,
+    "duplicate_acknowledgements": 16,
+    "jobs_per_second": 2.095156,
+    "successes": 16
+  },
+  "declared_scope": "Fresh Basic, live network and stale-result recovery, 128-job cold 8-thread calibration, then 1024-job cold 8-thread capacity",
+  "driver_exit_code": 0,
+  "files_sha256": {
+    "basic-audit.json": "6ce74264eaf05dae3a16315e3fd50785fd3ba4d449c6bf59910724958c6a1368",
+    "basic-setup.json": "97b2685e8c600ea7f2cf4b46de6d75f0dff2c5c1370d13eb797e23a9ab5884c6",
+    "basic-worker.jsonl": "1c4115486d7896a19742726903fb0f008ef25f6ebdfda654652fe1944fe0104e",
+    "capacity-audit.json": "ff23d190ed2fb5992c49384784f916b071cb8fea7ccfd2dc899ba7bec6d37fd0",
+    "capacity-calibration-8-cold-audit.json": "fe4066f8d2c4dceb9a19c135b24421dbd092aa26f75063a9925e4372f3ca6a15",
+    "capacity-calibration-8-cold-setup.json": "020c021b92f5b55e23245466e6f209da09646fe37c97695faaa8579fd75fa8d3",
+    "capacity-calibration-8-cold-worker.jsonl": "6da00cf9d803efb176df6639f9538c10c558537118acd35c14241b70494a5600",
+    "capacity-focused-scope.json": "85c07fc346385094a23478f00e8ba8545bc500f836475185189506e07ded4210",
+    "capacity-focused-stages.jsonl": "495942429b58907fa01116f69dc5f8215ba5f3cac0274b30e5aa1e40c4a854f4",
+    "capacity-setup.json": "aa56870dbadf97c6e92106b5ae9f1cb3eb8005fa611ef43c444d1bd1c7da1631",
+    "capacity-worker.jsonl": "5877f25283836c6484ae4db1371bb6986be44edeeb3c3bc71aa0565b2e1772ad"
+  },
+  "fresh_full_fault_and_matched_scale_matrices": false,
+  "implementation_revision": "b3d852752678b4e31b209b5a8a9217b8f8c1e31c",
+  "independent_network_audit_sha256": "5379ec7f79e908e48b664ef67da66ca28a27b9981224e09738b629c7f1684d5e",
+  "no_replacement_allocated": true,
+  "observed_at_utc": "2026-12-13T16:32:26.658008+00:00",
+  "original_vm_count": 2,
+  "source_tree": "f6490da5f1ae6a72d230f79145ab064b45130ab2",
+  "stage_disposition": {
+    "basic": "verified",
+    "capacity": "verified",
+    "capacity-calibration-8-cold": "verified",
+    "fault-private-network": "verified"
+  },
+  "verified_faults": {
+    "fault-private-network": {
+      "actions": 3,
+      "attempts": 3,
+      "cancelled": 0,
+      "successes": 2
+    }
+  },
+  "verified_stages": {
+    "basic": {
+      "action_admissions": 16,
+      "admissions_without_accepted_result": 0,
+      "audited_unique_slots_attempts": 16,
+      "cache_mode": "cold",
+      "coordinator_attempts": 16,
+      "duplicate_results": 0,
+      "model_requests": 0,
+      "profiles": {
+        "report-repair": 8,
+        "scheduling": 8
+      },
+      "unresolved_exposure": 0,
+      "worker_boot_matches_original_manifest": true,
+      "worker_seconds": 7.636664207,
+      "worker_threads": 1
+    },
+    "capacity": {
+      "action_admissions": 1024,
+      "admissions_without_accepted_result": 0,
+      "audited_unique_slots_attempts": 1024,
+      "cache_mode": "cold",
+      "coordinator_attempts": 1024,
+      "duplicate_results": 0,
+      "model_requests": 0,
+      "profiles": {
+        "report-repair": 512,
+        "scheduling": 512
+      },
+      "unresolved_exposure": 0,
+      "worker_boot_matches_original_manifest": true,
+      "worker_seconds": 411.987218424,
+      "worker_threads": 8
+    },
+    "capacity-calibration-8-cold": {
+      "action_admissions": 128,
+      "admissions_without_accepted_result": 0,
+      "audited_unique_slots_attempts": 128,
+      "cache_mode": "cold",
+      "coordinator_attempts": 128,
+      "duplicate_results": 0,
+      "model_requests": 0,
+      "profiles": {
+        "report-repair": 64,
+        "scheduling": 64
+      },
+      "unresolved_exposure": 0,
+      "worker_boot_matches_original_manifest": true,
+      "worker_seconds": 38.882551045,
+      "worker_threads": 8
+    },
+    "fault-private-network": {
+      "accepted_after_network_recovery": 2,
+      "stale_completion_refused": true
+    }
+  },
+  "verified_trials": {
+    "capacity": {
+      "actions": 1024,
+      "attempts": 1024,
+      "boot_matches_manifest": true,
+      "cancelled": 0,
+      "duplicate_results": 0,
+      "successes": 1024
+    },
+    "capacity-calibration-8-cold": {
+      "actions": 128,
+      "attempts": 128,
+      "boot_matches_manifest": true,
+      "cancelled": 0,
+      "duplicate_results": 0,
+      "successes": 128
+    }
+  }
+}

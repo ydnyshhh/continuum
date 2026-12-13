@@ -1,6 +1,7 @@
 """Offline checks for bounded management operations in the optional Prime driver."""
 
 import importlib.util
+import json
 import shlex
 import subprocess
 import sys
@@ -540,3 +541,171 @@ def test_faults_first_requires_all_stages(driver, monkeypatch, tmp_path, capsys,
     assert received.value.code == 2
     assert "--faults-first requires --stages all" in capsys.readouterr().err
     assert not (tmp_path / "output").exists()
+
+
+@pytest.fixture
+def capacity_runner():
+    source = Path(__file__).parents[1] / "scripts" / "verify_prime_capacity.py"
+    spec = importlib.util.spec_from_file_location("offline_prime_capacity_driver", source)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+@pytest.mark.parametrize(
+    "failure",
+    [
+        None,
+        "basic",
+        "network",
+        "stale_verdict",
+        "calibration",
+        "capacity",
+        "reserve",
+        "slow",
+        "third",
+    ],
+)
+def test_exact_stage_order_and_capacity_guards(capacity_runner, driver, tmp_path, failure):
+    runner = capacity_runner
+    invoked = []
+    estimates = {}
+    checks = []
+    original = driver.TrialTiming(16, 8, 26.4, 8)
+    observed = driver.TrialTiming(128, 27, 410 if failure == "slow" else 160, 27)
+    stop = RuntimeError("fixture failure")
+
+    def require_lane():
+        checks.append(len(invoked))
+        if len(checks) == 3 and failure == "third":
+            raise stop
+
+    def trial(name, jobs, workers, cache, **options):
+        invoked.append(name)
+        assert options["cache_mode"] == "cold"
+        estimates[name] = options.get("estimate")
+        if name == "basic":
+            assert (jobs, workers, cache, options["duplicate"]) == (16, 1, "basic-cache", True)
+            if failure == "basic":
+                raise stop
+            return original
+        if name == "capacity-calibration-8-cold":
+            assert (jobs, workers, cache) == (128, 8, "capacity-calibration-cache")
+            if failure == "calibration":
+                raise stop
+            return observed
+        assert (jobs, workers, cache) == (1024, 8, "capacity-cache")
+        if failure == "capacity":
+            raise stop
+        return driver.TrialTiming(1024, 110, 1350, 340)
+
+    def network(exp, results):
+        assert exp is experiment
+        invoked.append("fault-private-network")
+        if failure == "network":
+            raise stop
+        results.append(
+            {
+                "trial": "fault-private-network",
+                "authenticated_probe_before_during_after": [True, False, True],
+                "stale_completion_refused": failure != "stale_verdict",
+                "retry_generation": 2,
+            }
+        )
+
+    def usable():
+        return 2900 if (failure == "reserve" and len(invoked) == 3) else 10000
+
+    experiment = SimpleNamespace(
+        coordinator="offline-coordinator",
+        worker="offline-worker",
+        args=SimpleNamespace(output=tmp_path),
+        recorded=[],
+        install=lambda *args, **kwargs: None,
+        trial=trial,
+        _usable_seconds=usable,
+    )
+    faults = SimpleNamespace(_network_interruption=network)
+    if failure in ("reserve", "slow"):
+        with pytest.raises(TimeoutError):
+            runner.run_capacity_path(experiment, driver, faults, require_lane)
+    elif failure == "stale_verdict":
+        with pytest.raises(RuntimeError, match="stale completion rejection were not verified"):
+            runner.run_capacity_path(experiment, driver, faults, require_lane)
+        assert invoked == ["basic", "fault-private-network"]
+    elif failure:
+        with pytest.raises(RuntimeError) as captured:
+            runner.run_capacity_path(experiment, driver, faults, require_lane)
+        assert captured.value is stop
+    else:
+        runner.run_capacity_path(experiment, driver, faults, require_lane)
+    terminal = [
+        json.loads(line)
+        for line in (tmp_path / runner.STAGE_EVIDENCE).read_text().splitlines()
+        if '"status": "started"' not in line
+    ]
+    assert [row["stage"] for row in terminal] == list(runner.STAGES)
+    failing_index = {
+        "basic": 0,
+        "network": 1,
+        "stale_verdict": 1,
+        "calibration": 2,
+        "capacity": 3,
+        "reserve": 3,
+        "slow": 3,
+        "third": 1,
+    }.get(failure)
+    expected = (
+        ["verified"] * 4
+        if failing_index is None
+        else [
+            "verified"
+            if index < failing_index
+            else ("failed" if index == failing_index else "skipped")
+            for index in range(4)
+        ]
+    )
+    assert [row["status"] for row in terminal] == expected
+    if not failure:
+        assert invoked == list(runner.STAGES) and len(checks) == 8
+        assert estimates["capacity-calibration-8-cold"] == driver.estimate_trial(128, original)
+        assert estimates["capacity"] == driver.estimate_trial(1024, original, observed)
+    if failure in ("reserve", "slow"):
+        expected_decision = (
+            "worker_runtime_limit" if failure == "slow" else "insufficient_runtime_reserve"
+        )
+        assert terminal[-1]["decision"] == expected_decision
+        assert "capacity" not in invoked
+        assert terminal[-1]["calibration_timing"]["worker_seconds"] == observed.worker_seconds
+
+
+@pytest.mark.parametrize(
+    "change", [None, "third", "worker", "boot", "lan", "cleanup", "unverified"]
+)
+def test_state_accepts_only_original_owned_pair(capacity_runner, tmp_path, change):
+    runner = capacity_runner
+    co = SimpleNamespace(role="coordinator", id="c", boot_id="a")
+    worker = SimpleNamespace(role="worker", id="w", boot_id="b")
+    state = SimpleNamespace(
+        lane_verified=change != "unverified",
+        cleanup_verified=change == "cleanup",
+        guests=[co, worker],
+        network=SimpleNamespace(id="lan"),
+    )
+    if change == "third":
+        state.guests.append(SimpleNamespace(role="replacement"))
+    if change == "worker":
+        worker.id = "different"
+    if change == "boot":
+        worker.boot_id = co.boot_id
+    if change == "lan":
+        state.network.id = "different"
+    manifest = tmp_path / "state.json"
+    manifest.write_text("{}", encoding="utf-8")
+    state_type = SimpleNamespace(model_validate_json=lambda raw: state)
+    experiment = SimpleNamespace(state_file=manifest, coordinator="c", worker="w", lan="lan")
+    if change:
+        with pytest.raises(RuntimeError):
+            runner.require_original_pair(experiment, state_type)
+    else:
+        runner.require_original_pair(experiment, state_type)

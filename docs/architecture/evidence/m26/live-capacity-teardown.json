@@ -1,0 +1,29 @@
+{
+  "active_vm_count": 0,
+  "billing": {
+    "amount_semantics": "Provider-reported sum for matching VM IDs from the recent unfiltered wallet page, when available",
+    "currency": "USD",
+    "observed_rows": 0,
+    "observed_usd": null,
+    "roles_with_attributed_rows": [],
+    "roles_without_attributed_rows": [
+      "coordinator",
+      "worker"
+    ]
+  },
+  "exact_guest_terminal_statuses": {
+    "coordinator": "TERMINATED",
+    "worker": "TERMINATED"
+  },
+  "exact_network_absent": true,
+  "lan_count": 0,
+  "observed_at_utc": "2026-12-13T16:33:33.106211+00:00",
+  "personal_wallet": true,
+  "private_image_artifact_count": 28,
+  "private_image_inventory_identity_sha256": "8fb9a69973b44df664c40d185532c151c9d0fd9670345ac86632b09b6ecef87e",
+  "private_image_inventory_unchanged": true,
+  "private_image_logical_count": 28,
+  "sdk_version": "0.5.25",
+  "wallet_currency": "USD",
+  "wallet_has_funded_balance_for_approved_ceiling": true
+}
