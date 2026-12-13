@@ -1,9 +1,12 @@
 """Generic remote campaign authority and evidence with a direct test transport."""
 
 from pathlib import Path
+from time import perf_counter_ns
+from types import SimpleNamespace
 
 import pytest
 
+import continuum.remote_campaign.worker as worker_module
 from continuum.campaign import (
     AttemptResult,
     Campaign,
@@ -67,8 +70,10 @@ class Link:
         self.drop = None
         self.omit_action_charge = False
         self.final_request = None
+        self.operations = []
 
     def request(self, route, body):
+        self.operations.append(route)
         if route == "admit-action" and self.omit_action_charge:
             return encode_record(Ack(remaining_ns=1_000_000_000))
         response = self.coordinator.dispatch("worker", route, body)
@@ -79,9 +84,11 @@ class Link:
         return response
 
     def download(self, token, ref):
+        self.operations.append("download")
         return self.coordinator.open_download("worker", token, ref)
 
     def upload(self, token, ref, source):
+        self.operations.append("upload")
         self.coordinator.receive_upload("worker", token, ref, source)
 
 
@@ -204,6 +211,73 @@ def test_remote_worker_audits_parity_and_reuses_verified_cache(tmp_path, monkeyp
         assert outcome.parent_cut == cut and outcome.restore_receipt == expected.restore_receipt
         assert outcome.lineage.attempt_id == receipt.attempt_id
     assert campaign.audit()
+
+
+def test_artifact_transfers_renew_when_due_without_a_separate_check(tmp_path, monkeypatch):
+    _, worker, link, _, _, _ = setup(tmp_path, monkeypatch, jobs=1)
+    grant = worker.claim("schedule")
+    assert grant is not None
+    clock = SimpleNamespace(now=0)
+    monkeypatch.setattr(
+        worker_module,
+        "time",
+        SimpleNamespace(monotonic_ns=lambda: clock.now, perf_counter_ns=perf_counter_ns),
+    )
+    request = link.request
+    boundaries = {"check", "stage"}
+
+    def advance_before_transfer(route, body):
+        response = request(route, body)
+        if route in boundaries:
+            boundaries.remove(route)
+            clock.now += 7_000_000_000
+        return response
+
+    monkeypatch.setattr(link, "request", advance_before_transfer)
+    link.operations.clear()
+    result = worker.execute(grant, "schedule")
+    assert result.result.status == "succeeded"
+    assert result.misses > 0 and result.uploaded_bytes > 0
+    operations = link.operations
+    assert operations[: 2 + result.misses] == ["check", "heartbeat"] + ["download"] * result.misses
+    staged = operations.index("stage")
+    assert "phase" in operations[:staged] and "admit-action" in operations[:staged]
+    uploads = operations[staged + 2 : -2]
+    assert operations[staged + 1] == "heartbeat" and uploads == ["upload"] * len(uploads)
+    assert uploads and operations[-2:] == ["check", "complete"]
+
+
+@pytest.mark.parametrize("transfer", ("download", "upload"))
+@pytest.mark.parametrize("reason", ("expiry", "cancellation"))
+def test_coordinator_fences_artifacts_when_authority_changes_before_transfer(
+    tmp_path, monkeypatch, transfer, reason
+):
+    now = [1_000_000_000]
+    campaign, worker, link, _, _, _ = setup(tmp_path, monkeypatch, jobs=1, clock=lambda: now[0])
+    grant = worker.claim("schedule")
+    assert grant is not None
+    perform = getattr(link, transfer)
+    objects = []
+
+    def revoke_before_transfer(token, ref, *args):
+        objects.append(ref)
+        if reason == "cancellation":
+            campaign.cancel()
+        else:
+            now[0] += 31_000_000_000
+        return perform(token, ref, *args)
+
+    monkeypatch.setattr(link, transfer, revoke_before_transfer)
+    if reason == "expiry":
+        with pytest.raises(LeaseLost):
+            worker.execute(grant, "schedule")
+    else:
+        assert worker.execute(grant, "schedule").result.status == "cancelled"
+        assert campaign.status().cancelled == 1
+    (ref,) = objects
+    cache = worker.cache if transfer == "download" else link.coordinator.artifacts
+    assert not cache.materialize(LocalStore(tmp_path / "inspection"), ref)
+    assert campaign.status().succeeded == 0
 
 
 def test_lost_commit_ack_is_idempotent_across_restart(tmp_path, monkeypatch):

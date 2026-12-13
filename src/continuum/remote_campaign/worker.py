@@ -48,7 +48,13 @@ from .records import (
 
 
 class Transport(Protocol):
-    """Bounded authenticated transport used by a single worker."""
+    """Bounded authenticated transport used by a single worker.
+
+    Each artifact request authenticates the principal and checks the grant's
+    assignment, current lease, cancellation, and object inventory. Downloads
+    enforce the grant while preparing verified content. Uploads require the
+    committing phase and enforce the grant through verified publication.
+    """
 
     def request(self, route: str, body: bytes) -> bytes: ...
     def download(self, token: str, ref: BlobRef) -> AbstractContextManager[BinarySource]: ...
@@ -78,7 +84,7 @@ class _RemoteAttempt:
         reply = decode_record(Ack, self.transport.request(route, encode_record(record)))
         self._timely(started, reply.remaining_ns)
 
-    def _renew(self) -> bool:
+    def renew_if_due(self) -> bool:
         self.deadline.check()
         now = time.monotonic_ns()
         if now - self._last_renewal < self._renew_ns:
@@ -88,11 +94,11 @@ class _RemoteAttempt:
         return True
 
     def check(self) -> None:
-        if not self._renew():
+        if not self.renew_if_due():
             self._checked_ack("check", Fence(token=self.grant.token))
 
     def phase(self, name: Phase) -> None:
-        self._renew()
+        self.renew_if_due()
         self._checked_ack("phase", Advance(token=self.grant.token, phase=name))
         now = time.perf_counter_ns()
         if name == "restoring":
@@ -101,11 +107,11 @@ class _RemoteAttempt:
             self.restoration_ns = now - self._restore_started
 
     def admit_action(self) -> None:
-        self._renew()
+        self.renew_if_due()
         self._checked_ack("admit-action", Fence(token=self.grant.token))
 
     def admit_provider(self, admission: ProviderAdmission) -> ProviderTicket:
-        self._renew()
+        self.renew_if_due()
         started = time.monotonic_ns()
         record = AdmitProvider(token=self.grant.token, admission=admission)
         reply = decode_record(
@@ -219,7 +225,7 @@ class Worker:
             counts.hit += 1
             return
         counts.miss += 1
-        attempt.check()
+        attempt.renew_if_due()
         started = time.perf_counter_ns()
         with self.transport.download(attempt.grant.token, ref) as source:
             measured = _MeasuredReader(source)
@@ -274,8 +280,8 @@ class Worker:
         )
         attempt.stage(bundle)
         for ref in bundle.objects:
-            attempt.check()
             reader = _MeasuredReader(BytesIO(attempt.store.get_blob(ref)))
+            attempt.renew_if_due()
             started = time.perf_counter_ns()
             try:
                 self.transport.upload(grant.token, ref, reader)

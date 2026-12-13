@@ -1,0 +1,73 @@
+{
+  "baseline_live_revision": "22de96133fd5bb35386985f329666b3fbf9d42e1",
+  "baseline_rpcs": {
+    "check": 81,
+    "get": 14,
+    "put": 15
+  },
+  "candidate_rpcs": {
+    "check": 52,
+    "get": 14,
+    "put": 15
+  },
+  "constant_audit_per_arm": {
+    "attempts": 2,
+    "charged_actions": 2,
+    "duplicate_results": 0,
+    "terminal_receipts_verified": 2,
+    "worker_tls_connections": 1
+  },
+  "inputs_sha256": {
+    "prime-rpc-fencing-candidate-worker.py": "eabc39efa354a467d912a2619fd6c7acb537ac1311ac857624bc039d1553be7e",
+    "prime-rpc-latency-retained-live-readback.json": "f2cc5eacbcd0d59087b7d228454dd3ba94868b605ccd3ab223cb58e4449552fd",
+    "prime-rpc-latency-windows-ab.json": "5c4be1c58c0fc0a4d89344a447aa663e47330654fa61d5728a9958fb6416c28f",
+    "prime-rpc-latency-windows-baseline.json": "17fb1e0669df218c9f5eaed9c302aaa7a56409946976db24db25136b138ff806",
+    "prime-rpc-latency-wsl-ab.json": "28abbee1760be58e92c8e55458176ebf7901eba3ef87074d2fd01be3328aa09b",
+    "reproduce-prime-rpc-latency.py": "f64f389dadbda37bafb3fceb36440f9798792732fbfc7a0bb0da862de057de51"
+  },
+  "measured_pairs": [
+    {
+      "baseline_attempt_median_ms": 6014.325,
+      "baseline_check_median_ms": 68.464,
+      "candidate_attempt_median_ms": 4472.511,
+      "candidate_check_median_ms": 67.088,
+      "one_way_delay_ms": 30.0,
+      "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+      "raw_file": "prime-rpc-latency-wsl-ab.json",
+      "relative_median_reduction_pct": 25.636
+    },
+    {
+      "baseline_attempt_median_ms": 10470.804,
+      "baseline_check_median_ms": 137.223,
+      "candidate_attempt_median_ms": 8465.992,
+      "candidate_check_median_ms": 137.457,
+      "one_way_delay_ms": 65.0,
+      "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+      "raw_file": "prime-rpc-latency-wsl-ab.json",
+      "relative_median_reduction_pct": 19.147
+    },
+    {
+      "baseline_attempt_median_ms": 14248.986,
+      "baseline_check_median_ms": 166.58,
+      "candidate_attempt_median_ms": 11994.331,
+      "candidate_check_median_ms": 167.404,
+      "one_way_delay_ms": 65.0,
+      "platform": "Windows-11-10.0.26300-SP0",
+      "raw_file": "prime-rpc-latency-windows-ab.json",
+      "relative_median_reduction_pct": 15.823
+    }
+  ],
+  "observations": [
+    "The archived worker serialized one extra standalone check before every cold GET and staged PUT. Those 29 transfers already pass coordinator authorization and lease checks. The experimental worker removes those checks while leaving transfers and audited actions unchanged.",
+    "A relay that adds fixed delay to TLS bytes in each direction, while preserving authenticated payloads, makes the serial path much slower; the targeted worker optimization reduces sensitivity without changing median remaining check-route latency.",
+    "Forcing TCP_NODELAY earlier on the accepted server socket did not produce an order-of-magnitude change on direct loopback. Both baseline HTTP endpoints already disable Nagle during request processing. The artificial relay uses isolated TCP legs and therefore does not reproduce overlay TCP ACK timing, congestion, packet loss, or provider forwarding behavior.",
+    "The measured verification covers one worker and two synthetic jobs per arm. The retained live observations have no per-request or packet measurements. This evidence neither identifies a Prime component nor validates live scaling or capacity."
+  ],
+  "schema_version": 1,
+  "scope": "Exact released wheel and guest baseline, optional module overlay limited to the proposed worker source. Offline synthetic two-job campaigns on Windows native and Ubuntu WSL ext4. No Prime activity.",
+  "socket_option_scope": {
+    "client_readback": "Recorded immediately after HTTPSConnection.connect completed. The default value was 1.",
+    "released_http_handler": "Exact archived wheel _Handler sets disable_nagle_algorithm=True, which Python StreamRequestHandler.setup uses to set TCP_NODELAY before HTTP request I/O.",
+    "server_readback": "Recorded on the accepted raw TCP socket before TLS handshake and HTTP handoff. The default value there was 0; the forced arm sets 1 before handshake."
+  }
+}
