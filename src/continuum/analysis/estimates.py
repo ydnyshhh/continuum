@@ -1,13 +1,13 @@
 """Descriptive and finite-sample estimates from predeclared binary outcomes."""
 
 from collections import Counter, defaultdict
-from functools import lru_cache
-from math import comb, fsum, isfinite, sqrt
+from math import fsum, sqrt
 from random import Random
 from statistics import stdev
 
 from ..core.canonical import digest, identity, json_bytes
 from ..core.models import Reward
+from ._binary import binomial_bounds, difference_interval, require_confidence
 from .models import (
     AnalysisReport,
     ArmEstimate,
@@ -27,35 +27,6 @@ from .models import (
 )
 
 
-def _require_confidence(confidence: float) -> None:
-    if not isfinite(confidence) or not 0.5 <= confidence <= 0.999:
-        raise ValueError("confidence must lie in [0.5, 0.999]")
-
-
-@lru_cache(maxsize=4096)
-def _binomial_bounds(successes: int, n: int, alpha: float) -> tuple[float, float]:
-    """Equal-tailed Clopper–Pearson bounds using binomial-tail inversion."""
-
-    def lower(count: int) -> float:
-        if count == 0:
-            return 0.0
-        coefficients = tuple(comb(n, k) for k in range(count, n + 1))
-        low, high = 0.0, 1.0
-        for _ in range(55):
-            p = (low + high) / 2
-            tail = fsum(
-                coefficient * p**k * (1 - p) ** (n - k)
-                for k, coefficient in enumerate(coefficients, start=count)
-            )
-            if tail < alpha / 2:
-                low = p
-            else:
-                high = p
-        return low
-
-    return lower(successes), 1 - lower(n - successes)
-
-
 def _arm_estimate(
     treatment: Treatment,
     rows: dict[int, RawOutcome],
@@ -70,7 +41,7 @@ def _arm_estimate(
     successes = sum(rewards)
     interval = None
     if n and plan.sampling != "deterministic":
-        lower, upper = _binomial_bounds(successes, n, 1 - confidence)
+        lower, upper = binomial_bounds(successes, n, 1 - confidence)
         interval = ConfidenceInterval(
             lower=lower, upper=upper, confidence=confidence, method="exact_binomial"
         )
@@ -99,26 +70,6 @@ def _arm_estimate(
             lower=successes / plan.repeats,
             upper=(successes + plan.repeats - n) / plan.repeats,
         ),
-    )
-
-
-def _difference_interval(
-    a: tuple[int, int],
-    b: tuple[int, int],
-    confidence: float,
-    contrasts: int,
-    *,
-    paired: bool,
-) -> ConfidenceInterval:
-    # Union-bound both marginal intervals for every reported contrast.
-    alpha = (1 - confidence) / (2 * contrasts)
-    lo_a, hi_a = _binomial_bounds(*a, alpha)
-    lo_b, hi_b = _binomial_bounds(*b, alpha)
-    return ConfidenceInterval(
-        lower=lo_a - hi_b,
-        upper=hi_a - lo_b,
-        confidence=confidence,
-        method="bonferroni_paired_win_loss" if paired else "bonferroni_binomial_difference",
     )
 
 
@@ -162,7 +113,7 @@ def _paired_effect(
         difference_of_arm_means=difference,
         effect=sum(differences) / n if n else None,
         standard_error=stdev(differences) / sqrt(n) if n > 1 else None,
-        interval=_difference_interval((wins, n), (losses, n), confidence, contrasts, paired=True)
+        interval=difference_interval((wins, n), (losses, n), confidence, contrasts, paired=True)
         if n
         else None,
         attrition_bounds=Interval(lower=lower / repeats, upper=upper / repeats),
@@ -201,7 +152,7 @@ def _effect(
         )
     interval = se = None
     if plan.sampling == "independent" and arm.n_valid and original.n_valid:
-        interval = _difference_interval(
+        interval = difference_interval(
             (arm.successes, arm.n_valid),
             (original.successes, original.n_valid),
             confidence,
@@ -226,7 +177,7 @@ def _effect(
 
 def analyze(sample: FixedSample, *, confidence: float = 0.95) -> AnalysisReport:
     """Estimate prespecified comparisons while retaining the fixed slot denominator."""
-    _require_confidence(confidence)
+    require_confidence(confidence)
     design = sample.design
     by_arm: dict[str, dict[int, RawOutcome]] = {arm.name: {} for arm in design.arms}
     for row in sample.outcomes:
@@ -363,7 +314,7 @@ def cluster_effect(
     draws: int = 2_000,
 ) -> ClusterReport:
     """Macro-average complete state effects within root, then across roots."""
-    _require_confidence(confidence)
+    require_confidence(confidence)
     if not samples or not 100 <= draws <= 20_000:
         raise ValueError("provide fixed samples and 100–20,000 bootstrap draws")
     first = samples[0].design

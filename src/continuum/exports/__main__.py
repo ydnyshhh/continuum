@@ -4,8 +4,10 @@ import argparse
 import sys
 from pathlib import Path
 
-from ..core.canonical import identity
+from ..core.canonical import identity, json_bytes
 from ..core.errors import ContinuumError
+from ..v2 import record_identity
+from .execution import evaluate_execution, export_execution, import_execution
 from .fixture import run_fixture
 from .models import EligibilityPolicy
 from .r0 import export_r0
@@ -32,8 +34,34 @@ def main(argv: list[str] | None = None) -> int:
     verify = commands.add_parser("verify", help="verify a derived dataset and its inventory")
     verify.add_argument("--source", type=Path, required=True)
     verify.add_argument("--manifest-id")
+    execution = commands.add_parser("execution", help="export a completed audited journal")
+    execution.add_argument("--source", type=Path, required=True)
+    execution.add_argument("--experiment-id", required=True)
+    execution.add_argument(
+        "--root-id", required=True, help="operator-declared stable ancestry digest"
+    )
+    execution.add_argument("--output", type=Path, required=True)
+    evaluation = commands.add_parser(
+        "evaluate-execution", help="verify and summarize portable outcomes"
+    )
+    evaluation.add_argument("--source", type=Path, required=True)
+    evaluation.add_argument("--manifest-id", help="trusted expected export digest")
     args = parser.parse_args(argv)
     try:
+        if args.command == "execution":
+            manifest = export_execution(
+                args.source, args.experiment_id, args.output, root=args.root_id
+            )
+            print(record_identity(manifest))
+            return 0
+        if args.command == "evaluate-execution":
+            archive = import_execution(args.source, expected_id=args.manifest_id)
+            print(
+                json_bytes(
+                    [row.model_dump(mode="json") for row in evaluate_execution(archive)]
+                ).decode()
+            )
+            return 0
         match args.command:
             case "r0":
                 record = export_r0(

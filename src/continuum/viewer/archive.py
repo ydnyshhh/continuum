@@ -136,7 +136,7 @@ class ViewerInput:
     validation_id: str | None = None
 
 
-def _bounded_put(store: ArtifactStore, record: VersionedRecord, limit: int) -> ArtifactRef:
+def bounded_put(store: ArtifactStore, record: VersionedRecord, limit: int) -> ArtifactRef:
     if len(encode(record)) > limit:
         raise ConfigError(f"viewer {type(record).__name__} exceeds its projection limit")
     return store.put(record)
@@ -201,7 +201,7 @@ def _emit_attempt(
                 raise ArtifactIntegrityError("workspace attempt terminal has incompatible state")
             workspace_diff, diff_truncated = _diff(workspace, terminal.environment)
             truncated |= diff_truncated
-        details = _bounded_put(
+        details = bounded_put(
             build_store,
             AuthorizedDetails(context=context, workspace_diff=workspace_diff, truncated=truncated),
             MAX_DETAILS_BYTES,
@@ -271,7 +271,7 @@ def _emit_group(store: ArtifactStore, item: ViewerInput, authorized: bool) -> Gr
         history_text, other_truncated = _context(
             history.transcript.receipts[len(prefix.receipts) :]
         )
-        details = _bounded_put(
+        details = bounded_put(
             store,
             AuthorizedDetails(
                 context=context + "\n\nHistorical continuation\n" + history_text[:3000],
@@ -289,7 +289,7 @@ def _emit_group(store: ArtifactStore, item: ViewerInput, authorized: bool) -> Gr
     }
     pages: dict[Status, tuple[ArtifactRef, ...]] = {
         status: tuple(
-            _bounded_put(
+            bounded_put(
                 store,
                 AttemptPage(
                     group_id=group_id,
@@ -329,7 +329,7 @@ def _emit_group(store: ArtifactStore, item: ViewerInput, authorized: bool) -> Gr
         experiment_id=group.experiment_id,
         n_valid=len(indexes["valid"]),
         n_invalid=len(indexes["invalid"]),
-        group=_bounded_put(store, group, MAX_GROUP_BYTES),
+        group=bounded_put(store, group, MAX_GROUP_BYTES),
     )
 
 

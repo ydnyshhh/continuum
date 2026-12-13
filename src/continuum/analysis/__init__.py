@@ -1,18 +1,68 @@
-"""Fixed comparison analysis and held-out decision credit."""
+"""Fixed comparison and generic bounded-score analysis."""
 
 from .estimates import analyze, cluster_effect, confirm, confirmation_design, freeze_selection
 from .loaders import load_audited_sample
 from .models import FixedDesign, FixedSample, RawOutcome, Treatment
+from .score_models import (
+    ArmScore,
+    ClusterScoreReport,
+    RootScore,
+    ScoreBounds,
+    ScoreConfirmation,
+    ScoreDesign,
+    ScoreEffect,
+    ScoreEstimand,
+    ScoreInterval,
+    ScoreInvalidCount,
+    ScoreObservation,
+    ScorePairCoverage,
+    ScorePendingAttempt,
+    ScoreReport,
+    ScoreSample,
+    ScoreSelection,
+    ScoreTreatment,
+)
+from .scores import (
+    analyze_scores,
+    cluster_score_effect,
+    confirm_scores,
+    freeze_score_selection,
+    load_audited_scores,
+    score_confirmation_design,
+)
 
 __all__ = [
+    "ArmScore",
+    "ClusterScoreReport",
     "FixedDesign",
     "FixedSample",
     "RawOutcome",
+    "RootScore",
+    "ScoreBounds",
+    "ScoreConfirmation",
+    "ScoreDesign",
+    "ScoreEffect",
+    "ScoreEstimand",
+    "ScoreInterval",
+    "ScoreInvalidCount",
+    "ScoreObservation",
+    "ScorePairCoverage",
+    "ScorePendingAttempt",
+    "ScoreReport",
+    "ScoreSample",
+    "ScoreSelection",
+    "ScoreTreatment",
     "Treatment",
     "analyze",
+    "analyze_scores",
     "cluster_effect",
+    "cluster_score_effect",
     "confirm",
+    "confirm_scores",
     "confirmation_design",
+    "freeze_score_selection",
     "freeze_selection",
     "load_audited_sample",
+    "load_audited_scores",
+    "score_confirmation_design",
 ]

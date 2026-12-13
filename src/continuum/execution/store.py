@@ -73,7 +73,8 @@ class LocalStore:
     profile has no garbage collection or power-loss guarantee.
     """
 
-    def __init__(self, root: Path) -> None:
+    def __init__(self, root: Path, *, read_only: bool = False) -> None:
+        self._read_only = read_only
         self._artifacts = ArtifactStore(root / "execution")
         self._journal_path = self._artifacts.root / "journal.sqlite3"
 
@@ -83,6 +84,8 @@ class LocalStore:
 
     def put_blob(self, data: bytes) -> BlobRef:
         """Stage one exact, immutable blob within the local byte limit."""
+        if self._read_only:
+            raise ArtifactWriteError("execution store is read-only")
         if type(data) is not bytes or len(data) > MAX_ARTIFACT_BYTES:
             raise ArtifactIntegrityError("execution blob must be immutable bytes within the limit")
         reference = BlobRef(digest=bytes_identity(data), size=len(data))
@@ -112,6 +115,8 @@ class LocalStore:
 
     @contextmanager
     def _journal(self, *, write: bool) -> Iterator[sqlite3.Connection | None]:
+        if write and self._read_only:
+            raise ArtifactWriteError("execution store is read-only")
         connection: sqlite3.Connection | None = None
         try:
             try:
@@ -126,10 +131,14 @@ class LocalStore:
                 yield None
                 return
             for suffix in ("-journal", "-wal", "-shm"):
-                private_sqlite_file(self._journal_path.with_name(self._journal_path.name + suffix))
-            # Existing stores also use read/write mode for audit, so SQLite can
-            # recover a hot rollback journal left by an interrupted writer.
-            mode = "rwc" if write else "rw"
+                sidecar = self._journal_path.with_name(self._journal_path.name + suffix)
+                if private_sqlite_file(sidecar) and self._read_only:
+                    raise ArtifactIntegrityError(
+                        "read-only execution audit requires a quiescent journal"
+                    )
+            # The normal audit can recover a hot rollback journal. Detached
+            # consumers explicitly open read-only and require a quiescent source.
+            mode = "rwc" if write else ("ro" if self._read_only else "rw")
             connection = sqlite3.connect(
                 f"{self._journal_path.as_uri()}?mode={mode}",
                 uri=True,
