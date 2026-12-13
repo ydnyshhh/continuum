@@ -138,7 +138,8 @@ def test_transport_binds_peer_certificate_and_retains_control_failure(identities
     service = _Service()
     with _serve(identities, service) as (worker, other):
         with pytest.raises(RemoteAuthorityError):
-            other.request("register", b"{}")
+            # The peer is refused before request-body parsing.
+            other.request("register", b"")
         assert service.calls == []
         assert (
             worker.request("register", b'{"name":"provided-name"}') == b'{"name":"provided-name"}'
