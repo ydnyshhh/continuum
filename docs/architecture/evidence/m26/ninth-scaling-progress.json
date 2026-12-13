@@ -1,0 +1,38 @@
+{
+  "cache_mode": "cold",
+  "coordinator_cold_rss_sample_count": 5,
+  "host_setup_and_summary_sha256": {
+    "scale-1-1-cold-setup.json": "177ac09950abeb33dedb2be6013f144e38d923eda8ba0b7b1dc2f85d44473a89",
+    "trial-summary.json": "f32912050328049e89b1ecc882196665d32db1ff4b384932b95327b82a8ffc53"
+  },
+  "implementation_revision": "22de96133fd5bb35386985f329666b3fbf9d42e1",
+  "last_coordinator_cold_rss": {
+    "highwater_bytes": 59543552,
+    "observed_at_utc": "2026-12-13T14:34:43.245594+00:00",
+    "rss_bytes": 59379712,
+    "server_generation": 0,
+    "trial": "scale-1-1-cold"
+  },
+  "last_worker_row_timing_and_coordinator_ledger_snapshot_retained": false,
+  "method": "One authenticated Prime SDK execute_command call with requested timeout 6 seconds; bounded read of the owned worker JSONL; only fully flushed lines and category counts returned",
+  "observation_time": {
+    "after_utc": "2026-12-13T14:33:36Z",
+    "approximate_utc": "2026-12-13T14:34:00Z",
+    "before_utc": "2026-12-13T14:35:14Z",
+    "precision": "bounded by two independently recorded host UTC observations; the progress command did not emit a timestamp"
+  },
+  "record_transcribed_at_utc": "2026-12-13T14:37:08.246375+00:00",
+  "retained_completed_scaling_audit": false,
+  "returned_worker_data": {
+    "attempts": 16,
+    "complete_rows": 16,
+    "file_present": true,
+    "interrupted": 0,
+    "summaries": 0
+  },
+  "stage": "scale-1-1-cold",
+  "target_jobs": 128,
+  "worker_concurrency": 1,
+  "worker_role": "replacement",
+  "worker_wait_forecast_seconds": 310
+}

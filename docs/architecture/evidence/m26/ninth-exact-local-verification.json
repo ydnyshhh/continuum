@@ -1,0 +1,212 @@
+{
+  "implementation_revision": "22de96133fd5bb35386985f329666b3fbf9d42e1",
+  "implementation_tree": "c5a54012a9339cad4db50ce5edf0f590823ee8c8",
+  "platform_environment": [
+    "PRETTY_NAME=\"Ubuntu 24.04.4 LTS\"",
+    "kernel 6.18.58.1-microsoft-standard-WSL2",
+    "filesystem ext4",
+    "CPU(s):                                  16",
+    "Model name:                              AMD Ryzen 7 5800H with Radeon Graphics",
+    "uv 0.11.4 (x86_64-unknown-linux-gnu)",
+    "Python 3.12.11, SQLite 3.50.4, zlib 1.3.1",
+    "hatchling 1.27.0",
+    "inspect-ai 0.3.167",
+    "playwright 1.56.0",
+    "pydantic 2.11.7",
+    "pyright 1.1.403",
+    "pytest 8.4.1",
+    "ruff 0.12.2",
+    "verifiers 0.1.4",
+    "OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024)",
+    "v22.16.0",
+    "Docker 29.8.2",
+    "Docker image docker.io/library/python@sha256:2f17fc044b579bab302c2e8054d3a686e2cb9a83de48e70534b94cd8ebbe06a9",
+    "Pinned QEMU 8.2.2 runtime and private portable sample provisioned",
+    "Portable sample SHA-256 7459669e208b561a11d8c0a730a746438e56c72fe957a93f8189226fd9ab4da3",
+    "Chromium profile disabled on Linux"
+  ],
+  "source_archive": {
+    "sha256": "4c27ba559ea8cd64133861053b152b7529e63d7647a520f47872ae56753b5c56",
+    "bytes": 6225920
+  },
+  "deployed_release_files": {
+    "continuum_counterfactual-0.1.0.dev0-py3-none-any.whl": {
+      "sha256": "8eb03f12816666ba6a62591ccf8691dcffc89406852f11ed2f08f43bbed67f00",
+      "bytes": 446859
+    },
+    "continuum_m19_consumer-0.1.0-py3-none-any.whl": {
+      "sha256": "d6cfee7f34e176a09e825c0953e52f4bf87da0d737c092b60896c6025ce11c4d",
+      "bytes": 13132
+    },
+    "run_remote_campaign.py": {
+      "sha256": "9aa78cecaa46289fa77a1ce2d55fd711ae86f31acf296b703eee8a63dbcc6b08",
+      "bytes": 28977
+    },
+    "uv.lock": {
+      "sha256": "e89f3b6293b7f9fbde7f72a23dd20a35ce436dec521c624ba44b1983fff349df",
+      "bytes": 236143
+    }
+  },
+  "started_utc": "2026-12-13T14:17:37Z",
+  "ended_utc": "2026-12-13T14:22:24Z",
+  "locked_install": {
+    "command": [
+      "uv",
+      "sync",
+      "--locked",
+      "--offline",
+      "--python",
+      "3.12.11",
+      "--extra",
+      "browser",
+      "--extra",
+      "inspect",
+      "--extra",
+      "verifiers"
+    ],
+    "exit_code": 0,
+    "log": {
+      "sha256": "557e2b77f3d0aa7c4ecb7aef335f48832ffaaac77dd23c3188a9e80b80c39f01",
+      "bytes": 3004
+    }
+  },
+  "checks": {
+    "ruff": {
+      "command": [
+        "uv",
+        "run",
+        "--offline",
+        "--no-sync",
+        "ruff",
+        "check",
+        "."
+      ],
+      "exit_code": 0,
+      "monotonic_elapsed_seconds": 0.1753,
+      "log": {
+        "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+        "bytes": 19
+      }
+    },
+    "ruff-format": {
+      "command": [
+        "uv",
+        "run",
+        "--offline",
+        "--no-sync",
+        "ruff",
+        "format",
+        "--check",
+        "."
+      ],
+      "exit_code": 0,
+      "monotonic_elapsed_seconds": 0.1069,
+      "log": {
+        "sha256": "8f485afdff0bd8ee2565c955dd978868c94d264cb548bb6ebcfa0d7a6c6ec864",
+        "bytes": 28
+      }
+    },
+    "pyright": {
+      "command": [
+        "uv",
+        "run",
+        "--offline",
+        "--no-sync",
+        "pyright"
+      ],
+      "exit_code": 0,
+      "monotonic_elapsed_seconds": 12.6758,
+      "log": {
+        "sha256": "1d044deee37a17d52f4dd31d7de6ebd21c68eb5d08e8b3b0822f58940a3392bb",
+        "bytes": 38
+      }
+    },
+    "pytest": {
+      "command": [
+        "uv",
+        "run",
+        "--offline",
+        "--no-sync",
+        "pytest",
+        "-q",
+        "-rs",
+        "--durations=20",
+        "--junitxml=<report>/pytest.xml"
+      ],
+      "exit_code": 0,
+      "monotonic_elapsed_seconds": 210.7592,
+      "log": {
+        "sha256": "0d894df0f1107a166234e6154acc5d6487fcd252a5629008ff20e3075f6776de",
+        "bytes": 4910
+      },
+      "suite_counts": {
+        "tests": 753,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 6
+      },
+      "summary": "747 passed, 6 skipped, 6 warnings in 206.62s (0:03:26)",
+      "junit": {
+        "sha256": "5e3beacd393475f6f6477e04b9f8f17a2da979b555242b50f18e8078b3b7f334",
+        "bytes": 132167
+      }
+    },
+    "verify-install": {
+      "command": [
+        "uv",
+        "run",
+        "--offline",
+        "--no-sync",
+        "python",
+        "scripts/verify_install.py"
+      ],
+      "exit_code": 0,
+      "monotonic_elapsed_seconds": 22.628,
+      "log": {
+        "sha256": "be1d998b7b2b9bf3899b055480569fa943cc9f747c7cdf9ce5fdcbbcca462186",
+        "bytes": 3344
+      },
+      "distributions": [
+        "Reproducible source distribution continuum_counterfactual-0.1.0.dev0.tar.gz c254886243c6a5bdf87cc0cdd203d0649893999bcf4d7b1cc46d7d7977d54c79",
+        "Reproducible wheel continuum_counterfactual-0.1.0.dev0-py3-none-any.whl 8eb03f12816666ba6a62591ccf8691dcffc89406852f11ed2f08f43bbed67f00"
+      ]
+    },
+    "remote-conformance": {
+      "command": [
+        "uv",
+        "run",
+        "--offline",
+        "--no-sync",
+        "pytest",
+        "-q",
+        "-rs",
+        "--junitxml=<report>/remote-conformance.xml",
+        "tests/test_campaign_creation_recovery.py",
+        "tests/test_campaign_registry.py",
+        "tests/test_campaign_process_crashes.py",
+        "tests/test_campaign_runtime.py",
+        "tests/test_remote_campaign_runtime.py",
+        "tests/test_remote_campaign_artifacts.py",
+        "tests/test_remote_campaign_transport.py",
+        "tests/test_prime_provisioning.py"
+      ],
+      "exit_code": 0,
+      "monotonic_elapsed_seconds": 34.6496,
+      "log": {
+        "sha256": "b0e66cb29a39c92fca0ba6d775cea896d812273d68c63edc4226a1cc8cbc41ef",
+        "bytes": 300
+      },
+      "suite_counts": {
+        "tests": 89,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "summary": "89 passed in 31.58s",
+      "junit": {
+        "sha256": "8ffafb289f36c21623d19d92173e9f6f2c589fd66d28fd7f2f0f202e2df4c539",
+        "bytes": 13299
+      }
+    }
+  }
+}

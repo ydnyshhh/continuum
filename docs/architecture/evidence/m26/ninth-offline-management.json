@@ -1,0 +1,594 @@
+{
+  "implementation_revision": "22de96133fd5bb35386985f329666b3fbf9d42e1",
+  "source_tree": "c5a54012a9339cad4db50ce5edf0f590823ee8c8",
+  "started_at_utc": "2026-12-13T14:18:55.6430399Z",
+  "completed_at_utc": "2026-12-13T14:19:27.9163307Z",
+  "environment": {
+    "os": "Win32NT",
+    "python": "Python 3.12.11",
+    "pytest": "8.4.1"
+  },
+  "command": ".venv\\Scripts\\python.exe -m pytest -p no:cacheprovider --color=no -q --junitxml <local-xml> tests\\test_prime_asset_staging.py tests\\test_remote_campaign_transport.py tests\\test_prime_network_trace.py tests\\test_remote_listener_diagnostics.py",
+  "provider_calls": 0,
+  "process_exit_code": 0,
+  "passed": 56,
+  "elapsed_seconds": 27.118,
+  "cases": [
+    {
+      "name": "test_coordinator_launch_passes_diagnostic_path_through_real_spawn[basic]",
+      "duration_s": 0.036,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_coordinator_launch_passes_diagnostic_path_through_real_spawn[fault-private-network]",
+      "duration_s": 0.016,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_partial_timeout_retries_in_a_fresh_private_stage_before_replacing",
+      "duration_s": 1.274,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_lost_upload_ack_recovers_exact_bytes_without_reupload",
+      "duration_s": 0.784,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_lost_atomic_publish_ack_verifies_existing_receipt",
+      "duration_s": 0.844,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_nontransient_error_is_not_retried_and_prior_bytes_survive",
+      "duration_s": 0.203,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_wrong_digest_with_successful_upload_is_rejected_without_retry",
+      "duration_s": 0.671,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_documented_timeouts_exhaust_the_bounded_limit",
+      "duration_s": 1.565,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_every_operation_respects_the_runtime_reserve",
+      "duration_s": 0.485,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_background_job_timeout_retries_the_same_handle_and_preserves_its_outcome",
+      "duration_s": 0.011,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_background_job_observations_respect_both_deadlines[4-120]",
+      "duration_s": 0.012,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_background_job_observations_respect_both_deadlines[120-4]",
+      "duration_s": 0.011,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_background_job_completion_returned_after_deadline_is_rejected",
+      "duration_s": 0.009,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_background_job_stops_on_nontransient_failure[error0]",
+      "duration_s": 0.011,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_background_job_stops_on_nontransient_failure[error1]",
+      "duration_s": 0.011,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_faults_first_gates_scaling_and_preserves_automatic_order[automatic]",
+      "duration_s": 0.01,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_faults_first_gates_scaling_and_preserves_automatic_order[opt-in]",
+      "duration_s": 0.011,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_faults_first_gates_scaling_and_preserves_automatic_order[insufficient-runtime]",
+      "duration_s": 0.009,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_faults_first_gates_scaling_and_preserves_automatic_order[failed-control]",
+      "duration_s": 0.008,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_faults_first_requires_all_stages[basic]",
+      "duration_s": 0.015,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_faults_first_requires_all_stages[scaling]",
+      "duration_s": 0.013,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_faults_first_requires_all_stages[faults]",
+      "duration_s": 0.014,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_transport_binds_peer_certificate_and_retains_control_failure",
+      "duration_s": 0.882,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_transport_streams_checked_content_and_refuses_unscoped_requests",
+      "duration_s": 0.14,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_lost_control_acknowledgement_is_bounded_and_never_resent",
+      "duration_s": 0.827,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_streams_and_control_share_one_authenticated_connection",
+      "duration_s": 0.098,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_prime_private_probe_authenticates_enrolled_worker_and_never_dispatches",
+      "duration_s": 4.765,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_prime_private_probe_does_not_count_a_tls_alert_as_isolation",
+      "duration_s": 1.457,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_prime_private_probe_does_not_count_connected_peer_eof_as_isolation[tls]",
+      "duration_s": 1.358,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_prime_private_probe_does_not_count_connected_peer_eof_as_isolation[http]",
+      "duration_s": 1.327,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_prime_private_probe_distinguishes_tcp_accept_without_tls_and_refusal",
+      "duration_s": 5.033,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_prime_private_probe_hard_failure_is_preserved_as_distinct_evidence",
+      "duration_s": 0.019,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_prime_network_fault_probes_listener_after_isolation_and_restores_membership[None]",
+      "duration_s": 0.012,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_prime_network_fault_probes_listener_after_isolation_and_restores_membership[identity]",
+      "duration_s": 0.01,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_prime_network_fault_probes_listener_after_isolation_and_restores_membership[listener]",
+      "duration_s": 0.01,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_prime_network_fault_probes_listener_after_isolation_and_restores_membership[lease]",
+      "duration_s": 0.01,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_prime_fault_matrix_only_short_circuits_network_failure_when_requested[True-False]",
+      "duration_s": 0.013,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_prime_fault_matrix_only_short_circuits_network_failure_when_requested[True-True]",
+      "duration_s": 0.011,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_prime_fault_matrix_only_short_circuits_network_failure_when_requested[False-True]",
+      "duration_s": 0.012,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_connected_worker_eof_requires_an_uninterrupted_quiet_listener",
+      "duration_s": 0.019,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_connected_tls_failures_with_identity_or_server_evidence_stay_hard[change0]",
+      "duration_s": 0.001,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_connected_tls_failures_with_identity_or_server_evidence_stay_hard[change1]",
+      "duration_s": 0.001,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_connected_tls_failures_with_identity_or_server_evidence_stay_hard[change2]",
+      "duration_s": 0.001,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_connected_tls_failures_with_identity_or_server_evidence_stay_hard[change3]",
+      "duration_s": 0.001,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_connected_tls_failures_with_identity_or_server_evidence_stay_hard[change4]",
+      "duration_s": 0.001,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_connected_tls_failures_with_identity_or_server_evidence_stay_hard[change5]",
+      "duration_s": 0.001,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_isolated_accepted_connection_and_delayed_connection_fail",
+      "duration_s": 0.018,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_marker_and_complete_prefix_are_required",
+      "duration_s": 0.012,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_positive_probe_links_nonce_client_hello_and_listener_connection",
+      "duration_s": 0.016,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_listener_matches_authenticated_probe_and_client_hello_without_peer_details",
+      "duration_s": 0.455,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_raw_health_probe_confirms_listener_and_records_loopback_handshake",
+      "duration_s": 0.253,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_raw_health_probe_handles_listener_response[fatal-alert]",
+      "duration_s": 0.187,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_raw_health_probe_handles_listener_response[clean-eof]",
+      "duration_s": 0.187,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_raw_health_probe_handles_listener_response[recv-timeout]",
+      "duration_s": 2.164,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_listener_local_handshake_deadline_does_not_record_a_peer_close",
+      "duration_s": 0.315,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_listener_diagnostics_mark_the_exact_record_bound",
+      "duration_s": 0.004,
+      "outcome": "passed"
+    }
+  ],
+  "upload_retry_tests": [
+    {
+      "name": "test_partial_timeout_retries_in_a_fresh_private_stage_before_replacing",
+      "duration_s": 1.274,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_lost_upload_ack_recovers_exact_bytes_without_reupload",
+      "duration_s": 0.784,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_lost_atomic_publish_ack_verifies_existing_receipt",
+      "duration_s": 0.844,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_nontransient_error_is_not_retried_and_prior_bytes_survive",
+      "duration_s": 0.203,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_wrong_digest_with_successful_upload_is_rejected_without_retry",
+      "duration_s": 0.671,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_documented_timeouts_exhaust_the_bounded_limit",
+      "duration_s": 1.565,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_every_operation_respects_the_runtime_reserve",
+      "duration_s": 0.485,
+      "outcome": "passed"
+    }
+  ],
+  "status_polling_tests": [
+    {
+      "name": "test_background_job_timeout_retries_the_same_handle_and_preserves_its_outcome",
+      "duration_s": 0.011,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_background_job_observations_respect_both_deadlines[4-120]",
+      "duration_s": 0.012,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_background_job_observations_respect_both_deadlines[120-4]",
+      "duration_s": 0.011,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_background_job_completion_returned_after_deadline_is_rejected",
+      "duration_s": 0.009,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_background_job_stops_on_nontransient_failure[error0]",
+      "duration_s": 0.011,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_background_job_stops_on_nontransient_failure[error1]",
+      "duration_s": 0.011,
+      "outcome": "passed"
+    }
+  ],
+  "faults_first_tests": [
+    {
+      "name": "test_faults_first_gates_scaling_and_preserves_automatic_order[automatic]",
+      "duration_s": 0.01,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_faults_first_gates_scaling_and_preserves_automatic_order[opt-in]",
+      "duration_s": 0.011,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_faults_first_gates_scaling_and_preserves_automatic_order[insufficient-runtime]",
+      "duration_s": 0.009,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_faults_first_gates_scaling_and_preserves_automatic_order[failed-control]",
+      "duration_s": 0.008,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_faults_first_requires_all_stages[basic]",
+      "duration_s": 0.015,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_faults_first_requires_all_stages[scaling]",
+      "duration_s": 0.013,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_faults_first_requires_all_stages[faults]",
+      "duration_s": 0.014,
+      "outcome": "passed"
+    }
+  ],
+  "startup_integration_tests": [
+    {
+      "name": "test_coordinator_launch_passes_diagnostic_path_through_real_spawn[basic]",
+      "duration_s": 0.036,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_coordinator_launch_passes_diagnostic_path_through_real_spawn[fault-private-network]",
+      "duration_s": 0.016,
+      "outcome": "passed"
+    }
+  ],
+  "network_probe_tests": [
+    {
+      "name": "test_prime_private_probe_authenticates_enrolled_worker_and_never_dispatches",
+      "duration_s": 4.765,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_prime_private_probe_does_not_count_a_tls_alert_as_isolation",
+      "duration_s": 1.457,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_prime_private_probe_does_not_count_connected_peer_eof_as_isolation[tls]",
+      "duration_s": 1.358,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_prime_private_probe_does_not_count_connected_peer_eof_as_isolation[http]",
+      "duration_s": 1.327,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_prime_private_probe_distinguishes_tcp_accept_without_tls_and_refusal",
+      "duration_s": 5.033,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_prime_private_probe_hard_failure_is_preserved_as_distinct_evidence",
+      "duration_s": 0.019,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_prime_network_fault_probes_listener_after_isolation_and_restores_membership[None]",
+      "duration_s": 0.012,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_prime_network_fault_probes_listener_after_isolation_and_restores_membership[identity]",
+      "duration_s": 0.01,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_prime_network_fault_probes_listener_after_isolation_and_restores_membership[listener]",
+      "duration_s": 0.01,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_prime_network_fault_probes_listener_after_isolation_and_restores_membership[lease]",
+      "duration_s": 0.01,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_prime_fault_matrix_only_short_circuits_network_failure_when_requested[True-False]",
+      "duration_s": 0.013,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_prime_fault_matrix_only_short_circuits_network_failure_when_requested[True-True]",
+      "duration_s": 0.011,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_prime_fault_matrix_only_short_circuits_network_failure_when_requested[False-True]",
+      "duration_s": 0.012,
+      "outcome": "passed"
+    }
+  ],
+  "liveness_tests": [
+    {
+      "name": "test_raw_health_probe_confirms_listener_and_records_loopback_handshake",
+      "duration_s": 0.253,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_raw_health_probe_handles_listener_response[fatal-alert]",
+      "duration_s": 0.187,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_raw_health_probe_handles_listener_response[clean-eof]",
+      "duration_s": 0.187,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_raw_health_probe_handles_listener_response[recv-timeout]",
+      "duration_s": 2.164,
+      "outcome": "passed"
+    }
+  ],
+  "dual_trace_tests": [
+    {
+      "name": "test_connected_worker_eof_requires_an_uninterrupted_quiet_listener",
+      "duration_s": 0.019,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_connected_tls_failures_with_identity_or_server_evidence_stay_hard[change0]",
+      "duration_s": 0.001,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_connected_tls_failures_with_identity_or_server_evidence_stay_hard[change1]",
+      "duration_s": 0.001,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_connected_tls_failures_with_identity_or_server_evidence_stay_hard[change2]",
+      "duration_s": 0.001,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_connected_tls_failures_with_identity_or_server_evidence_stay_hard[change3]",
+      "duration_s": 0.001,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_connected_tls_failures_with_identity_or_server_evidence_stay_hard[change4]",
+      "duration_s": 0.001,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_connected_tls_failures_with_identity_or_server_evidence_stay_hard[change5]",
+      "duration_s": 0.001,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_isolated_accepted_connection_and_delayed_connection_fail",
+      "duration_s": 0.018,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_marker_and_complete_prefix_are_required",
+      "duration_s": 0.012,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_positive_probe_links_nonce_client_hello_and_listener_connection",
+      "duration_s": 0.016,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_listener_matches_authenticated_probe_and_client_hello_without_peer_details",
+      "duration_s": 0.455,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_listener_local_handshake_deadline_does_not_record_a_peer_close",
+      "duration_s": 0.315,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_listener_diagnostics_mark_the_exact_record_bound",
+      "duration_s": 0.004,
+      "outcome": "passed"
+    }
+  ],
+  "transport_conformance_tests": [
+    {
+      "name": "test_transport_binds_peer_certificate_and_retains_control_failure",
+      "duration_s": 0.882,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_transport_streams_checked_content_and_refuses_unscoped_requests",
+      "duration_s": 0.14,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_lost_control_acknowledgement_is_bounded_and_never_resent",
+      "duration_s": 0.827,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_streams_and_control_share_one_authenticated_connection",
+      "duration_s": 0.098,
+      "outcome": "passed"
+    }
+  ]
+}

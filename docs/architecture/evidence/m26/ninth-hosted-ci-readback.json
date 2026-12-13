@@ -1,0 +1,44 @@
+{
+  "repository": "ydnyshhh/continuum",
+  "exact_commit": "22de96133fd5bb35386985f329666b3fbf9d42e1",
+  "tree": "c5a54012a9339cad4db50ce5edf0f590823ee8c8",
+  "event": "push",
+  "workflow": "https://github.com/ydnyshhh/continuum/actions/runs/49120100261",
+  "report_sha256": "d86a0049a626af6729b68de1810255c300ee05b81e10171ae29c1c64ba992479",
+  "jobs": {
+    "ubuntu-latest": {
+      "job_id": 151099215685,
+      "passed": 742,
+      "skipped": 11,
+      "warnings": 6,
+      "tests_seconds": 81.97,
+      "distributions": {
+        "source distribution": {
+          "artifact": "continuum_counterfactual-0.1.0.dev0.tar.gz",
+          "sha256": "c254886243c6a5bdf87cc0cdd203d0649893999bcf4d7b1cc46d7d7977d54c79"
+        },
+        "wheel": {
+          "artifact": "continuum_counterfactual-0.1.0.dev0-py3-none-any.whl",
+          "sha256": "8eb03f12816666ba6a62591ccf8691dcffc89406852f11ed2f08f43bbed67f00"
+        }
+      }
+    },
+    "windows-latest": {
+      "job_id": 151099215549,
+      "passed": 748,
+      "skipped": 5,
+      "warnings": 6,
+      "tests_seconds": 324.78,
+      "distributions": {
+        "source distribution": {
+          "artifact": "continuum_counterfactual-0.1.0.dev0.tar.gz",
+          "sha256": "c254886243c6a5bdf87cc0cdd203d0649893999bcf4d7b1cc46d7d7977d54c79"
+        },
+        "wheel": {
+          "artifact": "continuum_counterfactual-0.1.0.dev0-py3-none-any.whl",
+          "sha256": "8eb03f12816666ba6a62591ccf8691dcffc89406852f11ed2f08f43bbed67f00"
+        }
+      }
+    }
+  }
+}

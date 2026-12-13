@@ -11,6 +11,7 @@ import subprocess
 import tarfile
 import time
 import tomllib
+from contextlib import suppress
 from dataclasses import asdict, dataclass
 from pathlib import Path, PurePosixPath
 from uuid import uuid4
@@ -35,6 +36,8 @@ LAUNCHER_HANDOFF_RESERVE_SECONDS = 30
 LEGACY_DRIVER_RUNTIME_SECONDS = 10_500
 TRIAL_CONTROL_RESERVE_SECONDS = 90
 FAULT_FIXED_RESERVE_SECONDS = 1200
+PARTIAL_WORKER_DOWNLOAD_SECONDS = 15
+PARTIAL_WORKER_STDOUT_CHARS = 4096
 ASSET_UPLOAD_ATTEMPTS = 3
 ASSET_VERIFY_MISS = 66
 BOOTSTRAP_ASSETS = frozenset(
@@ -454,9 +457,9 @@ class Experiment:
     def upload(self, guest, local, remote):
         stage_asset(self.sdk, guest, local, remote, self._usable_seconds)
 
-    def download(self, guest, remote, name):
+    def download(self, guest, remote, name, *, timeout=45):
         path = self.args.output / name
-        self.sdk.download_file(guest, str(remote), str(path), timeout=45)
+        self.sdk.download_file(guest, str(remote), str(path), timeout=timeout)
         return path
 
     def install(self, guest, *, coordinator=False):
@@ -684,6 +687,37 @@ class Experiment:
     def keep_worker(self, scratch, name):
         return self.download(self.worker, scratch / "worker.jsonl", f"{name}-worker.jsonl")
 
+    def keep_failed_worker(self, scratch, name, result):
+        diagnostics = {"exit_code": result.exit_code}
+        if result.stdout:
+            stdout = self.args.output / f"{name}-worker-partial.stdout"
+            try:
+                stdout.write_text(result.stdout[-PARTIAL_WORKER_STDOUT_CHARS:], encoding="utf-8")
+            except (OSError, UnicodeError) as error:
+                diagnostics["stdout_error_type"] = type(error).__name__
+            else:
+                diagnostics["stdout_tail"] = stdout.name
+
+        timeout = min(PARTIAL_WORKER_DOWNLOAD_SECONDS, self._usable_seconds())
+        if timeout < 1:
+            diagnostics["trace_status"] = "insufficient_runtime_reserve"
+            return diagnostics
+
+        trace = self.args.output / f"{name}-worker-partial.jsonl"
+        temporary = trace.with_suffix(".download")
+        try:
+            self.download(self.worker, scratch / "worker.jsonl", temporary.name, timeout=timeout)
+            temporary.replace(trace)
+        except Exception as error:
+            diagnostics["trace_status"] = "download_failed"
+            diagnostics["trace_error_type"] = type(error).__name__
+            with suppress(OSError):
+                temporary.unlink(missing_ok=True)
+        else:
+            diagnostics["trace_status"] = "retained"
+            diagnostics["trace"] = trace.name
+        return diagnostics
+
     def keep_timings(self, root, generation=0):
         name = f"timings-{generation}.jsonl"
         self.download(self.coordinator, root / name, f"{root.name}-{name}")
@@ -709,6 +743,8 @@ class Experiment:
         audit_wait = estimate.audit_seconds if estimate is not None else 420
         root = prepared or self.prepare(name, jobs, workers, lease_ms=60_000, timeout=prepare_wait)
         self.start_server(root)
+        failure = None
+        partial_worker = None
         try:
             started = time.monotonic()
             job, scratch = self.start_worker(
@@ -724,6 +760,7 @@ class Experiment:
                 self.worker, job, timeout=worker_wait + TRIAL_CONTROL_RESERVE_SECONDS
             )
             if result.exit_code != 0:
+                partial_worker = self.keep_failed_worker(scratch, name, result)
                 raise RuntimeError(
                     f"worker rollout failed in {name}\\n{(result.stderr or '')[-1600:]}"
                 )
@@ -747,13 +784,21 @@ class Experiment:
             )
             print(f"Validated {name}: {jobs} accepted jobs", flush=True)
             return timing
-        except Exception as error:
-            self.recorded.append(
-                {"trial": name, "status": "failed", "error_type": type(error).__name__}
-            )
+        except BaseException as error:
+            failure = error
+            if isinstance(error, Exception):
+                entry = {"trial": name, "status": "failed", "error_type": type(error).__name__}
+                if partial_worker is not None:
+                    entry["partial_worker"] = partial_worker
+                self.recorded.append(entry)
             raise
         finally:
-            self.stop_server(root)
+            try:
+                self.stop_server(root)
+            except Exception as error:
+                if failure is None:
+                    raise
+                failure.add_note(f"coordinator stop failed: {type(error).__name__}")
 
     def replace_worker(self):
         cloud = PrimeCloud()
@@ -950,16 +995,46 @@ class Experiment:
             self._run_faults(plan.fault_reserve_seconds)
             return
         faults = False
+        scale_baseline = basic
         if plan.faults_first:
+            original_worker = self.worker
             faults = self._run_faults(plan.fault_reserve_seconds, network_first=faults_first)
             if faults_first and not faults:
                 raise TimeoutError("faults-first requires enough runtime for the full fault matrix")
+            if faults and self.worker != original_worker:
+                # Use the same worker bound as Basic, with independent setup and audit reserves.
+                estimate = TrialEstimate(prepare_seconds=90, worker_seconds=750, audit_seconds=90)
+                remaining = self._usable_seconds()
+                fits = remaining >= estimate.total_seconds
+                calibration = {
+                    "stage": "replacement_calibration",
+                    "status": "scheduled" if fits else "insufficient_runtime_reserve",
+                    "available_seconds": remaining,
+                    "estimated_total_seconds": estimate.total_seconds,
+                    "worker_wait_seconds": estimate.worker_seconds,
+                }
+                self.recorded.append(calibration)
+                if not fits:
+                    raise TimeoutError("insufficient runtime reserve for replacement calibration")
+                try:
+                    scale_baseline = self.trial(
+                        "replacement-calibration",
+                        BASIC_JOBS,
+                        1,
+                        "replacement-calibration-cache",
+                        cache_mode="cold",
+                        estimate=estimate,
+                    )
+                except Exception:
+                    calibration["status"] = "failed"
+                    raise
+                calibration.update(status="completed", duration_seconds=asdict(scale_baseline))
         reserved = plan.fault_reserve_seconds if stages == "all" and not plan.faults_first else 0
-        rounds, capacity = self._run_scaling(basic, reserved)
+        rounds, capacity = self._run_scaling(scale_baseline, reserved)
         if stages == "all":
             if not plan.faults_first:
                 faults = self._run_faults(plan.fault_reserve_seconds)
-            self._run_capacity(basic, capacity, rounds, faults)
+            self._run_capacity(scale_baseline, capacity, rounds, faults)
 
 
 def main():
