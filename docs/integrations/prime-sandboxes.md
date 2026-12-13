@@ -87,10 +87,12 @@ before warm activation. Use worker throughput, lease-to-commit and transfer
 metrics for matched cache comparisons. Keep the per-trial worker, audit and
 coordinator timing files if a run ends before all stages.
 
-Add `--faults-first` to `--stages all` to run the fault controls immediately
-after Basic. The capacity gate still requires three complete matched scaling
-rounds and every fault control. The default continues to choose stage order
-from the measured runtime and remaining lifetime.
+Add `--faults-first` to `--stages all` to run authenticated network recovery
+immediately after Basic. A failed network control stops the run before other
+fault injections. On success, the remaining fault controls run before scaling.
+The capacity gate still requires three complete matched scaling rounds and
+every fault control. The default continues to choose stage order from the
+measured runtime and remaining lifetime.
 
 Bootstrap uploads use private staging and publish only after length and SHA-256
 verification. A transient management-channel timeout can be reconciled against an
@@ -143,9 +145,11 @@ and probes the previously resolved private TCP address using the worker's
 enrolled mTLS credentials and the expected coordinator hostname. An empty HTTP
 404 from the authenticated coordinator confirms end-to-end reachability through a
 request that leaves the ledger untouched. The controller records raw TCP,
-authenticated response, and coordinator listener observations separately. It
-checks authenticated reachability after synchronized reattachment before
-releasing the stale worker attempt. The revised probe has offline conformance.
+authenticated response, and coordinator listener observations separately. The
+isolation gate requires a recognized connection failure or silent TLS timeout.
+Certificate and protocol failures, including ambiguous closures after TCP
+establishment, fail the control. The controller checks authenticated reachability
+after synchronized reattachment before releasing the stale worker attempt.
 [Offline probe verification](../architecture/evidence/m26/mtls-probe-offline-verification.json) ·
 [Prime network membership](https://docs.primeintellect.ai/sandboxes/networks#managing-networks)
 

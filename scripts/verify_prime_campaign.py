@@ -769,7 +769,7 @@ class Experiment:
     def _usable_seconds(self):
         return max(0, math.floor(self.deadline - time.monotonic()) - CLEANUP_RESERVE_SECONDS)
 
-    def _run_faults(self, reserve):
+    def _run_faults(self, reserve, *, network_first=False):
         if self._usable_seconds() < reserve:
             self.recorded.append(
                 {
@@ -782,7 +782,7 @@ class Experiment:
             return False
         from prime_campaign_faults import verify_faults
 
-        matrix = verify_faults(self)
+        matrix = verify_faults(self, network_first=network_first)
         self.recorded.append(
             {"stage": "faults", "status": "completed", "verified": matrix["verified"]}
         )
@@ -945,7 +945,7 @@ class Experiment:
             return
         faults = False
         if plan.faults_first:
-            faults = self._run_faults(plan.fault_reserve_seconds)
+            faults = self._run_faults(plan.fault_reserve_seconds, network_first=faults_first)
             if faults_first and not faults:
                 raise TimeoutError("faults-first requires enough runtime for the full fault matrix")
         reserved = plan.fault_reserve_seconds if stages == "all" and not plan.faults_first else 0
@@ -965,7 +965,7 @@ def main():
     parser.add_argument(
         "--faults-first",
         action="store_true",
-        help="require the full fault matrix before scaling (only with --stages all)",
+        help="require network recovery first, then the other faults before scaling (--stages all)",
     )
     args = parser.parse_args()
     if args.faults_first and args.stages != "all":

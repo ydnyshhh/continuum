@@ -305,8 +305,8 @@ def test_faults_first_gates_scaling_and_preserves_automatic_order(
         order.append(name)
         return basic
 
-    def faults(reserve):
-        assert reserve > 0
+    def faults(reserve, *, network_first=False):
+        assert reserve > 0 and network_first is faults_first
         order.append("faults")
         if isinstance(fault_outcome, RuntimeError):
             raise fault_outcome

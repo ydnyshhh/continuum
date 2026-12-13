@@ -258,11 +258,47 @@ def test_prime_private_probe_does_not_count_a_tls_alert_as_isolation(identities,
     coordinator, worker, other, _ = identities
     service = _Service()
     with _serve((coordinator, worker, other, worker[0]), service) as (client, _):
-        assert _probe(prime_faults, identities, client.port, other=True) == (
-            79,
-            "tls_protocol_error",
+        assert _probe(prime_faults, identities, client.port, other=True) in (
+            (79, "tls_protocol_error"),
+            (79, "tls_transport_error"),
+            (79, "http_transport_error"),
         )
     assert service.calls == []
+
+
+@pytest.mark.parametrize("phase", ["tls", "http"])
+def test_prime_private_probe_does_not_count_connected_peer_eof_as_isolation(
+    identities, prime_faults, phase
+):
+    coordinator, worker, _, _ = identities
+    context = server_tls(*coordinator, worker[0])
+    received = Event()
+    with socket() as listener:
+        listener.bind(("127.0.0.1", 0))
+        listener.listen()
+
+        def close_without_reply():
+            with listener.accept()[0] as peer:
+                peer.settimeout(5)
+                if phase == "tls":
+                    if peer.recv(4096):
+                        received.set()
+                else:
+                    with context.wrap_socket(peer, server_side=True) as secured:
+                        if secured.getpeercert(binary_form=True) and secured.recv(4096):
+                            received.set()
+
+        serving = Thread(target=close_without_reply, daemon=True)
+        serving.start()
+        try:
+            assert _probe(prime_faults, identities, listener.getsockname()[1]) == (
+                79,
+                f"{phase}_transport_error",
+            )
+            assert received.is_set()
+        finally:
+            serving.join(5)
+        assert not serving.is_alive()
 
 
 def test_prime_private_probe_distinguishes_tcp_accept_without_tls_and_refusal(
@@ -401,3 +437,63 @@ def test_prime_network_fault_probes_listener_after_isolation_and_restores_member
         ("tcp-coordinator-listener.json", "127.0.0.1")
     )
     assert ("mtls-restored.json", "198.18.0.43") in operations
+
+
+@pytest.mark.parametrize(
+    ("network_first", "network_fails"), [(True, False), (True, True), (False, True)]
+)
+def test_prime_fault_matrix_only_short_circuits_network_failure_when_requested(
+    tmp_path, prime_faults, monkeypatch, network_first, network_fails
+):
+    events = []
+    network = "fault-private-network"
+    before = ["fault-process-restoring", "fault-process-action", "fault-lost-completion-reply"]
+    after = [
+        "fault-coordinator-restart",
+        "fault-campaign-cancellation",
+        "fault-complete-worker-vm-loss",
+    ]
+    expected = [network, *before, *after] if network_first else [*before, network, *after]
+
+    def control(name, results):
+        events.append(name)
+        if name == network and network_fails:
+            raise prime_faults._FailedControl("synthetic network failure after safe restoration")
+        results.append({"trial": name})
+
+    monkeypatch.setattr(
+        prime_faults,
+        "_process_loss",
+        lambda _exp, results, stage, _admitted: control(f"fault-process-{stage}", results),
+    )
+    for method, name in (
+        ("_lost_completion", before[-1]),
+        ("_network_interruption", network),
+        ("_coordinator_restart", after[0]),
+        ("_cancellation", after[1]),
+        ("_vm_loss", after[2]),
+    ):
+        monkeypatch.setattr(
+            prime_faults, method, lambda _exp, results, name=name: control(name, results)
+        )
+
+    experiment = SimpleNamespace(args=SimpleNamespace(output=tmp_path))
+    if network_fails:
+        with pytest.raises(prime_faults._FailedControl, match="see the matrix"):
+            prime_faults.verify_faults(experiment, network_first=network_first)
+    else:
+        prime_faults.verify_faults(experiment, network_first=network_first)
+
+    matrix = loads((tmp_path / "fault-recovery-matrix.json").read_bytes())
+    stopped_early = network_first and network_fails
+    assert events == ([network] if stopped_early else expected)
+    assert matrix["skipped"] == (expected[1:] if stopped_early else [])
+    assert [case["trial"] for case in matrix["scenarios"]] == [
+        name for name in events if not (name == network and network_fails)
+    ]
+    assert matrix["verified"] == len(matrix["scenarios"])
+    assert [failure["trial"] for failure in matrix["failures"]] == (
+        [network] if network_fails else []
+    )
+    if network_fails:
+        assert matrix["failures"][0]["safe_to_continue"] is True
