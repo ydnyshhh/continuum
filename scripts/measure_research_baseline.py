@@ -7,12 +7,16 @@ import re
 import sqlite3
 import sys
 from collections import defaultdict
+from functools import partial
 from pathlib import Path
+from time import monotonic_ns, time_ns
 from typing import Any, cast
+from unittest.mock import patch
 
 import measure_campaign
 import measure_workspace
 
+from continuum import orchestration
 from continuum.artifacts import ArtifactStore, staged_output
 from continuum.campaign import Campaign, Usage
 from continuum.config import RunConfig
@@ -24,6 +28,7 @@ from continuum.v2 import record_identity
 
 REVISION = re.compile(r"[0-9a-f]{40}")
 SHA256 = re.compile(r"[0-9a-f]{64}")
+WORKSPACE_REGISTRY_CLOCK = "realtime_epoch_plus_monotonic_elapsed_ns"
 
 
 def file_sha(file: Path) -> str:
@@ -171,6 +176,19 @@ def json_object(data: bytes) -> dict[str, Any]:
     return cast(dict[str, Any], parsed)
 
 
+def measure_workspace_trial(output: Path, settings: RunConfig, workers: int) -> dict[str, object]:
+    """Use one epoch projection for every registry in this CLI workspace trial."""
+    realtime_anchor = time_ns()
+    monotonic_origin = monotonic_ns()
+
+    def clock_ns() -> int:
+        return realtime_anchor + (monotonic_ns() - monotonic_origin)
+
+    factory = partial(JobRegistry, clock_ns=clock_ns)
+    with patch.object(orchestration, "JobRegistry", factory):
+        return measure_workspace.measure(output, settings, workers)
+
+
 def run(args: argparse.Namespace) -> dict[str, object]:
     if not REVISION.fullmatch(args.revision) or not SHA256.fullmatch(args.archive_sha256):
         raise ValueError("provide the exact runtime commit and source archive digest")
@@ -196,6 +214,8 @@ def run(args: argparse.Namespace) -> dict[str, object]:
         "paid_provider_calls": 0,
         "cache": "fresh workload directories; OS caches and concurrent host activity uncontrolled",
     }
+    if args.profile == "workspace":
+        protocol["workspace_registry_clock"] = WORKSPACE_REGISTRY_CLOCK
     with staged_output(args.output) as root:
         store = ArtifactStore(root)
         store.write_named("protocol.json", data=json_bytes(protocol))
@@ -205,9 +225,7 @@ def run(args: argparse.Namespace) -> dict[str, object]:
             name = "attempts.jsonl"
             store.write_named(name, data=data)
         else:
-            summary = measure_workspace.measure(
-                root, RunConfig(repeats=args.jobs // 4), args.workers
-            )
+            summary = measure_workspace_trial(root, RunConfig(repeats=args.jobs // 4), args.workers)
             name = f"workers-{args.workers}.jsonl"
             data = workspace_rows(root, args.jobs, args.workers)
             require(data == store.read_named(name), "workspace attempt rows differ from the ledger")

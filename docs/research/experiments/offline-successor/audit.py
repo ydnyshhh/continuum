@@ -102,7 +102,23 @@ def expected_trials():
 
 
 def _row(path, profile, jobs, workers, repeat):
-    outer = read_json(path)
+    protocol_path = path / "protocol.json"
+    protocol = read_json(protocol_path)
+    report_path = path / "report.json"
+    outer = read_json(report_path)
+    raw_name = "attempts.jsonl" if profile == "campaign" else f"workers-{workers}.jsonl"
+    raw = {"name": raw_name, **fingerprint(path / raw_name)}
+    if (
+        protocol["schema_version"] != SCHEMA
+        or outer["schema_version"] != SCHEMA
+        or protocol["filesystem"] != "ext4"
+        or protocol["paid_provider_calls"] != 0
+        or (protocol["profile"], protocol["jobs"], protocol["workers"], protocol["repetition"])
+        != (profile, jobs, workers, repeat)
+        or outer["protocol_sha256"] != fingerprint(protocol_path)["sha256"]
+        or outer["raw"] != raw
+    ):
+        raise ValueError(f"systems trial provenance disagrees in {path.name}")
     value = outer["measurement"]
     elapsed = value["execution_seconds"]
     if (
@@ -117,8 +133,12 @@ def _row(path, profile, jobs, workers, repeat):
         status = value["status"]
         if (
             value["duplicate_accepted_results"] != 0
+            or status["attempts"] != jobs
             or status["succeeded"] != jobs
             or status["spent"]["actions"] != jobs
+            or any(amount for unit, amount in status["spent"].items() if unit != "actions")
+            or any(status[key] for key in ("active", "queued", "failed", "invalid", "cancelled"))
+            or status["provider_overage"]
             or any(status["reserved"].values())
             or any(status["unresolved"].values())
         ):
@@ -135,8 +155,12 @@ def _row(path, profile, jobs, workers, repeat):
         if (
             value["gate_passed"] is not True
             or value["duplicate_commits"] != 0
+            or value["attempts"] != jobs
             or value["spent_actions"] != 2 * jobs
             or value["provider_calls"] != 0
+            or value["cost_microusd"] != 0
+            or value["failed"] != 0
+            or value["invalid"] != 0
             or value["unresolved_actions"] != 0
         ):
             raise ValueError(f"controlled workspace account mismatch in {path.name}")
@@ -165,19 +189,41 @@ def _row(path, profile, jobs, workers, repeat):
         "unresolved_units": 0,
         "raw_sha256": outer["raw"]["sha256"],
         "protocol_sha256": outer["protocol_sha256"],
-        "trial_report_sha256": hashlib.sha256(canonical(outer)).hexdigest(),
+        "trial_report_sha256": fingerprint(report_path)["sha256"],
     }
-    return row, details
+    environment = {
+        field: protocol[field]
+        for field in ("revision", "archive_sha256", "platform", "python", "sqlite")
+    }
+    measurement_path = {"driver_sha256": protocol["driver_sha256"]}
+    if profile == "workspace":
+        clock = protocol["workspace_registry_clock"]
+        if clock != "realtime_epoch_plus_monotonic_elapsed_ns":
+            raise ValueError(f"workspace clock not calibrated for {path.name}")
+        measurement_path["registry_clock"] = clock
+    return row, details, environment, measurement_path
 
 
-def systems(source, dest):
-    if dest.resolve().is_relative_to(source.resolve()):
+def systems(source, workspace_source, dest):
+    workspace_source = workspace_source or source
+    if any(dest.resolve().is_relative_to(root.resolve()) for root in (source, workspace_source)):
         raise ValueError("systems output must be separate from source")
     cohorts = {}
     trials = []
     phase_metrics = {}
+    environment = None
+    paths = {}
     for name, profile, jobs, workers, repeat in expected_trials():
-        row, details = _row(source / f"{name}.json", profile, jobs, workers, repeat)
+        root = workspace_source if profile == "workspace" else source
+        row, details, trial_environment, measurement_path = _row(
+            root / name, profile, jobs, workers, repeat
+        )
+        if environment is None:
+            environment = trial_environment
+        elif trial_environment != environment:
+            raise ValueError(f"unmatched systems source or environment in {name}")
+        if paths.setdefault(profile, measurement_path) != measurement_path:
+            raise ValueError(f"unmatched measurement driver or clock in {name}")
         trials.append(row)
         phase_metrics[name] = details
         cohorts.setdefault((profile, jobs, workers), []).append(row["execution_s"])
@@ -202,6 +248,8 @@ def systems(source, dest):
     dest.mkdir(parents=True, exist_ok=False)
     report = {
         "schema_version": SCHEMA,
+        "source_and_environment": environment,
+        "measurement_paths": paths,
         "trials": trials,
         "within_tier_scaling": scaling,
         "timing": "Fresh ledgers, uncontrolled OS cache and concurrent host activity",
@@ -259,11 +307,12 @@ def main():
     indexer.add_argument("--output", required=True, type=Path)
     summarizer = choices.add_parser("systems")
     summarizer.add_argument("--source", required=True, type=Path)
+    summarizer.add_argument("--workspace-source", type=Path)
     summarizer.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
     try:
         if args.command == "systems":
-            result = systems(args.source, args.output)
+            result = systems(args.source, args.workspace_source, args.output)
         elif args.command == "index-registered-grid":
             inventory = registered_grid_inventory(args.source)
             if args.output.resolve().is_relative_to(args.source.resolve()):
