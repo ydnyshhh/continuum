@@ -1,0 +1,116 @@
+{
+  "actual_cli": "Experiment.start_server\u2192Experiment.spawn\u2192shlex.join\u2192actual shell subprocess launched archived serve with --listener-diagnostics. The harness set bind to 127.0.0.1 and port to 0.",
+  "archive_tree": "34befce25c0039c5722c8897ad53285907a78f77",
+  "archived_artifact_sha256": {
+    "continuum_counterfactual-0.1.0.dev0-py3-none-any.whl": "8eb03f12816666ba6a62591ccf8691dcffc89406852f11ed2f08f43bbed67f00",
+    "continuum_m19_consumer-0.1.0-py3-none-any.whl": "d6cfee7f34e176a09e825c0953e52f4bf87da0d737c092b60896c6025ce11c4d",
+    "run_remote_campaign.py": "9aa78cecaa46289fa77a1ce2d55fd711ae86f31acf296b703eee8a63dbcc6b08",
+    "uv.lock": "e89f3b6293b7f9fbde7f72a23dd20a35ce436dec521c624ba44b1983fff349df"
+  },
+  "archived_revision": "794709e2db89b5b77d9beeda21711babf7872ec3",
+  "authenticated_probe": {
+    "http_status": 404,
+    "listener_events": [
+      "accept",
+      "client_hello",
+      "handshake_complete",
+      "authentication",
+      "probe_received",
+      "probe_replied"
+    ],
+    "matching_client_hello_and_probe_nonce": true,
+    "verified_listener_probe_sequence": 9,
+    "worker_observed": "authenticated_404"
+  },
+  "campaign_ledger_untouched": {
+    "actions": 0,
+    "attempts": 0,
+    "planned": 2
+  },
+  "driver_with_fixed_argv_sha256": "323fbafe152a33e626d725ce4cacc5db99b56c10be4ff9c9babe28f7324598f2",
+  "environment": {
+    "architecture": "x86_64",
+    "dependency_wheels": {
+      "annotated_types-0.8.0-py3-none-any.whl": "f072f4d804ea359e4eaf198b1af7a8b0943881a87f31bb764f8bf219bb9419e0",
+      "pydantic-2.11.7-py3-none-any.whl": "dde5df002701f6de26248661f6835bbe296a47bf73990135c7d07ce741b9623b",
+      "pydantic_core-2.33.2-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl": "8f57a69461af2a5fa6e6bbd7a5f60d3b7e6cebb687f55106933188e79ad155c1",
+      "typing_extensions-4.16.0-py3-none-any.whl": "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8",
+      "typing_inspection-0.4.5-py3-none-any.whl": "bc210535442b39e1bf2805e0c7a17dfd6a4ace760c84c7f7d16245d23a6b1c39"
+    },
+    "filesystem": "ext4",
+    "kernel_release": "6.18.58.1-microsoft-standard-WSL2",
+    "openssl": "OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024)",
+    "python": "Python 3.12.11",
+    "uv": "uv 0.11.4 (x86_64-unknown-linux-gnu)"
+  },
+  "evidence_sha256": {
+    "listener_after": {
+      "bytes": 905,
+      "sha256": "3cc377c632c08fba93d9cb1233aa38bb601b9dc13346fbbb968f49e482fdc1ca"
+    },
+    "listener_before": {
+      "bytes": 155,
+      "sha256": "99936608c417f2ea7e18827bfd18a90feaafcb9ba478ae88fd3f561f4815f632"
+    },
+    "listener_stopped": {
+      "bytes": 2782,
+      "sha256": "6ce5e2cfe3e1c20aeb1eba33f869d7943acb6039a30fcafb42c32fe355925720"
+    },
+    "server_output": {
+      "bytes": 1441,
+      "sha256": "151c1b5558b0c3bdc2383aef4f05c1eaf28af944666897426707eadedb1618c8"
+    }
+  },
+  "lease_expiry_rehearsal": {
+    "active_held_attempt": {
+      "active": 1,
+      "attempts": 1,
+      "reserved_actions": 1,
+      "settled_actions": 0
+    },
+    "expired_before_release": {
+      "active": 0,
+      "attempts": 1,
+      "reserved_actions": 0,
+      "seconds_waited": 29.083,
+      "settled_actions": 1
+    },
+    "lease_milliseconds": 30000,
+    "resumed_worker": {
+      "coordinator_lease_lost_observed": true,
+      "resumed_worker_rows": {
+        "bytes": 2067,
+        "sha256": "0f6af894d4b882da9b3910e04da67fafca208e19bfe7af4b009c88fdf6698968"
+      },
+      "tls_connections": 3
+    },
+    "scope": "Loopback only. This verifies held-lease accounting and stale network submission, with no Prime LAN cut or provider recovery.",
+    "settled": {
+      "accepted_generations": [
+        1,
+        2
+      ],
+      "accepted_old_attempt": false,
+      "attempts": 3,
+      "charged_actions": 3,
+      "duplicates": 0
+    }
+  },
+  "prepare": {
+    "installed_wheel_integrity_verified": true,
+    "synthetic_jobs": 2
+  },
+  "ready": {
+    "build_matches_preparation": true,
+    "kernel_boot_marker_used": true,
+    "received": true
+  },
+  "scope": "Local WSL ext4 loopback using the exact archived deployed guest CLI and detached wheels. No Prime resources used.",
+  "source_archive_sha256": "71bf404aa1580dcc9f9916a1fc33a6acce13d1087f41f825aa0cf3f5ea404997",
+  "termination": {
+    "listener_stopped_recorded": true,
+    "process_exited": true,
+    "return_code": -2,
+    "signal": "SIGINT"
+  }
+}

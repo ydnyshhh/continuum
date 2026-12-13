@@ -1,0 +1,1513 @@
+{
+  "assembly_tools": {
+    "assemble_benchmark.py": "8961437e63299ca8ca31402322156ad2128e19a306d3eb5c5b1ef820f20eb4a7",
+    "assemble_continuation.py": "d66596498e345ead15b97bf537d831613fc66271fd9848e20b97f511ce5e2ec7",
+    "assemble_dual_trace_retry.py": "5436abdbf32f0b11ab404a47effd369372bd523150beaa0798c21ecd37581f9c",
+    "assemble_dual_trace_verified.py": "0dfeffb91992e0a26359044f1eccbe7e6d3efee0914534a087e5dc183f413774",
+    "assemble_mtls_verified.py": "f7e7d327a588eaf8d172003bdb7d2697330a332ef6a85ba9ef3d671eca9bb095",
+    "assemble_retry_verified.py": "b70d236de5d48fe894e48d101059d48b1ef361ec9ca8c9e90787702acbf5aa58",
+    "ordered_boot_readback.py": "b350995d47f5c91f08b22bdde6a2d82872a9a775ab1dcb776fb378d26928c9e8"
+  },
+  "basic_comparison": {
+    "different_verified_worker_boots": true,
+    "first": {
+      "cache_hits": 70,
+      "cache_misses": 42,
+      "download_bytes": 124680,
+      "driver_jobs_per_second": null,
+      "lease_to_commit_p95_ms": 27559.223129,
+      "restore_p95_ms": 2945.72867,
+      "sqlite_writer_wait_p95_ms": 0.007871,
+      "worker_process_jobs_per_second": 0.039429
+    },
+    "first_to_second_observed_worker_throughput_ratio": 33.973447,
+    "first_worker_elapsed_seconds": 405.797564871,
+    "matching_jobs": 16,
+    "matching_local_reference_scores": true,
+    "measurement_scope": "Two single-run observations on separately provisioned VM pairs and exact runtime archives. The workload and controls match. Differences cannot isolate the transport change from host or network variation.",
+    "second": {
+      "cache_hits": 70,
+      "cache_misses": 42,
+      "download_bytes": 124680,
+      "driver_jobs_per_second": 1.054574,
+      "lease_to_commit_p95_ms": 796.158273,
+      "restore_p95_ms": 74.180767,
+      "sqlite_writer_wait_p95_ms": 0.00722,
+      "worker_process_jobs_per_second": 1.339523
+    },
+    "second_worker_elapsed_seconds": 11.944550777,
+    "status": "observed_comparison",
+    "workers_per_run": 1
+  },
+  "current_run": {
+    "all_three_repetitions_per_configuration": false,
+    "build": {
+      "fixture_wheel_sha256": "d6cfee7f34e176a09e825c0953e52f4bf87da0d737c092b60896c6025ce11c4d",
+      "guest_script_sha256": "9aa78cecaa46289fa77a1ce2d55fd711ae86f31acf296b703eee8a63dbcc6b08",
+      "lock_sha256": "e89f3b6293b7f9fbde7f72a23dd20a35ce436dec521c624ba44b1983fff349df",
+      "revision": "d9236e8081336347ed0a809dc771d6c09a5ca03a",
+      "runtime_wheel_sha256": "8eb03f12816666ba6a62591ccf8691dcffc89406852f11ed2f08f43bbed67f00"
+    },
+    "completed_cold_warm_pairs": [],
+    "driver_summary": "available",
+    "failed_before_basic": false,
+    "faults": {
+      "cases": [],
+      "failures": [
+        {
+          "kind": "_FailedControl",
+          "name": "fault-private-network",
+          "safe_to_continue": true
+        }
+      ],
+      "matrix_verified": 0,
+      "partial_artifacts": {
+        "fault-private-network": [
+          "fault-private-network-barrier.json",
+          "fault-private-network-timings-0.jsonl",
+          "fault-private-network-setup.json",
+          "fault-private-network-fault-failure.json"
+        ]
+      },
+      "pending": [
+        "fault-process-restoring",
+        "fault-process-action",
+        "fault-lost-completion-reply",
+        "fault-private-network",
+        "fault-coordinator-restart",
+        "fault-campaign-cancellation",
+        "fault-complete-worker-vm-loss"
+      ],
+      "verified": 0
+    },
+    "incomplete_trial_artifacts_observed": [],
+    "launcher_lifecycle": {
+      "cleanup_verified": true,
+      "driver_exit_code": 1,
+      "driver_observed_timeout_types": [],
+      "guest_cleanup": [
+        {
+          "cleanup": "provider-terminal",
+          "role": "coordinator"
+        },
+        {
+          "cleanup": "provider-terminal",
+          "role": "worker"
+        }
+      ],
+      "network_cleanup": "absent",
+      "raw_evidence": {
+        "prime-dual-trace-retry-run.log": {
+          "bytes": 1239,
+          "sha256": "50bba70da1eae9397d3c2fc63793684cf457172e93caeddb28718e8737895022"
+        },
+        "prime-dual-trace-retry-state.json": {
+          "bytes": 1201,
+          "sha256": "d25abe7b6926741a8f447d791d76a79e079b5bcf3e944862c3461bb5ce903864"
+        }
+      },
+      "sdk_version": "0.5.25",
+      "verification_scope": "Launcher state and log readback from local files.",
+      "verified_lane": true
+    },
+    "paired_scaling_medians": {},
+    "raw_evidence": {
+      "ASSETS.sha256": {
+        "bytes": 879,
+        "sha256": "c6895909259fb0b89fd34fee26e9de974ce21cc427698a164e8af5064390f1a9"
+      },
+      "asset-digests.json": {
+        "bytes": 1100,
+        "sha256": "c54c23593d5bc0f7a843c5acf8060e710c7e59e70e9102fe5965a18a74a82a02"
+      },
+      "basic-audit.json": {
+        "bytes": 11126,
+        "sha256": "c731e36bcd893d144ab68233663e628bbe1266762479673ac9409084a2b43cee"
+      },
+      "basic-setup.json": {
+        "bytes": 551,
+        "sha256": "034062f5c9bf5d7f3455fdaba45e2cf118e134cc30b78984fe619ef235a4bdb4"
+      },
+      "basic-timings-0.jsonl": {
+        "bytes": 249414,
+        "sha256": "6314cc49352d79d06c6757facd1c04c3127910c71e683d50e8f2f3b426cbd87d"
+      },
+      "basic-worker.jsonl": {
+        "bytes": 11286,
+        "sha256": "4bf7437da98938b75f037137da3e06c91fbd81a37e6282845eb1a43823e2ac5f"
+      },
+      "fault-private-network-barrier.json": {
+        "bytes": 1393,
+        "sha256": "c04d048ffd5c27526c1e1f5e43f922dc540e9095a85f47662a114969f74a7504"
+      },
+      "fault-private-network-fault-failure.json": {
+        "bytes": 181,
+        "sha256": "68a0b009a759f2c342d855abe8b119180e856df4fc9bc5c1963f5e6ec059322e"
+      },
+      "fault-private-network-setup.json": {
+        "bytes": 538,
+        "sha256": "a26a7ad9a097507fc347b5d6ebd8c15caea08e17c84bcdf7330f32daccd0c930"
+      },
+      "fault-private-network-timings-0.jsonl": {
+        "bytes": 16278,
+        "sha256": "eb000d82128a77305af7c129b9538070e3b0586eef738ab6a2322d49fd0368bc"
+      },
+      "fault-recovery-matrix.json": {
+        "bytes": 483,
+        "sha256": "f6eab92188f409df665eb2a184c4127c2734532d28f5e7cf2d83f68b77a4c28f"
+      },
+      "trial-summary.json": {
+        "bytes": 2460,
+        "sha256": "3ac060f1eded52ad089d383d96c8d613505908b16409b23d3ea21f708677ff8c"
+      }
+    },
+    "scaling_repetitions_by_workers": {
+      "1": 0,
+      "4": 0,
+      "8": 0
+    },
+    "stage_plan_and_dispositions": [
+      {
+        "cleanup_reserve_seconds": 180,
+        "driver_seconds": 13754,
+        "handoff_reserve_seconds": 30,
+        "launcher_seconds": 13784,
+        "source": "launcher",
+        "stage": "runtime_window"
+      },
+      {
+        "basic_duration_seconds": {
+          "audit_seconds": 5.061999999990803,
+          "jobs": 16,
+          "prepare_seconds": 4.188000000009197,
+          "worker_seconds": 15.172000000005937
+        },
+        "estimate": {
+          "fault_reserve_seconds": 1222,
+          "faults_first": true,
+          "full_scale_seconds": 7596,
+          "paired_round_seconds": 2532,
+          "usable_seconds": 13505,
+          "worker_limit_allows_scale": true,
+          "worker_wait_seconds": 197
+        },
+        "faults_first_requested": true,
+        "requested": "all",
+        "stage": "timing_calibration"
+      }
+    ],
+    "trials": [
+      {
+        "cache_hit_fraction": 0.625,
+        "cache_hits": 70,
+        "cache_misses": 42,
+        "coordinator_sqlite": {
+          "read": {
+            "acquire": {
+              "p50_ms": 0.002954,
+              "p95_ms": 0.004306,
+              "p99_ms": 0.005077,
+              "samples": 4524,
+              "sum_ms": 14.384958
+            },
+            "held": {
+              "p50_ms": 0.338086,
+              "p95_ms": 1.11676,
+              "p99_ms": 1.299502,
+              "samples": 4524,
+              "sum_ms": 2036.49142
+            }
+          },
+          "transactions": 4700,
+          "write": {
+            "acquire": {
+              "p50_ms": 0.005797,
+              "p95_ms": 0.00722,
+              "p99_ms": 0.008391,
+              "samples": 176,
+              "sum_ms": 1.025234
+            },
+            "held": {
+              "p50_ms": 2.584043,
+              "p95_ms": 5.267432,
+              "p99_ms": 7.306424,
+              "samples": 176,
+              "sum_ms": 533.467765
+            }
+          }
+        },
+        "download": {
+          "attempt_transfer_latency": {
+            "p50_ms": 28.230452,
+            "p95_ms": 91.229974,
+            "p99_ms": 91.229974,
+            "samples": 16,
+            "sum_ms": 587.017366
+          },
+          "bytes": 124680,
+          "bytes_per_summed_transfer_second": 212395.761
+        },
+        "driver_jobs_per_second": 1.054574,
+        "driver_seconds": 15.172000000005937,
+        "duplicate_acknowledgements": 16,
+        "installed_version": "0.1.0.dev0",
+        "ledger": {
+          "accepted": 16,
+          "actions_on_accepted_attempts": 16,
+          "actions_on_other_attempts": 0,
+          "attempts": 16,
+          "cancelled": 0,
+          "charged_actions": 16,
+          "duplicate_accepted": 0,
+          "generation_histogram": {
+            "1": 16
+          },
+          "journal_events": 176,
+          "lease_to_commit": {
+            "p50_ms": 690.798728,
+            "p95_ms": 796.158273,
+            "p99_ms": 796.158273
+          },
+          "planned": 16,
+          "profiles": {
+            "report-repair": {
+              "score_histogram": {
+                "1.0": 8
+              },
+              "verified_rows": 8
+            },
+            "scheduling": {
+              "score_histogram": {
+                "0.5": 8
+              },
+              "verified_rows": 8
+            }
+          },
+          "provider_requests": 0,
+          "queue_to_commit": {
+            "p50_ms": 12199.194766,
+            "p95_ms": 17464.013744,
+            "p99_ms": 17464.013744
+          },
+          "queue_to_lease": {
+            "p50_ms": 11558.850612,
+            "p95_ms": 16723.913912,
+            "p99_ms": 16723.913912
+          },
+          "zero_reserved_or_unresolved_exposure": true
+        },
+        "mode": "cold",
+        "round": 0,
+        "tls_connections_opened": 1,
+        "trial": "basic",
+        "upload": {
+          "attempt_transfer_latency": {
+            "p50_ms": 143.867487,
+            "p95_ms": 174.105839,
+            "p99_ms": 174.105839,
+            "samples": 16,
+            "sum_ms": 2354.479273
+          },
+          "bytes": 615456,
+          "bytes_per_summed_transfer_second": 261397.927
+        },
+        "worker_interrupted_attempt_observations": {},
+        "worker_phase_latency": {
+          "branch": {
+            "p50_ms": 255.972082,
+            "p95_ms": 311.006179,
+            "p99_ms": 311.006179,
+            "samples": 16,
+            "sum_ms": 4103.001831
+          },
+          "download": {
+            "p50_ms": 28.230452,
+            "p95_ms": 91.229974,
+            "p99_ms": 91.229974,
+            "samples": 16,
+            "sum_ms": 587.017366
+          },
+          "elapsed": {
+            "p50_ms": 685.176417,
+            "p95_ms": 796.00352,
+            "p99_ms": 796.00352,
+            "samples": 16,
+            "sum_ms": 10977.433965
+          },
+          "restoration": {
+            "p50_ms": 58.24853,
+            "p95_ms": 74.180767,
+            "p99_ms": 74.180767,
+            "samples": 16,
+            "sum_ms": 972.566847
+          },
+          "source_materialization": {
+            "p50_ms": 13.746994,
+            "p95_ms": 19.199861,
+            "p99_ms": 19.199861,
+            "samples": 16,
+            "sum_ms": 229.327753
+          },
+          "upload": {
+            "p50_ms": 143.867487,
+            "p95_ms": 174.105839,
+            "p99_ms": 174.105839,
+            "samples": 16,
+            "sum_ms": 2354.479273
+          }
+        },
+        "worker_process_cpu_seconds": 2.682199196,
+        "worker_process_elapsed_seconds": 11.944550777,
+        "worker_process_jobs_per_second": 1.339523,
+        "worker_process_peak_rss_bytes": 55308288,
+        "workers": 1
+      }
+    ]
+  },
+  "dual_trace_network_control": {
+    "candidate_label_binding": {
+      "fault_script_sha256": "5f79c8fb322b855cf224195961f72015d28099799a715ac425109dbbf2562ebe",
+      "recognized_unavailable_labels": [
+        "connection_closed",
+        "connection_refused",
+        "network_unreachable",
+        "tcp_timeout",
+        "tls_timeout"
+      ]
+    },
+    "completed_ledger_audit_retained": false,
+    "failure": {
+      "bytes": 181,
+      "description": "coordinator TCP listener was unavailable during isolation",
+      "failure_kind": "_FailedControl",
+      "safe_to_continue": true,
+      "sha256": "68a0b009a759f2c342d855abe8b119180e856df4fc9bc5c1963f5e6ec059322e"
+    },
+    "listener_snapshots": {
+      "attached-after": {
+        "bytes": 1722,
+        "last_sequence": 20,
+        "partial_final_line_bytes": 0,
+        "records": 20,
+        "sha256": "3c1fda8bc682f91007b219d47909c6e63a4b17930c3e7c9dc4d0a1701a8bd99a"
+      },
+      "attached-before": {
+        "bytes": 963,
+        "last_sequence": 11,
+        "partial_final_line_bytes": 0,
+        "records": 11,
+        "sha256": "62b8d7cff66b2ef77b91581c74378d77c2ed91764827fa9dcc65d6335f7ad84c"
+      },
+      "isolated-after": {
+        "bytes": 1907,
+        "last_sequence": 22,
+        "partial_final_line_bytes": 0,
+        "records": 22,
+        "sha256": "292b282a75965607416f2d0755fb4b05ab8a2a6e699250b3105aa4d2b4c40807"
+      },
+      "isolated-before": {
+        "bytes": 1722,
+        "last_sequence": 20,
+        "partial_final_line_bytes": 0,
+        "records": 20,
+        "sha256": "3c1fda8bc682f91007b219d47909c6e63a4b17930c3e7c9dc4d0a1701a8bd99a"
+      },
+      "isolated-health": {
+        "bytes": 2269,
+        "last_sequence": 26,
+        "partial_final_line_bytes": 0,
+        "records": 26,
+        "sha256": "f18ed55684ffbba68713892d1ee88d126035a30ab7d94e23b33d1b8329e29e0b"
+      },
+      "restored-after": {
+        "bytes": 3391,
+        "last_sequence": 39,
+        "partial_final_line_bytes": 0,
+        "records": 39,
+        "sha256": "0ea74caa3ab6cd50009b730498bb92f28c9ebcfcd0a52f5923a570a0a2b3a204"
+      },
+      "restored-before": {
+        "bytes": 2632,
+        "last_sequence": 30,
+        "partial_final_line_bytes": 0,
+        "records": 30,
+        "sha256": "e8a73be5bad10a34cf0e095c6cfc45be727c764c3a07b2e01440bcb259ad9164"
+      }
+    },
+    "offline_replay_of_retained_pairs": {
+      "attached": {
+        "connection": 3,
+        "listener_probe_sequence": 19
+      },
+      "complete_replay_inputs_through_health": true,
+      "continuation_snapshot_retained": false,
+      "deployed_offline_verifier_source_sha256": "9e51aaf2ffc1a167b7e73f76aa8fe4ba295f52e867ddc7a57d0f098b031461fb",
+      "isolated": {
+        "listener_after_sequence": 22,
+        "listener_before_sequence": 20,
+        "loopback_accept_sequence": 23,
+        "provisional_tls_closures": 2,
+        "worker_attempts": 2,
+        "worker_connections_observed_by_coordinator": 0
+      },
+      "live_management_loopback_probe_exit_codes": [
+        78
+      ],
+      "paired_trace_criteria_passed_offline": true,
+      "receiver_events_during_worker_attempts": [
+        {
+          "connection": 1,
+          "description": 50,
+          "direction": "write",
+          "event": "tls_alert",
+          "level": 2,
+          "sequence": 21
+        },
+        {
+          "connection": 1,
+          "event": "close",
+          "phase": "http",
+          "reason": "http_read_eof",
+          "sequence": 22
+        }
+      ],
+      "receiver_events_in_health_window": [
+        {
+          "connection": 4,
+          "event": "accept",
+          "loopback": true,
+          "sequence": 23
+        },
+        {
+          "connection": 4,
+          "event": "handshake_started",
+          "sequence": 24
+        },
+        {
+          "connection": 4,
+          "description": 50,
+          "direction": "write",
+          "event": "tls_alert",
+          "level": 2,
+          "sequence": 25
+        },
+        {
+          "connection": 4,
+          "errno": 8,
+          "event": "close",
+          "phase": "handshake",
+          "reason": "peer_eof",
+          "sequence": 26,
+          "ssl_reason": "UNEXPECTED_EOF_WHILE_READING"
+        }
+      ],
+      "restored": {
+        "connection": 6,
+        "listener_probe_sequence": 38
+      },
+      "safety_scope": "Independent and deployed analyzers agree on the captured paired trace criteria. This replay stops at the health snapshot and leaves the separate live health exit code, lease expiry, and stale-result gates unchanged."
+    },
+    "pre_detach_candidate_binding": {
+      "configured_network_lease_ms": 30000,
+      "fault_script_sha256": "5f79c8fb322b855cf224195961f72015d28099799a715ac425109dbbf2562ebe",
+      "recovery_status_written_before_detach": true,
+      "requires_active_attempts": 1,
+      "requires_reserved_actions": 1,
+      "requires_total_attempts": 1
+    },
+    "pre_detach_ledger_observation": {
+      "accepted": 0,
+      "active": 1,
+      "attempts": 1,
+      "barrier_stage": "before-complete",
+      "bytes": 1393,
+      "reserved_actions": 1,
+      "sha256": "c04d048ffd5c27526c1e1f5e43f922dc540e9095a85f47662a114969f74a7504",
+      "spent_actions": 0
+    },
+    "pre_detach_live_reservation": {
+      "barrier_sha256": "c04d048ffd5c27526c1e1f5e43f922dc540e9095a85f47662a114969f74a7504",
+      "live_reservation_verified": true,
+      "pre_detach_active": 1,
+      "pre_detach_attempts": 1,
+      "pre_detach_reserved_actions": 1,
+      "pre_detach_sha256": "b0d56ddd4347d86364ba70f83cffccad603911999368256ab0f4af73d0d575cb",
+      "pre_detach_spent_actions": 0,
+      "pre_detach_status_retained": true,
+      "readback_scope": "The live snapshot records a reservation for one active attempt. The separate expiry readback establishes the settled action charge.",
+      "same_campaign_as_barrier": true
+    },
+    "tcp_diagnostics": {
+      "before": {
+        "bytes": 32,
+        "exit_codes": [
+          0
+        ],
+        "sha256": "a6ea7831199dd7ce265625709935944d13f575d2ae3487b554fa8463fbe8cb05"
+      },
+      "coordinator-listener": {
+        "bytes": 33,
+        "exit_codes": [
+          78
+        ],
+        "sha256": "bb4756bd2e7a05df8e0d2c0e759e2da758acff8313b4c6f756eaa4c11cd385cd"
+      },
+      "isolated": {
+        "bytes": 32,
+        "exit_codes": [
+          0
+        ],
+        "sha256": "a6ea7831199dd7ce265625709935944d13f575d2ae3487b554fa8463fbe8cb05"
+      },
+      "restored": {
+        "bytes": 32,
+        "exit_codes": [
+          0
+        ],
+        "sha256": "a6ea7831199dd7ce265625709935944d13f575d2ae3487b554fa8463fbe8cb05"
+      }
+    },
+    "verified": false,
+    "worker_mtls_traces": {
+      "before": {
+        "attempts": [
+          {
+            "client_handshake_returned": true,
+            "client_hello_digest_present": true,
+            "elapsed_ns": 319201659,
+            "exit_code": 0,
+            "http_request_sent": true,
+            "http_status": 404,
+            "observation": "authenticated_404",
+            "phase": "http",
+            "provisional_tls_closure": false,
+            "server_tls_record_headers": 10,
+            "tcp_connected": true,
+            "tls_alerts": [],
+            "tls_message_callback": true
+          }
+        ],
+        "bytes": 759,
+        "expected_reachable": true,
+        "sha256": "625febbe0dc4b84d7471f1583707feb13f1f96eaf311c65ade2b685a571a412c"
+      },
+      "isolated": {
+        "attempts": [
+          {
+            "client_handshake_returned": false,
+            "client_hello_digest_present": true,
+            "elapsed_ns": 4841405,
+            "error": {
+              "class": "SSLEOFError",
+              "errno": 8,
+              "library": "SSL",
+              "reason": "UNEXPECTED_EOF_WHILE_READING"
+            },
+            "exit_code": 79,
+            "http_request_sent": false,
+            "http_status": null,
+            "observation": "tls_transport_error",
+            "phase": "tls",
+            "provisional_tls_closure": true,
+            "server_tls_record_headers": 0,
+            "tcp_connected": true,
+            "tls_alerts": [
+              {
+                "description": 50,
+                "direction": "write",
+                "level": 2
+              }
+            ],
+            "tls_message_callback": true
+          },
+          {
+            "client_handshake_returned": false,
+            "client_hello_digest_present": true,
+            "elapsed_ns": 4478585,
+            "error": {
+              "class": "SSLEOFError",
+              "errno": 8,
+              "library": "SSL",
+              "reason": "UNEXPECTED_EOF_WHILE_READING"
+            },
+            "exit_code": 79,
+            "http_request_sent": false,
+            "http_status": null,
+            "observation": "tls_transport_error",
+            "phase": "tls",
+            "provisional_tls_closure": true,
+            "server_tls_record_headers": 0,
+            "tcp_connected": true,
+            "tls_alerts": [
+              {
+                "description": 50,
+                "direction": "write",
+                "level": 2
+              }
+            ],
+            "tls_message_callback": true
+          }
+        ],
+        "bytes": 2037,
+        "expected_reachable": false,
+        "sha256": "eaf102cbf0ef226ddffe5fc67f1a6c0418fdc79466c5ceece27116382f65cf9b"
+      },
+      "restored": {
+        "attempts": [
+          {
+            "client_handshake_returned": true,
+            "client_hello_digest_present": true,
+            "elapsed_ns": 317049012,
+            "exit_code": 0,
+            "http_request_sent": true,
+            "http_status": 404,
+            "observation": "authenticated_404",
+            "phase": "http",
+            "provisional_tls_closure": false,
+            "server_tls_record_headers": 10,
+            "tcp_connected": true,
+            "tls_alerts": [],
+            "tls_message_callback": true
+          }
+        ],
+        "bytes": 759,
+        "expected_reachable": true,
+        "sha256": "03f9822bde4f046368f51989de5989ebdeed0335a1ed63af11913f02f7afbf1f"
+      }
+    }
+  },
+  "earlier_basic": {
+    "build": {
+      "fixture_wheel_sha256": "d6cfee7f34e176a09e825c0953e52f4bf87da0d737c092b60896c6025ce11c4d",
+      "guest_script_sha256": "6a6df679b93f2133b3ea4975e3d365e9e93a589fe17986e6bbdecb910b360d5e",
+      "lock_sha256": "e89f3b6293b7f9fbde7f72a23dd20a35ce436dec521c624ba44b1983fff349df",
+      "revision": "1ee1b5e5c5f9354ee16a061eb774fd513f5ae4ec",
+      "runtime_wheel_sha256": "755727680bd10b41c209fb7a2717059b32bf5e41a98d2169c45d13b2cf16e51d"
+    },
+    "raw_evidence": {
+      "ASSETS.sha256": {
+        "bytes": 879,
+        "sha256": "3c0d805fbd00068946c3204f6a1c1930c7aae9b41541021121b06455d349e0d3"
+      },
+      "asset-digests.json": {
+        "bytes": 1100,
+        "sha256": "05d3c7761a07997b2cb0783e1a64024a3bfc7b4367d279f865925e29dae5bed7"
+      },
+      "basic-audit.json": {
+        "bytes": 11138,
+        "sha256": "9f72813a01db167ee8efd2a16375a500635d0ecd8bc33d7127b491436cda2970"
+      },
+      "basic-setup.json": {
+        "bytes": 513,
+        "sha256": "1119a13ec1403230befc88be344f6fb30faa7b55ce6beafab2175e524a9be419"
+      },
+      "basic-timings-0.jsonl": {
+        "bytes": 250329,
+        "sha256": "851779f64a141bce9c6aabd07c6473a363147f764122f666f0ad4dc81fa1fdb4"
+      },
+      "basic-worker.jsonl": {
+        "bytes": 11387,
+        "sha256": "be575877f67b153645f138b474f679c1f7b265300fe04ddc13ffe2581f8d5a45"
+      }
+    },
+    "trial": {
+      "cache_hit_fraction": 0.625,
+      "cache_hits": 70,
+      "cache_misses": 42,
+      "coordinator_sqlite": {
+        "read": {
+          "acquire": {
+            "p50_ms": 0.002394,
+            "p95_ms": 0.003946,
+            "p99_ms": 0.009623,
+            "samples": 4524,
+            "sum_ms": 15.832056
+          },
+          "held": {
+            "p50_ms": 0.261645,
+            "p95_ms": 1.874253,
+            "p99_ms": 3.565641,
+            "samples": 4524,
+            "sum_ms": 2410.90099
+          }
+        },
+        "transactions": 4716,
+        "write": {
+          "acquire": {
+            "p50_ms": 0.004657,
+            "p95_ms": 0.007871,
+            "p99_ms": 0.0143,
+            "samples": 192,
+            "sum_ms": 0.984458
+          },
+          "held": {
+            "p50_ms": 4.712619,
+            "p95_ms": 13.958849,
+            "p99_ms": 17.704711,
+            "samples": 192,
+            "sum_ms": 1158.257858
+          }
+        }
+      },
+      "download": {
+        "attempt_transfer_latency": {
+          "p50_ms": 857.456338,
+          "p95_ms": 3012.908012,
+          "p99_ms": 3012.908012,
+          "samples": 16,
+          "sum_ms": 18064.69205
+        },
+        "bytes": 124680,
+        "bytes_per_summed_transfer_second": 6901.861
+      },
+      "driver_jobs_per_second": null,
+      "driver_seconds": null,
+      "duplicate_acknowledgements": 16,
+      "installed_version": "0.1.0.dev0",
+      "ledger": {
+        "accepted": 16,
+        "actions_on_accepted_attempts": 16,
+        "actions_on_other_attempts": 0,
+        "attempts": 16,
+        "cancelled": 0,
+        "charged_actions": 16,
+        "duplicate_accepted": 0,
+        "generation_histogram": {
+          "1": 16
+        },
+        "journal_events": 176,
+        "lease_to_commit": {
+          "p50_ms": 23854.528602,
+          "p95_ms": 27559.223129,
+          "p99_ms": 27559.223129
+        },
+        "planned": 16,
+        "profiles": {
+          "report-repair": {
+            "score_histogram": {
+              "1.0": 8
+            },
+            "verified_rows": 8
+          },
+          "scheduling": {
+            "score_histogram": {
+              "0.5": 8
+            },
+            "verified_rows": 8
+          }
+        },
+        "provider_requests": 0,
+        "queue_to_commit": {
+          "p50_ms": 215164.586022,
+          "p95_ms": 387906.154297,
+          "p99_ms": 387906.154297
+        },
+        "queue_to_lease": {
+          "p50_ms": 191901.10081,
+          "p95_ms": 363634.970872,
+          "p99_ms": 363634.970872
+        },
+        "zero_reserved_or_unresolved_exposure": true
+      },
+      "mode": "cold",
+      "round": 0,
+      "trial": "basic",
+      "upload": {
+        "attempt_transfer_latency": {
+          "p50_ms": 3452.37036,
+          "p95_ms": 3561.264704,
+          "p99_ms": 3561.264704,
+          "samples": 16,
+          "sum_ms": 53319.825958
+        },
+        "bytes": 615456,
+        "bytes_per_summed_transfer_second": 11542.723
+      },
+      "worker_interrupted_attempt_observations": {},
+      "worker_phase_latency": {
+        "branch": {
+          "p50_ms": 13677.560354,
+          "p95_ms": 14041.778887,
+          "p99_ms": 14041.778887,
+          "samples": 16,
+          "sum_ms": 219397.544851
+        },
+        "download": {
+          "p50_ms": 857.456338,
+          "p95_ms": 3012.908012,
+          "p99_ms": 3012.908012,
+          "samples": 16,
+          "sum_ms": 18064.69205
+        },
+        "elapsed": {
+          "p50_ms": 23850.097015,
+          "p95_ms": 27557.365198,
+          "p99_ms": 27557.365198,
+          "samples": 16,
+          "sum_ms": 390543.8853
+        },
+        "restoration": {
+          "p50_ms": 2569.616426,
+          "p95_ms": 2945.72867,
+          "p99_ms": 2945.72867,
+          "samples": 16,
+          "sum_ms": 41739.820169
+        },
+        "source_materialization": {
+          "p50_ms": 13.903402,
+          "p95_ms": 31.931444,
+          "p99_ms": 31.931444,
+          "samples": 16,
+          "sum_ms": 305.013317
+        },
+        "upload": {
+          "p50_ms": 3452.37036,
+          "p95_ms": 3561.264704,
+          "p99_ms": 3561.264704,
+          "samples": 16,
+          "sum_ms": 53319.825958
+        }
+      },
+      "worker_process_cpu_seconds": 4.233384116,
+      "worker_process_elapsed_seconds": 405.797564871,
+      "worker_process_jobs_per_second": 0.039429,
+      "worker_process_peak_rss_bytes": 54915072,
+      "workers": 1
+    }
+  },
+  "fixture_audit_verification": {
+    "audited_trials": 1,
+    "count": 16,
+    "expected_fixture_scores": {
+      "report-repair": {
+        "kind": "scored",
+        "metrics": [
+          {
+            "name": "absolute_unit_error",
+            "value": 0.0
+          }
+        ],
+        "scalar": 1.0,
+        "success": true
+      },
+      "scheduling": {
+        "kind": "scored",
+        "metrics": [
+          {
+            "name": "mean-tardiness",
+            "value": 2.0
+          }
+        ],
+        "scalar": 0.5,
+        "success": false
+      }
+    },
+    "scope": "The installed coordinator verified each outcome with an independently executed local reference. The readback checked the full fixture scores, exact expected slots, branch uniqueness, durable action charge and artifact digest structure."
+  },
+  "gate_readback": {
+    "authenticated_network_verified": false,
+    "basic_run_verified": true,
+    "capacity_verified": false,
+    "faults_verified": false,
+    "launcher_success_and_cleanup": false,
+    "pre_detach_live_reservation_verified": true,
+    "required_stage_order_verified": false,
+    "scaling_verified": false,
+    "terminal_ledger_verified": false
+  },
+  "guest_boot_verification": {
+    "physical_placement_verified": false,
+    "recorded_faults_first_order": true,
+    "stage_order_source": "finalized timing calibration and stage records",
+    "verified_distinct_boot_count": 2,
+    "verified_trials_by_stage_and_worker_role": [
+      {
+        "stage": "basic",
+        "trials": 1,
+        "worker_role": "worker"
+      }
+    ]
+  },
+  "historical_partial_network": {
+    "audited_basic_results": 16,
+    "network_verified": false,
+    "report_sha256": "8b26fbc5daa52de1b304f96cfcc018196ba56737de76753e0342bc4525e71de4",
+    "revision": "3746c08f47688e4e5d71a73fd8c78658ea3c4b96"
+  },
+  "historical_startup_blocker": {
+    "audited_basic_results": 16,
+    "network_fault_started": false,
+    "report_sha256": "3d24cfa8c75d52ba43ccaaaee969196bc81e2c0e24deb4de509a2af3430dfe9f",
+    "revision": "794709e2db89b5b77d9beeda21711babf7872ec3"
+  },
+  "independent_basic_and_fault_audit": {
+    "basic_receipts_checked": 16,
+    "sha256": "d9ab8d158fa5d2a2eb0ea829ebf78545d676e24ef6804061f394b45f1cab6e2e",
+    "verified_fault_dispositions": {}
+  },
+  "independent_coordinator_memory": {
+    "excluded_inconsistent_samples": [],
+    "first_sample_round_utc": "2026-12-13T13:59:50.709837+00:00",
+    "last_sample_round_utc": "2026-12-13T14:01:01.252025+00:00",
+    "normalized_sha256": "edd5efe6d79c166235fcc3f6c09d5bd431acae69b62dffbbb88a068f415b5387",
+    "process_observations": [
+      {
+        "highwater_bytes": 53841920,
+        "rss_bytes": 53841920,
+        "samples": 1,
+        "server_generation": 0,
+        "trial": "fault-private-network"
+      }
+    ],
+    "raw_sha256": "12071e433af2b72c56729fef833c60f081e9284d4746f922d0c6c0adce9f66cf",
+    "sampling_rounds": 2,
+    "scope": "Independent periodic /proc VmRSS and VmHWM readback after coordinator process identity checks. Maxima are over sample times. Short trials can be absent."
+  },
+  "independent_infrastructure": {
+    "guests": [
+      {
+        "cpu": 4.0,
+        "disk_gb": 32.0,
+        "gpu_count": 0,
+        "lifetime_minutes": 240,
+        "memory_gb": 8.0,
+        "role": "coordinator"
+      },
+      {
+        "cpu": 4.0,
+        "disk_gb": 32.0,
+        "gpu_count": 0,
+        "lifetime_minutes": 240,
+        "memory_gb": 8.0,
+        "role": "worker"
+      }
+    ],
+    "observed_at_utc": "2026-12-13T13:59:48.781967+00:00",
+    "physical_node_placement_verified": false,
+    "private_lan": {
+      "member_roles": [
+        "coordinator",
+        "worker"
+      ],
+      "rules": [
+        [
+          "tag:worker",
+          "tag:coordinator",
+          [
+            8443
+          ]
+        ]
+      ],
+      "synced": true
+    },
+    "sdk_version": "0.5.25",
+    "sha256": "773a969898cf80e8b94e093a043314e6e9678c1fa9ffa9b8d5a33cb95d922a38",
+    "verified_original_vm_roles": [
+      "coordinator",
+      "worker"
+    ]
+  },
+  "independent_installation": {
+    "guest_roles_verified": [
+      "coordinator",
+      "worker"
+    ],
+    "installed_releases": {
+      "annotated-types": "0.8.0",
+      "continuum-counterfactual": "0.1.0.dev0",
+      "continuum-m19-consumer": "0.1.0",
+      "pydantic": "2.11.7",
+      "pydantic-core": "2.33.2",
+      "typing-extensions": "4.16.0",
+      "typing-inspection": "0.4.5"
+    },
+    "observed_at_utc": "2026-12-13T14:00:29.204122+00:00",
+    "pending_private_upload_stages": 0,
+    "python": "3.12.11",
+    "scope": "Independent readback of successful live installation and published files.",
+    "sha256": "4c220cc0cd931eb8a51be4b2147f1ad6f5f26921b7b2e4bb16aaaa260bd993ed",
+    "verified_asset_digests_per_guest": 9
+  },
+  "independent_offline_management": {
+    "bytes": 17698,
+    "case_counts": {
+      "dual_trace_tests": 14,
+      "faults_first_tests": 7,
+      "network_probe_tests": 13,
+      "startup_integration_tests": 2,
+      "status_polling_tests": 6,
+      "transport_conformance_tests": 4,
+      "upload_retry_tests": 7
+    },
+    "command": ".venv\\Scripts\\python.exe -m pytest -p no:cacheprovider --color=no -q --junitxml <local-xml> tests\\test_prime_asset_staging.py tests\\test_remote_campaign_transport.py tests\\test_prime_network_trace.py tests\\test_remote_listener_diagnostics.py",
+    "environment": {
+      "os": "Win32NT",
+      "pytest": "8.4.1",
+      "python": "Python 3.12.11"
+    },
+    "passed": 53,
+    "provider_calls": 0,
+    "revision": "d9236e8081336347ed0a809dc771d6c09a5ca03a",
+    "sha256": "27ee3febc4f6c6d21709f282581e94af39c5ff70b4e9fdc745c3fec8c3bdab0f",
+    "source_tree": "effee0cb1e41e2e032848a6f1abd37d2ac88a4de"
+  },
+  "independent_teardown": {
+    "exact_network_absent": true,
+    "guest_terminal_statuses": {
+      "coordinator": "TERMINATED",
+      "worker": "TERMINATED"
+    },
+    "observed_at_utc": "2026-12-13T14:02:12.723257+00:00",
+    "private_image_inventory_unchanged": true,
+    "sha256": "dcaa34a3aad3a10869975bd7e96b09088cce08fd16effa5ffe2b72e37c2a8d36"
+  },
+  "intermediate_basic": {
+    "build": {
+      "fixture_wheel_sha256": "d6cfee7f34e176a09e825c0953e52f4bf87da0d737c092b60896c6025ce11c4d",
+      "guest_script_sha256": "a5cefe0e5d79b6769d0727281e557cff029122875be0011da6e009242aedc1f8",
+      "lock_sha256": "e89f3b6293b7f9fbde7f72a23dd20a35ce436dec521c624ba44b1983fff349df",
+      "revision": "274fcb0b7add8404377c9c8741ed1547ea9c2f21",
+      "runtime_wheel_sha256": "8759d035878b6e83af901239e944a2ccc6db79b9136e444242d9686895be7e46"
+    },
+    "comparison_with_current_basic": {
+      "different_verified_worker_boots": true,
+      "first": {
+        "cache_hits": 70,
+        "cache_misses": 42,
+        "download_bytes": 124680,
+        "driver_jobs_per_second": 0.666223,
+        "lease_to_commit_p95_ms": 1279.286956,
+        "restore_p95_ms": 147.511491,
+        "sqlite_writer_wait_p95_ms": 0.00703,
+        "worker_process_jobs_per_second": 0.825251
+      },
+      "first_to_second_observed_worker_throughput_ratio": 1.62317,
+      "first_worker_elapsed_seconds": 19.38803357,
+      "matching_jobs": 16,
+      "matching_local_reference_scores": true,
+      "measurement_scope": "Two single-run observations on separately provisioned VM pairs and exact runtime archives. The workload and controls match. Differences cannot isolate the transport change from host or network variation.",
+      "second": {
+        "cache_hits": 70,
+        "cache_misses": 42,
+        "download_bytes": 124680,
+        "driver_jobs_per_second": 1.054574,
+        "lease_to_commit_p95_ms": 796.158273,
+        "restore_p95_ms": 74.180767,
+        "sqlite_writer_wait_p95_ms": 0.00722,
+        "worker_process_jobs_per_second": 1.339523
+      },
+      "second_worker_elapsed_seconds": 11.944550777,
+      "status": "observed_comparison",
+      "workers_per_run": 1
+    },
+    "raw_evidence": {
+      "asset-digests.json": {
+        "bytes": 1100,
+        "sha256": "e40e2cfa951fd259c1192c481624d42bb8185b133a712dbffa224096e3664c6b"
+      },
+      "basic-audit.json": {
+        "bytes": 11129,
+        "sha256": "d749c4e652a02d8aba6f8460b7bfbd89ed84df037f4af23f9a9bcb5c96692677"
+      },
+      "basic-setup.json": {
+        "bytes": 551,
+        "sha256": "b935102db5a63aa677df7b37fb7043a43d130d3bd69cf17b96ea840abe9bedc1"
+      },
+      "basic-timings-0.jsonl": {
+        "bytes": 249466,
+        "sha256": "ef52ae21a69cf87d2750d7377da7ccb610cc620664760b40037f0bc6b2e6254d"
+      },
+      "basic-worker.jsonl": {
+        "bytes": 11309,
+        "sha256": "d73084b5b69059cada6f2ad2ef55c142797d12bdff29423062bf7100ee48a09f"
+      },
+      "trial-summary.json": {
+        "bytes": 2226,
+        "sha256": "3ed2392ff90f2cc17f9ff47f9cc96083870545aaec4ae7aed284556b1b738152"
+      }
+    },
+    "trial": {
+      "cache_hit_fraction": 0.625,
+      "cache_hits": 70,
+      "cache_misses": 42,
+      "coordinator_sqlite": {
+        "read": {
+          "acquire": {
+            "p50_ms": 0.002313,
+            "p95_ms": 0.003445,
+            "p99_ms": 0.009073,
+            "samples": 4524,
+            "sum_ms": 13.250838
+          },
+          "held": {
+            "p50_ms": 0.256978,
+            "p95_ms": 1.985708,
+            "p99_ms": 3.752982,
+            "samples": 4524,
+            "sum_ms": 2407.204049
+          }
+        },
+        "transactions": 4700,
+        "write": {
+          "acquire": {
+            "p50_ms": 0.004416,
+            "p95_ms": 0.00703,
+            "p99_ms": 0.008522,
+            "samples": 176,
+            "sum_ms": 0.941222
+          },
+          "held": {
+            "p50_ms": 5.09277,
+            "p95_ms": 14.977269,
+            "p99_ms": 20.49436,
+            "samples": 176,
+            "sum_ms": 1105.877518
+          }
+        }
+      },
+      "download": {
+        "attempt_transfer_latency": {
+          "p50_ms": 52.690804,
+          "p95_ms": 116.986065,
+          "p99_ms": 116.986065,
+          "samples": 16,
+          "sum_ms": 1035.627259
+        },
+        "bytes": 124680,
+        "bytes_per_summed_transfer_second": 120390.806
+      },
+      "driver_jobs_per_second": 0.666223,
+      "driver_seconds": 24.015999999988708,
+      "duplicate_acknowledgements": 16,
+      "installed_version": "0.1.0.dev0",
+      "ledger": {
+        "accepted": 16,
+        "actions_on_accepted_attempts": 16,
+        "actions_on_other_attempts": 0,
+        "attempts": 16,
+        "cancelled": 0,
+        "charged_actions": 16,
+        "duplicate_accepted": 0,
+        "generation_histogram": {
+          "1": 16
+        },
+        "journal_events": 176,
+        "lease_to_commit": {
+          "p50_ms": 1133.647696,
+          "p95_ms": 1279.286956,
+          "p99_ms": 1279.286956
+        },
+        "planned": 16,
+        "profiles": {
+          "report-repair": {
+            "score_histogram": {
+              "1.0": 8
+            },
+            "verified_rows": 8
+          },
+          "scheduling": {
+            "score_histogram": {
+              "0.5": 8
+            },
+            "verified_rows": 8
+          }
+        },
+        "provider_requests": 0,
+        "queue_to_commit": {
+          "p50_ms": 17396.32255,
+          "p95_ms": 25530.675526,
+          "p99_ms": 25530.675526
+        },
+        "queue_to_lease": {
+          "p50_ms": 16481.978928,
+          "p95_ms": 24557.008033,
+          "p99_ms": 24557.008033
+        },
+        "zero_reserved_or_unresolved_exposure": true
+      },
+      "mode": "cold",
+      "round": 0,
+      "trial": "basic",
+      "upload": {
+        "attempt_transfer_latency": {
+          "p50_ms": 217.574891,
+          "p95_ms": 306.439535,
+          "p99_ms": 306.439535,
+          "samples": 16,
+          "sum_ms": 3757.620999
+        },
+        "bytes": 615456,
+        "bytes_per_summed_transfer_second": 163788.738
+      },
+      "worker_interrupted_attempt_observations": {},
+      "worker_phase_latency": {
+        "branch": {
+          "p50_ms": 430.341623,
+          "p95_ms": 530.499349,
+          "p99_ms": 530.499349,
+          "samples": 16,
+          "sum_ms": 6754.391874
+        },
+        "download": {
+          "p50_ms": 52.690804,
+          "p95_ms": 116.986065,
+          "p99_ms": 116.986065,
+          "samples": 16,
+          "sum_ms": 1035.627259
+        },
+        "elapsed": {
+          "p50_ms": 1110.947611,
+          "p95_ms": 1271.48511,
+          "p99_ms": 1271.48511,
+          "samples": 16,
+          "sum_ms": 17986.529406
+        },
+        "restoration": {
+          "p50_ms": 86.334266,
+          "p95_ms": 147.511491,
+          "p99_ms": 147.511491,
+          "samples": 16,
+          "sum_ms": 1639.046071
+        },
+        "source_materialization": {
+          "p50_ms": 18.798175,
+          "p95_ms": 37.227167,
+          "p99_ms": 37.227167,
+          "samples": 16,
+          "sum_ms": 335.743958
+        },
+        "upload": {
+          "p50_ms": 217.574891,
+          "p95_ms": 306.439535,
+          "p99_ms": 306.439535,
+          "samples": 16,
+          "sum_ms": 3757.620999
+        }
+      },
+      "worker_process_cpu_seconds": 2.359586314,
+      "worker_process_elapsed_seconds": 19.38803357,
+      "worker_process_jobs_per_second": 0.825251,
+      "worker_process_peak_rss_bytes": 55181312,
+      "workers": 1
+    }
+  },
+  "ledger_scope": "Only cohorts with a verified final audit contribute ledger totals.",
+  "ledger_totals": {
+    "basic": {
+      "accepted": 16,
+      "actions_on_other_attempts": 0,
+      "attempts": 16,
+      "cancelled": 0,
+      "charged_actions": 16,
+      "duplicate_accepted": 0,
+      "planned": 16,
+      "provider_requests": 0,
+      "zero_reserved_or_unresolved_exposure": true
+    },
+    "capacity": {
+      "accepted": 0,
+      "actions_on_other_attempts": 0,
+      "attempts": 0,
+      "cancelled": 0,
+      "charged_actions": 0,
+      "duplicate_accepted": 0,
+      "planned": 0,
+      "provider_requests": 0,
+      "zero_reserved_or_unresolved_exposure": false
+    },
+    "faults": {
+      "accepted": 0,
+      "actions_on_other_attempts": 0,
+      "attempts": 0,
+      "cancelled": 0,
+      "charged_actions": 0,
+      "duplicate_accepted": 0,
+      "planned": 0,
+      "provider_requests": 0,
+      "zero_reserved_or_unresolved_exposure": false
+    },
+    "scaling": {
+      "accepted": 0,
+      "actions_on_other_attempts": 0,
+      "attempts": 0,
+      "cancelled": 0,
+      "charged_actions": 0,
+      "duplicate_accepted": 0,
+      "planned": 0,
+      "provider_requests": 0,
+      "zero_reserved_or_unresolved_exposure": false
+    },
+    "total": {
+      "accepted": 16,
+      "actions_on_other_attempts": 0,
+      "attempts": 16,
+      "cancelled": 0,
+      "charged_actions": 16,
+      "duplicate_accepted": 0,
+      "planned": 16,
+      "provider_requests": 0,
+      "zero_reserved_or_unresolved_exposure": true
+    }
+  },
+  "local_campaign_context": {
+    "128_job_sweep": {
+      "1": {
+        "jobs_per_trial": 128,
+        "median_jobs_per_second": 14.241741,
+        "median_write_wait_p95_ms": 0.012595,
+        "trials": 5
+      },
+      "4": {
+        "jobs_per_trial": 128,
+        "median_jobs_per_second": 25.601331,
+        "median_write_wait_p95_ms": 33.7788,
+        "trials": 5
+      },
+      "8": {
+        "jobs_per_trial": 128,
+        "median_jobs_per_second": 24.605002,
+        "median_write_wait_p95_ms": 103.88079,
+        "trials": 5
+      }
+    },
+    "capacity_timing": {
+      "jobs": 10000,
+      "jobs_per_second": 12.391843,
+      "workers": 32,
+      "write_wait_p95_ms": 1451.018082
+    },
+    "comparison_scope": "The local benchmark used provider-free synthetic action-and-artifact callbacks on one WSL2 ext4 host. The remote workload restores registered report and scheduling environments, performs actual mTLS operations and verifies frozen-state outcomes on separate configured VMs. Timing boundaries, hardware, and callback work differ. These figures do not establish relative speedup.",
+    "hardware_scope": {
+      "filesystem": "ext4",
+      "logical_cpus": 16,
+      "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39"
+    },
+    "raw_evidence": {
+      "local-verification.json": {
+        "bytes": 32390,
+        "sha256": "c1d52f1a1b2723aac1d607062c61968831175791a14507c40eb19b1e2a3c2347"
+      },
+      "ubuntu-campaign-capacity.json": {
+        "bytes": 5896,
+        "sha256": "e1a5fe4a39a6590d0b87230d762d556361067aa4e64f0c3732be5c64344aa796"
+      },
+      "ubuntu-campaign-worker-sweep.json": {
+        "bytes": 124229,
+        "sha256": "5c303cd4e14dcb68c405cdd01ded6a1861e25b1d5c9ac3057a1bc259a04a16cb"
+      }
+    },
+    "source_commit": "778de85d8d08fa438a93353fc04d3e5bd499d0eb"
+  },
+  "performance_summary": {
+    "concurrency_scope": "Execution threads on one 4-vCPU worker VM against a separate coordinator VM.",
+    "latency_aggregation": "Median of the corresponding per-trial quantiles across complete pairs.",
+    "matched_scaling": [],
+    "queue_timing_origin": {
+      "cold_and_capacity": "The original durable enqueue precedes service activation. Queue intervals therefore include the time between those events.",
+      "matched_cache_comparison": "Use execution throughput, lease-to-commit, and transfer observations for the cache comparison. An exact same-clock service-activation marker is absent from the retained observations.",
+      "warm": "The quiescent campaign was copied before the cold trial. Warm ledger records retain the original enqueue timestamps. Warm queue-to-lease and queue-to-commit include the preceding cold trial and time before warm activation."
+    },
+    "wall_time_scope": {
+      "driver_worker_phase": "Controller monotonic duration from worker launch through terminal status, including management polling. Preparation and audit have separate timings.",
+      "queue_to_commit": "Coordinator monotonic elapsed from the durable queued event through the accepted result event.",
+      "queue_to_lease": "Coordinator monotonic elapsed from queued event to lease issuance.",
+      "sqlite": "Coordinator SQLite BEGIN or BEGIN IMMEDIATE acquisition and the duration through commit or rollback. Connection setup and other request work have separate timing scopes.",
+      "worker_process": "Worker-local monotonic duration inside the command, including process initialization and the execution pool."
+    }
+  },
+  "run_dispositions": {
+    "failed_trial_statuses": [],
+    "missing_scaling_trials": [
+      "scale-1-1-cold",
+      "scale-1-1-warm",
+      "scale-1-4-cold",
+      "scale-1-4-warm",
+      "scale-1-8-cold",
+      "scale-1-8-warm",
+      "scale-2-1-cold",
+      "scale-2-1-warm",
+      "scale-2-4-cold",
+      "scale-2-4-warm",
+      "scale-2-8-cold",
+      "scale-2-8-warm",
+      "scale-3-1-cold",
+      "scale-3-1-warm",
+      "scale-3-4-cold",
+      "scale-3-4-warm",
+      "scale-3-8-cold",
+      "scale-3-8-warm"
+    ],
+    "pending_faults": [
+      "fault-process-restoring",
+      "fault-process-action",
+      "fault-lost-completion-reply",
+      "fault-private-network",
+      "fault-coordinator-restart",
+      "fault-campaign-cancellation",
+      "fault-complete-worker-vm-loss"
+    ],
+    "verified_capacity": false
+  },
+  "schema": "continuum.remote-conformance.benchmark.v1",
+  "scope": {
+    "budgets": "Infrastructure expenditure and lifecycle verification are separate.",
+    "evidence": "This readback checks exact artifacts using local files.",
+    "quantiles": "Sorted observations at floor((samples - 1) * percentile / 100).",
+    "transport_metrics": "Summed call timings can overlap across workers. Bytes count payload only.",
+    "trial_timing": "Worker elapsed is process-local. Driver elapsed includes launch and polling."
+  },
+  "sdk_log_observations": {
+    "driver_log_sha256": "50bba70da1eae9397d3c2fc63793684cf457172e93caeddb28718e8737895022",
+    "scope": "These SDK messages identify command-stream re-attachment. The message carries no operation class or explicit controller timeout-retry decision.",
+    "sdk_command_stream_reattach_messages": []
+  },
+  "stage_order_verification": {
+    "capacity_started": false,
+    "complete_network_first_matrix": false,
+    "failed_faults": [
+      "fault-private-network"
+    ],
+    "matrix_retained": true,
+    "matrix_sha256": "f6eab92188f409df665eb2a184c4127c2734532d28f5e7cf2d83f68b77a4c28f",
+    "scaling_preparations_retained": 0,
+    "skipped_faults": [
+      "fault-process-restoring",
+      "fault-process-action",
+      "fault-lost-completion-reply",
+      "fault-coordinator-restart",
+      "fault-campaign-cancellation",
+      "fault-complete-worker-vm-loss"
+    ],
+    "verified_control_order": []
+  },
+  "verified_stage_inputs": {
+    "exact_git_blob_sha256": {
+      "scripts/prime_campaign_faults.py": "5f79c8fb322b855cf224195961f72015d28099799a715ac425109dbbf2562ebe",
+      "scripts/prime_network_trace.py": "9e51aaf2ffc1a167b7e73f76aa8fe4ba295f52e867ddc7a57d0f098b031461fb",
+      "scripts/run_prime_sandboxes.py": "894fd8f01bf79097f6ecb554bdb957bf3431614e1263606634404c4a2554d57a",
+      "scripts/run_remote_campaign.py": "9aa78cecaa46289fa77a1ce2d55fd711ae86f31acf296b703eee8a63dbcc6b08",
+      "scripts/verify_prime_campaign.py": "323fbafe152a33e626d725ce4cacc5db99b56c10be4ff9c9babe28f7324598f2",
+      "src/continuum/remote_campaign/transport.py": "cd8d9e1d9268283b538356a1af8247845029f21d7b560a571072589bd4ce5b51",
+      "uv.lock": "e89f3b6293b7f9fbde7f72a23dd20a35ce436dec521c624ba44b1983fff349df"
+    },
+    "exact_source_tree": "effee0cb1e41e2e032848a6f1abd37d2ac88a4de",
+    "prepared_campaign_records_checked": 1,
+    "staged_guest_and_lock_bytes_match_git": true
+  },
+  "verified_staged_archive": {
+    "archive_bytes": 2950736,
+    "archive_member_count": 9,
+    "archive_sha256": "113ef11de01336f5abf213c271347733d7da69cd55b5f57db5390497277720c0",
+    "assets": {
+      "ASSETS.sha256": "c6895909259fb0b89fd34fee26e9de974ce21cc427698a164e8af5064390f1a9",
+      "annotated_types-0.8.0-py3-none-any.whl": "f072f4d804ea359e4eaf198b1af7a8b0943881a87f31bb764f8bf219bb9419e0",
+      "continuum_counterfactual-0.1.0.dev0-py3-none-any.whl": "8eb03f12816666ba6a62591ccf8691dcffc89406852f11ed2f08f43bbed67f00",
+      "continuum_m19_consumer-0.1.0-py3-none-any.whl": "d6cfee7f34e176a09e825c0953e52f4bf87da0d737c092b60896c6025ce11c4d",
+      "guest.py": "9aa78cecaa46289fa77a1ce2d55fd711ae86f31acf296b703eee8a63dbcc6b08",
+      "pydantic-2.11.7-py3-none-any.whl": "dde5df002701f6de26248661f6835bbe296a47bf73990135c7d07ce741b9623b",
+      "pydantic_core-2.33.2-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl": "8f57a69461af2a5fa6e6bbd7a5f60d3b7e6cebb687f55106933188e79ad155c1",
+      "typing_extensions-4.16.0-py3-none-any.whl": "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8",
+      "typing_inspection-0.4.5-py3-none-any.whl": "bc210535442b39e1bf2805e0c7a17dfd6a4ace760c84c7f7d16245d23a6b1c39"
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "revision": "d9236e8081336347ed0a809dc771d6c09a5ca03a",
+  "tree": "effee0cb1e41e2e032848a6f1abd37d2ac88a4de",
+  "environment": [
+    "Windows-11-10.0.26300-SP0",
+    "3.12.11",
+    "OpenSSL 3.0.16 11 Feb 2025",
+    "8.4.1"
+  ],
+  "source_path_setup": "Set PYTHONPATH to the isolated checkout src directory. Use the isolated checkout virtual environment for the child probe started with -I.",
+  "command": [
+    "python",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "tests/test_prime_network_trace.py",
+    "tests/test_remote_campaign_transport.py",
+    "tests/test_remote_listener_diagnostics.py",
+    "tests/test_prime_asset_staging.py",
+    "tests/test_prime_provisioning.py",
+    "--junitxml=<report>/dual-trace-launch-root-focused.private.xml"
+  ],
+  "exit_code": 0,
+  "tests": 66,
+  "passed": 66,
+  "skipped": 0,
+  "summary": "66 passed in 24.93s",
+  "log": {
+    "bytes": 210,
+    "sha256": "86d5b7fdb045f4cd9987bc5c2346d3cfdad7b44c0ed6e67fe93499c0335e436b"
+  },
+  "junit": {
+    "bytes": 9897,
+    "sha256": "8a9e8c446ec475bf0663e8907af1c8caf5031f96469c7438c7d8af446b8e9151"
+  }
+}

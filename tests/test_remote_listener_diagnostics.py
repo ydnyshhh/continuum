@@ -5,12 +5,16 @@ from contextlib import contextmanager
 from hashlib import sha256
 from http.client import HTTPSConnection
 from io import BytesIO
-from socket import create_connection
-from threading import Thread
+from socket import create_connection, socket
+from subprocess import run
+from sys import executable
+from threading import Event, Thread
 from time import monotonic, sleep
 
+import pytest
 from test_remote_campaign_transport import _Service
 from test_remote_campaign_transport import identities as identities_fixture
+from test_remote_campaign_transport import prime_faults as prime_faults_fixture
 
 from continuum.remote_campaign.transport import (
     ListenerDiagnostics,
@@ -23,6 +27,7 @@ from continuum.remote_campaign.transport import (
 
 _PROBE_PATH = "/__continuum_prime_lan_probe__"
 listener_identities = identities_fixture
+listener_prime_faults = prime_faults_fixture
 
 
 @contextmanager
@@ -132,11 +137,23 @@ def test_listener_matches_authenticated_probe_and_client_hello_without_peer_deta
     assert _read(path)[-1]["event"] == "listener_stopped"
 
 
-def test_listener_records_loopback_eof_before_client_hello(tmp_path, listener_identities):
+def _raw_health_probe(prime_faults, port):
+    return run(
+        [executable, "-I", "-c", prime_faults.PROBE, "127.0.0.1", str(port), "observe-eof"],
+        timeout=8,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+
+def test_raw_health_probe_confirms_listener_and_records_loopback_handshake(
+    tmp_path, listener_identities, listener_prime_faults
+):
     path = tmp_path / "listener.jsonl"
     with _listener(path, listener_identities) as (port, service):
-        with create_connection(("127.0.0.1", port), timeout=5):
-            pass
+        probe = _raw_health_probe(listener_prime_faults, port)
+        assert (probe.returncode, probe.stdout.strip(), probe.stderr) == (0, "reachable", "")
         rows = _await_connection_close(path, 1)
         assert service.calls == []
 
@@ -149,6 +166,45 @@ def test_listener_records_loopback_eof_before_client_hello(tmp_path, listener_id
     assert connection[0]["loopback"] is True
     assert connection[-1]["phase"] == "handshake"
     assert connection[-1]["reason"] in {"peer_eof", "tls_error", "connection_reset"}
+
+
+@pytest.mark.parametrize(
+    ("reply", "expected"),
+    [
+        # A fatal TLS decode_error record, independent of OpenSSL.
+        pytest.param(bytes((21, 3, 3, 0, 2, 2, 50)), (0, "reachable"), id="fatal-alert"),
+        pytest.param(b"", (0, "reachable"), id="clean-eof"),
+        pytest.param(None, (78, "TimeoutError"), id="recv-timeout"),
+    ],
+)
+def test_raw_health_probe_handles_listener_response(listener_prime_faults, reply, expected):
+    half_closed = Event()
+    stop = Event()
+    with socket() as listener:
+        listener.bind(("127.0.0.1", 0))
+        listener.listen()
+        listener.settimeout(5)
+
+        def serve():
+            with listener.accept()[0] as peer:
+                peer.settimeout(5)
+                if peer.recv(1) == b"":
+                    half_closed.set()
+                    if reply is None:
+                        stop.wait(10)
+                    elif reply:
+                        peer.sendall(reply)
+
+        thread = Thread(target=serve, daemon=True)
+        thread.start()
+        try:
+            probe = _raw_health_probe(listener_prime_faults, listener.getsockname()[1])
+            assert (probe.returncode, probe.stdout.strip()) == expected and not probe.stderr
+            assert half_closed.is_set()
+        finally:
+            stop.set()
+            thread.join(5)
+        assert not thread.is_alive()
 
 
 def test_listener_local_handshake_deadline_does_not_record_a_peer_close(

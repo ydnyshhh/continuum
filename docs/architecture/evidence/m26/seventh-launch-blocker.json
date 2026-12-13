@@ -1,0 +1,78 @@
+{
+  "basic": {
+    "accepted_receipts": 16,
+    "coordinator_timing_rows": 4700,
+    "duplicate_acknowledgements": 16,
+    "duplicate_results": 0,
+    "jobs_by_fixture": {
+      "report-repair": 8,
+      "scheduling": 8
+    },
+    "spent_actions": 16,
+    "tls_connections_opened": 1,
+    "worker_boot_matches_manifest": true,
+    "worker_elapsed_ns": 8344978797
+  },
+  "capacity_started": false,
+  "driver_log": {
+    "basic_complete_message_retained": true,
+    "bytes": 1238,
+    "final_fault_matrix_error_retained": true,
+    "sha256": "b185fad1b84d71e74b9fdcb3b193b83dbd0974fda97cfc702782ca4fd9661642"
+  },
+  "evidence_sha256": {
+    "asset-digests.json": "65f74f1809ca81bd0a7d02519404aa9493c4981c60abf7fda82bce0e240cd8b0",
+    "basic-audit.json": "76d0cda3d11f7132fffca1fc0971769f253938b5d77c697650cd53fea29bf861",
+    "fault-private-network-fault-failure.json": "9423c4dcbcdba205d19f8232dcb9fb65e7426debd6f906fa171179631904730f",
+    "fault-private-network-setup.json": "e0d9f04de48964023d8b41348abf39184650e2e4b8c6cc8ce1856efa3e1fd7f6",
+    "fault-recovery-matrix.json": "8b98324da908112366b82f162567049b66154d0bcc47ec2d8eeae257d25ba531",
+    "trial-summary.json": "eb581a296de6f7791b4a93151368c41c55f43e3d71ca6cb1c4de6b9ccbee9a94"
+  },
+  "fault_matrix_order": {
+    "failed": [
+      "fault-private-network"
+    ],
+    "skipped": [
+      "fault-process-restoring",
+      "fault-process-action",
+      "fault-lost-completion-reply",
+      "fault-coordinator-restart",
+      "fault-campaign-cancellation",
+      "fault-complete-worker-vm-loss"
+    ],
+    "verified": []
+  },
+  "implementation_build": {
+    "lock": "sha256:e89f3b6293b7f9fbde7f72a23dd20a35ce436dec521c624ba44b1983fff349df",
+    "revision": "794709e2db89b5b77d9beeda21711babf7872ec3",
+    "version": "0.1.0.dev0",
+    "wheel": "sha256:8eb03f12816666ba6a62591ccf8691dcffc89406852f11ed2f08f43bbed67f00"
+  },
+  "launcher_cleanup": {
+    "all_guests_provider_terminal": true,
+    "driver_exit_code": 1,
+    "lan_absent": true,
+    "replacement_created": false
+  },
+  "listener_snapshots_retained": 0,
+  "live_failure": {
+    "description": "coordinator startup was not confirmed",
+    "failure_kind": "_UnsafeContinuation",
+    "safe_to_continue": false
+  },
+  "network_isolation_exercised": false,
+  "offline_reproduction": {
+    "apparent_fault": "Experiment.start_server appends a PurePosixPath to its string-converted argv. Experiment.spawn passes that tuple to shlex.join.",
+    "error": "TypeError: expected string or bytes-like object, got 'PurePosixPath'",
+    "exact_driver": true,
+    "limit": "The live fault matrix records the wrapper before probes, while the precise inner exception is established by the exact-driver offline stub.",
+    "pinned_sdk": "0.5.25",
+    "readiness_poll_started": false,
+    "sdk_started": false
+  },
+  "prime_sdk": "0.5.25",
+  "scaling_started": false,
+  "source_tree": "34befce25c0039c5722c8897ad53285907a78f77",
+  "stale_completion_exercised": false,
+  "worker_probe_files_retained": 0
+}

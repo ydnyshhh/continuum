@@ -1,0 +1,16 @@
+{
+  "basic_fake_guest_submissions": 1,
+  "basic_ready_polls": 1,
+  "calls_to_prime": 0,
+  "execution": "Exact archived Experiment.start_server and Experiment.spawn with synthetic management callbacks",
+  "network_fault_exception": {
+    "message": "expected string or bytes-like object, got 'PurePosixPath'",
+    "type": "TypeError"
+  },
+  "network_fault_fake_guest_submissions": 0,
+  "network_fault_ready_polls": 0,
+  "observation_time_utc": "2026-12-13T13:49:25.492988+00:00",
+  "revision": "794709e2db89b5b77d9beeda21711babf7872ec3",
+  "source": "scripts/verify_prime_campaign.py",
+  "source_sha256": "2742d78014ef17bcd5c360cca246f81d02f46d4640893444e6e0e1399f12deed"
+}

@@ -149,6 +149,9 @@ successful authenticated probe to the worker's ClientHello digest and HTTP
 nonce. The driver takes ordered trace snapshots around the raw TCP diagnostic
 and both detached probes. It requires the same listener to remain quiet across
 that interval and to accept an independent management-channel loopback probe.
+The loopback probe half-closes its write side and accepts either a response byte
+or EOF. A TLS listener can emit an alert for the incomplete handshake. The
+receiver trace confirms acceptance independently of the raw response.
 Each worker observation must show unavailability before any server TLS record.
 A connected TLS closure qualifies only with a recorded outgoing ClientHello,
 no inbound record, and the independent quiet-listener evidence. Certificate,
