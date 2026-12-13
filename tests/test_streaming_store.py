@@ -2,7 +2,7 @@ import io
 import os
 import sqlite3
 import time
-from contextlib import closing
+from contextlib import closing, contextmanager
 from errno import EACCES, ENOTSUP, EPERM
 from hashlib import sha256
 from pathlib import Path
@@ -512,3 +512,104 @@ def test_explicit_zero_grace_collects_detached_content_after_clock_regression(tm
         store.verify_workspace(retained)
     with pytest.raises(ArtifactIntegrityError):
         store.verify_workspace(collectible)
+
+
+def test_cancelled_stream_at_final_read_leaves_no_registered_object(tmp_path):
+    cancelled = False
+
+    class CancelsAtEnd(io.BytesIO):
+        def read(self, size: int = -1, /) -> bytes:
+            nonlocal cancelled
+            data = super().read(size)
+            if not data:
+                cancelled = True
+            return data
+
+    store = StreamingStore(tmp_path / "store")
+    with pytest.raises(JobCancelled):
+        store.put_blob(CancelsAtEnd(b"unpublished"), cancelled=lambda: cancelled)
+    assert store.collect(grace_seconds=0).candidate_file_bytes == 0
+    assert not _blob_path(store, b"unpublished").exists()
+
+
+def test_duplicate_verification_observes_cancellation(tmp_path, monkeypatch):
+    store = StreamingStore(tmp_path / "store")
+    payload = b"already present"
+    original = store.put_blob(io.BytesIO(payload))
+    cancelled = False
+    verified_options = []
+    verify = streaming_store.verify_file
+
+    def cancel_on_verification(path, ref, **options):
+        nonlocal cancelled
+        cancelled = True
+        verified_options.append(options)
+        verify(path, ref, **options)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(streaming_store, "verify_file", cancel_on_verification)
+        with pytest.raises(JobCancelled):
+            store.put_blob(io.BytesIO(payload), cancelled=lambda: cancelled)
+    assert len(verified_options) == 1 and callable(verified_options[0]["cancelled"])
+    with store.open_blob(original) as saved:
+        assert saved.read() == payload
+
+
+@pytest.mark.parametrize("phase", ["manifest", "retention"])
+def test_cancelled_after_workspace_registration_cannot_publish_root(tmp_path, monkeypatch, phase):
+    store = StreamingStore(tmp_path / "store")
+    source = tmp_path / "source"
+    source.mkdir()
+    (source / "file").write_bytes(b"candidate")
+    cancelled = False
+    register = cas_registry.register
+    add_root = cas_registry.add_root
+
+    def register_boundary(connection, item, children=()):
+        nonlocal cancelled
+        register(connection, item, children)
+        if phase == "manifest" and item.kind == "manifest":
+            cancelled = True
+
+    def retain_boundary(connection, name, item):
+        nonlocal cancelled
+        add_root(connection, name, item)
+        if phase == "retention":
+            cancelled = True
+
+    patch_options = (
+        ("register", register_boundary) if phase == "manifest" else ("add_root", retain_boundary)
+    )
+    monkeypatch.setattr(cas_registry, *patch_options)
+    with pytest.raises(JobCancelled):
+        store.capture_workspace(source, root="unpublished", cancelled=lambda: cancelled)
+    with pytest.raises(ArtifactIntegrityError, match="root is missing"):
+        store.root_reference("unpublished")
+    report = store.collect(grace_seconds=0)
+    assert report.indexed_candidates == 0
+    assert report.orphan_candidates == 2
+
+
+def test_cancelled_at_catalog_exit_cannot_expose_materialized_directory(tmp_path, monkeypatch):
+    store = StreamingStore(tmp_path / "store")
+    source = tmp_path / "source"
+    source.mkdir()
+    (source / "file").write_bytes(b"retained")
+    ref = store.capture_workspace(source, root="kept")
+    cancelled = False
+    transaction = cas_registry.Catalog.transaction
+
+    @contextmanager
+    def close_boundary(self, **options):
+        nonlocal cancelled
+        with transaction(self, **options) as connection:
+            yield connection
+        cancelled = True
+
+    with monkeypatch.context() as patch:
+        patch.setattr(cas_registry.Catalog, "transaction", close_boundary)
+        with pytest.raises(JobCancelled):
+            store.restore_workspace(ref, tmp_path / "unpublished", cancelled=lambda: cancelled)
+    assert not (tmp_path / "unpublished").exists()
+    assert not list(tmp_path.glob(".continuum-stage-*"))
+    store.verify_workspace(ref)

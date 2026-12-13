@@ -187,12 +187,14 @@ class StreamingStore(LocalCAS):
                     file.flush()
                     os.fsync(file.fileno())
             if existing:
-                verify_file(target, ref)
+                verify_file(target, ref, cancelled=cancelled)
             else:
                 check_directory(target.parent, create=True)
                 # All writers hold this catalog transaction, including collection.
                 # Rename across buckets keeps staging private through process death.
+                check_cancel(cancelled)
                 stage.rename(target)
+            check_cancel(cancelled)
             catalog.register(connection, item)
             return ref
         except OSError as error:
@@ -204,9 +206,11 @@ class StreamingStore(LocalCAS):
     def put_blob(self, source: BinaryIO, *, cancelled: CancelCheck | None = None) -> BlobRef:
         """Store detached bytes using a bounded read buffer and the configured entry limit."""
         with self._catalog.transaction(initialize=True) as connection:
-            return self._put_stream(
+            ref = self._put_stream(
                 connection, source, limit=self.profile.max_entry_bytes, cancelled=cancelled
             )
+            check_cancel(cancelled)
+            return ref
 
     @contextmanager
     def open_blob(self, ref: BlobRef) -> Iterator[BinaryIO]:
@@ -395,10 +399,12 @@ class StreamingStore(LocalCAS):
                     connection, manifest, manifest_blobs(manifest, self.profile)
                 )
                 item = workspace_object(ref)
+                check_cancel(cancelled)
                 if root is not None:
                     self._retain(connection, root, item)
                 if pin is not None:
                     catalog.add_root(connection, pin, item)
+                check_cancel(cancelled)
                 return ref
         except OSError as error:
             raise IsolationError("could not read the declared streaming workspace") from error
@@ -487,23 +493,25 @@ class StreamingStore(LocalCAS):
             raise IsolationError("restore output and streaming store must be separate trees")
         item = workspace_object(ref)
         try:
-            with staged_output(output) as stage, self._catalog.transaction() as connection:
-                manifest, _ = self._load_manifest(connection, item)
-                for entry in manifest.entries:
+            with staged_output(output) as stage:
+                with self._catalog.transaction() as connection:
+                    manifest, _ = self._load_manifest(connection, item)
+                    for entry in manifest.entries:
+                        check_cancel(cancelled)
+                        target = stage / entry.path
+                        if entry.blob is None:
+                            target.mkdir(mode=0o700)
+                        else:
+                            with target.open("xb") as output_file:
+                                verified_copy(
+                                    self._path(blob_object(entry.blob)),
+                                    entry.blob,
+                                    output_file,
+                                    cancelled=cancelled,
+                                )
                     check_cancel(cancelled)
-                    target = stage / entry.path
-                    if entry.blob is None:
-                        target.mkdir(mode=0o700)
-                    else:
-                        with target.open("xb") as output_file:
-                            verified_copy(
-                                self._path(blob_object(entry.blob)),
-                                entry.blob,
-                                output_file,
-                                cancelled=cancelled,
-                            )
                 check_cancel(cancelled)
-                return manifest
+            return manifest
         except OSError as error:
             raise ArtifactWriteError("could not materialize the streaming workspace") from error
 
@@ -553,6 +561,7 @@ class StreamingStore(LocalCAS):
                         )
                 identity = write_bundle_manifest(stage, bundle)
                 audit_bundle(stage, expected_digest=identity, cancelled=cancelled)
+                check_cancel(cancelled)
                 return identity
         except OSError as error:
             raise ArtifactWriteError("could not publish a streaming backup") from error
@@ -589,6 +598,7 @@ class StreamingStore(LocalCAS):
                                     "portable bundle blob changed during import"
                                 )
                     for root in bundle.roots:
+                        check_cancel(cancelled)
                         manifest = read_manifest_file(
                             manifest_path(path, root.workspace), root.workspace
                         )
@@ -598,7 +608,9 @@ class StreamingStore(LocalCAS):
                             raise ArtifactIntegrityError(
                                 "portable bundle manifest changed during import"
                             )
+                        check_cancel(cancelled)
                         restored._retain(connection, root.name, workspace_object(ref))
+                    check_cancel(cancelled)
                 for ref in {
                     root.workspace.digest: root.workspace for root in bundle.roots
                 }.values():

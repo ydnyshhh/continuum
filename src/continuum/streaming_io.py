@@ -75,6 +75,7 @@ def copy_stream(
         check_cancel(cancelled)
         requested = min(BUFFER_BYTES, limit - size + 1)
         block = source.read(requested)
+        check_cancel(cancelled)
         if type(block) is not bytes:
             raise ArtifactIntegrityError("streaming source must provide immutable bytes")
         if len(block) > requested:
@@ -101,6 +102,7 @@ def verified_copy(
     cancelled: CancelCheck | None = None,
 ) -> None:
     """Copy only into an unpublished destination until verification completes."""
+    check_cancel(cancelled)
     try:
         with regular_file(path) as file:
             info = os.fstat(file.fileno())
@@ -109,5 +111,6 @@ def verified_copy(
                 or copy_stream(file, target, limit=ref.size, cancelled=cancelled) != ref
             ):
                 raise ArtifactIntegrityError("streaming object size or SHA-256 mismatch")
+        check_cancel(cancelled)
     except FileNotFoundError as error:
         raise ArtifactIntegrityError("streaming object is missing") from error
