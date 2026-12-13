@@ -1,0 +1,99 @@
+{
+  "backend": "cas",
+  "cache": "fresh",
+  "fidelity_and_sibling_isolation_passed": true,
+  "gc": {
+    "collection_wall_ns": 1797140020614786010,
+    "indexed_candidates": 0,
+    "orphan_candidates": 0,
+    "removed_file_bytes": 0,
+    "removed_files": 0,
+    "retained_after": {
+      "allocated_file_bytes": 3141632,
+      "file_bytes": 1692818,
+      "files": 427
+    },
+    "retained_roots": [
+      "retained_base"
+    ],
+    "staged_candidates": 0,
+    "unique_blobs_after": {
+      "allocated_file_bytes": 2600960,
+      "file_bytes": 1155982,
+      "files": 424
+    }
+  },
+  "mutated_bytes": 107406,
+  "mutated_files": 39,
+  "mutation_percent": 10,
+  "peak_rss_bytes": 40394752,
+  "phases": {
+    "capture_base": {
+      "elapsed_ns": 1297397289,
+      "process_read_bytes": 1301086,
+      "process_written_bytes": 1642750
+    },
+    "capture_sibling": {
+      "elapsed_ns": 527022809,
+      "process_read_bytes": 2399563,
+      "process_written_bytes": 1675018
+    },
+    "collect_pinned": {
+      "elapsed_ns": 213363762,
+      "process_read_bytes": 2638307,
+      "process_written_bytes": 8
+    },
+    "collect_released": {
+      "elapsed_ns": 143604103,
+      "process_read_bytes": 1522017,
+      "process_written_bytes": 8
+    },
+    "restore_base": {
+      "elapsed_ns": 289449678,
+      "process_read_bytes": 1300830,
+      "process_written_bytes": 1048584
+    },
+    "restore_sibling": {
+      "elapsed_ns": 244335775,
+      "process_read_bytes": 1309022,
+      "process_written_bytes": 1048584
+    },
+    "verify_base": {
+      "elapsed_ns": 57347843,
+      "process_read_bytes": 1048698,
+      "process_written_bytes": 0
+    },
+    "verify_sibling": {
+      "elapsed_ns": 51161417,
+      "process_read_bytes": 1048698,
+      "process_written_bytes": 0
+    }
+  },
+  "repetition": 0,
+  "retained": {
+    "allocated_file_bytes": 3141632,
+    "file_bytes": 1692818,
+    "files": 427
+  },
+  "seed": 20261213,
+  "size_mib_per_tree": 1,
+  "source_trees": {
+    "base": {
+      "directories": 178,
+      "files": 385,
+      "identity": "54f5c2cb5c28092964c864a7e4c5dfe0487024a8b3dec18966cce1aa5a5f0fa6",
+      "size": 1048576
+    },
+    "sibling": {
+      "directories": 178,
+      "files": 385,
+      "identity": "210db9aaf2eb71829175a86e95aef1a3a85deaff60605be6c73304464d235f0e",
+      "size": 1048576
+    }
+  },
+  "unique_blob_files": {
+    "allocated_file_bytes": 2600960,
+    "file_bytes": 1155982,
+    "files": 424
+  }
+}

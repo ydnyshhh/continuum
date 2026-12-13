@@ -1,0 +1,4669 @@
+{
+  "allocation_scope": "OS-reported allocation for retained regular files only",
+  "cache_definitions": {
+    "fresh": "fresh process, targets and storage catalog, OS file cache uncontrolled",
+    "warm": "same as fresh, then pre-read both source trees in the worker"
+  },
+  "environment": {
+    "architecture": "x86_64",
+    "continuum": "0.1.0.dev0",
+    "filesystem": "ext4",
+    "logical_cpus": 16,
+    "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "processor": "x86_64",
+    "python": "3.12.11",
+    "sqlite": "3.50.4"
+  },
+  "generated_files_per_tree": 384,
+  "io_scope": "process transfer counts, not physical disk traffic",
+  "latency_summaries": [
+    {
+      "backend": "copy",
+      "cache": "fresh",
+      "elapsed_ns": {
+        "capture_base": {
+          "max": 161284782,
+          "median": 161284782,
+          "min": 161284782,
+          "p95": 161284782,
+          "p99": 161284782,
+          "samples": 1
+        },
+        "capture_sibling": {
+          "max": 130702381,
+          "median": 130702381,
+          "min": 130702381,
+          "p95": 130702381,
+          "p99": 130702381,
+          "samples": 1
+        },
+        "restore_base": {
+          "max": 129940093,
+          "median": 129940093,
+          "min": 129940093,
+          "p95": 129940093,
+          "p99": 129940093,
+          "samples": 1
+        },
+        "restore_sibling": {
+          "max": 126080734,
+          "median": 126080734,
+          "min": 126080734,
+          "p95": 126080734,
+          "p99": 126080734,
+          "samples": 1
+        },
+        "verify_base": {
+          "max": 57027270,
+          "median": 57027270,
+          "min": 57027270,
+          "p95": 57027270,
+          "p99": 57027270,
+          "samples": 1
+        },
+        "verify_sibling": {
+          "max": 62322241,
+          "median": 62322241,
+          "min": 62322241,
+          "p95": 62322241,
+          "p99": 62322241,
+          "samples": 1
+        }
+      },
+      "mutation_percent": 0,
+      "size_mib_per_tree": 1
+    },
+    {
+      "backend": "cas",
+      "cache": "fresh",
+      "elapsed_ns": {
+        "capture_base": {
+          "max": 1247407710,
+          "median": 1247407710,
+          "min": 1247407710,
+          "p95": 1247407710,
+          "p99": 1247407710,
+          "samples": 1
+        },
+        "capture_sibling": {
+          "max": 299240227,
+          "median": 299240227,
+          "min": 299240227,
+          "p95": 299240227,
+          "p99": 299240227,
+          "samples": 1
+        },
+        "collect_pinned": {
+          "max": 102590591,
+          "median": 102590591,
+          "min": 102590591,
+          "p95": 102590591,
+          "p99": 102590591,
+          "samples": 1
+        },
+        "collect_released": {
+          "max": 111591283,
+          "median": 111591283,
+          "min": 111591283,
+          "p95": 111591283,
+          "p99": 111591283,
+          "samples": 1
+        },
+        "restore_base": {
+          "max": 214126884,
+          "median": 214126884,
+          "min": 214126884,
+          "p95": 214126884,
+          "p99": 214126884,
+          "samples": 1
+        },
+        "restore_sibling": {
+          "max": 243004105,
+          "median": 243004105,
+          "min": 243004105,
+          "p95": 243004105,
+          "p99": 243004105,
+          "samples": 1
+        },
+        "verify_base": {
+          "max": 65632106,
+          "median": 65632106,
+          "min": 65632106,
+          "p95": 65632106,
+          "p99": 65632106,
+          "samples": 1
+        },
+        "verify_sibling": {
+          "max": 79414619,
+          "median": 79414619,
+          "min": 79414619,
+          "p95": 79414619,
+          "p99": 79414619,
+          "samples": 1
+        }
+      },
+      "mutation_percent": 0,
+      "size_mib_per_tree": 1
+    },
+    {
+      "backend": "copy",
+      "cache": "warm",
+      "elapsed_ns": {
+        "capture_base": {
+          "max": 171804158,
+          "median": 171804158,
+          "min": 171804158,
+          "p95": 171804158,
+          "p99": 171804158,
+          "samples": 1
+        },
+        "capture_sibling": {
+          "max": 153817121,
+          "median": 153817121,
+          "min": 153817121,
+          "p95": 153817121,
+          "p99": 153817121,
+          "samples": 1
+        },
+        "restore_base": {
+          "max": 176950156,
+          "median": 176950156,
+          "min": 176950156,
+          "p95": 176950156,
+          "p99": 176950156,
+          "samples": 1
+        },
+        "restore_sibling": {
+          "max": 165143844,
+          "median": 165143844,
+          "min": 165143844,
+          "p95": 165143844,
+          "p99": 165143844,
+          "samples": 1
+        },
+        "verify_base": {
+          "max": 69398258,
+          "median": 69398258,
+          "min": 69398258,
+          "p95": 69398258,
+          "p99": 69398258,
+          "samples": 1
+        },
+        "verify_sibling": {
+          "max": 81856532,
+          "median": 81856532,
+          "min": 81856532,
+          "p95": 81856532,
+          "p99": 81856532,
+          "samples": 1
+        }
+      },
+      "mutation_percent": 0,
+      "size_mib_per_tree": 1
+    },
+    {
+      "backend": "cas",
+      "cache": "warm",
+      "elapsed_ns": {
+        "capture_base": {
+          "max": 1542478139,
+          "median": 1542478139,
+          "min": 1542478139,
+          "p95": 1542478139,
+          "p99": 1542478139,
+          "samples": 1
+        },
+        "capture_sibling": {
+          "max": 364501789,
+          "median": 364501789,
+          "min": 364501789,
+          "p95": 364501789,
+          "p99": 364501789,
+          "samples": 1
+        },
+        "collect_pinned": {
+          "max": 100002996,
+          "median": 100002996,
+          "min": 100002996,
+          "p95": 100002996,
+          "p99": 100002996,
+          "samples": 1
+        },
+        "collect_released": {
+          "max": 93275855,
+          "median": 93275855,
+          "min": 93275855,
+          "p95": 93275855,
+          "p99": 93275855,
+          "samples": 1
+        },
+        "restore_base": {
+          "max": 256162090,
+          "median": 256162090,
+          "min": 256162090,
+          "p95": 256162090,
+          "p99": 256162090,
+          "samples": 1
+        },
+        "restore_sibling": {
+          "max": 318376110,
+          "median": 318376110,
+          "min": 318376110,
+          "p95": 318376110,
+          "p99": 318376110,
+          "samples": 1
+        },
+        "verify_base": {
+          "max": 89403596,
+          "median": 89403596,
+          "min": 89403596,
+          "p95": 89403596,
+          "p99": 89403596,
+          "samples": 1
+        },
+        "verify_sibling": {
+          "max": 76262128,
+          "median": 76262128,
+          "min": 76262128,
+          "p95": 76262128,
+          "p99": 76262128,
+          "samples": 1
+        }
+      },
+      "mutation_percent": 0,
+      "size_mib_per_tree": 1
+    },
+    {
+      "backend": "copy",
+      "cache": "fresh",
+      "elapsed_ns": {
+        "capture_base": {
+          "max": 119495469,
+          "median": 119495469,
+          "min": 119495469,
+          "p95": 119495469,
+          "p99": 119495469,
+          "samples": 1
+        },
+        "capture_sibling": {
+          "max": 128299667,
+          "median": 128299667,
+          "min": 128299667,
+          "p95": 128299667,
+          "p99": 128299667,
+          "samples": 1
+        },
+        "restore_base": {
+          "max": 137403175,
+          "median": 137403175,
+          "min": 137403175,
+          "p95": 137403175,
+          "p99": 137403175,
+          "samples": 1
+        },
+        "restore_sibling": {
+          "max": 125345694,
+          "median": 125345694,
+          "min": 125345694,
+          "p95": 125345694,
+          "p99": 125345694,
+          "samples": 1
+        },
+        "verify_base": {
+          "max": 51461698,
+          "median": 51461698,
+          "min": 51461698,
+          "p95": 51461698,
+          "p99": 51461698,
+          "samples": 1
+        },
+        "verify_sibling": {
+          "max": 53048161,
+          "median": 53048161,
+          "min": 53048161,
+          "p95": 53048161,
+          "p99": 53048161,
+          "samples": 1
+        }
+      },
+      "mutation_percent": 1,
+      "size_mib_per_tree": 1
+    },
+    {
+      "backend": "cas",
+      "cache": "fresh",
+      "elapsed_ns": {
+        "capture_base": {
+          "max": 1627652191,
+          "median": 1627652191,
+          "min": 1627652191,
+          "p95": 1627652191,
+          "p99": 1627652191,
+          "samples": 1
+        },
+        "capture_sibling": {
+          "max": 475008799,
+          "median": 475008799,
+          "min": 475008799,
+          "p95": 475008799,
+          "p99": 475008799,
+          "samples": 1
+        },
+        "collect_pinned": {
+          "max": 225227361,
+          "median": 225227361,
+          "min": 225227361,
+          "p95": 225227361,
+          "p99": 225227361,
+          "samples": 1
+        },
+        "collect_released": {
+          "max": 178599569,
+          "median": 178599569,
+          "min": 178599569,
+          "p95": 178599569,
+          "p99": 178599569,
+          "samples": 1
+        },
+        "restore_base": {
+          "max": 364206754,
+          "median": 364206754,
+          "min": 364206754,
+          "p95": 364206754,
+          "p99": 364206754,
+          "samples": 1
+        },
+        "restore_sibling": {
+          "max": 299154569,
+          "median": 299154569,
+          "min": 299154569,
+          "p95": 299154569,
+          "p99": 299154569,
+          "samples": 1
+        },
+        "verify_base": {
+          "max": 76401273,
+          "median": 76401273,
+          "min": 76401273,
+          "p95": 76401273,
+          "p99": 76401273,
+          "samples": 1
+        },
+        "verify_sibling": {
+          "max": 73681779,
+          "median": 73681779,
+          "min": 73681779,
+          "p95": 73681779,
+          "p99": 73681779,
+          "samples": 1
+        }
+      },
+      "mutation_percent": 1,
+      "size_mib_per_tree": 1
+    },
+    {
+      "backend": "copy",
+      "cache": "warm",
+      "elapsed_ns": {
+        "capture_base": {
+          "max": 159018616,
+          "median": 159018616,
+          "min": 159018616,
+          "p95": 159018616,
+          "p99": 159018616,
+          "samples": 1
+        },
+        "capture_sibling": {
+          "max": 157057902,
+          "median": 157057902,
+          "min": 157057902,
+          "p95": 157057902,
+          "p99": 157057902,
+          "samples": 1
+        },
+        "restore_base": {
+          "max": 175697747,
+          "median": 175697747,
+          "min": 175697747,
+          "p95": 175697747,
+          "p99": 175697747,
+          "samples": 1
+        },
+        "restore_sibling": {
+          "max": 163629021,
+          "median": 163629021,
+          "min": 163629021,
+          "p95": 163629021,
+          "p99": 163629021,
+          "samples": 1
+        },
+        "verify_base": {
+          "max": 56750718,
+          "median": 56750718,
+          "min": 56750718,
+          "p95": 56750718,
+          "p99": 56750718,
+          "samples": 1
+        },
+        "verify_sibling": {
+          "max": 58647546,
+          "median": 58647546,
+          "min": 58647546,
+          "p95": 58647546,
+          "p99": 58647546,
+          "samples": 1
+        }
+      },
+      "mutation_percent": 1,
+      "size_mib_per_tree": 1
+    },
+    {
+      "backend": "cas",
+      "cache": "warm",
+      "elapsed_ns": {
+        "capture_base": {
+          "max": 1585102409,
+          "median": 1585102409,
+          "min": 1585102409,
+          "p95": 1585102409,
+          "p99": 1585102409,
+          "samples": 1
+        },
+        "capture_sibling": {
+          "max": 466294714,
+          "median": 466294714,
+          "min": 466294714,
+          "p95": 466294714,
+          "p99": 466294714,
+          "samples": 1
+        },
+        "collect_pinned": {
+          "max": 316027038,
+          "median": 316027038,
+          "min": 316027038,
+          "p95": 316027038,
+          "p99": 316027038,
+          "samples": 1
+        },
+        "collect_released": {
+          "max": 230156081,
+          "median": 230156081,
+          "min": 230156081,
+          "p95": 230156081,
+          "p99": 230156081,
+          "samples": 1
+        },
+        "restore_base": {
+          "max": 281217671,
+          "median": 281217671,
+          "min": 281217671,
+          "p95": 281217671,
+          "p99": 281217671,
+          "samples": 1
+        },
+        "restore_sibling": {
+          "max": 264436341,
+          "median": 264436341,
+          "min": 264436341,
+          "p95": 264436341,
+          "p99": 264436341,
+          "samples": 1
+        },
+        "verify_base": {
+          "max": 65820929,
+          "median": 65820929,
+          "min": 65820929,
+          "p95": 65820929,
+          "p99": 65820929,
+          "samples": 1
+        },
+        "verify_sibling": {
+          "max": 71702495,
+          "median": 71702495,
+          "min": 71702495,
+          "p95": 71702495,
+          "p99": 71702495,
+          "samples": 1
+        }
+      },
+      "mutation_percent": 1,
+      "size_mib_per_tree": 1
+    },
+    {
+      "backend": "copy",
+      "cache": "fresh",
+      "elapsed_ns": {
+        "capture_base": {
+          "max": 188204141,
+          "median": 188204141,
+          "min": 188204141,
+          "p95": 188204141,
+          "p99": 188204141,
+          "samples": 1
+        },
+        "capture_sibling": {
+          "max": 163829293,
+          "median": 163829293,
+          "min": 163829293,
+          "p95": 163829293,
+          "p99": 163829293,
+          "samples": 1
+        },
+        "restore_base": {
+          "max": 173470573,
+          "median": 173470573,
+          "min": 173470573,
+          "p95": 173470573,
+          "p99": 173470573,
+          "samples": 1
+        },
+        "restore_sibling": {
+          "max": 190173813,
+          "median": 190173813,
+          "min": 190173813,
+          "p95": 190173813,
+          "p99": 190173813,
+          "samples": 1
+        },
+        "verify_base": {
+          "max": 74921845,
+          "median": 74921845,
+          "min": 74921845,
+          "p95": 74921845,
+          "p99": 74921845,
+          "samples": 1
+        },
+        "verify_sibling": {
+          "max": 70825038,
+          "median": 70825038,
+          "min": 70825038,
+          "p95": 70825038,
+          "p99": 70825038,
+          "samples": 1
+        }
+      },
+      "mutation_percent": 10,
+      "size_mib_per_tree": 1
+    },
+    {
+      "backend": "cas",
+      "cache": "fresh",
+      "elapsed_ns": {
+        "capture_base": {
+          "max": 1410311006,
+          "median": 1410311006,
+          "min": 1410311006,
+          "p95": 1410311006,
+          "p99": 1410311006,
+          "samples": 1
+        },
+        "capture_sibling": {
+          "max": 479445815,
+          "median": 479445815,
+          "min": 479445815,
+          "p95": 479445815,
+          "p99": 479445815,
+          "samples": 1
+        },
+        "collect_pinned": {
+          "max": 245266459,
+          "median": 245266459,
+          "min": 245266459,
+          "p95": 245266459,
+          "p99": 245266459,
+          "samples": 1
+        },
+        "collect_released": {
+          "max": 178138183,
+          "median": 178138183,
+          "min": 178138183,
+          "p95": 178138183,
+          "p99": 178138183,
+          "samples": 1
+        },
+        "restore_base": {
+          "max": 271392526,
+          "median": 271392526,
+          "min": 271392526,
+          "p95": 271392526,
+          "p99": 271392526,
+          "samples": 1
+        },
+        "restore_sibling": {
+          "max": 335129937,
+          "median": 335129937,
+          "min": 335129937,
+          "p95": 335129937,
+          "p99": 335129937,
+          "samples": 1
+        },
+        "verify_base": {
+          "max": 87565629,
+          "median": 87565629,
+          "min": 87565629,
+          "p95": 87565629,
+          "p99": 87565629,
+          "samples": 1
+        },
+        "verify_sibling": {
+          "max": 93228078,
+          "median": 93228078,
+          "min": 93228078,
+          "p95": 93228078,
+          "p99": 93228078,
+          "samples": 1
+        }
+      },
+      "mutation_percent": 10,
+      "size_mib_per_tree": 1
+    },
+    {
+      "backend": "copy",
+      "cache": "warm",
+      "elapsed_ns": {
+        "capture_base": {
+          "max": 169670614,
+          "median": 169670614,
+          "min": 169670614,
+          "p95": 169670614,
+          "p99": 169670614,
+          "samples": 1
+        },
+        "capture_sibling": {
+          "max": 191845102,
+          "median": 191845102,
+          "min": 191845102,
+          "p95": 191845102,
+          "p99": 191845102,
+          "samples": 1
+        },
+        "restore_base": {
+          "max": 214184287,
+          "median": 214184287,
+          "min": 214184287,
+          "p95": 214184287,
+          "p99": 214184287,
+          "samples": 1
+        },
+        "restore_sibling": {
+          "max": 178336465,
+          "median": 178336465,
+          "min": 178336465,
+          "p95": 178336465,
+          "p99": 178336465,
+          "samples": 1
+        },
+        "verify_base": {
+          "max": 86972384,
+          "median": 86972384,
+          "min": 86972384,
+          "p95": 86972384,
+          "p99": 86972384,
+          "samples": 1
+        },
+        "verify_sibling": {
+          "max": 85298935,
+          "median": 85298935,
+          "min": 85298935,
+          "p95": 85298935,
+          "p99": 85298935,
+          "samples": 1
+        }
+      },
+      "mutation_percent": 10,
+      "size_mib_per_tree": 1
+    },
+    {
+      "backend": "cas",
+      "cache": "warm",
+      "elapsed_ns": {
+        "capture_base": {
+          "max": 1731664633,
+          "median": 1731664633,
+          "min": 1731664633,
+          "p95": 1731664633,
+          "p99": 1731664633,
+          "samples": 1
+        },
+        "capture_sibling": {
+          "max": 439763781,
+          "median": 439763781,
+          "min": 439763781,
+          "p95": 439763781,
+          "p99": 439763781,
+          "samples": 1
+        },
+        "collect_pinned": {
+          "max": 165323336,
+          "median": 165323336,
+          "min": 165323336,
+          "p95": 165323336,
+          "p99": 165323336,
+          "samples": 1
+        },
+        "collect_released": {
+          "max": 130844156,
+          "median": 130844156,
+          "min": 130844156,
+          "p95": 130844156,
+          "p99": 130844156,
+          "samples": 1
+        },
+        "restore_base": {
+          "max": 421416935,
+          "median": 421416935,
+          "min": 421416935,
+          "p95": 421416935,
+          "p99": 421416935,
+          "samples": 1
+        },
+        "restore_sibling": {
+          "max": 368596011,
+          "median": 368596011,
+          "min": 368596011,
+          "p95": 368596011,
+          "p99": 368596011,
+          "samples": 1
+        },
+        "verify_base": {
+          "max": 77753370,
+          "median": 77753370,
+          "min": 77753370,
+          "p95": 77753370,
+          "p99": 77753370,
+          "samples": 1
+        },
+        "verify_sibling": {
+          "max": 70862010,
+          "median": 70862010,
+          "min": 70862010,
+          "p95": 70862010,
+          "p99": 70862010,
+          "samples": 1
+        }
+      },
+      "mutation_percent": 10,
+      "size_mib_per_tree": 1
+    },
+    {
+      "backend": "copy",
+      "cache": "fresh",
+      "elapsed_ns": {
+        "capture_base": {
+          "max": 151250144,
+          "median": 151250144,
+          "min": 151250144,
+          "p95": 151250144,
+          "p99": 151250144,
+          "samples": 1
+        },
+        "capture_sibling": {
+          "max": 139949121,
+          "median": 139949121,
+          "min": 139949121,
+          "p95": 139949121,
+          "p99": 139949121,
+          "samples": 1
+        },
+        "restore_base": {
+          "max": 157771785,
+          "median": 157771785,
+          "min": 157771785,
+          "p95": 157771785,
+          "p99": 157771785,
+          "samples": 1
+        },
+        "restore_sibling": {
+          "max": 137162436,
+          "median": 137162436,
+          "min": 137162436,
+          "p95": 137162436,
+          "p99": 137162436,
+          "samples": 1
+        },
+        "verify_base": {
+          "max": 79618026,
+          "median": 79618026,
+          "min": 79618026,
+          "p95": 79618026,
+          "p99": 79618026,
+          "samples": 1
+        },
+        "verify_sibling": {
+          "max": 73560767,
+          "median": 73560767,
+          "min": 73560767,
+          "p95": 73560767,
+          "p99": 73560767,
+          "samples": 1
+        }
+      },
+      "mutation_percent": 100,
+      "size_mib_per_tree": 1
+    },
+    {
+      "backend": "cas",
+      "cache": "fresh",
+      "elapsed_ns": {
+        "capture_base": {
+          "max": 1695085302,
+          "median": 1695085302,
+          "min": 1695085302,
+          "p95": 1695085302,
+          "p99": 1695085302,
+          "samples": 1
+        },
+        "capture_sibling": {
+          "max": 1032653651,
+          "median": 1032653651,
+          "min": 1032653651,
+          "p95": 1032653651,
+          "p99": 1032653651,
+          "samples": 1
+        },
+        "collect_pinned": {
+          "max": 239402134,
+          "median": 239402134,
+          "min": 239402134,
+          "p95": 239402134,
+          "p99": 239402134,
+          "samples": 1
+        },
+        "collect_released": {
+          "max": 253717196,
+          "median": 253717196,
+          "min": 253717196,
+          "p95": 253717196,
+          "p99": 253717196,
+          "samples": 1
+        },
+        "restore_base": {
+          "max": 234495456,
+          "median": 234495456,
+          "min": 234495456,
+          "p95": 234495456,
+          "p99": 234495456,
+          "samples": 1
+        },
+        "restore_sibling": {
+          "max": 255891601,
+          "median": 255891601,
+          "min": 255891601,
+          "p95": 255891601,
+          "p99": 255891601,
+          "samples": 1
+        },
+        "verify_base": {
+          "max": 77251023,
+          "median": 77251023,
+          "min": 77251023,
+          "p95": 77251023,
+          "p99": 77251023,
+          "samples": 1
+        },
+        "verify_sibling": {
+          "max": 72605625,
+          "median": 72605625,
+          "min": 72605625,
+          "p95": 72605625,
+          "p99": 72605625,
+          "samples": 1
+        }
+      },
+      "mutation_percent": 100,
+      "size_mib_per_tree": 1
+    },
+    {
+      "backend": "copy",
+      "cache": "warm",
+      "elapsed_ns": {
+        "capture_base": {
+          "max": 353513706,
+          "median": 353513706,
+          "min": 353513706,
+          "p95": 353513706,
+          "p99": 353513706,
+          "samples": 1
+        },
+        "capture_sibling": {
+          "max": 323371695,
+          "median": 323371695,
+          "min": 323371695,
+          "p95": 323371695,
+          "p99": 323371695,
+          "samples": 1
+        },
+        "restore_base": {
+          "max": 354082729,
+          "median": 354082729,
+          "min": 354082729,
+          "p95": 354082729,
+          "p99": 354082729,
+          "samples": 1
+        },
+        "restore_sibling": {
+          "max": 263454297,
+          "median": 263454297,
+          "min": 263454297,
+          "p95": 263454297,
+          "p99": 263454297,
+          "samples": 1
+        },
+        "verify_base": {
+          "max": 107882168,
+          "median": 107882168,
+          "min": 107882168,
+          "p95": 107882168,
+          "p99": 107882168,
+          "samples": 1
+        },
+        "verify_sibling": {
+          "max": 88637356,
+          "median": 88637356,
+          "min": 88637356,
+          "p95": 88637356,
+          "p99": 88637356,
+          "samples": 1
+        }
+      },
+      "mutation_percent": 100,
+      "size_mib_per_tree": 1
+    },
+    {
+      "backend": "cas",
+      "cache": "warm",
+      "elapsed_ns": {
+        "capture_base": {
+          "max": 1411812623,
+          "median": 1411812623,
+          "min": 1411812623,
+          "p95": 1411812623,
+          "p99": 1411812623,
+          "samples": 1
+        },
+        "capture_sibling": {
+          "max": 1219770786,
+          "median": 1219770786,
+          "min": 1219770786,
+          "p95": 1219770786,
+          "p99": 1219770786,
+          "samples": 1
+        },
+        "collect_pinned": {
+          "max": 193948432,
+          "median": 193948432,
+          "min": 193948432,
+          "p95": 193948432,
+          "p99": 193948432,
+          "samples": 1
+        },
+        "collect_released": {
+          "max": 251533470,
+          "median": 251533470,
+          "min": 251533470,
+          "p95": 251533470,
+          "p99": 251533470,
+          "samples": 1
+        },
+        "restore_base": {
+          "max": 268324053,
+          "median": 268324053,
+          "min": 268324053,
+          "p95": 268324053,
+          "p99": 268324053,
+          "samples": 1
+        },
+        "restore_sibling": {
+          "max": 270146470,
+          "median": 270146470,
+          "min": 270146470,
+          "p95": 270146470,
+          "p99": 270146470,
+          "samples": 1
+        },
+        "verify_base": {
+          "max": 60128541,
+          "median": 60128541,
+          "min": 60128541,
+          "p95": 60128541,
+          "p99": 60128541,
+          "samples": 1
+        },
+        "verify_sibling": {
+          "max": 54752360,
+          "median": 54752360,
+          "min": 54752360,
+          "p95": 54752360,
+          "p99": 54752360,
+          "samples": 1
+        }
+      },
+      "mutation_percent": 100,
+      "size_mib_per_tree": 1
+    },
+    {
+      "backend": "copy",
+      "cache": "fresh",
+      "elapsed_ns": {
+        "capture_base": {
+          "max": 258100130,
+          "median": 258100130,
+          "min": 258100130,
+          "p95": 258100130,
+          "p99": 258100130,
+          "samples": 1
+        },
+        "capture_sibling": {
+          "max": 362078061,
+          "median": 362078061,
+          "min": 362078061,
+          "p95": 362078061,
+          "p99": 362078061,
+          "samples": 1
+        },
+        "restore_base": {
+          "max": 1123995012,
+          "median": 1123995012,
+          "min": 1123995012,
+          "p95": 1123995012,
+          "p99": 1123995012,
+          "samples": 1
+        },
+        "restore_sibling": {
+          "max": 1305605425,
+          "median": 1305605425,
+          "min": 1305605425,
+          "p95": 1305605425,
+          "p99": 1305605425,
+          "samples": 1
+        },
+        "verify_base": {
+          "max": 274206086,
+          "median": 274206086,
+          "min": 274206086,
+          "p95": 274206086,
+          "p99": 274206086,
+          "samples": 1
+        },
+        "verify_sibling": {
+          "max": 200583815,
+          "median": 200583815,
+          "min": 200583815,
+          "p95": 200583815,
+          "p99": 200583815,
+          "samples": 1
+        }
+      },
+      "mutation_percent": 0,
+      "size_mib_per_tree": 100
+    },
+    {
+      "backend": "cas",
+      "cache": "fresh",
+      "elapsed_ns": {
+        "capture_base": {
+          "max": 1914219329,
+          "median": 1914219329,
+          "min": 1914219329,
+          "p95": 1914219329,
+          "p99": 1914219329,
+          "samples": 1
+        },
+        "capture_sibling": {
+          "max": 619259783,
+          "median": 619259783,
+          "min": 619259783,
+          "p95": 619259783,
+          "p99": 619259783,
+          "samples": 1
+        },
+        "collect_pinned": {
+          "max": 253184967,
+          "median": 253184967,
+          "min": 253184967,
+          "p95": 253184967,
+          "p99": 253184967,
+          "samples": 1
+        },
+        "collect_released": {
+          "max": 287186576,
+          "median": 287186576,
+          "min": 287186576,
+          "p95": 287186576,
+          "p99": 287186576,
+          "samples": 1
+        },
+        "restore_base": {
+          "max": 514728720,
+          "median": 514728720,
+          "min": 514728720,
+          "p95": 514728720,
+          "p99": 514728720,
+          "samples": 1
+        },
+        "restore_sibling": {
+          "max": 620369362,
+          "median": 620369362,
+          "min": 620369362,
+          "p95": 620369362,
+          "p99": 620369362,
+          "samples": 1
+        },
+        "verify_base": {
+          "max": 187998208,
+          "median": 187998208,
+          "min": 187998208,
+          "p95": 187998208,
+          "p99": 187998208,
+          "samples": 1
+        },
+        "verify_sibling": {
+          "max": 275542942,
+          "median": 275542942,
+          "min": 275542942,
+          "p95": 275542942,
+          "p99": 275542942,
+          "samples": 1
+        }
+      },
+      "mutation_percent": 0,
+      "size_mib_per_tree": 100
+    },
+    {
+      "backend": "copy",
+      "cache": "warm",
+      "elapsed_ns": {
+        "capture_base": {
+          "max": 319360687,
+          "median": 319360687,
+          "min": 319360687,
+          "p95": 319360687,
+          "p99": 319360687,
+          "samples": 1
+        },
+        "capture_sibling": {
+          "max": 337385034,
+          "median": 337385034,
+          "min": 337385034,
+          "p95": 337385034,
+          "p99": 337385034,
+          "samples": 1
+        },
+        "restore_base": {
+          "max": 316293436,
+          "median": 316293436,
+          "min": 316293436,
+          "p95": 316293436,
+          "p99": 316293436,
+          "samples": 1
+        },
+        "restore_sibling": {
+          "max": 824486752,
+          "median": 824486752,
+          "min": 824486752,
+          "p95": 824486752,
+          "p99": 824486752,
+          "samples": 1
+        },
+        "verify_base": {
+          "max": 196814397,
+          "median": 196814397,
+          "min": 196814397,
+          "p95": 196814397,
+          "p99": 196814397,
+          "samples": 1
+        },
+        "verify_sibling": {
+          "max": 216201338,
+          "median": 216201338,
+          "min": 216201338,
+          "p95": 216201338,
+          "p99": 216201338,
+          "samples": 1
+        }
+      },
+      "mutation_percent": 0,
+      "size_mib_per_tree": 100
+    },
+    {
+      "backend": "cas",
+      "cache": "warm",
+      "elapsed_ns": {
+        "capture_base": {
+          "max": 2699444199,
+          "median": 2699444199,
+          "min": 2699444199,
+          "p95": 2699444199,
+          "p99": 2699444199,
+          "samples": 1
+        },
+        "capture_sibling": {
+          "max": 1069967411,
+          "median": 1069967411,
+          "min": 1069967411,
+          "p95": 1069967411,
+          "p99": 1069967411,
+          "samples": 1
+        },
+        "collect_pinned": {
+          "max": 220319029,
+          "median": 220319029,
+          "min": 220319029,
+          "p95": 220319029,
+          "p99": 220319029,
+          "samples": 1
+        },
+        "collect_released": {
+          "max": 227138699,
+          "median": 227138699,
+          "min": 227138699,
+          "p95": 227138699,
+          "p99": 227138699,
+          "samples": 1
+        },
+        "restore_base": {
+          "max": 635351203,
+          "median": 635351203,
+          "min": 635351203,
+          "p95": 635351203,
+          "p99": 635351203,
+          "samples": 1
+        },
+        "restore_sibling": {
+          "max": 561872149,
+          "median": 561872149,
+          "min": 561872149,
+          "p95": 561872149,
+          "p99": 561872149,
+          "samples": 1
+        },
+        "verify_base": {
+          "max": 158208303,
+          "median": 158208303,
+          "min": 158208303,
+          "p95": 158208303,
+          "p99": 158208303,
+          "samples": 1
+        },
+        "verify_sibling": {
+          "max": 157563087,
+          "median": 157563087,
+          "min": 157563087,
+          "p95": 157563087,
+          "p99": 157563087,
+          "samples": 1
+        }
+      },
+      "mutation_percent": 0,
+      "size_mib_per_tree": 100
+    },
+    {
+      "backend": "copy",
+      "cache": "fresh",
+      "elapsed_ns": {
+        "capture_base": {
+          "max": 464291505,
+          "median": 464291505,
+          "min": 464291505,
+          "p95": 464291505,
+          "p99": 464291505,
+          "samples": 1
+        },
+        "capture_sibling": {
+          "max": 767564010,
+          "median": 767564010,
+          "min": 767564010,
+          "p95": 767564010,
+          "p99": 767564010,
+          "samples": 1
+        },
+        "restore_base": {
+          "max": 493593968,
+          "median": 493593968,
+          "min": 493593968,
+          "p95": 493593968,
+          "p99": 493593968,
+          "samples": 1
+        },
+        "restore_sibling": {
+          "max": 340144795,
+          "median": 340144795,
+          "min": 340144795,
+          "p95": 340144795,
+          "p99": 340144795,
+          "samples": 1
+        },
+        "verify_base": {
+          "max": 228681850,
+          "median": 228681850,
+          "min": 228681850,
+          "p95": 228681850,
+          "p99": 228681850,
+          "samples": 1
+        },
+        "verify_sibling": {
+          "max": 212699690,
+          "median": 212699690,
+          "min": 212699690,
+          "p95": 212699690,
+          "p99": 212699690,
+          "samples": 1
+        }
+      },
+      "mutation_percent": 1,
+      "size_mib_per_tree": 100
+    },
+    {
+      "backend": "cas",
+      "cache": "fresh",
+      "elapsed_ns": {
+        "capture_base": {
+          "max": 2047686012,
+          "median": 2047686012,
+          "min": 2047686012,
+          "p95": 2047686012,
+          "p99": 2047686012,
+          "samples": 1
+        },
+        "capture_sibling": {
+          "max": 623264711,
+          "median": 623264711,
+          "min": 623264711,
+          "p95": 623264711,
+          "p99": 623264711,
+          "samples": 1
+        },
+        "collect_pinned": {
+          "max": 346292139,
+          "median": 346292139,
+          "min": 346292139,
+          "p95": 346292139,
+          "p99": 346292139,
+          "samples": 1
+        },
+        "collect_released": {
+          "max": 227564637,
+          "median": 227564637,
+          "min": 227564637,
+          "p95": 227564637,
+          "p99": 227564637,
+          "samples": 1
+        },
+        "restore_base": {
+          "max": 457493228,
+          "median": 457493228,
+          "min": 457493228,
+          "p95": 457493228,
+          "p99": 457493228,
+          "samples": 1
+        },
+        "restore_sibling": {
+          "max": 511678113,
+          "median": 511678113,
+          "min": 511678113,
+          "p95": 511678113,
+          "p99": 511678113,
+          "samples": 1
+        },
+        "verify_base": {
+          "max": 152978864,
+          "median": 152978864,
+          "min": 152978864,
+          "p95": 152978864,
+          "p99": 152978864,
+          "samples": 1
+        },
+        "verify_sibling": {
+          "max": 152069324,
+          "median": 152069324,
+          "min": 152069324,
+          "p95": 152069324,
+          "p99": 152069324,
+          "samples": 1
+        }
+      },
+      "mutation_percent": 1,
+      "size_mib_per_tree": 100
+    },
+    {
+      "backend": "copy",
+      "cache": "warm",
+      "elapsed_ns": {
+        "capture_base": {
+          "max": 440763701,
+          "median": 440763701,
+          "min": 440763701,
+          "p95": 440763701,
+          "p99": 440763701,
+          "samples": 1
+        },
+        "capture_sibling": {
+          "max": 499448806,
+          "median": 499448806,
+          "min": 499448806,
+          "p95": 499448806,
+          "p99": 499448806,
+          "samples": 1
+        },
+        "restore_base": {
+          "max": 434608730,
+          "median": 434608730,
+          "min": 434608730,
+          "p95": 434608730,
+          "p99": 434608730,
+          "samples": 1
+        },
+        "restore_sibling": {
+          "max": 208737496,
+          "median": 208737496,
+          "min": 208737496,
+          "p95": 208737496,
+          "p99": 208737496,
+          "samples": 1
+        },
+        "verify_base": {
+          "max": 116573880,
+          "median": 116573880,
+          "min": 116573880,
+          "p95": 116573880,
+          "p99": 116573880,
+          "samples": 1
+        },
+        "verify_sibling": {
+          "max": 144050265,
+          "median": 144050265,
+          "min": 144050265,
+          "p95": 144050265,
+          "p99": 144050265,
+          "samples": 1
+        }
+      },
+      "mutation_percent": 1,
+      "size_mib_per_tree": 100
+    },
+    {
+      "backend": "cas",
+      "cache": "warm",
+      "elapsed_ns": {
+        "capture_base": {
+          "max": 2239625527,
+          "median": 2239625527,
+          "min": 2239625527,
+          "p95": 2239625527,
+          "p99": 2239625527,
+          "samples": 1
+        },
+        "capture_sibling": {
+          "max": 790808118,
+          "median": 790808118,
+          "min": 790808118,
+          "p95": 790808118,
+          "p99": 790808118,
+          "samples": 1
+        },
+        "collect_pinned": {
+          "max": 368069537,
+          "median": 368069537,
+          "min": 368069537,
+          "p95": 368069537,
+          "p99": 368069537,
+          "samples": 1
+        },
+        "collect_released": {
+          "max": 242404430,
+          "median": 242404430,
+          "min": 242404430,
+          "p95": 242404430,
+          "p99": 242404430,
+          "samples": 1
+        },
+        "restore_base": {
+          "max": 659427055,
+          "median": 659427055,
+          "min": 659427055,
+          "p95": 659427055,
+          "p99": 659427055,
+          "samples": 1
+        },
+        "restore_sibling": {
+          "max": 548914303,
+          "median": 548914303,
+          "min": 548914303,
+          "p95": 548914303,
+          "p99": 548914303,
+          "samples": 1
+        },
+        "verify_base": {
+          "max": 154085110,
+          "median": 154085110,
+          "min": 154085110,
+          "p95": 154085110,
+          "p99": 154085110,
+          "samples": 1
+        },
+        "verify_sibling": {
+          "max": 150853994,
+          "median": 150853994,
+          "min": 150853994,
+          "p95": 150853994,
+          "p99": 150853994,
+          "samples": 1
+        }
+      },
+      "mutation_percent": 1,
+      "size_mib_per_tree": 100
+    },
+    {
+      "backend": "copy",
+      "cache": "fresh",
+      "elapsed_ns": {
+        "capture_base": {
+          "max": 258485883,
+          "median": 258485883,
+          "min": 258485883,
+          "p95": 258485883,
+          "p99": 258485883,
+          "samples": 1
+        },
+        "capture_sibling": {
+          "max": 396747699,
+          "median": 396747699,
+          "min": 396747699,
+          "p95": 396747699,
+          "p99": 396747699,
+          "samples": 1
+        },
+        "restore_base": {
+          "max": 307562753,
+          "median": 307562753,
+          "min": 307562753,
+          "p95": 307562753,
+          "p99": 307562753,
+          "samples": 1
+        },
+        "restore_sibling": {
+          "max": 227911505,
+          "median": 227911505,
+          "min": 227911505,
+          "p95": 227911505,
+          "p99": 227911505,
+          "samples": 1
+        },
+        "verify_base": {
+          "max": 149580977,
+          "median": 149580977,
+          "min": 149580977,
+          "p95": 149580977,
+          "p99": 149580977,
+          "samples": 1
+        },
+        "verify_sibling": {
+          "max": 142333200,
+          "median": 142333200,
+          "min": 142333200,
+          "p95": 142333200,
+          "p99": 142333200,
+          "samples": 1
+        }
+      },
+      "mutation_percent": 10,
+      "size_mib_per_tree": 100
+    },
+    {
+      "backend": "cas",
+      "cache": "fresh",
+      "elapsed_ns": {
+        "capture_base": {
+          "max": 2083636461,
+          "median": 2083636461,
+          "min": 2083636461,
+          "p95": 2083636461,
+          "p99": 2083636461,
+          "samples": 1
+        },
+        "capture_sibling": {
+          "max": 642356957,
+          "median": 642356957,
+          "min": 642356957,
+          "p95": 642356957,
+          "p99": 642356957,
+          "samples": 1
+        },
+        "collect_pinned": {
+          "max": 353160809,
+          "median": 353160809,
+          "min": 353160809,
+          "p95": 353160809,
+          "p99": 353160809,
+          "samples": 1
+        },
+        "collect_released": {
+          "max": 218513331,
+          "median": 218513331,
+          "min": 218513331,
+          "p95": 218513331,
+          "p99": 218513331,
+          "samples": 1
+        },
+        "restore_base": {
+          "max": 503703826,
+          "median": 503703826,
+          "min": 503703826,
+          "p95": 503703826,
+          "p99": 503703826,
+          "samples": 1
+        },
+        "restore_sibling": {
+          "max": 467210877,
+          "median": 467210877,
+          "min": 467210877,
+          "p95": 467210877,
+          "p99": 467210877,
+          "samples": 1
+        },
+        "verify_base": {
+          "max": 153171401,
+          "median": 153171401,
+          "min": 153171401,
+          "p95": 153171401,
+          "p99": 153171401,
+          "samples": 1
+        },
+        "verify_sibling": {
+          "max": 154444870,
+          "median": 154444870,
+          "min": 154444870,
+          "p95": 154444870,
+          "p99": 154444870,
+          "samples": 1
+        }
+      },
+      "mutation_percent": 10,
+      "size_mib_per_tree": 100
+    },
+    {
+      "backend": "copy",
+      "cache": "warm",
+      "elapsed_ns": {
+        "capture_base": {
+          "max": 262347125,
+          "median": 262347125,
+          "min": 262347125,
+          "p95": 262347125,
+          "p99": 262347125,
+          "samples": 1
+        },
+        "capture_sibling": {
+          "max": 400283675,
+          "median": 400283675,
+          "min": 400283675,
+          "p95": 400283675,
+          "p99": 400283675,
+          "samples": 1
+        },
+        "restore_base": {
+          "max": 383325700,
+          "median": 383325700,
+          "min": 383325700,
+          "p95": 383325700,
+          "p99": 383325700,
+          "samples": 1
+        },
+        "restore_sibling": {
+          "max": 415441201,
+          "median": 415441201,
+          "min": 415441201,
+          "p95": 415441201,
+          "p99": 415441201,
+          "samples": 1
+        },
+        "verify_base": {
+          "max": 131564080,
+          "median": 131564080,
+          "min": 131564080,
+          "p95": 131564080,
+          "p99": 131564080,
+          "samples": 1
+        },
+        "verify_sibling": {
+          "max": 143107270,
+          "median": 143107270,
+          "min": 143107270,
+          "p95": 143107270,
+          "p99": 143107270,
+          "samples": 1
+        }
+      },
+      "mutation_percent": 10,
+      "size_mib_per_tree": 100
+    },
+    {
+      "backend": "cas",
+      "cache": "warm",
+      "elapsed_ns": {
+        "capture_base": {
+          "max": 2070525080,
+          "median": 2070525080,
+          "min": 2070525080,
+          "p95": 2070525080,
+          "p99": 2070525080,
+          "samples": 1
+        },
+        "capture_sibling": {
+          "max": 848675688,
+          "median": 848675688,
+          "min": 848675688,
+          "p95": 848675688,
+          "p99": 848675688,
+          "samples": 1
+        },
+        "collect_pinned": {
+          "max": 511740621,
+          "median": 511740621,
+          "min": 511740621,
+          "p95": 511740621,
+          "p99": 511740621,
+          "samples": 1
+        },
+        "collect_released": {
+          "max": 289813572,
+          "median": 289813572,
+          "min": 289813572,
+          "p95": 289813572,
+          "p99": 289813572,
+          "samples": 1
+        },
+        "restore_base": {
+          "max": 569535808,
+          "median": 569535808,
+          "min": 569535808,
+          "p95": 569535808,
+          "p99": 569535808,
+          "samples": 1
+        },
+        "restore_sibling": {
+          "max": 520625006,
+          "median": 520625006,
+          "min": 520625006,
+          "p95": 520625006,
+          "p99": 520625006,
+          "samples": 1
+        },
+        "verify_base": {
+          "max": 192889682,
+          "median": 192889682,
+          "min": 192889682,
+          "p95": 192889682,
+          "p99": 192889682,
+          "samples": 1
+        },
+        "verify_sibling": {
+          "max": 208956833,
+          "median": 208956833,
+          "min": 208956833,
+          "p95": 208956833,
+          "p99": 208956833,
+          "samples": 1
+        }
+      },
+      "mutation_percent": 10,
+      "size_mib_per_tree": 100
+    },
+    {
+      "backend": "copy",
+      "cache": "fresh",
+      "elapsed_ns": {
+        "capture_base": {
+          "max": 477035954,
+          "median": 477035954,
+          "min": 477035954,
+          "p95": 477035954,
+          "p99": 477035954,
+          "samples": 1
+        },
+        "capture_sibling": {
+          "max": 313827886,
+          "median": 313827886,
+          "min": 313827886,
+          "p95": 313827886,
+          "p99": 313827886,
+          "samples": 1
+        },
+        "restore_base": {
+          "max": 750329609,
+          "median": 750329609,
+          "min": 750329609,
+          "p95": 750329609,
+          "p99": 750329609,
+          "samples": 1
+        },
+        "restore_sibling": {
+          "max": 645220916,
+          "median": 645220916,
+          "min": 645220916,
+          "p95": 645220916,
+          "p99": 645220916,
+          "samples": 1
+        },
+        "verify_base": {
+          "max": 231741352,
+          "median": 231741352,
+          "min": 231741352,
+          "p95": 231741352,
+          "p99": 231741352,
+          "samples": 1
+        },
+        "verify_sibling": {
+          "max": 241865320,
+          "median": 241865320,
+          "min": 241865320,
+          "p95": 241865320,
+          "p99": 241865320,
+          "samples": 1
+        }
+      },
+      "mutation_percent": 100,
+      "size_mib_per_tree": 100
+    },
+    {
+      "backend": "cas",
+      "cache": "fresh",
+      "elapsed_ns": {
+        "capture_base": {
+          "max": 2404509469,
+          "median": 2404509469,
+          "min": 2404509469,
+          "p95": 2404509469,
+          "p99": 2404509469,
+          "samples": 1
+        },
+        "capture_sibling": {
+          "max": 1873444278,
+          "median": 1873444278,
+          "min": 1873444278,
+          "p95": 1873444278,
+          "p99": 1873444278,
+          "samples": 1
+        },
+        "collect_pinned": {
+          "max": 439002178,
+          "median": 439002178,
+          "min": 439002178,
+          "p95": 439002178,
+          "p99": 439002178,
+          "samples": 1
+        },
+        "collect_released": {
+          "max": 290401528,
+          "median": 290401528,
+          "min": 290401528,
+          "p95": 290401528,
+          "p99": 290401528,
+          "samples": 1
+        },
+        "restore_base": {
+          "max": 486630387,
+          "median": 486630387,
+          "min": 486630387,
+          "p95": 486630387,
+          "p99": 486630387,
+          "samples": 1
+        },
+        "restore_sibling": {
+          "max": 598308348,
+          "median": 598308348,
+          "min": 598308348,
+          "p95": 598308348,
+          "p99": 598308348,
+          "samples": 1
+        },
+        "verify_base": {
+          "max": 162809826,
+          "median": 162809826,
+          "min": 162809826,
+          "p95": 162809826,
+          "p99": 162809826,
+          "samples": 1
+        },
+        "verify_sibling": {
+          "max": 136965814,
+          "median": 136965814,
+          "min": 136965814,
+          "p95": 136965814,
+          "p99": 136965814,
+          "samples": 1
+        }
+      },
+      "mutation_percent": 100,
+      "size_mib_per_tree": 100
+    },
+    {
+      "backend": "copy",
+      "cache": "warm",
+      "elapsed_ns": {
+        "capture_base": {
+          "max": 333767586,
+          "median": 333767586,
+          "min": 333767586,
+          "p95": 333767586,
+          "p99": 333767586,
+          "samples": 1
+        },
+        "capture_sibling": {
+          "max": 528693614,
+          "median": 528693614,
+          "min": 528693614,
+          "p95": 528693614,
+          "p99": 528693614,
+          "samples": 1
+        },
+        "restore_base": {
+          "max": 590797456,
+          "median": 590797456,
+          "min": 590797456,
+          "p95": 590797456,
+          "p99": 590797456,
+          "samples": 1
+        },
+        "restore_sibling": {
+          "max": 678959797,
+          "median": 678959797,
+          "min": 678959797,
+          "p95": 678959797,
+          "p99": 678959797,
+          "samples": 1
+        },
+        "verify_base": {
+          "max": 204933860,
+          "median": 204933860,
+          "min": 204933860,
+          "p95": 204933860,
+          "p99": 204933860,
+          "samples": 1
+        },
+        "verify_sibling": {
+          "max": 218590126,
+          "median": 218590126,
+          "min": 218590126,
+          "p95": 218590126,
+          "p99": 218590126,
+          "samples": 1
+        }
+      },
+      "mutation_percent": 100,
+      "size_mib_per_tree": 100
+    },
+    {
+      "backend": "cas",
+      "cache": "warm",
+      "elapsed_ns": {
+        "capture_base": {
+          "max": 2432308964,
+          "median": 2432308964,
+          "min": 2432308964,
+          "p95": 2432308964,
+          "p99": 2432308964,
+          "samples": 1
+        },
+        "capture_sibling": {
+          "max": 2230097538,
+          "median": 2230097538,
+          "min": 2230097538,
+          "p95": 2230097538,
+          "p99": 2230097538,
+          "samples": 1
+        },
+        "collect_pinned": {
+          "max": 444128429,
+          "median": 444128429,
+          "min": 444128429,
+          "p95": 444128429,
+          "p99": 444128429,
+          "samples": 1
+        },
+        "collect_released": {
+          "max": 357543539,
+          "median": 357543539,
+          "min": 357543539,
+          "p95": 357543539,
+          "p99": 357543539,
+          "samples": 1
+        },
+        "restore_base": {
+          "max": 904810849,
+          "median": 904810849,
+          "min": 904810849,
+          "p95": 904810849,
+          "p99": 904810849,
+          "samples": 1
+        },
+        "restore_sibling": {
+          "max": 899926371,
+          "median": 899926371,
+          "min": 899926371,
+          "p95": 899926371,
+          "p99": 899926371,
+          "samples": 1
+        },
+        "verify_base": {
+          "max": 212376591,
+          "median": 212376591,
+          "min": 212376591,
+          "p95": 212376591,
+          "p99": 212376591,
+          "samples": 1
+        },
+        "verify_sibling": {
+          "max": 254595844,
+          "median": 254595844,
+          "min": 254595844,
+          "p95": 254595844,
+          "p99": 254595844,
+          "samples": 1
+        }
+      },
+      "mutation_percent": 100,
+      "size_mib_per_tree": 100
+    }
+  ],
+  "repetitions": 1,
+  "retained_scope": "regular files under retained snapshot roots, including CAS catalog",
+  "rss_scope": "process lifetime peak, includes interpreter startup and conformance probes",
+  "schema_version": 1,
+  "seed": 20261213,
+  "trials": [
+    {
+      "backend": "cas",
+      "cache": "fresh",
+      "fidelity_and_sibling_isolation_passed": true,
+      "gc": {
+        "collection_wall_ns": 1797140874892806849,
+        "indexed_candidates": 385,
+        "orphan_candidates": 0,
+        "removed_file_bytes": 104926082,
+        "removed_files": 385,
+        "retained_after": {
+          "allocated_file_bytes": 106184704,
+          "file_bytes": 105397122,
+          "files": 387
+        },
+        "retained_roots": [
+          "retained_base"
+        ],
+        "staged_candidates": 0,
+        "unique_blobs_after": {
+          "allocated_file_bytes": 105644032,
+          "file_bytes": 104857600,
+          "files": 385
+        }
+      },
+      "mutated_bytes": 104857600,
+      "mutated_files": 384,
+      "mutation_percent": 100,
+      "peak_rss_bytes": 44814336,
+      "phases": {
+        "capture_base": {
+          "elapsed_ns": 2404509469,
+          "process_read_bytes": 105106027,
+          "process_written_bytes": 105444326
+        },
+        "capture_sibling": {
+          "elapsed_ns": 1873444278,
+          "process_read_bytes": 105267423,
+          "process_written_bytes": 105558754
+        },
+        "collect_pinned": {
+          "elapsed_ns": 439002178,
+          "process_read_bytes": 210327527,
+          "process_written_bytes": 8
+        },
+        "collect_released": {
+          "elapsed_ns": 290401528,
+          "process_read_bytes": 105688165,
+          "process_written_bytes": 575160
+        },
+        "restore_base": {
+          "elapsed_ns": 486630387,
+          "process_read_bytes": 105143394,
+          "process_written_bytes": 104857608
+        },
+        "restore_sibling": {
+          "elapsed_ns": 598308348,
+          "process_read_bytes": 105155683,
+          "process_written_bytes": 104857608
+        },
+        "verify_base": {
+          "elapsed_ns": 162809826,
+          "process_read_bytes": 104857725,
+          "process_written_bytes": 0
+        },
+        "verify_sibling": {
+          "elapsed_ns": 136965814,
+          "process_read_bytes": 104857725,
+          "process_written_bytes": 0
+        }
+      },
+      "repetition": 0,
+      "retained": {
+        "allocated_file_bytes": 211898368,
+        "file_bytes": 210323204,
+        "files": 772
+      },
+      "size_mib_per_tree": 100,
+      "source_trees": {
+        "base": {
+          "directories": 178,
+          "files": 385,
+          "identity": "3e0917ce14e3eb6f8fbe9a51d7163e199056574355c14f164d74878024e0e0c5",
+          "size": 104857600
+        },
+        "sibling": {
+          "directories": 178,
+          "files": 385,
+          "identity": "727006bca6bb7d834e9c0a2032c5b8138ab634f64079f3c5fa8d613623c3f59d",
+          "size": 104857600
+        }
+      },
+      "unique_blob_files": {
+        "allocated_file_bytes": 211288064,
+        "file_bytes": 209715200,
+        "files": 769
+      }
+    },
+    {
+      "backend": "copy",
+      "cache": "fresh",
+      "fidelity_and_sibling_isolation_passed": true,
+      "gc": null,
+      "mutated_bytes": 104857600,
+      "mutated_files": 384,
+      "mutation_percent": 100,
+      "peak_rss_bytes": 26107904,
+      "phases": {
+        "capture_base": {
+          "elapsed_ns": 477035954,
+          "process_read_bytes": 104857698,
+          "process_written_bytes": 104857600
+        },
+        "capture_sibling": {
+          "elapsed_ns": 313827886,
+          "process_read_bytes": 104857719,
+          "process_written_bytes": 104857600
+        },
+        "restore_base": {
+          "elapsed_ns": 750329609,
+          "process_read_bytes": 104857720,
+          "process_written_bytes": 104857600
+        },
+        "restore_sibling": {
+          "elapsed_ns": 645220916,
+          "process_read_bytes": 104857723,
+          "process_written_bytes": 104857600
+        },
+        "verify_base": {
+          "elapsed_ns": 231741352,
+          "process_read_bytes": 104857723,
+          "process_written_bytes": 0
+        },
+        "verify_sibling": {
+          "elapsed_ns": 241865320,
+          "process_read_bytes": 104857723,
+          "process_written_bytes": 0
+        }
+      },
+      "repetition": 0,
+      "retained": {
+        "allocated_file_bytes": 211288064,
+        "file_bytes": 209715200,
+        "files": 770
+      },
+      "size_mib_per_tree": 100,
+      "source_trees": {
+        "base": {
+          "directories": 178,
+          "files": 385,
+          "identity": "3e0917ce14e3eb6f8fbe9a51d7163e199056574355c14f164d74878024e0e0c5",
+          "size": 104857600
+        },
+        "sibling": {
+          "directories": 178,
+          "files": 385,
+          "identity": "727006bca6bb7d834e9c0a2032c5b8138ab634f64079f3c5fa8d613623c3f59d",
+          "size": 104857600
+        }
+      },
+      "unique_blob_files": null
+    },
+    {
+      "backend": "cas",
+      "cache": "warm",
+      "fidelity_and_sibling_isolation_passed": true,
+      "gc": {
+        "collection_wall_ns": 1797140887692999131,
+        "indexed_candidates": 40,
+        "orphan_candidates": 0,
+        "removed_file_bytes": 10809106,
+        "removed_files": 40,
+        "retained_after": {
+          "allocated_file_bytes": 106115072,
+          "file_bytes": 105327490,
+          "files": 387
+        },
+        "retained_roots": [
+          "retained_base"
+        ],
+        "staged_candidates": 0,
+        "unique_blobs_after": {
+          "allocated_file_bytes": 105644032,
+          "file_bytes": 104857600,
+          "files": 385
+        }
+      },
+      "mutated_bytes": 10740624,
+      "mutated_files": 39,
+      "mutation_percent": 10,
+      "peak_rss_bytes": 41443328,
+      "phases": {
+        "capture_base": {
+          "elapsed_ns": 2070525080,
+          "process_read_bytes": 105106017,
+          "process_written_bytes": 105444326
+        },
+        "capture_sibling": {
+          "elapsed_ns": 848675688,
+          "process_read_bytes": 199380303,
+          "process_written_bytes": 105484810
+        },
+        "collect_pinned": {
+          "elapsed_ns": 511740621,
+          "process_read_bytes": 210257897,
+          "process_written_bytes": 8
+        },
+        "collect_released": {
+          "elapsed_ns": 289813572,
+          "process_read_bytes": 105561191,
+          "process_written_bytes": 460136
+        },
+        "restore_base": {
+          "elapsed_ns": 569535808,
+          "process_read_bytes": 105110629,
+          "process_written_bytes": 104857608
+        },
+        "restore_sibling": {
+          "elapsed_ns": 520625006,
+          "process_read_bytes": 105118821,
+          "process_written_bytes": 104857608
+        },
+        "verify_base": {
+          "elapsed_ns": 192889682,
+          "process_read_bytes": 104857728,
+          "process_written_bytes": 0
+        },
+        "verify_sibling": {
+          "elapsed_ns": 208956833,
+          "process_read_bytes": 104857728,
+          "process_written_bytes": 0
+        }
+      },
+      "repetition": 0,
+      "retained": {
+        "allocated_file_bytes": 116998144,
+        "file_bytes": 116136596,
+        "files": 427
+      },
+      "size_mib_per_tree": 100,
+      "source_trees": {
+        "base": {
+          "directories": 178,
+          "files": 385,
+          "identity": "3e0917ce14e3eb6f8fbe9a51d7163e199056574355c14f164d74878024e0e0c5",
+          "size": 104857600
+        },
+        "sibling": {
+          "directories": 178,
+          "files": 385,
+          "identity": "ba5ee4246d03393e6f511dcf739196b0f962684be5f6c289673edaa01fe4a2bb",
+          "size": 104857600
+        }
+      },
+      "unique_blob_files": {
+        "allocated_file_bytes": 116457472,
+        "file_bytes": 115598224,
+        "files": 424
+      }
+    },
+    {
+      "backend": "copy",
+      "cache": "warm",
+      "fidelity_and_sibling_isolation_passed": true,
+      "gc": null,
+      "mutated_bytes": 10740624,
+      "mutated_files": 39,
+      "mutation_percent": 10,
+      "peak_rss_bytes": 26107904,
+      "phases": {
+        "capture_base": {
+          "elapsed_ns": 262347125,
+          "process_read_bytes": 104857701,
+          "process_written_bytes": 104857600
+        },
+        "capture_sibling": {
+          "elapsed_ns": 400283675,
+          "process_read_bytes": 104857719,
+          "process_written_bytes": 104857600
+        },
+        "restore_base": {
+          "elapsed_ns": 383325700,
+          "process_read_bytes": 104857720,
+          "process_written_bytes": 104857600
+        },
+        "restore_sibling": {
+          "elapsed_ns": 415441201,
+          "process_read_bytes": 104857720,
+          "process_written_bytes": 104857600
+        },
+        "verify_base": {
+          "elapsed_ns": 131564080,
+          "process_read_bytes": 104857720,
+          "process_written_bytes": 0
+        },
+        "verify_sibling": {
+          "elapsed_ns": 143107270,
+          "process_read_bytes": 104857720,
+          "process_written_bytes": 0
+        }
+      },
+      "repetition": 0,
+      "retained": {
+        "allocated_file_bytes": 211288064,
+        "file_bytes": 209715200,
+        "files": 770
+      },
+      "size_mib_per_tree": 100,
+      "source_trees": {
+        "base": {
+          "directories": 178,
+          "files": 385,
+          "identity": "3e0917ce14e3eb6f8fbe9a51d7163e199056574355c14f164d74878024e0e0c5",
+          "size": 104857600
+        },
+        "sibling": {
+          "directories": 178,
+          "files": 385,
+          "identity": "ba5ee4246d03393e6f511dcf739196b0f962684be5f6c289673edaa01fe4a2bb",
+          "size": 104857600
+        }
+      },
+      "unique_blob_files": null
+    },
+    {
+      "backend": "cas",
+      "cache": "warm",
+      "fidelity_and_sibling_isolation_passed": true,
+      "gc": {
+        "collection_wall_ns": 1797140894575357197,
+        "indexed_candidates": 5,
+        "orphan_candidates": 0,
+        "removed_file_bytes": 73955,
+        "removed_files": 5,
+        "retained_after": {
+          "allocated_file_bytes": 2822144,
+          "file_bytes": 1509506,
+          "files": 387
+        },
+        "retained_roots": [
+          "retained_base"
+        ],
+        "staged_candidates": 0,
+        "unique_blobs_after": {
+          "allocated_file_bytes": 2359296,
+          "file_bytes": 1048576,
+          "files": 385
+        }
+      },
+      "mutated_bytes": 6241,
+      "mutated_files": 4,
+      "mutation_percent": 1,
+      "peak_rss_bytes": 40611840,
+      "phases": {
+        "capture_base": {
+          "elapsed_ns": 1585102409,
+          "process_read_bytes": 1301091,
+          "process_written_bytes": 1642750
+        },
+        "capture_sibling": {
+          "elapsed_ns": 466294714,
+          "process_read_bytes": 2472060,
+          "process_written_bytes": 1617506
+        },
+        "collect_pinned": {
+          "elapsed_ns": 316027038,
+          "process_read_bytes": 2630119,
+          "process_written_bytes": 8
+        },
+        "collect_released": {
+          "elapsed_ns": 230156081,
+          "process_read_bytes": 1702245,
+          "process_written_bytes": 377976
+        },
+        "restore_base": {
+          "elapsed_ns": 281217671,
+          "process_read_bytes": 1296739,
+          "process_written_bytes": 1048584
+        },
+        "restore_sibling": {
+          "elapsed_ns": 264436341,
+          "process_read_bytes": 1300835,
+          "process_written_bytes": 1048584
+        },
+        "verify_base": {
+          "elapsed_ns": 65820929,
+          "process_read_bytes": 1048702,
+          "process_written_bytes": 0
+        },
+        "verify_sibling": {
+          "elapsed_ns": 71702495,
+          "process_read_bytes": 1048703,
+          "process_written_bytes": 0
+        }
+      },
+      "repetition": 0,
+      "retained": {
+        "allocated_file_bytes": 2912256,
+        "file_bytes": 1583461,
+        "files": 392
+      },
+      "size_mib_per_tree": 1,
+      "source_trees": {
+        "base": {
+          "directories": 178,
+          "files": 385,
+          "identity": "54f5c2cb5c28092964c864a7e4c5dfe0487024a8b3dec18966cce1aa5a5f0fa6",
+          "size": 1048576
+        },
+        "sibling": {
+          "directories": 178,
+          "files": 385,
+          "identity": "89911df56cb767d3ff481f8f2f761d6e76ebcb63fcb8b4e42650c7f99ea1857c",
+          "size": 1048576
+        }
+      },
+      "unique_blob_files": {
+        "allocated_file_bytes": 2379776,
+        "file_bytes": 1054817,
+        "files": 389
+      }
+    },
+    {
+      "backend": "copy",
+      "cache": "warm",
+      "fidelity_and_sibling_isolation_passed": true,
+      "gc": null,
+      "mutated_bytes": 6241,
+      "mutated_files": 4,
+      "mutation_percent": 1,
+      "peak_rss_bytes": 26107904,
+      "phases": {
+        "capture_base": {
+          "elapsed_ns": 159018616,
+          "process_read_bytes": 1048675,
+          "process_written_bytes": 1048576
+        },
+        "capture_sibling": {
+          "elapsed_ns": 157057902,
+          "process_read_bytes": 1048689,
+          "process_written_bytes": 1048576
+        },
+        "restore_base": {
+          "elapsed_ns": 175697747,
+          "process_read_bytes": 1048690,
+          "process_written_bytes": 1048576
+        },
+        "restore_sibling": {
+          "elapsed_ns": 163629021,
+          "process_read_bytes": 1048690,
+          "process_written_bytes": 1048576
+        },
+        "verify_base": {
+          "elapsed_ns": 56750718,
+          "process_read_bytes": 1048690,
+          "process_written_bytes": 0
+        },
+        "verify_sibling": {
+          "elapsed_ns": 58647546,
+          "process_read_bytes": 1048691,
+          "process_written_bytes": 0
+        }
+      },
+      "repetition": 0,
+      "retained": {
+        "allocated_file_bytes": 4718592,
+        "file_bytes": 2097152,
+        "files": 770
+      },
+      "size_mib_per_tree": 1,
+      "source_trees": {
+        "base": {
+          "directories": 178,
+          "files": 385,
+          "identity": "54f5c2cb5c28092964c864a7e4c5dfe0487024a8b3dec18966cce1aa5a5f0fa6",
+          "size": 1048576
+        },
+        "sibling": {
+          "directories": 178,
+          "files": 385,
+          "identity": "89911df56cb767d3ff481f8f2f761d6e76ebcb63fcb8b4e42650c7f99ea1857c",
+          "size": 1048576
+        }
+      },
+      "unique_blob_files": null
+    },
+    {
+      "backend": "copy",
+      "cache": "fresh",
+      "fidelity_and_sibling_isolation_passed": true,
+      "gc": null,
+      "mutated_bytes": 624152,
+      "mutated_files": 4,
+      "mutation_percent": 1,
+      "peak_rss_bytes": 26107904,
+      "phases": {
+        "capture_base": {
+          "elapsed_ns": 464291505,
+          "process_read_bytes": 104857698,
+          "process_written_bytes": 104857600
+        },
+        "capture_sibling": {
+          "elapsed_ns": 767564010,
+          "process_read_bytes": 104857719,
+          "process_written_bytes": 104857600
+        },
+        "restore_base": {
+          "elapsed_ns": 493593968,
+          "process_read_bytes": 104857720,
+          "process_written_bytes": 104857600
+        },
+        "restore_sibling": {
+          "elapsed_ns": 340144795,
+          "process_read_bytes": 104857720,
+          "process_written_bytes": 104857600
+        },
+        "verify_base": {
+          "elapsed_ns": 228681850,
+          "process_read_bytes": 104857720,
+          "process_written_bytes": 0
+        },
+        "verify_sibling": {
+          "elapsed_ns": 212699690,
+          "process_read_bytes": 104857720,
+          "process_written_bytes": 0
+        }
+      },
+      "repetition": 0,
+      "retained": {
+        "allocated_file_bytes": 211288064,
+        "file_bytes": 209715200,
+        "files": 770
+      },
+      "size_mib_per_tree": 100,
+      "source_trees": {
+        "base": {
+          "directories": 178,
+          "files": 385,
+          "identity": "3e0917ce14e3eb6f8fbe9a51d7163e199056574355c14f164d74878024e0e0c5",
+          "size": 104857600
+        },
+        "sibling": {
+          "directories": 178,
+          "files": 385,
+          "identity": "630d3ba4f15cf29bdccb9504e4e2640e08ce68b8ad0e1a194ea633c5ce867c1e",
+          "size": 104857600
+        }
+      },
+      "unique_blob_files": null
+    },
+    {
+      "backend": "cas",
+      "cache": "fresh",
+      "fidelity_and_sibling_isolation_passed": true,
+      "gc": {
+        "collection_wall_ns": 1797140907817415845,
+        "indexed_candidates": 5,
+        "orphan_candidates": 0,
+        "removed_file_bytes": 692634,
+        "removed_files": 5,
+        "retained_after": {
+          "allocated_file_bytes": 106106880,
+          "file_bytes": 105319298,
+          "files": 387
+        },
+        "retained_roots": [
+          "retained_base"
+        ],
+        "staged_candidates": 0,
+        "unique_blobs_after": {
+          "allocated_file_bytes": 105644032,
+          "file_bytes": 104857600,
+          "files": 385
+        }
+      },
+      "mutated_bytes": 624152,
+      "mutated_files": 4,
+      "mutation_percent": 1,
+      "peak_rss_bytes": 41377792,
+      "phases": {
+        "capture_base": {
+          "elapsed_ns": 2047686012,
+          "process_read_bytes": 105106014,
+          "process_written_bytes": 105444326
+        },
+        "capture_sibling": {
+          "elapsed_ns": 623264711,
+          "process_read_bytes": 209464007,
+          "process_written_bytes": 105419082
+        },
+        "collect_pinned": {
+          "elapsed_ns": 346292139,
+          "process_read_bytes": 210249706,
+          "process_written_bytes": 8
+        },
+        "collect_released": {
+          "elapsed_ns": 227564637,
+          "process_read_bytes": 105512040,
+          "process_written_bytes": 377976
+        },
+        "restore_base": {
+          "elapsed_ns": 457493228,
+          "process_read_bytes": 105106534,
+          "process_written_bytes": 104857608
+        },
+        "restore_sibling": {
+          "elapsed_ns": 511678113,
+          "process_read_bytes": 105110630,
+          "process_written_bytes": 104857608
+        },
+        "verify_base": {
+          "elapsed_ns": 152978864,
+          "process_read_bytes": 104857728,
+          "process_written_bytes": 0
+        },
+        "verify_sibling": {
+          "elapsed_ns": 152069324,
+          "process_read_bytes": 104857728,
+          "process_written_bytes": 0
+        }
+      },
+      "repetition": 0,
+      "retained": {
+        "allocated_file_bytes": 106807296,
+        "file_bytes": 106011932,
+        "files": 392
+      },
+      "size_mib_per_tree": 100,
+      "source_trees": {
+        "base": {
+          "directories": 178,
+          "files": 385,
+          "identity": "3e0917ce14e3eb6f8fbe9a51d7163e199056574355c14f164d74878024e0e0c5",
+          "size": 104857600
+        },
+        "sibling": {
+          "directories": 178,
+          "files": 385,
+          "identity": "630d3ba4f15cf29bdccb9504e4e2640e08ce68b8ad0e1a194ea633c5ce867c1e",
+          "size": 104857600
+        }
+      },
+      "unique_blob_files": {
+        "allocated_file_bytes": 106274816,
+        "file_bytes": 105481752,
+        "files": 389
+      }
+    },
+    {
+      "backend": "cas",
+      "cache": "fresh",
+      "fidelity_and_sibling_isolation_passed": true,
+      "gc": {
+        "collection_wall_ns": 1797140914284545286,
+        "indexed_candidates": 385,
+        "orphan_candidates": 0,
+        "removed_file_bytes": 1116290,
+        "removed_files": 385,
+        "retained_after": {
+          "allocated_file_bytes": 2895872,
+          "file_bytes": 1583234,
+          "files": 387
+        },
+        "retained_roots": [
+          "retained_base"
+        ],
+        "staged_candidates": 0,
+        "unique_blobs_after": {
+          "allocated_file_bytes": 2359296,
+          "file_bytes": 1048576,
+          "files": 385
+        }
+      },
+      "mutated_bytes": 1048576,
+      "mutated_files": 384,
+      "mutation_percent": 100,
+      "peak_rss_bytes": 40710144,
+      "phases": {
+        "capture_base": {
+          "elapsed_ns": 1695085302,
+          "process_read_bytes": 1301090,
+          "process_written_bytes": 1642750
+        },
+        "capture_sibling": {
+          "elapsed_ns": 1032653651,
+          "process_read_bytes": 1458397,
+          "process_written_bytes": 1740746
+        },
+        "collect_pinned": {
+          "elapsed_ns": 239402134,
+          "process_read_bytes": 2703846,
+          "process_written_bytes": 8
+        },
+        "collect_released": {
+          "elapsed_ns": 253717196,
+          "process_read_bytes": 1878372,
+          "process_written_bytes": 583376
+        },
+        "restore_base": {
+          "elapsed_ns": 234495456,
+          "process_read_bytes": 1329504,
+          "process_written_bytes": 1048584
+        },
+        "restore_sibling": {
+          "elapsed_ns": 255891601,
+          "process_read_bytes": 1341793,
+          "process_written_bytes": 1048584
+        },
+        "verify_base": {
+          "elapsed_ns": 77251023,
+          "process_read_bytes": 1048701,
+          "process_written_bytes": 0
+        },
+        "verify_sibling": {
+          "elapsed_ns": 72605625,
+          "process_read_bytes": 1048701,
+          "process_written_bytes": 0
+        }
+      },
+      "repetition": 0,
+      "retained": {
+        "allocated_file_bytes": 5324800,
+        "file_bytes": 2699524,
+        "files": 772
+      },
+      "size_mib_per_tree": 1,
+      "source_trees": {
+        "base": {
+          "directories": 178,
+          "files": 385,
+          "identity": "54f5c2cb5c28092964c864a7e4c5dfe0487024a8b3dec18966cce1aa5a5f0fa6",
+          "size": 1048576
+        },
+        "sibling": {
+          "directories": 178,
+          "files": 385,
+          "identity": "41df750e9608f3eb8b49b01150cb3f7b818ba5430f8d1401722ec021fe335907",
+          "size": 1048576
+        }
+      },
+      "unique_blob_files": {
+        "allocated_file_bytes": 4718592,
+        "file_bytes": 2097152,
+        "files": 769
+      }
+    },
+    {
+      "backend": "copy",
+      "cache": "fresh",
+      "fidelity_and_sibling_isolation_passed": true,
+      "gc": null,
+      "mutated_bytes": 1048576,
+      "mutated_files": 384,
+      "mutation_percent": 100,
+      "peak_rss_bytes": 26107904,
+      "phases": {
+        "capture_base": {
+          "elapsed_ns": 151250144,
+          "process_read_bytes": 1048674,
+          "process_written_bytes": 1048576
+        },
+        "capture_sibling": {
+          "elapsed_ns": 139949121,
+          "process_read_bytes": 1048689,
+          "process_written_bytes": 1048576
+        },
+        "restore_base": {
+          "elapsed_ns": 157771785,
+          "process_read_bytes": 1048690,
+          "process_written_bytes": 1048576
+        },
+        "restore_sibling": {
+          "elapsed_ns": 137162436,
+          "process_read_bytes": 1048690,
+          "process_written_bytes": 1048576
+        },
+        "verify_base": {
+          "elapsed_ns": 79618026,
+          "process_read_bytes": 1048690,
+          "process_written_bytes": 0
+        },
+        "verify_sibling": {
+          "elapsed_ns": 73560767,
+          "process_read_bytes": 1048690,
+          "process_written_bytes": 0
+        }
+      },
+      "repetition": 0,
+      "retained": {
+        "allocated_file_bytes": 4718592,
+        "file_bytes": 2097152,
+        "files": 770
+      },
+      "size_mib_per_tree": 1,
+      "source_trees": {
+        "base": {
+          "directories": 178,
+          "files": 385,
+          "identity": "54f5c2cb5c28092964c864a7e4c5dfe0487024a8b3dec18966cce1aa5a5f0fa6",
+          "size": 1048576
+        },
+        "sibling": {
+          "directories": 178,
+          "files": 385,
+          "identity": "41df750e9608f3eb8b49b01150cb3f7b818ba5430f8d1401722ec021fe335907",
+          "size": 1048576
+        }
+      },
+      "unique_blob_files": null
+    },
+    {
+      "backend": "copy",
+      "cache": "fresh",
+      "fidelity_and_sibling_isolation_passed": true,
+      "gc": null,
+      "mutated_bytes": 10740624,
+      "mutated_files": 39,
+      "mutation_percent": 10,
+      "peak_rss_bytes": 26107904,
+      "phases": {
+        "capture_base": {
+          "elapsed_ns": 258485883,
+          "process_read_bytes": 104857698,
+          "process_written_bytes": 104857600
+        },
+        "capture_sibling": {
+          "elapsed_ns": 396747699,
+          "process_read_bytes": 104857719,
+          "process_written_bytes": 104857600
+        },
+        "restore_base": {
+          "elapsed_ns": 307562753,
+          "process_read_bytes": 104857720,
+          "process_written_bytes": 104857600
+        },
+        "restore_sibling": {
+          "elapsed_ns": 227911505,
+          "process_read_bytes": 104857720,
+          "process_written_bytes": 104857600
+        },
+        "verify_base": {
+          "elapsed_ns": 149580977,
+          "process_read_bytes": 104857720,
+          "process_written_bytes": 0
+        },
+        "verify_sibling": {
+          "elapsed_ns": 142333200,
+          "process_read_bytes": 104857720,
+          "process_written_bytes": 0
+        }
+      },
+      "repetition": 0,
+      "retained": {
+        "allocated_file_bytes": 211288064,
+        "file_bytes": 209715200,
+        "files": 770
+      },
+      "size_mib_per_tree": 100,
+      "source_trees": {
+        "base": {
+          "directories": 178,
+          "files": 385,
+          "identity": "3e0917ce14e3eb6f8fbe9a51d7163e199056574355c14f164d74878024e0e0c5",
+          "size": 104857600
+        },
+        "sibling": {
+          "directories": 178,
+          "files": 385,
+          "identity": "ba5ee4246d03393e6f511dcf739196b0f962684be5f6c289673edaa01fe4a2bb",
+          "size": 104857600
+        }
+      },
+      "unique_blob_files": null
+    },
+    {
+      "backend": "cas",
+      "cache": "fresh",
+      "fidelity_and_sibling_isolation_passed": true,
+      "gc": {
+        "collection_wall_ns": 1797140923707962471,
+        "indexed_candidates": 40,
+        "orphan_candidates": 0,
+        "removed_file_bytes": 10809106,
+        "removed_files": 40,
+        "retained_after": {
+          "allocated_file_bytes": 106115072,
+          "file_bytes": 105327490,
+          "files": 387
+        },
+        "retained_roots": [
+          "retained_base"
+        ],
+        "staged_candidates": 0,
+        "unique_blobs_after": {
+          "allocated_file_bytes": 105644032,
+          "file_bytes": 104857600,
+          "files": 385
+        }
+      },
+      "mutated_bytes": 10740624,
+      "mutated_files": 39,
+      "mutation_percent": 10,
+      "peak_rss_bytes": 41267200,
+      "phases": {
+        "capture_base": {
+          "elapsed_ns": 2083636461,
+          "process_read_bytes": 105106014,
+          "process_written_bytes": 105444326
+        },
+        "capture_sibling": {
+          "elapsed_ns": 642356957,
+          "process_read_bytes": 199380303,
+          "process_written_bytes": 105484810
+        },
+        "collect_pinned": {
+          "elapsed_ns": 353160809,
+          "process_read_bytes": 210257897,
+          "process_written_bytes": 8
+        },
+        "collect_released": {
+          "elapsed_ns": 218513331,
+          "process_read_bytes": 105561191,
+          "process_written_bytes": 460136
+        },
+        "restore_base": {
+          "elapsed_ns": 503703826,
+          "process_read_bytes": 105110629,
+          "process_written_bytes": 104857608
+        },
+        "restore_sibling": {
+          "elapsed_ns": 467210877,
+          "process_read_bytes": 105118821,
+          "process_written_bytes": 104857608
+        },
+        "verify_base": {
+          "elapsed_ns": 153171401,
+          "process_read_bytes": 104857727,
+          "process_written_bytes": 0
+        },
+        "verify_sibling": {
+          "elapsed_ns": 154444870,
+          "process_read_bytes": 104857727,
+          "process_written_bytes": 0
+        }
+      },
+      "repetition": 0,
+      "retained": {
+        "allocated_file_bytes": 116998144,
+        "file_bytes": 116136596,
+        "files": 427
+      },
+      "size_mib_per_tree": 100,
+      "source_trees": {
+        "base": {
+          "directories": 178,
+          "files": 385,
+          "identity": "3e0917ce14e3eb6f8fbe9a51d7163e199056574355c14f164d74878024e0e0c5",
+          "size": 104857600
+        },
+        "sibling": {
+          "directories": 178,
+          "files": 385,
+          "identity": "ba5ee4246d03393e6f511dcf739196b0f962684be5f6c289673edaa01fe4a2bb",
+          "size": 104857600
+        }
+      },
+      "unique_blob_files": {
+        "allocated_file_bytes": 116457472,
+        "file_bytes": 115598224,
+        "files": 424
+      }
+    },
+    {
+      "backend": "cas",
+      "cache": "fresh",
+      "fidelity_and_sibling_isolation_passed": true,
+      "gc": {
+        "collection_wall_ns": 1797140929131470335,
+        "indexed_candidates": 5,
+        "orphan_candidates": 0,
+        "removed_file_bytes": 73955,
+        "removed_files": 5,
+        "retained_after": {
+          "allocated_file_bytes": 2822144,
+          "file_bytes": 1509506,
+          "files": 387
+        },
+        "retained_roots": [
+          "retained_base"
+        ],
+        "staged_candidates": 0,
+        "unique_blobs_after": {
+          "allocated_file_bytes": 2359296,
+          "file_bytes": 1048576,
+          "files": 385
+        }
+      },
+      "mutated_bytes": 6241,
+      "mutated_files": 4,
+      "mutation_percent": 1,
+      "peak_rss_bytes": 40599552,
+      "phases": {
+        "capture_base": {
+          "elapsed_ns": 1627652191,
+          "process_read_bytes": 1301086,
+          "process_written_bytes": 1642750
+        },
+        "capture_sibling": {
+          "elapsed_ns": 475008799,
+          "process_read_bytes": 2472056,
+          "process_written_bytes": 1617506
+        },
+        "collect_pinned": {
+          "elapsed_ns": 225227361,
+          "process_read_bytes": 2630115,
+          "process_written_bytes": 8
+        },
+        "collect_released": {
+          "elapsed_ns": 178599569,
+          "process_read_bytes": 1702241,
+          "process_written_bytes": 377976
+        },
+        "restore_base": {
+          "elapsed_ns": 364206754,
+          "process_read_bytes": 1296734,
+          "process_written_bytes": 1048584
+        },
+        "restore_sibling": {
+          "elapsed_ns": 299154569,
+          "process_read_bytes": 1300830,
+          "process_written_bytes": 1048584
+        },
+        "verify_base": {
+          "elapsed_ns": 76401273,
+          "process_read_bytes": 1048698,
+          "process_written_bytes": 0
+        },
+        "verify_sibling": {
+          "elapsed_ns": 73681779,
+          "process_read_bytes": 1048698,
+          "process_written_bytes": 0
+        }
+      },
+      "repetition": 0,
+      "retained": {
+        "allocated_file_bytes": 2912256,
+        "file_bytes": 1583461,
+        "files": 392
+      },
+      "size_mib_per_tree": 1,
+      "source_trees": {
+        "base": {
+          "directories": 178,
+          "files": 385,
+          "identity": "54f5c2cb5c28092964c864a7e4c5dfe0487024a8b3dec18966cce1aa5a5f0fa6",
+          "size": 1048576
+        },
+        "sibling": {
+          "directories": 178,
+          "files": 385,
+          "identity": "89911df56cb767d3ff481f8f2f761d6e76ebcb63fcb8b4e42650c7f99ea1857c",
+          "size": 1048576
+        }
+      },
+      "unique_blob_files": {
+        "allocated_file_bytes": 2379776,
+        "file_bytes": 1054817,
+        "files": 389
+      }
+    },
+    {
+      "backend": "copy",
+      "cache": "fresh",
+      "fidelity_and_sibling_isolation_passed": true,
+      "gc": null,
+      "mutated_bytes": 6241,
+      "mutated_files": 4,
+      "mutation_percent": 1,
+      "peak_rss_bytes": 26107904,
+      "phases": {
+        "capture_base": {
+          "elapsed_ns": 119495469,
+          "process_read_bytes": 1048674,
+          "process_written_bytes": 1048576
+        },
+        "capture_sibling": {
+          "elapsed_ns": 128299667,
+          "process_read_bytes": 1048689,
+          "process_written_bytes": 1048576
+        },
+        "restore_base": {
+          "elapsed_ns": 137403175,
+          "process_read_bytes": 1048690,
+          "process_written_bytes": 1048576
+        },
+        "restore_sibling": {
+          "elapsed_ns": 125345694,
+          "process_read_bytes": 1048690,
+          "process_written_bytes": 1048576
+        },
+        "verify_base": {
+          "elapsed_ns": 51461698,
+          "process_read_bytes": 1048690,
+          "process_written_bytes": 0
+        },
+        "verify_sibling": {
+          "elapsed_ns": 53048161,
+          "process_read_bytes": 1048690,
+          "process_written_bytes": 0
+        }
+      },
+      "repetition": 0,
+      "retained": {
+        "allocated_file_bytes": 4718592,
+        "file_bytes": 2097152,
+        "files": 770
+      },
+      "size_mib_per_tree": 1,
+      "source_trees": {
+        "base": {
+          "directories": 178,
+          "files": 385,
+          "identity": "54f5c2cb5c28092964c864a7e4c5dfe0487024a8b3dec18966cce1aa5a5f0fa6",
+          "size": 1048576
+        },
+        "sibling": {
+          "directories": 178,
+          "files": 385,
+          "identity": "89911df56cb767d3ff481f8f2f761d6e76ebcb63fcb8b4e42650c7f99ea1857c",
+          "size": 1048576
+        }
+      },
+      "unique_blob_files": null
+    },
+    {
+      "backend": "cas",
+      "cache": "fresh",
+      "fidelity_and_sibling_isolation_passed": true,
+      "gc": {
+        "collection_wall_ns": 1797140934132931091,
+        "indexed_candidates": 0,
+        "orphan_candidates": 0,
+        "removed_file_bytes": 0,
+        "removed_files": 0,
+        "retained_after": {
+          "allocated_file_bytes": 2674688,
+          "file_bytes": 1362050,
+          "files": 387
+        },
+        "retained_roots": [
+          "retained_base"
+        ],
+        "staged_candidates": 0,
+        "unique_blobs_after": {
+          "allocated_file_bytes": 2359296,
+          "file_bytes": 1048576,
+          "files": 385
+        }
+      },
+      "mutated_bytes": 0,
+      "mutated_files": 0,
+      "mutation_percent": 0,
+      "peak_rss_bytes": 40751104,
+      "phases": {
+        "capture_base": {
+          "elapsed_ns": 1247407710,
+          "process_read_bytes": 1301086,
+          "process_written_bytes": 1642750
+        },
+        "capture_sibling": {
+          "elapsed_ns": 299240227,
+          "process_read_bytes": 2390363,
+          "process_written_bytes": 1214922
+        },
+        "collect_pinned": {
+          "elapsed_ns": 102590591,
+          "process_read_bytes": 1366369,
+          "process_written_bytes": 8
+        },
+        "collect_released": {
+          "elapsed_ns": 111591283,
+          "process_read_bytes": 1366369,
+          "process_written_bytes": 8
+        },
+        "restore_base": {
+          "elapsed_ns": 214126884,
+          "process_read_bytes": 1284446,
+          "process_written_bytes": 1048584
+        },
+        "restore_sibling": {
+          "elapsed_ns": 243004105,
+          "process_read_bytes": 1284446,
+          "process_written_bytes": 1048584
+        },
+        "verify_base": {
+          "elapsed_ns": 65632106,
+          "process_read_bytes": 1048698,
+          "process_written_bytes": 0
+        },
+        "verify_sibling": {
+          "elapsed_ns": 79414619,
+          "process_read_bytes": 1048698,
+          "process_written_bytes": 0
+        }
+      },
+      "repetition": 0,
+      "retained": {
+        "allocated_file_bytes": 2674688,
+        "file_bytes": 1362050,
+        "files": 387
+      },
+      "size_mib_per_tree": 1,
+      "source_trees": {
+        "base": {
+          "directories": 178,
+          "files": 385,
+          "identity": "54f5c2cb5c28092964c864a7e4c5dfe0487024a8b3dec18966cce1aa5a5f0fa6",
+          "size": 1048576
+        },
+        "sibling": {
+          "directories": 178,
+          "files": 385,
+          "identity": "54f5c2cb5c28092964c864a7e4c5dfe0487024a8b3dec18966cce1aa5a5f0fa6",
+          "size": 1048576
+        }
+      },
+      "unique_blob_files": {
+        "allocated_file_bytes": 2359296,
+        "file_bytes": 1048576,
+        "files": 385
+      }
+    },
+    {
+      "backend": "copy",
+      "cache": "fresh",
+      "fidelity_and_sibling_isolation_passed": true,
+      "gc": null,
+      "mutated_bytes": 0,
+      "mutated_files": 0,
+      "mutation_percent": 0,
+      "peak_rss_bytes": 26107904,
+      "phases": {
+        "capture_base": {
+          "elapsed_ns": 161284782,
+          "process_read_bytes": 1048674,
+          "process_written_bytes": 1048576
+        },
+        "capture_sibling": {
+          "elapsed_ns": 130702381,
+          "process_read_bytes": 1048689,
+          "process_written_bytes": 1048576
+        },
+        "restore_base": {
+          "elapsed_ns": 129940093,
+          "process_read_bytes": 1048690,
+          "process_written_bytes": 1048576
+        },
+        "restore_sibling": {
+          "elapsed_ns": 126080734,
+          "process_read_bytes": 1048690,
+          "process_written_bytes": 1048576
+        },
+        "verify_base": {
+          "elapsed_ns": 57027270,
+          "process_read_bytes": 1048690,
+          "process_written_bytes": 0
+        },
+        "verify_sibling": {
+          "elapsed_ns": 62322241,
+          "process_read_bytes": 1048690,
+          "process_written_bytes": 0
+        }
+      },
+      "repetition": 0,
+      "retained": {
+        "allocated_file_bytes": 4718592,
+        "file_bytes": 2097152,
+        "files": 770
+      },
+      "size_mib_per_tree": 1,
+      "source_trees": {
+        "base": {
+          "directories": 178,
+          "files": 385,
+          "identity": "54f5c2cb5c28092964c864a7e4c5dfe0487024a8b3dec18966cce1aa5a5f0fa6",
+          "size": 1048576
+        },
+        "sibling": {
+          "directories": 178,
+          "files": 385,
+          "identity": "54f5c2cb5c28092964c864a7e4c5dfe0487024a8b3dec18966cce1aa5a5f0fa6",
+          "size": 1048576
+        }
+      },
+      "unique_blob_files": null
+    },
+    {
+      "backend": "cas",
+      "cache": "warm",
+      "fidelity_and_sibling_isolation_passed": true,
+      "gc": {
+        "collection_wall_ns": 1797140940043733441,
+        "indexed_candidates": 0,
+        "orphan_candidates": 0,
+        "removed_file_bytes": 0,
+        "removed_files": 0,
+        "retained_after": {
+          "allocated_file_bytes": 2674688,
+          "file_bytes": 1362050,
+          "files": 387
+        },
+        "retained_roots": [
+          "retained_base"
+        ],
+        "staged_candidates": 0,
+        "unique_blobs_after": {
+          "allocated_file_bytes": 2359296,
+          "file_bytes": 1048576,
+          "files": 385
+        }
+      },
+      "mutated_bytes": 0,
+      "mutated_files": 0,
+      "mutation_percent": 0,
+      "peak_rss_bytes": 40816640,
+      "phases": {
+        "capture_base": {
+          "elapsed_ns": 1542478139,
+          "process_read_bytes": 1301087,
+          "process_written_bytes": 1642750
+        },
+        "capture_sibling": {
+          "elapsed_ns": 364501789,
+          "process_read_bytes": 2390363,
+          "process_written_bytes": 1214922
+        },
+        "collect_pinned": {
+          "elapsed_ns": 100002996,
+          "process_read_bytes": 1366369,
+          "process_written_bytes": 8
+        },
+        "collect_released": {
+          "elapsed_ns": 93275855,
+          "process_read_bytes": 1366369,
+          "process_written_bytes": 8
+        },
+        "restore_base": {
+          "elapsed_ns": 256162090,
+          "process_read_bytes": 1284447,
+          "process_written_bytes": 1048584
+        },
+        "restore_sibling": {
+          "elapsed_ns": 318376110,
+          "process_read_bytes": 1284447,
+          "process_written_bytes": 1048584
+        },
+        "verify_base": {
+          "elapsed_ns": 89403596,
+          "process_read_bytes": 1048698,
+          "process_written_bytes": 0
+        },
+        "verify_sibling": {
+          "elapsed_ns": 76262128,
+          "process_read_bytes": 1048699,
+          "process_written_bytes": 0
+        }
+      },
+      "repetition": 0,
+      "retained": {
+        "allocated_file_bytes": 2674688,
+        "file_bytes": 1362050,
+        "files": 387
+      },
+      "size_mib_per_tree": 1,
+      "source_trees": {
+        "base": {
+          "directories": 178,
+          "files": 385,
+          "identity": "54f5c2cb5c28092964c864a7e4c5dfe0487024a8b3dec18966cce1aa5a5f0fa6",
+          "size": 1048576
+        },
+        "sibling": {
+          "directories": 178,
+          "files": 385,
+          "identity": "54f5c2cb5c28092964c864a7e4c5dfe0487024a8b3dec18966cce1aa5a5f0fa6",
+          "size": 1048576
+        }
+      },
+      "unique_blob_files": {
+        "allocated_file_bytes": 2359296,
+        "file_bytes": 1048576,
+        "files": 385
+      }
+    },
+    {
+      "backend": "copy",
+      "cache": "warm",
+      "fidelity_and_sibling_isolation_passed": true,
+      "gc": null,
+      "mutated_bytes": 0,
+      "mutated_files": 0,
+      "mutation_percent": 0,
+      "peak_rss_bytes": 26107904,
+      "phases": {
+        "capture_base": {
+          "elapsed_ns": 171804158,
+          "process_read_bytes": 1048675,
+          "process_written_bytes": 1048576
+        },
+        "capture_sibling": {
+          "elapsed_ns": 153817121,
+          "process_read_bytes": 1048689,
+          "process_written_bytes": 1048576
+        },
+        "restore_base": {
+          "elapsed_ns": 176950156,
+          "process_read_bytes": 1048690,
+          "process_written_bytes": 1048576
+        },
+        "restore_sibling": {
+          "elapsed_ns": 165143844,
+          "process_read_bytes": 1048690,
+          "process_written_bytes": 1048576
+        },
+        "verify_base": {
+          "elapsed_ns": 69398258,
+          "process_read_bytes": 1048690,
+          "process_written_bytes": 0
+        },
+        "verify_sibling": {
+          "elapsed_ns": 81856532,
+          "process_read_bytes": 1048691,
+          "process_written_bytes": 0
+        }
+      },
+      "repetition": 0,
+      "retained": {
+        "allocated_file_bytes": 4718592,
+        "file_bytes": 2097152,
+        "files": 770
+      },
+      "size_mib_per_tree": 1,
+      "source_trees": {
+        "base": {
+          "directories": 178,
+          "files": 385,
+          "identity": "54f5c2cb5c28092964c864a7e4c5dfe0487024a8b3dec18966cce1aa5a5f0fa6",
+          "size": 1048576
+        },
+        "sibling": {
+          "directories": 178,
+          "files": 385,
+          "identity": "54f5c2cb5c28092964c864a7e4c5dfe0487024a8b3dec18966cce1aa5a5f0fa6",
+          "size": 1048576
+        }
+      },
+      "unique_blob_files": null
+    },
+    {
+      "backend": "copy",
+      "cache": "warm",
+      "fidelity_and_sibling_isolation_passed": true,
+      "gc": null,
+      "mutated_bytes": 624152,
+      "mutated_files": 4,
+      "mutation_percent": 1,
+      "peak_rss_bytes": 26501120,
+      "phases": {
+        "capture_base": {
+          "elapsed_ns": 440763701,
+          "process_read_bytes": 104857701,
+          "process_written_bytes": 104857600
+        },
+        "capture_sibling": {
+          "elapsed_ns": 499448806,
+          "process_read_bytes": 104857719,
+          "process_written_bytes": 104857600
+        },
+        "restore_base": {
+          "elapsed_ns": 434608730,
+          "process_read_bytes": 104857720,
+          "process_written_bytes": 104857600
+        },
+        "restore_sibling": {
+          "elapsed_ns": 208737496,
+          "process_read_bytes": 104857720,
+          "process_written_bytes": 104857600
+        },
+        "verify_base": {
+          "elapsed_ns": 116573880,
+          "process_read_bytes": 104857720,
+          "process_written_bytes": 0
+        },
+        "verify_sibling": {
+          "elapsed_ns": 144050265,
+          "process_read_bytes": 104857720,
+          "process_written_bytes": 0
+        }
+      },
+      "repetition": 0,
+      "retained": {
+        "allocated_file_bytes": 211288064,
+        "file_bytes": 209715200,
+        "files": 770
+      },
+      "size_mib_per_tree": 100,
+      "source_trees": {
+        "base": {
+          "directories": 178,
+          "files": 385,
+          "identity": "3e0917ce14e3eb6f8fbe9a51d7163e199056574355c14f164d74878024e0e0c5",
+          "size": 104857600
+        },
+        "sibling": {
+          "directories": 178,
+          "files": 385,
+          "identity": "630d3ba4f15cf29bdccb9504e4e2640e08ce68b8ad0e1a194ea633c5ce867c1e",
+          "size": 104857600
+        }
+      },
+      "unique_blob_files": null
+    },
+    {
+      "backend": "cas",
+      "cache": "warm",
+      "fidelity_and_sibling_isolation_passed": true,
+      "gc": {
+        "collection_wall_ns": 1797140951151231079,
+        "indexed_candidates": 5,
+        "orphan_candidates": 0,
+        "removed_file_bytes": 692634,
+        "removed_files": 5,
+        "retained_after": {
+          "allocated_file_bytes": 106106880,
+          "file_bytes": 105319298,
+          "files": 387
+        },
+        "retained_roots": [
+          "retained_base"
+        ],
+        "staged_candidates": 0,
+        "unique_blobs_after": {
+          "allocated_file_bytes": 105644032,
+          "file_bytes": 104857600,
+          "files": 385
+        }
+      },
+      "mutated_bytes": 624152,
+      "mutated_files": 4,
+      "mutation_percent": 1,
+      "peak_rss_bytes": 41426944,
+      "phases": {
+        "capture_base": {
+          "elapsed_ns": 2239625527,
+          "process_read_bytes": 105106017,
+          "process_written_bytes": 105444326
+        },
+        "capture_sibling": {
+          "elapsed_ns": 790808118,
+          "process_read_bytes": 209464007,
+          "process_written_bytes": 105419082
+        },
+        "collect_pinned": {
+          "elapsed_ns": 368069537,
+          "process_read_bytes": 210249706,
+          "process_written_bytes": 8
+        },
+        "collect_released": {
+          "elapsed_ns": 242404430,
+          "process_read_bytes": 105512040,
+          "process_written_bytes": 377976
+        },
+        "restore_base": {
+          "elapsed_ns": 659427055,
+          "process_read_bytes": 105106534,
+          "process_written_bytes": 104857608
+        },
+        "restore_sibling": {
+          "elapsed_ns": 548914303,
+          "process_read_bytes": 105110630,
+          "process_written_bytes": 104857608
+        },
+        "verify_base": {
+          "elapsed_ns": 154085110,
+          "process_read_bytes": 104857729,
+          "process_written_bytes": 0
+        },
+        "verify_sibling": {
+          "elapsed_ns": 150853994,
+          "process_read_bytes": 104857729,
+          "process_written_bytes": 0
+        }
+      },
+      "repetition": 0,
+      "retained": {
+        "allocated_file_bytes": 106807296,
+        "file_bytes": 106011932,
+        "files": 392
+      },
+      "size_mib_per_tree": 100,
+      "source_trees": {
+        "base": {
+          "directories": 178,
+          "files": 385,
+          "identity": "3e0917ce14e3eb6f8fbe9a51d7163e199056574355c14f164d74878024e0e0c5",
+          "size": 104857600
+        },
+        "sibling": {
+          "directories": 178,
+          "files": 385,
+          "identity": "630d3ba4f15cf29bdccb9504e4e2640e08ce68b8ad0e1a194ea633c5ce867c1e",
+          "size": 104857600
+        }
+      },
+      "unique_blob_files": {
+        "allocated_file_bytes": 106274816,
+        "file_bytes": 105481752,
+        "files": 389
+      }
+    },
+    {
+      "backend": "cas",
+      "cache": "warm",
+      "fidelity_and_sibling_isolation_passed": true,
+      "gc": {
+        "collection_wall_ns": 1797140963821009991,
+        "indexed_candidates": 385,
+        "orphan_candidates": 0,
+        "removed_file_bytes": 104926082,
+        "removed_files": 385,
+        "retained_after": {
+          "allocated_file_bytes": 106184704,
+          "file_bytes": 105397122,
+          "files": 387
+        },
+        "retained_roots": [
+          "retained_base"
+        ],
+        "staged_candidates": 0,
+        "unique_blobs_after": {
+          "allocated_file_bytes": 105644032,
+          "file_bytes": 104857600,
+          "files": 385
+        }
+      },
+      "mutated_bytes": 104857600,
+      "mutated_files": 384,
+      "mutation_percent": 100,
+      "peak_rss_bytes": 41418752,
+      "phases": {
+        "capture_base": {
+          "elapsed_ns": 2432308964,
+          "process_read_bytes": 105106017,
+          "process_written_bytes": 105444326
+        },
+        "capture_sibling": {
+          "elapsed_ns": 2230097538,
+          "process_read_bytes": 105267426,
+          "process_written_bytes": 105558754
+        },
+        "collect_pinned": {
+          "elapsed_ns": 444128429,
+          "process_read_bytes": 210327530,
+          "process_written_bytes": 8
+        },
+        "collect_released": {
+          "elapsed_ns": 357543539,
+          "process_read_bytes": 105688168,
+          "process_written_bytes": 575160
+        },
+        "restore_base": {
+          "elapsed_ns": 904810849,
+          "process_read_bytes": 105143397,
+          "process_written_bytes": 104857608
+        },
+        "restore_sibling": {
+          "elapsed_ns": 899926371,
+          "process_read_bytes": 105155686,
+          "process_written_bytes": 104857608
+        },
+        "verify_base": {
+          "elapsed_ns": 212376591,
+          "process_read_bytes": 104857728,
+          "process_written_bytes": 0
+        },
+        "verify_sibling": {
+          "elapsed_ns": 254595844,
+          "process_read_bytes": 104857729,
+          "process_written_bytes": 0
+        }
+      },
+      "repetition": 0,
+      "retained": {
+        "allocated_file_bytes": 211898368,
+        "file_bytes": 210323204,
+        "files": 772
+      },
+      "size_mib_per_tree": 100,
+      "source_trees": {
+        "base": {
+          "directories": 178,
+          "files": 385,
+          "identity": "3e0917ce14e3eb6f8fbe9a51d7163e199056574355c14f164d74878024e0e0c5",
+          "size": 104857600
+        },
+        "sibling": {
+          "directories": 178,
+          "files": 385,
+          "identity": "727006bca6bb7d834e9c0a2032c5b8138ab634f64079f3c5fa8d613623c3f59d",
+          "size": 104857600
+        }
+      },
+      "unique_blob_files": {
+        "allocated_file_bytes": 211288064,
+        "file_bytes": 209715200,
+        "files": 769
+      }
+    },
+    {
+      "backend": "copy",
+      "cache": "warm",
+      "fidelity_and_sibling_isolation_passed": true,
+      "gc": null,
+      "mutated_bytes": 104857600,
+      "mutated_files": 384,
+      "mutation_percent": 100,
+      "peak_rss_bytes": 26894336,
+      "phases": {
+        "capture_base": {
+          "elapsed_ns": 333767586,
+          "process_read_bytes": 104857701,
+          "process_written_bytes": 104857600
+        },
+        "capture_sibling": {
+          "elapsed_ns": 528693614,
+          "process_read_bytes": 104857719,
+          "process_written_bytes": 104857600
+        },
+        "restore_base": {
+          "elapsed_ns": 590797456,
+          "process_read_bytes": 104857720,
+          "process_written_bytes": 104857600
+        },
+        "restore_sibling": {
+          "elapsed_ns": 678959797,
+          "process_read_bytes": 104857720,
+          "process_written_bytes": 104857600
+        },
+        "verify_base": {
+          "elapsed_ns": 204933860,
+          "process_read_bytes": 104857720,
+          "process_written_bytes": 0
+        },
+        "verify_sibling": {
+          "elapsed_ns": 218590126,
+          "process_read_bytes": 104857720,
+          "process_written_bytes": 0
+        }
+      },
+      "repetition": 0,
+      "retained": {
+        "allocated_file_bytes": 211288064,
+        "file_bytes": 209715200,
+        "files": 770
+      },
+      "size_mib_per_tree": 100,
+      "source_trees": {
+        "base": {
+          "directories": 178,
+          "files": 385,
+          "identity": "3e0917ce14e3eb6f8fbe9a51d7163e199056574355c14f164d74878024e0e0c5",
+          "size": 104857600
+        },
+        "sibling": {
+          "directories": 178,
+          "files": 385,
+          "identity": "727006bca6bb7d834e9c0a2032c5b8138ab634f64079f3c5fa8d613623c3f59d",
+          "size": 104857600
+        }
+      },
+      "unique_blob_files": null
+    },
+    {
+      "backend": "copy",
+      "cache": "warm",
+      "fidelity_and_sibling_isolation_passed": true,
+      "gc": null,
+      "mutated_bytes": 1048576,
+      "mutated_files": 384,
+      "mutation_percent": 100,
+      "peak_rss_bytes": 26894336,
+      "phases": {
+        "capture_base": {
+          "elapsed_ns": 353513706,
+          "process_read_bytes": 1048675,
+          "process_written_bytes": 1048576
+        },
+        "capture_sibling": {
+          "elapsed_ns": 323371695,
+          "process_read_bytes": 1048689,
+          "process_written_bytes": 1048576
+        },
+        "restore_base": {
+          "elapsed_ns": 354082729,
+          "process_read_bytes": 1048690,
+          "process_written_bytes": 1048576
+        },
+        "restore_sibling": {
+          "elapsed_ns": 263454297,
+          "process_read_bytes": 1048690,
+          "process_written_bytes": 1048576
+        },
+        "verify_base": {
+          "elapsed_ns": 107882168,
+          "process_read_bytes": 1048690,
+          "process_written_bytes": 0
+        },
+        "verify_sibling": {
+          "elapsed_ns": 88637356,
+          "process_read_bytes": 1048691,
+          "process_written_bytes": 0
+        }
+      },
+      "repetition": 0,
+      "retained": {
+        "allocated_file_bytes": 4718592,
+        "file_bytes": 2097152,
+        "files": 770
+      },
+      "size_mib_per_tree": 1,
+      "source_trees": {
+        "base": {
+          "directories": 178,
+          "files": 385,
+          "identity": "54f5c2cb5c28092964c864a7e4c5dfe0487024a8b3dec18966cce1aa5a5f0fa6",
+          "size": 1048576
+        },
+        "sibling": {
+          "directories": 178,
+          "files": 385,
+          "identity": "41df750e9608f3eb8b49b01150cb3f7b818ba5430f8d1401722ec021fe335907",
+          "size": 1048576
+        }
+      },
+      "unique_blob_files": null
+    },
+    {
+      "backend": "cas",
+      "cache": "warm",
+      "fidelity_and_sibling_isolation_passed": true,
+      "gc": {
+        "collection_wall_ns": 1797140977458996624,
+        "indexed_candidates": 385,
+        "orphan_candidates": 0,
+        "removed_file_bytes": 1116290,
+        "removed_files": 385,
+        "retained_after": {
+          "allocated_file_bytes": 2895872,
+          "file_bytes": 1583234,
+          "files": 387
+        },
+        "retained_roots": [
+          "retained_base"
+        ],
+        "staged_candidates": 0,
+        "unique_blobs_after": {
+          "allocated_file_bytes": 2359296,
+          "file_bytes": 1048576,
+          "files": 385
+        }
+      },
+      "mutated_bytes": 1048576,
+      "mutated_files": 384,
+      "mutation_percent": 100,
+      "peak_rss_bytes": 40923136,
+      "phases": {
+        "capture_base": {
+          "elapsed_ns": 1411812623,
+          "process_read_bytes": 1301087,
+          "process_written_bytes": 1642750
+        },
+        "capture_sibling": {
+          "elapsed_ns": 1219770786,
+          "process_read_bytes": 1458393,
+          "process_written_bytes": 1740746
+        },
+        "collect_pinned": {
+          "elapsed_ns": 193948432,
+          "process_read_bytes": 2703842,
+          "process_written_bytes": 8
+        },
+        "collect_released": {
+          "elapsed_ns": 251533470,
+          "process_read_bytes": 1878368,
+          "process_written_bytes": 583376
+        },
+        "restore_base": {
+          "elapsed_ns": 268324053,
+          "process_read_bytes": 1329500,
+          "process_written_bytes": 1048584
+        },
+        "restore_sibling": {
+          "elapsed_ns": 270146470,
+          "process_read_bytes": 1341790,
+          "process_written_bytes": 1048584
+        },
+        "verify_base": {
+          "elapsed_ns": 60128541,
+          "process_read_bytes": 1048697,
+          "process_written_bytes": 0
+        },
+        "verify_sibling": {
+          "elapsed_ns": 54752360,
+          "process_read_bytes": 1048697,
+          "process_written_bytes": 0
+        }
+      },
+      "repetition": 0,
+      "retained": {
+        "allocated_file_bytes": 5324800,
+        "file_bytes": 2699524,
+        "files": 772
+      },
+      "size_mib_per_tree": 1,
+      "source_trees": {
+        "base": {
+          "directories": 178,
+          "files": 385,
+          "identity": "54f5c2cb5c28092964c864a7e4c5dfe0487024a8b3dec18966cce1aa5a5f0fa6",
+          "size": 1048576
+        },
+        "sibling": {
+          "directories": 178,
+          "files": 385,
+          "identity": "41df750e9608f3eb8b49b01150cb3f7b818ba5430f8d1401722ec021fe335907",
+          "size": 1048576
+        }
+      },
+      "unique_blob_files": {
+        "allocated_file_bytes": 4718592,
+        "file_bytes": 2097152,
+        "files": 769
+      }
+    },
+    {
+      "backend": "cas",
+      "cache": "fresh",
+      "fidelity_and_sibling_isolation_passed": true,
+      "gc": {
+        "collection_wall_ns": 1797140983835055456,
+        "indexed_candidates": 0,
+        "orphan_candidates": 0,
+        "removed_file_bytes": 0,
+        "removed_files": 0,
+        "retained_after": {
+          "allocated_file_bytes": 105955328,
+          "file_bytes": 105167746,
+          "files": 387
+        },
+        "retained_roots": [
+          "retained_base"
+        ],
+        "staged_candidates": 0,
+        "unique_blobs_after": {
+          "allocated_file_bytes": 105644032,
+          "file_bytes": 104857600,
+          "files": 385
+        }
+      },
+      "mutated_bytes": 0,
+      "mutated_files": 0,
+      "mutation_percent": 0,
+      "peak_rss_bytes": 41095168,
+      "phases": {
+        "capture_base": {
+          "elapsed_ns": 1914219329,
+          "process_read_bytes": 105106014,
+          "process_written_bytes": 105444326
+        },
+        "capture_sibling": {
+          "elapsed_ns": 619259783,
+          "process_read_bytes": 210005089,
+          "process_written_bytes": 105024714
+        },
+        "collect_pinned": {
+          "elapsed_ns": 253184967,
+          "process_read_bytes": 105172072,
+          "process_written_bytes": 8
+        },
+        "collect_released": {
+          "elapsed_ns": 287186576,
+          "process_read_bytes": 105172072,
+          "process_written_bytes": 8
+        },
+        "restore_base": {
+          "elapsed_ns": 514728720,
+          "process_read_bytes": 105090150,
+          "process_written_bytes": 104857608
+        },
+        "restore_sibling": {
+          "elapsed_ns": 620369362,
+          "process_read_bytes": 105090150,
+          "process_written_bytes": 104857608
+        },
+        "verify_base": {
+          "elapsed_ns": 187998208,
+          "process_read_bytes": 104857728,
+          "process_written_bytes": 0
+        },
+        "verify_sibling": {
+          "elapsed_ns": 275542942,
+          "process_read_bytes": 104857728,
+          "process_written_bytes": 0
+        }
+      },
+      "repetition": 0,
+      "retained": {
+        "allocated_file_bytes": 105955328,
+        "file_bytes": 105167746,
+        "files": 387
+      },
+      "size_mib_per_tree": 100,
+      "source_trees": {
+        "base": {
+          "directories": 178,
+          "files": 385,
+          "identity": "3e0917ce14e3eb6f8fbe9a51d7163e199056574355c14f164d74878024e0e0c5",
+          "size": 104857600
+        },
+        "sibling": {
+          "directories": 178,
+          "files": 385,
+          "identity": "3e0917ce14e3eb6f8fbe9a51d7163e199056574355c14f164d74878024e0e0c5",
+          "size": 104857600
+        }
+      },
+      "unique_blob_files": {
+        "allocated_file_bytes": 105644032,
+        "file_bytes": 104857600,
+        "files": 385
+      }
+    },
+    {
+      "backend": "copy",
+      "cache": "fresh",
+      "fidelity_and_sibling_isolation_passed": true,
+      "gc": null,
+      "mutated_bytes": 0,
+      "mutated_files": 0,
+      "mutation_percent": 0,
+      "peak_rss_bytes": 26894336,
+      "phases": {
+        "capture_base": {
+          "elapsed_ns": 258100130,
+          "process_read_bytes": 104857698,
+          "process_written_bytes": 104857600
+        },
+        "capture_sibling": {
+          "elapsed_ns": 362078061,
+          "process_read_bytes": 104857719,
+          "process_written_bytes": 104857600
+        },
+        "restore_base": {
+          "elapsed_ns": 1123995012,
+          "process_read_bytes": 104857720,
+          "process_written_bytes": 104857600
+        },
+        "restore_sibling": {
+          "elapsed_ns": 1305605425,
+          "process_read_bytes": 104857720,
+          "process_written_bytes": 104857600
+        },
+        "verify_base": {
+          "elapsed_ns": 274206086,
+          "process_read_bytes": 104857720,
+          "process_written_bytes": 0
+        },
+        "verify_sibling": {
+          "elapsed_ns": 200583815,
+          "process_read_bytes": 104857720,
+          "process_written_bytes": 0
+        }
+      },
+      "repetition": 0,
+      "retained": {
+        "allocated_file_bytes": 211288064,
+        "file_bytes": 209715200,
+        "files": 770
+      },
+      "size_mib_per_tree": 100,
+      "source_trees": {
+        "base": {
+          "directories": 178,
+          "files": 385,
+          "identity": "3e0917ce14e3eb6f8fbe9a51d7163e199056574355c14f164d74878024e0e0c5",
+          "size": 104857600
+        },
+        "sibling": {
+          "directories": 178,
+          "files": 385,
+          "identity": "3e0917ce14e3eb6f8fbe9a51d7163e199056574355c14f164d74878024e0e0c5",
+          "size": 104857600
+        }
+      },
+      "unique_blob_files": null
+    },
+    {
+      "backend": "cas",
+      "cache": "fresh",
+      "fidelity_and_sibling_isolation_passed": true,
+      "gc": {
+        "collection_wall_ns": 1797140994586279781,
+        "indexed_candidates": 40,
+        "orphan_candidates": 0,
+        "removed_file_bytes": 175120,
+        "removed_files": 40,
+        "retained_after": {
+          "allocated_file_bytes": 2830336,
+          "file_bytes": 1517698,
+          "files": 387
+        },
+        "retained_roots": [
+          "retained_base"
+        ],
+        "staged_candidates": 0,
+        "unique_blobs_after": {
+          "allocated_file_bytes": 2359296,
+          "file_bytes": 1048576,
+          "files": 385
+        }
+      },
+      "mutated_bytes": 107406,
+      "mutated_files": 39,
+      "mutation_percent": 10,
+      "peak_rss_bytes": 40714240,
+      "phases": {
+        "capture_base": {
+          "elapsed_ns": 1410311006,
+          "process_read_bytes": 1301086,
+          "process_written_bytes": 1642750
+        },
+        "capture_sibling": {
+          "elapsed_ns": 479445815,
+          "process_read_bytes": 2399563,
+          "process_written_bytes": 1675018
+        },
+        "collect_pinned": {
+          "elapsed_ns": 245266459,
+          "process_read_bytes": 2638307,
+          "process_written_bytes": 8
+        },
+        "collect_released": {
+          "elapsed_ns": 178138183,
+          "process_read_bytes": 1743201,
+          "process_written_bytes": 443704
+        },
+        "restore_base": {
+          "elapsed_ns": 271392526,
+          "process_read_bytes": 1300830,
+          "process_written_bytes": 1048584
+        },
+        "restore_sibling": {
+          "elapsed_ns": 335129937,
+          "process_read_bytes": 1309022,
+          "process_written_bytes": 1048584
+        },
+        "verify_base": {
+          "elapsed_ns": 87565629,
+          "process_read_bytes": 1048698,
+          "process_written_bytes": 0
+        },
+        "verify_sibling": {
+          "elapsed_ns": 93228078,
+          "process_read_bytes": 1048698,
+          "process_written_bytes": 0
+        }
+      },
+      "repetition": 0,
+      "retained": {
+        "allocated_file_bytes": 3141632,
+        "file_bytes": 1692818,
+        "files": 427
+      },
+      "size_mib_per_tree": 1,
+      "source_trees": {
+        "base": {
+          "directories": 178,
+          "files": 385,
+          "identity": "54f5c2cb5c28092964c864a7e4c5dfe0487024a8b3dec18966cce1aa5a5f0fa6",
+          "size": 1048576
+        },
+        "sibling": {
+          "directories": 178,
+          "files": 385,
+          "identity": "210db9aaf2eb71829175a86e95aef1a3a85deaff60605be6c73304464d235f0e",
+          "size": 1048576
+        }
+      },
+      "unique_blob_files": {
+        "allocated_file_bytes": 2600960,
+        "file_bytes": 1155982,
+        "files": 424
+      }
+    },
+    {
+      "backend": "copy",
+      "cache": "fresh",
+      "fidelity_and_sibling_isolation_passed": true,
+      "gc": null,
+      "mutated_bytes": 107406,
+      "mutated_files": 39,
+      "mutation_percent": 10,
+      "peak_rss_bytes": 26894336,
+      "phases": {
+        "capture_base": {
+          "elapsed_ns": 188204141,
+          "process_read_bytes": 1048674,
+          "process_written_bytes": 1048576
+        },
+        "capture_sibling": {
+          "elapsed_ns": 163829293,
+          "process_read_bytes": 1048689,
+          "process_written_bytes": 1048576
+        },
+        "restore_base": {
+          "elapsed_ns": 173470573,
+          "process_read_bytes": 1048690,
+          "process_written_bytes": 1048576
+        },
+        "restore_sibling": {
+          "elapsed_ns": 190173813,
+          "process_read_bytes": 1048690,
+          "process_written_bytes": 1048576
+        },
+        "verify_base": {
+          "elapsed_ns": 74921845,
+          "process_read_bytes": 1048690,
+          "process_written_bytes": 0
+        },
+        "verify_sibling": {
+          "elapsed_ns": 70825038,
+          "process_read_bytes": 1048690,
+          "process_written_bytes": 0
+        }
+      },
+      "repetition": 0,
+      "retained": {
+        "allocated_file_bytes": 4718592,
+        "file_bytes": 2097152,
+        "files": 770
+      },
+      "size_mib_per_tree": 1,
+      "source_trees": {
+        "base": {
+          "directories": 178,
+          "files": 385,
+          "identity": "54f5c2cb5c28092964c864a7e4c5dfe0487024a8b3dec18966cce1aa5a5f0fa6",
+          "size": 1048576
+        },
+        "sibling": {
+          "directories": 178,
+          "files": 385,
+          "identity": "210db9aaf2eb71829175a86e95aef1a3a85deaff60605be6c73304464d235f0e",
+          "size": 1048576
+        }
+      },
+      "unique_blob_files": null
+    },
+    {
+      "backend": "cas",
+      "cache": "warm",
+      "fidelity_and_sibling_isolation_passed": true,
+      "gc": {
+        "collection_wall_ns": 1797141001512818555,
+        "indexed_candidates": 40,
+        "orphan_candidates": 0,
+        "removed_file_bytes": 175120,
+        "removed_files": 40,
+        "retained_after": {
+          "allocated_file_bytes": 2830336,
+          "file_bytes": 1517698,
+          "files": 387
+        },
+        "retained_roots": [
+          "retained_base"
+        ],
+        "staged_candidates": 0,
+        "unique_blobs_after": {
+          "allocated_file_bytes": 2359296,
+          "file_bytes": 1048576,
+          "files": 385
+        }
+      },
+      "mutated_bytes": 107406,
+      "mutated_files": 39,
+      "mutation_percent": 10,
+      "peak_rss_bytes": 40783872,
+      "phases": {
+        "capture_base": {
+          "elapsed_ns": 1731664633,
+          "process_read_bytes": 1301087,
+          "process_written_bytes": 1642750
+        },
+        "capture_sibling": {
+          "elapsed_ns": 439763781,
+          "process_read_bytes": 2399563,
+          "process_written_bytes": 1675018
+        },
+        "collect_pinned": {
+          "elapsed_ns": 165323336,
+          "process_read_bytes": 2638307,
+          "process_written_bytes": 8
+        },
+        "collect_released": {
+          "elapsed_ns": 130844156,
+          "process_read_bytes": 1743201,
+          "process_written_bytes": 443704
+        },
+        "restore_base": {
+          "elapsed_ns": 421416935,
+          "process_read_bytes": 1300831,
+          "process_written_bytes": 1048584
+        },
+        "restore_sibling": {
+          "elapsed_ns": 368596011,
+          "process_read_bytes": 1309023,
+          "process_written_bytes": 1048584
+        },
+        "verify_base": {
+          "elapsed_ns": 77753370,
+          "process_read_bytes": 1048698,
+          "process_written_bytes": 0
+        },
+        "verify_sibling": {
+          "elapsed_ns": 70862010,
+          "process_read_bytes": 1048699,
+          "process_written_bytes": 0
+        }
+      },
+      "repetition": 0,
+      "retained": {
+        "allocated_file_bytes": 3141632,
+        "file_bytes": 1692818,
+        "files": 427
+      },
+      "size_mib_per_tree": 1,
+      "source_trees": {
+        "base": {
+          "directories": 178,
+          "files": 385,
+          "identity": "54f5c2cb5c28092964c864a7e4c5dfe0487024a8b3dec18966cce1aa5a5f0fa6",
+          "size": 1048576
+        },
+        "sibling": {
+          "directories": 178,
+          "files": 385,
+          "identity": "210db9aaf2eb71829175a86e95aef1a3a85deaff60605be6c73304464d235f0e",
+          "size": 1048576
+        }
+      },
+      "unique_blob_files": {
+        "allocated_file_bytes": 2600960,
+        "file_bytes": 1155982,
+        "files": 424
+      }
+    },
+    {
+      "backend": "copy",
+      "cache": "warm",
+      "fidelity_and_sibling_isolation_passed": true,
+      "gc": null,
+      "mutated_bytes": 107406,
+      "mutated_files": 39,
+      "mutation_percent": 10,
+      "peak_rss_bytes": 26894336,
+      "phases": {
+        "capture_base": {
+          "elapsed_ns": 169670614,
+          "process_read_bytes": 1048675,
+          "process_written_bytes": 1048576
+        },
+        "capture_sibling": {
+          "elapsed_ns": 191845102,
+          "process_read_bytes": 1048689,
+          "process_written_bytes": 1048576
+        },
+        "restore_base": {
+          "elapsed_ns": 214184287,
+          "process_read_bytes": 1048690,
+          "process_written_bytes": 1048576
+        },
+        "restore_sibling": {
+          "elapsed_ns": 178336465,
+          "process_read_bytes": 1048690,
+          "process_written_bytes": 1048576
+        },
+        "verify_base": {
+          "elapsed_ns": 86972384,
+          "process_read_bytes": 1048690,
+          "process_written_bytes": 0
+        },
+        "verify_sibling": {
+          "elapsed_ns": 85298935,
+          "process_read_bytes": 1048691,
+          "process_written_bytes": 0
+        }
+      },
+      "repetition": 0,
+      "retained": {
+        "allocated_file_bytes": 4718592,
+        "file_bytes": 2097152,
+        "files": 770
+      },
+      "size_mib_per_tree": 1,
+      "source_trees": {
+        "base": {
+          "directories": 178,
+          "files": 385,
+          "identity": "54f5c2cb5c28092964c864a7e4c5dfe0487024a8b3dec18966cce1aa5a5f0fa6",
+          "size": 1048576
+        },
+        "sibling": {
+          "directories": 178,
+          "files": 385,
+          "identity": "210db9aaf2eb71829175a86e95aef1a3a85deaff60605be6c73304464d235f0e",
+          "size": 1048576
+        }
+      },
+      "unique_blob_files": null
+    },
+    {
+      "backend": "cas",
+      "cache": "warm",
+      "fidelity_and_sibling_isolation_passed": true,
+      "gc": {
+        "collection_wall_ns": 1797141009923332966,
+        "indexed_candidates": 0,
+        "orphan_candidates": 0,
+        "removed_file_bytes": 0,
+        "removed_files": 0,
+        "retained_after": {
+          "allocated_file_bytes": 105955328,
+          "file_bytes": 105167746,
+          "files": 387
+        },
+        "retained_roots": [
+          "retained_base"
+        ],
+        "staged_candidates": 0,
+        "unique_blobs_after": {
+          "allocated_file_bytes": 105644032,
+          "file_bytes": 104857600,
+          "files": 385
+        }
+      },
+      "mutated_bytes": 0,
+      "mutated_files": 0,
+      "mutation_percent": 0,
+      "peak_rss_bytes": 41312256,
+      "phases": {
+        "capture_base": {
+          "elapsed_ns": 2699444199,
+          "process_read_bytes": 105106017,
+          "process_written_bytes": 105444326
+        },
+        "capture_sibling": {
+          "elapsed_ns": 1069967411,
+          "process_read_bytes": 210005089,
+          "process_written_bytes": 105024714
+        },
+        "collect_pinned": {
+          "elapsed_ns": 220319029,
+          "process_read_bytes": 105172072,
+          "process_written_bytes": 8
+        },
+        "collect_released": {
+          "elapsed_ns": 227138699,
+          "process_read_bytes": 105172072,
+          "process_written_bytes": 8
+        },
+        "restore_base": {
+          "elapsed_ns": 635351203,
+          "process_read_bytes": 105090150,
+          "process_written_bytes": 104857608
+        },
+        "restore_sibling": {
+          "elapsed_ns": 561872149,
+          "process_read_bytes": 105090150,
+          "process_written_bytes": 104857608
+        },
+        "verify_base": {
+          "elapsed_ns": 158208303,
+          "process_read_bytes": 104857729,
+          "process_written_bytes": 0
+        },
+        "verify_sibling": {
+          "elapsed_ns": 157563087,
+          "process_read_bytes": 104857729,
+          "process_written_bytes": 0
+        }
+      },
+      "repetition": 0,
+      "retained": {
+        "allocated_file_bytes": 105955328,
+        "file_bytes": 105167746,
+        "files": 387
+      },
+      "size_mib_per_tree": 100,
+      "source_trees": {
+        "base": {
+          "directories": 178,
+          "files": 385,
+          "identity": "3e0917ce14e3eb6f8fbe9a51d7163e199056574355c14f164d74878024e0e0c5",
+          "size": 104857600
+        },
+        "sibling": {
+          "directories": 178,
+          "files": 385,
+          "identity": "3e0917ce14e3eb6f8fbe9a51d7163e199056574355c14f164d74878024e0e0c5",
+          "size": 104857600
+        }
+      },
+      "unique_blob_files": {
+        "allocated_file_bytes": 105644032,
+        "file_bytes": 104857600,
+        "files": 385
+      }
+    },
+    {
+      "backend": "copy",
+      "cache": "warm",
+      "fidelity_and_sibling_isolation_passed": true,
+      "gc": null,
+      "mutated_bytes": 0,
+      "mutated_files": 0,
+      "mutation_percent": 0,
+      "peak_rss_bytes": 26894336,
+      "phases": {
+        "capture_base": {
+          "elapsed_ns": 319360687,
+          "process_read_bytes": 104857701,
+          "process_written_bytes": 104857600
+        },
+        "capture_sibling": {
+          "elapsed_ns": 337385034,
+          "process_read_bytes": 104857719,
+          "process_written_bytes": 104857600
+        },
+        "restore_base": {
+          "elapsed_ns": 316293436,
+          "process_read_bytes": 104857720,
+          "process_written_bytes": 104857600
+        },
+        "restore_sibling": {
+          "elapsed_ns": 824486752,
+          "process_read_bytes": 104857720,
+          "process_written_bytes": 104857600
+        },
+        "verify_base": {
+          "elapsed_ns": 196814397,
+          "process_read_bytes": 104857720,
+          "process_written_bytes": 0
+        },
+        "verify_sibling": {
+          "elapsed_ns": 216201338,
+          "process_read_bytes": 104857720,
+          "process_written_bytes": 0
+        }
+      },
+      "repetition": 0,
+      "retained": {
+        "allocated_file_bytes": 211288064,
+        "file_bytes": 209715200,
+        "files": 770
+      },
+      "size_mib_per_tree": 100,
+      "source_trees": {
+        "base": {
+          "directories": 178,
+          "files": 385,
+          "identity": "3e0917ce14e3eb6f8fbe9a51d7163e199056574355c14f164d74878024e0e0c5",
+          "size": 104857600
+        },
+        "sibling": {
+          "directories": 178,
+          "files": 385,
+          "identity": "3e0917ce14e3eb6f8fbe9a51d7163e199056574355c14f164d74878024e0e0c5",
+          "size": 104857600
+        }
+      },
+      "unique_blob_files": null
+    }
+  ],
+  "workload_scope": "deterministic synthetic binary files and empty directories"
+}

@@ -1,0 +1,1385 @@
+{
+  "schema_version": 1,
+  "local_date": "2026-12-13",
+  "time_zone": "Asia/Calcutta",
+  "tested_implementation_commit": "d2e02ab93e879bace728f81b411416f4bb70455d",
+  "tested_source_tree": "116a2e7ab2a8e460cbe4bdb80ef6945be1b91e52",
+  "locked_dependency_command": "uv sync --locked --offline --python 3.12.11 --extra browser --extra inspect --extra verifiers",
+  "installed_storage_wheel_sha256_on_both_hosts": "592405d1ca851c9750a5dd278b1eaa838a0fa54affa2e6c1485b7161dc7a7af9",
+  "windows": {
+    "local_evidence_directory": "windows-d2e02ab93e87",
+    "source_archive": {
+      "file": "source.zip",
+      "bytes": 1051977,
+      "sha256": "94a31c6968a24a52cd174049fc8f0521e3ce82230b97a73bba77115244b7b5b9"
+    },
+    "versions": [
+      "uv 0.7.15 (4ed9c5791 2025-06-25)",
+      "git version 2.39.1.windows.1",
+      "v18.12.1",
+      "OpenSSL 3.3.1 4 Jun 2024 (Library: OpenSSL 3.3.1 4 Jun 2024)",
+      "Windows-11-10.0.26300-SP0 AMD64 3.12.11",
+      "SQLite 3.47.1",
+      "ruff 0.12.2",
+      "pyright 1.1.403",
+      "pytest 8.4.1",
+      "playwright 1.56.0",
+      "inspect-ai 0.3.167",
+      "verifiers 0.1.4",
+      "Chromium headless shell 141.0.7390.37 (revision 1194)"
+    ],
+    "profile": "Windows pinned Chromium with local portable native sample auditing. Linux Docker and native QEMU excluded.",
+    "commands": {
+      "locked-install": {
+        "command": [
+          "uv",
+          "sync",
+          "--locked",
+          "--offline",
+          "--python",
+          "3.12.11",
+          "--extra",
+          "browser",
+          "--extra",
+          "inspect",
+          "--extra",
+          "verifiers"
+        ],
+        "elapsed_seconds": 11.085,
+        "exit_code": 0,
+        "log": {
+          "file": "locked-install.log",
+          "bytes": 3207,
+          "sha256": "df117fbfd07017b5b6398df6b7a0f6def2c1041c480e6a93f4b9d3475627d5d3"
+        }
+      },
+      "ruff": {
+        "command": [
+          "uv",
+          "run",
+          "--offline",
+          "--no-sync",
+          "ruff",
+          "check",
+          "."
+        ],
+        "elapsed_seconds": 0.712,
+        "exit_code": 0,
+        "log": {
+          "file": "ruff.log",
+          "bytes": 20,
+          "sha256": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0"
+        }
+      },
+      "ruff-format": {
+        "command": [
+          "uv",
+          "run",
+          "--offline",
+          "--no-sync",
+          "ruff",
+          "format",
+          "--check",
+          "."
+        ],
+        "elapsed_seconds": 0.681,
+        "exit_code": 0,
+        "log": {
+          "file": "ruff-format.log",
+          "bytes": 29,
+          "sha256": "812d06df04c83c5a21d9e512eb80f8dfef112760ecb435c5a4cd1acb9c129154"
+        }
+      },
+      "pyright": {
+        "command": [
+          "uv",
+          "run",
+          "--offline",
+          "--no-sync",
+          "pyright"
+        ],
+        "elapsed_seconds": 25.445,
+        "exit_code": 0,
+        "log": {
+          "file": "pyright.log",
+          "bytes": 39,
+          "sha256": "a01f30bbac57d739f13300f0e539b797bbaecdfdee20a5c793619124604feb41"
+        }
+      },
+      "pytest": {
+        "command": [
+          "uv",
+          "run",
+          "--offline",
+          "--no-sync",
+          "pytest",
+          "-q",
+          "-rs",
+          "--durations=6",
+          "--junitxml=<evidence>/pytest.xml"
+        ],
+        "elapsed_seconds": 324.31,
+        "exit_code": 0,
+        "log": {
+          "file": "pytest.log",
+          "bytes": 3128,
+          "sha256": "a0b177b57697e6256bb204645a4ec191b84ecc982212f8d909a56eb3923d6700"
+        }
+      },
+      "verify-install": {
+        "command": [
+          "uv",
+          "run",
+          "--offline",
+          "--no-sync",
+          "python",
+          "scripts/verify_install.py"
+        ],
+        "elapsed_seconds": 66.541,
+        "exit_code": 0,
+        "log": {
+          "file": "verify-install.log",
+          "bytes": 3264,
+          "sha256": "ef3ecede2f3eda180e102364862c8dd8a33b61459881f3fb1acfd26175f6ec8e"
+        }
+      },
+      "streaming-conformance": {
+        "command": [
+          "uv",
+          "run",
+          "--offline",
+          "--no-sync",
+          "pytest",
+          "-q",
+          "-rs",
+          "tests/test_streaming_store.py",
+          "tests/test_streaming_fault_recovery.py"
+        ],
+        "elapsed_seconds": 12.177,
+        "exit_code": 0,
+        "log": {
+          "file": "streaming-conformance.log",
+          "bytes": 101,
+          "sha256": "7575c229c6b9a7794deee7b1065b9c204b2ef38938acf3a73d2995ffad9f837b"
+        }
+      },
+      "streaming-wheel-build": {
+        "command": [
+          "uv",
+          "build",
+          "--offline",
+          "--no-sources",
+          "--wheel",
+          "--out-dir",
+          "<local>/storage-wheel"
+        ],
+        "elapsed_seconds": 1.592,
+        "exit_code": 0,
+        "log": {
+          "file": "streaming-wheel-build.log",
+          "bytes": 167,
+          "sha256": "62b8a140b752f6b48056fb071e0a2412b2452b568f4bb8767f00f3489d751755"
+        }
+      },
+      "streaming-wheel-install": {
+        "command": [
+          "uv",
+          "pip",
+          "install",
+          "--offline",
+          "--python",
+          "<local>/python.exe",
+          "<local>/continuum_counterfactual-0.1.0.dev0-py3-none-any.whl"
+        ],
+        "elapsed_seconds": 0.816,
+        "exit_code": 0,
+        "log": {
+          "file": "streaming-wheel-install.log",
+          "bytes": 531,
+          "sha256": "3a14c5bc8113368d1efbcd1b05bbbed6a48cd768faf9e277ca92316d114462b0"
+        }
+      },
+      "streaming-wheel-smoke": {
+        "command": [
+          "<local>/python.exe",
+          "-I",
+          "-c",
+          "<recorded smoke program>"
+        ],
+        "elapsed_seconds": 2.586,
+        "exit_code": 0,
+        "log": {
+          "file": "streaming-wheel-smoke.log",
+          "bytes": 89,
+          "sha256": "f36284c3a4b31441ed6d16b44e47330365d663a30563589675466a6f07ffb498"
+        }
+      }
+    },
+    "full_suite": {
+      "summary": "596 passed, 5 skipped, 6 warnings in 313.41s (0:05:13)",
+      "log": {
+        "file": "pytest.log",
+        "bytes": 3128,
+        "sha256": "a0b177b57697e6256bb204645a4ec191b84ecc982212f8d909a56eb3923d6700"
+      },
+      "collected": 601,
+      "skips": {
+        "requires explicit Linux Docker conformance with the cached pinned fixture image": 3,
+        "set CONTINUUM_QEMU_ROOT to the verified Ubuntu extraction usr directory": 2
+      },
+      "junit": {
+        "file": "pytest.xml",
+        "bytes": 110007,
+        "sha256": "4bf44a8d31bb098ab058b50004d7f389d71158be98cb33801206d55c725bf929"
+      },
+      "restored_legacy_corpus_cases": 10,
+      "storage_and_process_recovery_cases": 38
+    },
+    "storage_focused": {
+      "summary": "38 passed in 5.97s",
+      "log": {
+        "file": "streaming-conformance.log",
+        "bytes": 101,
+        "sha256": "7575c229c6b9a7794deee7b1065b9c204b2ef38938acf3a73d2995ffad9f837b"
+      }
+    },
+    "install": {
+      "distributions": {
+        "continuum_counterfactual-0.1.0.dev0.tar.gz": "e3e3f5ccb57190b586fe207fa94a2b63546d614398b2810deb4bf6beb1d8f85b",
+        "continuum_counterfactual-0.1.0.dev0-py3-none-any.whl": "592405d1ca851c9750a5dd278b1eaa838a0fa54affa2e6c1485b7161dc7a7af9"
+      },
+      "observations": [
+        "Installed 5 packages in 273ms",
+        "Installed 1 package in 239ms",
+        "Installed 1 package in 32ms",
+        "Both detached domains passed Continuum v2 conformance.",
+        "Both detached domains passed checkpoint, restore, rollout, and audit conformance.",
+        "Installed managed extension reached an audited score in 5.53s.",
+        "Detached package passed runtime and strict typing checks and rejected the wrong type.",
+        "Installed SDK CLI quickstart reached an audited score in 5.80s.",
+        "Installed auditor verified the explicitly supplied local native sample.",
+        "Reproducible source distribution continuum_counterfactual-0.1.0.dev0.tar.gz e3e3f5ccb57190b586fe207fa94a2b63546d614398b2810deb4bf6beb1d8f85b",
+        "Reproducible wheel continuum_counterfactual-0.1.0.dev0-py3-none-any.whl 592405d1ca851c9750a5dd278b1eaa838a0fa54affa2e6c1485b7161dc7a7af9",
+        "Fresh offline installation reproduced the fixtures."
+      ],
+      "isolated_storage_smoke": [
+        "Installed streaming storage captured, audited, imported and restored workspace evidence"
+      ]
+    }
+  },
+  "ubuntu_wsl2": {
+    "local_evidence_directory": "d2e02ab93e87-ubuntu.lQWfutuF",
+    "source_archive": {
+      "file": "source.tar",
+      "bytes": 3829760,
+      "sha256": "bdf8fff69b3e6917340cbe335e8bbb68e8e46042186daa60e9e27c0df9104b17"
+    },
+    "versions": [
+      "PRETTY_NAME=\"Ubuntu 24.04.4 LTS\"",
+      "kernel 6.18.58.1-microsoft-standard-WSL2",
+      "filesystem ext4",
+      "CPU(s):                                  16",
+      "Model name:                              AMD Ryzen 7 5800H with Radeon Graphics",
+      "uv 0.11.4 (x86_64-unknown-linux-gnu)",
+      "Python 3.12.11, SQLite 3.50.4, zlib 1.3.1",
+      "hatchling 1.27.0",
+      "inspect-ai 0.3.167",
+      "playwright 1.56.0",
+      "pydantic 2.11.7",
+      "pyright 1.1.403",
+      "pytest 8.4.1",
+      "ruff 0.12.2",
+      "verifiers 0.1.4",
+      "OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024)",
+      "v22.16.0",
+      "Docker 29.8.2",
+      "Docker image docker.io/library/python@sha256:2f17fc044b579bab302c2e8054d3a686e2cb9a83de48e70534b94cd8ebbe06a9",
+      "Pinned QEMU 8.2.2 runtime and private portable sample provisioned",
+      "Portable sample SHA-256 7459669e208b561a11d8c0a730a746438e56c72fe957a93f8189226fd9ab4da3",
+      "Chromium profile disabled on Linux"
+    ],
+    "profile": "Ubuntu WSL2 ext4, pinned Linux Docker and native QEMU. Windows Chromium excluded.",
+    "commands": {
+      "ruff": {
+        "command": [
+          "uv",
+          "run",
+          "--offline",
+          "--no-sync",
+          "ruff",
+          "check",
+          "."
+        ],
+        "elapsed_seconds": 0.3827,
+        "exit_code": 0,
+        "log": {
+          "file": "ruff.log",
+          "bytes": 19,
+          "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+        },
+        "peak_sampled_tree_rss_bytes": 57372672
+      },
+      "ruff-format": {
+        "command": [
+          "uv",
+          "run",
+          "--offline",
+          "--no-sync",
+          "ruff",
+          "format",
+          "--check",
+          "."
+        ],
+        "elapsed_seconds": 0.109,
+        "exit_code": 0,
+        "log": {
+          "file": "ruff-format.log",
+          "bytes": 28,
+          "sha256": "c3ac60a207092b7f89b7655ce3a74c2ff381e396335170c20b61328b3a33bce9"
+        },
+        "peak_sampled_tree_rss_bytes": 61140992
+      },
+      "pyright": {
+        "command": [
+          "uv",
+          "run",
+          "--offline",
+          "--no-sync",
+          "pyright"
+        ],
+        "elapsed_seconds": 19.3711,
+        "exit_code": 0,
+        "log": {
+          "file": "pyright.log",
+          "bytes": 38,
+          "sha256": "1d044deee37a17d52f4dd31d7de6ebd21c68eb5d08e8b3b0822f58940a3392bb"
+        },
+        "peak_sampled_tree_rss_bytes": 528904192
+      },
+      "pytest": {
+        "command": [
+          "uv",
+          "run",
+          "--offline",
+          "--no-sync",
+          "pytest",
+          "-q",
+          "-rs",
+          "--durations=20",
+          "--junitxml=<evidence>/pytest.xml"
+        ],
+        "elapsed_seconds": 263.6621,
+        "exit_code": 0,
+        "log": {
+          "file": "pytest.log",
+          "bytes": 4633,
+          "sha256": "335c0eddc3ad518e967e5ac9ba3a0a5f7750ccf6473ebca310e3f75387047587"
+        },
+        "peak_sampled_tree_rss_bytes": 601485312
+      },
+      "verify-install": {
+        "command": [
+          "uv",
+          "run",
+          "--offline",
+          "--no-sync",
+          "python",
+          "scripts/verify_install.py"
+        ],
+        "elapsed_seconds": 20.3748,
+        "exit_code": 0,
+        "log": {
+          "file": "verify-install.log",
+          "bytes": 3148,
+          "sha256": "b01f1abfcb18c7917535ee8ca568f5cef2f260998437c27ac39f8b09b810b3d6"
+        },
+        "peak_sampled_tree_rss_bytes": 313999360
+      },
+      "streaming-conformance": {
+        "command": [
+          "uv",
+          "run",
+          "--offline",
+          "--no-sync",
+          "pytest",
+          "-q",
+          "-rs",
+          "--junitxml=<evidence>/streaming-conformance.xml",
+          "tests/test_streaming_store.py",
+          "tests/test_streaming_fault_recovery.py"
+        ],
+        "elapsed_seconds": 3.6825,
+        "exit_code": 0,
+        "log": {
+          "file": "streaming-conformance.log",
+          "bytes": 222,
+          "sha256": "82b041f5d731a693027f04bca8d5e45a5afab1ad9c2e787eae59ba0dc3ef6a42"
+        },
+        "peak_sampled_tree_rss_bytes": 116133888
+      },
+      "streaming-threshold": {
+        "command": [
+          "uv",
+          "run",
+          "--offline",
+          "--no-sync",
+          "python",
+          "scripts/measure_streaming_store.py",
+          "--output",
+          "<local>/threshold",
+          "--filesystem",
+          "ext4",
+          "--sizes-mib",
+          "1",
+          "100",
+          "--mutation-percent",
+          "0",
+          "1",
+          "10",
+          "100",
+          "--files",
+          "384",
+          "--repetitions",
+          "1"
+        ],
+        "elapsed_seconds": 160.0113,
+        "exit_code": 0,
+        "log": {
+          "file": "streaming-threshold.log",
+          "bytes": 728,
+          "sha256": "36036a875c487264e7c8582bc485ea5418afbc07d7759bdb25362e4a3deba994"
+        },
+        "peak_sampled_tree_rss_bytes": 101175296
+      },
+      "streaming-large-backup": {
+        "command": [
+          "uv",
+          "run",
+          "--offline",
+          "--no-sync",
+          "python",
+          "scripts/verify_streaming_bundle.py",
+          "--output",
+          "<local>/portable-bundle.json"
+        ],
+        "elapsed_seconds": 15.6607,
+        "exit_code": 0,
+        "log": {
+          "file": "streaming-large-backup.log",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "peak_sampled_tree_rss_bytes": 70627328
+      },
+      "streaming-wheel-build": {
+        "command": [
+          "uv",
+          "build",
+          "--offline",
+          "--no-sources",
+          "--wheel",
+          "--out-dir",
+          "<local>/storage-wheel"
+        ],
+        "elapsed_seconds": 1.0889,
+        "exit_code": 0,
+        "log": {
+          "file": "streaming-wheel-build.log",
+          "bytes": 177,
+          "sha256": "264b29dfd110800baf7e00378df507d119da4260fee8f2e6ea91cde88a9d2f2d"
+        },
+        "peak_sampled_tree_rss_bytes": 111550464
+      },
+      "streaming-detached-locked-deps": {
+        "command": [
+          "uv",
+          "sync",
+          "--locked",
+          "--offline",
+          "--no-install-project",
+          "--no-dev",
+          "--python",
+          "<local>/python"
+        ],
+        "elapsed_seconds": 0.4673,
+        "exit_code": 0,
+        "log": {
+          "file": "streaming-detached-locked-deps.log",
+          "bytes": 321,
+          "sha256": "f1164c1f832ae3a4f26bec5d254c2172ef68ea9dfb7f0141845ed332ab95b00a"
+        },
+        "peak_sampled_tree_rss_bytes": 52756480
+      },
+      "streaming-detached-wheel": {
+        "command": [
+          "uv",
+          "pip",
+          "install",
+          "--offline",
+          "--no-deps",
+          "--python",
+          "<local>/python",
+          "<local>/continuum_counterfactual-0.1.0.dev0-py3-none-any.whl"
+        ],
+        "elapsed_seconds": 0.507,
+        "exit_code": 0,
+        "log": {
+          "file": "streaming-detached-wheel.log",
+          "bytes": 361,
+          "sha256": "553d50c54b6e632f41c719fd0ddbe65754b06bf06e062bb56e828ba3f0a64aa6"
+        },
+        "peak_sampled_tree_rss_bytes": 45019136
+      },
+      "streaming-detached-dependencies": {
+        "command": [
+          "uv",
+          "pip",
+          "check",
+          "--python",
+          "<local>/python"
+        ],
+        "elapsed_seconds": 0.0567,
+        "exit_code": 0,
+        "log": {
+          "file": "streaming-detached-dependencies.log",
+          "bytes": 148,
+          "sha256": "4283240674cf02621de96e75e1fdabc5d6423332d092350da16f43dfbe631425"
+        },
+        "peak_sampled_tree_rss_bytes": 1572864
+      },
+      "streaming-wheel-smoke": {
+        "command": [
+          "<local>/python",
+          "-I",
+          "<local>/smoke.py"
+        ],
+        "elapsed_seconds": 0.547,
+        "exit_code": 0,
+        "log": {
+          "file": "streaming-wheel-smoke.log",
+          "bytes": 88,
+          "sha256": "114d95f33d1beea1e789f19758008765617031dc34ac7aa9006a06711ff3ca36"
+        },
+        "peak_sampled_tree_rss_bytes": 38928384
+      }
+    },
+    "full_suite": {
+      "summary": "595 passed, 6 skipped, 6 warnings in 258.01s (0:04:18)",
+      "log": {
+        "file": "pytest.log",
+        "bytes": 4633,
+        "sha256": "335c0eddc3ad518e967e5ac9ba3a0a5f7750ccf6473ebca310e3f75387047587"
+      },
+      "collected": 601,
+      "skips": {
+        "set CONTINUUM_TEST_BROWSER=1 after installing the pinned Chromium shell": 6
+      },
+      "junit": {
+        "file": "pytest.xml",
+        "bytes": 110195,
+        "sha256": "b61f7f7f830b6bd2bf824f28b070a8bd2b0fd2bb5f211206c3d66686a96c1a78"
+      },
+      "restored_legacy_corpus_cases": 10,
+      "storage_and_process_recovery_cases": 38
+    },
+    "storage_focused": {
+      "summary": "38 passed in 2.64s",
+      "log": {
+        "file": "streaming-conformance.log",
+        "bytes": 222,
+        "sha256": "82b041f5d731a693027f04bca8d5e45a5afab1ad9c2e787eae59ba0dc3ef6a42"
+      },
+      "collected": 38,
+      "skips": {},
+      "junit": {
+        "file": "streaming-conformance.xml",
+        "bytes": 5336,
+        "sha256": "6a852c54b347de4c8503be3d27a4b012e2ecb27149ef5982df361462ffbc4232"
+      },
+      "restored_legacy_corpus_cases": 0,
+      "storage_and_process_recovery_cases": 38
+    },
+    "install": {
+      "distributions": {
+        "continuum_counterfactual-0.1.0.dev0.tar.gz": "e3e3f5ccb57190b586fe207fa94a2b63546d614398b2810deb4bf6beb1d8f85b",
+        "continuum_counterfactual-0.1.0.dev0-py3-none-any.whl": "592405d1ca851c9750a5dd278b1eaa838a0fa54affa2e6c1485b7161dc7a7af9"
+      },
+      "observations": [
+        "Installed 5 packages in 141ms",
+        "Installed 1 package in 76ms",
+        "Installed 1 package in 7ms",
+        "Both detached domains passed Continuum v2 conformance.",
+        "Both detached domains passed checkpoint, restore, rollout, and audit conformance.",
+        "Installed managed extension reached an audited score in 1.40s.",
+        "Detached package passed runtime and strict typing checks and rejected the wrong type.",
+        "Installed SDK CLI quickstart reached an audited score in 2.07s.",
+        "Installed auditor verified the explicitly supplied local native sample.",
+        "Reproducible source distribution continuum_counterfactual-0.1.0.dev0.tar.gz e3e3f5ccb57190b586fe207fa94a2b63546d614398b2810deb4bf6beb1d8f85b",
+        "Reproducible wheel continuum_counterfactual-0.1.0.dev0-py3-none-any.whl 592405d1ca851c9750a5dd278b1eaa838a0fa54affa2e6c1485b7161dc7a7af9",
+        "Fresh offline installation reproduced the fixtures."
+      ],
+      "isolated_storage_smoke": [
+        "Installed streaming storage captured, audited, imported and restored workspace evidence"
+      ]
+    },
+    "initial_detached_provisioning_attempt": {
+      "reason": "Generic offline pip resolution sought unavailable registry metadata. The successful run installed locked cached dependencies and the same wheel into a new environment.",
+      "output": {
+        "file": "streaming-wheel-install.log",
+        "bytes": 719,
+        "sha256": "faedfdd3c34d59b73d5f2589a3e48b24062bf0b530795f034eed9f2b3ee0670b"
+      },
+      "measurement": {
+        "file": "streaming-wheel-install.json",
+        "bytes": 895,
+        "sha256": "3aea5c2ca724f25ebc19d7864af453b1a68b761970934b6da2218522935f60d1"
+      }
+    }
+  },
+  "exact_portable_workload": {
+    "raw_report": {
+      "file": "portable-bundle.json",
+      "bytes": 2900,
+      "sha256": "5b35f98779f88571271916b0b16ed5a93724fbc8480063aa0358c74d29b4cba8"
+    },
+    "result": {
+      "bundle_identity": "sha256:cad34d8d6e8445d9877b73c889aac8e0482cd179ed7ae0d4958b6d67909eb8c2",
+      "bundle_manifest": {
+        "format": "streaming-evidence-bundle-v1",
+        "logical_file_bytes": 209715200,
+        "roots": [
+          {
+            "name": "base",
+            "workspace": {
+              "digest": "sha256:01287b202fbe581a8699749c7462cc5cc66014081a1d5fa65ac8fede31f89573",
+              "encoding": "utf-8",
+              "media_type": "application/json",
+              "schema_name": "StreamingWorkspaceManifest",
+              "size": 68482
+            }
+          },
+          {
+            "name": "sibling",
+            "workspace": {
+              "digest": "sha256:d066ff35d0692ff86e6b6f7fb39af108042c0eb2cfd036a47edd8569dc6f0aba",
+              "encoding": "utf-8",
+              "media_type": "application/json",
+              "schema_name": "StreamingWorkspaceManifest",
+              "size": 68482
+            }
+          }
+        ],
+        "schema_version": 1,
+        "unique_blob_bytes": 105481752,
+        "unique_blobs": 389
+      },
+      "bundle_physical": {
+        "allocated_file_bytes": 106418176,
+        "file_bytes": 105619309,
+        "files": 392
+      },
+      "bundle_tree": {
+        "directories": 198,
+        "files": 392,
+        "identity": "8fe6505cde72fb17458fcfdcd7ee9f3c0ab08e815273cae36b8dcc341b2eb5c8",
+        "size": 105619309
+      },
+      "expected_source_trees": {
+        "base": {
+          "directories": 178,
+          "files": 385,
+          "identity": "3e0917ce14e3eb6f8fbe9a51d7163e199056574355c14f164d74878024e0e0c5",
+          "size": 104857600
+        },
+        "sibling": {
+          "directories": 178,
+          "files": 385,
+          "identity": "630d3ba4f15cf29bdccb9504e4e2640e08ce68b8ad0e1a194ea633c5ce867c1e",
+          "size": 104857600
+        }
+      },
+      "fresh_store_physical": {
+        "allocated_file_bytes": 106807296,
+        "file_bytes": 106011932,
+        "files": 392
+      },
+      "mutated_bytes": 624152,
+      "mutated_files": 4,
+      "peak_rss_bytes": 41099264,
+      "phases": {
+        "backup": {
+          "elapsed_ns": 2410371738,
+          "process_read_bytes": 211629169,
+          "process_written_bytes": 105619317
+        },
+        "capture_base": {
+          "elapsed_ns": 2008999638,
+          "process_read_bytes": 105103545,
+          "process_written_bytes": 105444326
+        },
+        "capture_sibling": {
+          "elapsed_ns": 477734506,
+          "process_read_bytes": 209464009,
+          "process_written_bytes": 105419082
+        },
+        "fresh_store_import": {
+          "elapsed_ns": 2606768813,
+          "process_read_bytes": 421852391,
+          "process_written_bytes": 106440968
+        },
+        "read_only_audit": {
+          "elapsed_ns": 147072771,
+          "process_read_bytes": 105619438,
+          "process_written_bytes": 0
+        },
+        "restore_base": {
+          "elapsed_ns": 1384133485,
+          "process_read_bytes": 105106536,
+          "process_written_bytes": 104857608
+        },
+        "restore_sibling": {
+          "elapsed_ns": 1486334713,
+          "process_read_bytes": 105110632,
+          "process_written_bytes": 104857608
+        }
+      },
+      "verified_read_only_import_and_sibling_isolation": true
+    }
+  },
+  "exact_matched_ext4_confirmation": {
+    "source_commit": "d2e02ab93e879bace728f81b411416f4bb70455d",
+    "command": "python scripts/measure_streaming_store.py --output <fresh-ext4-output> --filesystem ext4 --sizes-mib 1 100 --mutation-percent 0 1 10 100 --files 384 --repetitions 1",
+    "environment": {
+      "architecture": "x86_64",
+      "continuum": "0.1.0.dev0",
+      "filesystem": "ext4",
+      "logical_cpus": 16,
+      "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+      "processor": "x86_64",
+      "python": "3.12.11",
+      "sqlite": "3.50.4"
+    },
+    "cache_definitions": {
+      "fresh": "fresh process, targets and storage catalog, OS file cache uncontrolled",
+      "warm": "same as fresh, then pre-read both source trees in the worker"
+    },
+    "rss_scope": "process lifetime peak, includes interpreter startup and conformance probes",
+    "independent_matched_child_trials": 32,
+    "repetitions_per_backend_cell": 1,
+    "maximum_peak_rss_bytes_at_100_mib_cas": 44814336,
+    "verified_no_workload_mismatch": true,
+    "retained_full_reports": {
+      "file": "threshold-workloads.json",
+      "bytes": 126952,
+      "sha256": "e4dd1eff0ab4747ac1a0be82b676bcbdb96039c2b9208321af540bf831e7e5e3"
+    },
+    "results_at_100_mib": [
+      {
+        "mutation_percent": 0,
+        "cache": "fresh",
+        "backend": "copy",
+        "retained_file_bytes_median": 209715200,
+        "allocated_file_bytes_median": 211288064,
+        "maximum_peak_rss_bytes": 26894336,
+        "latency_median_ns": {
+          "capture_base": 258100130,
+          "capture_sibling": 362078061,
+          "restore_base": 1123995012,
+          "restore_sibling": 1305605425,
+          "verify_base": 274206086,
+          "verify_sibling": 200583815
+        }
+      },
+      {
+        "mutation_percent": 0,
+        "cache": "fresh",
+        "backend": "cas",
+        "retained_file_bytes_median": 105167746,
+        "allocated_file_bytes_median": 105955328,
+        "maximum_peak_rss_bytes": 41095168,
+        "latency_median_ns": {
+          "capture_base": 1914219329,
+          "capture_sibling": 619259783,
+          "collect_pinned": 253184967,
+          "collect_released": 287186576,
+          "restore_base": 514728720,
+          "restore_sibling": 620369362,
+          "verify_base": 187998208,
+          "verify_sibling": 275542942
+        }
+      },
+      {
+        "mutation_percent": 0,
+        "cache": "warm",
+        "backend": "copy",
+        "retained_file_bytes_median": 209715200,
+        "allocated_file_bytes_median": 211288064,
+        "maximum_peak_rss_bytes": 26894336,
+        "latency_median_ns": {
+          "capture_base": 319360687,
+          "capture_sibling": 337385034,
+          "restore_base": 316293436,
+          "restore_sibling": 824486752,
+          "verify_base": 196814397,
+          "verify_sibling": 216201338
+        }
+      },
+      {
+        "mutation_percent": 0,
+        "cache": "warm",
+        "backend": "cas",
+        "retained_file_bytes_median": 105167746,
+        "allocated_file_bytes_median": 105955328,
+        "maximum_peak_rss_bytes": 41312256,
+        "latency_median_ns": {
+          "capture_base": 2699444199,
+          "capture_sibling": 1069967411,
+          "collect_pinned": 220319029,
+          "collect_released": 227138699,
+          "restore_base": 635351203,
+          "restore_sibling": 561872149,
+          "verify_base": 158208303,
+          "verify_sibling": 157563087
+        }
+      },
+      {
+        "mutation_percent": 1,
+        "cache": "fresh",
+        "backend": "copy",
+        "retained_file_bytes_median": 209715200,
+        "allocated_file_bytes_median": 211288064,
+        "maximum_peak_rss_bytes": 26107904,
+        "latency_median_ns": {
+          "capture_base": 464291505,
+          "capture_sibling": 767564010,
+          "restore_base": 493593968,
+          "restore_sibling": 340144795,
+          "verify_base": 228681850,
+          "verify_sibling": 212699690
+        }
+      },
+      {
+        "mutation_percent": 1,
+        "cache": "fresh",
+        "backend": "cas",
+        "retained_file_bytes_median": 106011932,
+        "allocated_file_bytes_median": 106807296,
+        "maximum_peak_rss_bytes": 41377792,
+        "latency_median_ns": {
+          "capture_base": 2047686012,
+          "capture_sibling": 623264711,
+          "collect_pinned": 346292139,
+          "collect_released": 227564637,
+          "restore_base": 457493228,
+          "restore_sibling": 511678113,
+          "verify_base": 152978864,
+          "verify_sibling": 152069324
+        }
+      },
+      {
+        "mutation_percent": 1,
+        "cache": "warm",
+        "backend": "copy",
+        "retained_file_bytes_median": 209715200,
+        "allocated_file_bytes_median": 211288064,
+        "maximum_peak_rss_bytes": 26501120,
+        "latency_median_ns": {
+          "capture_base": 440763701,
+          "capture_sibling": 499448806,
+          "restore_base": 434608730,
+          "restore_sibling": 208737496,
+          "verify_base": 116573880,
+          "verify_sibling": 144050265
+        }
+      },
+      {
+        "mutation_percent": 1,
+        "cache": "warm",
+        "backend": "cas",
+        "retained_file_bytes_median": 106011932,
+        "allocated_file_bytes_median": 106807296,
+        "maximum_peak_rss_bytes": 41426944,
+        "latency_median_ns": {
+          "capture_base": 2239625527,
+          "capture_sibling": 790808118,
+          "collect_pinned": 368069537,
+          "collect_released": 242404430,
+          "restore_base": 659427055,
+          "restore_sibling": 548914303,
+          "verify_base": 154085110,
+          "verify_sibling": 150853994
+        }
+      },
+      {
+        "mutation_percent": 10,
+        "cache": "fresh",
+        "backend": "copy",
+        "retained_file_bytes_median": 209715200,
+        "allocated_file_bytes_median": 211288064,
+        "maximum_peak_rss_bytes": 26107904,
+        "latency_median_ns": {
+          "capture_base": 258485883,
+          "capture_sibling": 396747699,
+          "restore_base": 307562753,
+          "restore_sibling": 227911505,
+          "verify_base": 149580977,
+          "verify_sibling": 142333200
+        }
+      },
+      {
+        "mutation_percent": 10,
+        "cache": "fresh",
+        "backend": "cas",
+        "retained_file_bytes_median": 116136596,
+        "allocated_file_bytes_median": 116998144,
+        "maximum_peak_rss_bytes": 41267200,
+        "latency_median_ns": {
+          "capture_base": 2083636461,
+          "capture_sibling": 642356957,
+          "collect_pinned": 353160809,
+          "collect_released": 218513331,
+          "restore_base": 503703826,
+          "restore_sibling": 467210877,
+          "verify_base": 153171401,
+          "verify_sibling": 154444870
+        }
+      },
+      {
+        "mutation_percent": 10,
+        "cache": "warm",
+        "backend": "copy",
+        "retained_file_bytes_median": 209715200,
+        "allocated_file_bytes_median": 211288064,
+        "maximum_peak_rss_bytes": 26107904,
+        "latency_median_ns": {
+          "capture_base": 262347125,
+          "capture_sibling": 400283675,
+          "restore_base": 383325700,
+          "restore_sibling": 415441201,
+          "verify_base": 131564080,
+          "verify_sibling": 143107270
+        }
+      },
+      {
+        "mutation_percent": 10,
+        "cache": "warm",
+        "backend": "cas",
+        "retained_file_bytes_median": 116136596,
+        "allocated_file_bytes_median": 116998144,
+        "maximum_peak_rss_bytes": 41443328,
+        "latency_median_ns": {
+          "capture_base": 2070525080,
+          "capture_sibling": 848675688,
+          "collect_pinned": 511740621,
+          "collect_released": 289813572,
+          "restore_base": 569535808,
+          "restore_sibling": 520625006,
+          "verify_base": 192889682,
+          "verify_sibling": 208956833
+        }
+      },
+      {
+        "mutation_percent": 100,
+        "cache": "fresh",
+        "backend": "copy",
+        "retained_file_bytes_median": 209715200,
+        "allocated_file_bytes_median": 211288064,
+        "maximum_peak_rss_bytes": 26107904,
+        "latency_median_ns": {
+          "capture_base": 477035954,
+          "capture_sibling": 313827886,
+          "restore_base": 750329609,
+          "restore_sibling": 645220916,
+          "verify_base": 231741352,
+          "verify_sibling": 241865320
+        }
+      },
+      {
+        "mutation_percent": 100,
+        "cache": "fresh",
+        "backend": "cas",
+        "retained_file_bytes_median": 210323204,
+        "allocated_file_bytes_median": 211898368,
+        "maximum_peak_rss_bytes": 44814336,
+        "latency_median_ns": {
+          "capture_base": 2404509469,
+          "capture_sibling": 1873444278,
+          "collect_pinned": 439002178,
+          "collect_released": 290401528,
+          "restore_base": 486630387,
+          "restore_sibling": 598308348,
+          "verify_base": 162809826,
+          "verify_sibling": 136965814
+        }
+      },
+      {
+        "mutation_percent": 100,
+        "cache": "warm",
+        "backend": "copy",
+        "retained_file_bytes_median": 209715200,
+        "allocated_file_bytes_median": 211288064,
+        "maximum_peak_rss_bytes": 26894336,
+        "latency_median_ns": {
+          "capture_base": 333767586,
+          "capture_sibling": 528693614,
+          "restore_base": 590797456,
+          "restore_sibling": 678959797,
+          "verify_base": 204933860,
+          "verify_sibling": 218590126
+        }
+      },
+      {
+        "mutation_percent": 100,
+        "cache": "warm",
+        "backend": "cas",
+        "retained_file_bytes_median": 210323204,
+        "allocated_file_bytes_median": 211898368,
+        "maximum_peak_rss_bytes": 41418752,
+        "latency_median_ns": {
+          "capture_base": 2432308964,
+          "capture_sibling": 2230097538,
+          "collect_pinned": 444128429,
+          "collect_released": 357543539,
+          "restore_base": 904810849,
+          "restore_sibling": 899926371,
+          "verify_base": 212376591,
+          "verify_sibling": 254595844
+        }
+      }
+    ]
+  },
+  "repeated_ext4_benchmark": {
+    "source_commit": "c162ba6632e0c43149d654beb9e6f8c05e15ac48",
+    "command": "python scripts/measure_streaming_store.py --output <fresh-ext4-output> --filesystem ext4 --sizes-mib 1 10 100 --mutation-percent 0 1 10 100 --files 384 --repetitions 3",
+    "environment": {
+      "architecture": "x86_64",
+      "continuum": "0.1.0.dev0",
+      "filesystem": "ext4",
+      "logical_cpus": 16,
+      "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+      "processor": "x86_64",
+      "python": "3.12.11",
+      "sqlite": "3.50.4"
+    },
+    "cache_definitions": {
+      "fresh": "fresh process, targets and storage catalog, OS file cache uncontrolled",
+      "warm": "same as fresh, then pre-read both source trees in the worker"
+    },
+    "rss_scope": "process lifetime peak, includes interpreter startup and conformance probes",
+    "independent_matched_child_trials": 144,
+    "repetitions_per_backend_cell": 3,
+    "maximum_peak_rss_bytes_at_100_mib_cas": 41734144,
+    "verified_no_workload_mismatch": true,
+    "retained_full_reports": {
+      "file": "ubuntu-storage-matrix-c162ba6632e0.json",
+      "bytes": 415962,
+      "sha256": "85e52c34d5f00e37c7655461efc9190259020a73920f6ff37bd3d52ada68cc57"
+    },
+    "results_at_100_mib": [
+      {
+        "mutation_percent": 0,
+        "cache": "fresh",
+        "backend": "copy",
+        "retained_file_bytes_median": 209715200,
+        "allocated_file_bytes_median": 211288064,
+        "maximum_peak_rss_bytes": 27136000,
+        "latency_median_ns": {
+          "capture_base": 289994203,
+          "capture_sibling": 332820927,
+          "restore_base": 335004408,
+          "restore_sibling": 311910931,
+          "verify_base": 134386658,
+          "verify_sibling": 166438815
+        }
+      },
+      {
+        "mutation_percent": 0,
+        "cache": "fresh",
+        "backend": "cas",
+        "retained_file_bytes_median": 105167746,
+        "allocated_file_bytes_median": 105955328,
+        "maximum_peak_rss_bytes": 41144320,
+        "latency_median_ns": {
+          "capture_base": 1909863049,
+          "capture_sibling": 623969568,
+          "collect_pinned": 228782703,
+          "collect_released": 177622757,
+          "restore_base": 664848078,
+          "restore_sibling": 810058234,
+          "verify_base": 178923483,
+          "verify_sibling": 190788626
+        }
+      },
+      {
+        "mutation_percent": 0,
+        "cache": "warm",
+        "backend": "copy",
+        "retained_file_bytes_median": 209715200,
+        "allocated_file_bytes_median": 211288064,
+        "maximum_peak_rss_bytes": 26873856,
+        "latency_median_ns": {
+          "capture_base": 774707357,
+          "capture_sibling": 762681913,
+          "restore_base": 921911875,
+          "restore_sibling": 915956921,
+          "verify_base": 184489889,
+          "verify_sibling": 162545629
+        }
+      },
+      {
+        "mutation_percent": 0,
+        "cache": "warm",
+        "backend": "cas",
+        "retained_file_bytes_median": 105167746,
+        "allocated_file_bytes_median": 105955328,
+        "maximum_peak_rss_bytes": 41091072,
+        "latency_median_ns": {
+          "capture_base": 1930171975,
+          "capture_sibling": 569525656,
+          "collect_pinned": 193142147,
+          "collect_released": 222486811,
+          "restore_base": 500186758,
+          "restore_sibling": 491550925,
+          "verify_base": 133261834,
+          "verify_sibling": 134386568
+        }
+      },
+      {
+        "mutation_percent": 1,
+        "cache": "fresh",
+        "backend": "copy",
+        "retained_file_bytes_median": 209715200,
+        "allocated_file_bytes_median": 211288064,
+        "maximum_peak_rss_bytes": 27136000,
+        "latency_median_ns": {
+          "capture_base": 370042733,
+          "capture_sibling": 541559315,
+          "restore_base": 446046768,
+          "restore_sibling": 547274439,
+          "verify_base": 175574883,
+          "verify_sibling": 151609780
+        }
+      },
+      {
+        "mutation_percent": 1,
+        "cache": "fresh",
+        "backend": "cas",
+        "retained_file_bytes_median": 106011932,
+        "allocated_file_bytes_median": 106807296,
+        "maximum_peak_rss_bytes": 41398272,
+        "latency_median_ns": {
+          "capture_base": 1966874353,
+          "capture_sibling": 780388131,
+          "collect_pinned": 357630812,
+          "collect_released": 214356286,
+          "restore_base": 486272805,
+          "restore_sibling": 555627087,
+          "verify_base": 170256965,
+          "verify_sibling": 152126776
+        }
+      },
+      {
+        "mutation_percent": 1,
+        "cache": "warm",
+        "backend": "copy",
+        "retained_file_bytes_median": 209715200,
+        "allocated_file_bytes_median": 211288064,
+        "maximum_peak_rss_bytes": 27267072,
+        "latency_median_ns": {
+          "capture_base": 249250890,
+          "capture_sibling": 276045342,
+          "restore_base": 247228493,
+          "restore_sibling": 406020016,
+          "verify_base": 142626485,
+          "verify_sibling": 169525776
+        }
+      },
+      {
+        "mutation_percent": 1,
+        "cache": "warm",
+        "backend": "cas",
+        "retained_file_bytes_median": 106011932,
+        "allocated_file_bytes_median": 106807296,
+        "maximum_peak_rss_bytes": 41492480,
+        "latency_median_ns": {
+          "capture_base": 1740722802,
+          "capture_sibling": 611248372,
+          "collect_pinned": 311909454,
+          "collect_released": 185552065,
+          "restore_base": 506145596,
+          "restore_sibling": 501709212,
+          "verify_base": 140243784,
+          "verify_sibling": 133954786
+        }
+      },
+      {
+        "mutation_percent": 10,
+        "cache": "fresh",
+        "backend": "copy",
+        "retained_file_bytes_median": 209715200,
+        "allocated_file_bytes_median": 211288064,
+        "maximum_peak_rss_bytes": 27267072,
+        "latency_median_ns": {
+          "capture_base": 212651165,
+          "capture_sibling": 299721421,
+          "restore_base": 380063068,
+          "restore_sibling": 403793849,
+          "verify_base": 192227173,
+          "verify_sibling": 198549346
+        }
+      },
+      {
+        "mutation_percent": 10,
+        "cache": "fresh",
+        "backend": "cas",
+        "retained_file_bytes_median": 116136596,
+        "allocated_file_bytes_median": 116998144,
+        "maximum_peak_rss_bytes": 41447424,
+        "latency_median_ns": {
+          "capture_base": 3035249950,
+          "capture_sibling": 933843965,
+          "collect_pinned": 440491348,
+          "collect_released": 214229197,
+          "restore_base": 752161691,
+          "restore_sibling": 952751142,
+          "verify_base": 164283501,
+          "verify_sibling": 148054329
+        }
+      },
+      {
+        "mutation_percent": 10,
+        "cache": "warm",
+        "backend": "copy",
+        "retained_file_bytes_median": 209715200,
+        "allocated_file_bytes_median": 211288064,
+        "maximum_peak_rss_bytes": 27136000,
+        "latency_median_ns": {
+          "capture_base": 585546920,
+          "capture_sibling": 525608273,
+          "restore_base": 446286937,
+          "restore_sibling": 313725002,
+          "verify_base": 161739974,
+          "verify_sibling": 160443186
+        }
+      },
+      {
+        "mutation_percent": 10,
+        "cache": "warm",
+        "backend": "cas",
+        "retained_file_bytes_median": 116136596,
+        "allocated_file_bytes_median": 116998144,
+        "maximum_peak_rss_bytes": 41529344,
+        "latency_median_ns": {
+          "capture_base": 1882646254,
+          "capture_sibling": 838469228,
+          "collect_pinned": 486842658,
+          "collect_released": 218736650,
+          "restore_base": 591025527,
+          "restore_sibling": 643575505,
+          "verify_base": 227404663,
+          "verify_sibling": 253554693
+        }
+      },
+      {
+        "mutation_percent": 100,
+        "cache": "fresh",
+        "backend": "copy",
+        "retained_file_bytes_median": 209715200,
+        "allocated_file_bytes_median": 211288064,
+        "maximum_peak_rss_bytes": 27267072,
+        "latency_median_ns": {
+          "capture_base": 226263308,
+          "capture_sibling": 294803761,
+          "restore_base": 396708277,
+          "restore_sibling": 269016698,
+          "verify_base": 181112267,
+          "verify_sibling": 171344919
+        }
+      },
+      {
+        "mutation_percent": 100,
+        "cache": "fresh",
+        "backend": "cas",
+        "retained_file_bytes_median": 210323204,
+        "allocated_file_bytes_median": 211898368,
+        "maximum_peak_rss_bytes": 41529344,
+        "latency_median_ns": {
+          "capture_base": 1711757774,
+          "capture_sibling": 1762959546,
+          "collect_pinned": 554336811,
+          "collect_released": 388897566,
+          "restore_base": 451817396,
+          "restore_sibling": 773778567,
+          "verify_base": 142956592,
+          "verify_sibling": 168879308
+        }
+      },
+      {
+        "mutation_percent": 100,
+        "cache": "warm",
+        "backend": "copy",
+        "retained_file_bytes_median": 209715200,
+        "allocated_file_bytes_median": 211288064,
+        "maximum_peak_rss_bytes": 27398144,
+        "latency_median_ns": {
+          "capture_base": 239536470,
+          "capture_sibling": 417976583,
+          "restore_base": 355865971,
+          "restore_sibling": 526110371,
+          "verify_base": 189506534,
+          "verify_sibling": 167457762
+        }
+      },
+      {
+        "mutation_percent": 100,
+        "cache": "warm",
+        "backend": "cas",
+        "retained_file_bytes_median": 210323204,
+        "allocated_file_bytes_median": 211898368,
+        "maximum_peak_rss_bytes": 41734144,
+        "latency_median_ns": {
+          "capture_base": 1937885258,
+          "capture_sibling": 1695252825,
+          "collect_pinned": 313733642,
+          "collect_released": 290696063,
+          "restore_base": 491874608,
+          "restore_sibling": 549995703,
+          "verify_base": 139616809,
+          "verify_sibling": 159628147
+        }
+      }
+    ],
+    "benchmark_snapshot_source_proof": {
+      "scope": "The retained benchmark snapshot matched commit-file bytes for the measurement script, dependency lock, and checked runtime inputs.",
+      "matching_path_sha256": {
+        "pyproject.toml": "2494507ce7e4feb175fae3a11833157aeececaf71ab3d28f0a343a85b937e2bc",
+        "uv.lock": "e89f3b6293b7f9fbde7f72a23dd20a35ce436dec521c624ba44b1983fff349df",
+        "scripts/measure_streaming_store.py": "2f580442dbcf122eb150ef1020de1c0a526366026099d8051943e12197e80051",
+        "src/continuum/__init__.py": "1a8258b7f253a930b61a19e8ce31dd14f2e861d7c6592c822fa362e97ab8d160",
+        "src/continuum/artifacts.py": "f875d6b5d21c5b948a6344b02b554cf8cf06f63855d0d106da87c1e3a0568046",
+        "src/continuum/local_sqlite.py": "bf975a8410cce35b0c1bbdca4f2a73c6dcbadaeac175e80ea04076170e90c92f",
+        "src/continuum/workspace_paths.py": "2f09c2c586061e0bbff361c084c1d952bfe10c92d21c517e2b5731cf4f397cd3",
+        "src/continuum/cas_local.py": "a7f846c445c5b166c93aa5ad8f63e2124ad3af14e5a84b35b0394d9d994227d6",
+        "src/continuum/cas_registry.py": "79896f372c342c8004cd55a19d4771db6443b9ac52d28d8d45dabe076f9190f4",
+        "src/continuum/core/canonical.py": "ccef2845e4eef431dbb1340f3b5c41198c04fe950cd4aa54b780619745298135",
+        "src/continuum/core/errors.py": "249895af377766e2a9a386bb0d635ee7db955be5b240f47ef3eaa519dd5a35eb",
+        "src/continuum/core/models.py": "0f8661ee483de78874eaed4f273fc03b434c669891a81c2468398d0797ccc62c",
+        "src/continuum/streaming_io.py": "99ae0d7058f557f0fb9d08b8caadbb02b5db1df520d01389e93ba9e80b97fc5a",
+        "src/continuum/streaming_store.py": "c6ea065ae21eb1f1478df8a3cf791f50db2d9d10a725100c3766889b6a34a283",
+        "src/continuum/streaming_bundle.py": "b6ccf1c9adb08083eebc20ef46c5c83508b7c9a6dbc64713e0290a18227588c1",
+        "src/continuum/v2/records.py": "a2e3656976d0ffd35ca60be8c100f0b8322d481b7dbb62a721b047c83b368805"
+      },
+      "log": {
+        "file": "c162-benchmark-source-verification.txt",
+        "bytes": 1518,
+        "sha256": "00c5938bc502b1a4819ad59b1c215910548165f8a6a07e1a47d7c3eaaebb3ab6"
+      }
+    }
+  },
+  "limits": [
+    "Trusted, quiescent regular-file trees on one local filesystem, with 128 MiB of file bytes and up to 10,000 entries per capture.",
+    "Streaming storage is separate from historical workspace artifacts, journal records, and provider context.",
+    "Process crash recovery was tested. This profile has no power-loss or remote-storage guarantee.",
+    "Benchmark measures one Ubuntu WSL2 ext4 host and does not control the OS file cache."
+  ]
+}

@@ -3,9 +3,7 @@
 import base64
 import binascii
 import os
-import re
 import stat
-import unicodedata
 from pathlib import Path
 from tempfile import TemporaryDirectory, mkstemp
 
@@ -19,33 +17,14 @@ from ..core.models import (
     TreeEntry,
     WorkspaceFragment,
 )
+from ..workspace_paths import portable_path_key
 from .logical import apply_report_action
 
 WORKSPACE_ID = Identity(name="report-workspace", version=1)
 MAX_TREE_BYTES = 4 * 1024 * 1024
 MAX_ENTRIES = 1024
 _ORDERS = b"quantity\n2\n3\n7\n"
-_DEVICE = re.compile(r"^(?:CON|PRN|AUX|NUL|CONIN\$|CONOUT\$|CLOCK\$|(?:COM|LPT)[0-9¹²³])$")
-_SHORT_ALIAS = re.compile(r"^[^ .]{1,6}~[0-9]+(?:\.[^ .]{1,3})?$")
 _TOOL_FILES = {"orders.csv", "report.csv"}
-
-
-def _path_key(relative: str) -> str:
-    parts = relative.split("/")
-    if len(relative) > 240 or len(parts) > 24:
-        raise IsolationError("workspace path exceeds the portable limit")
-    for part in parts:
-        stem = part.split(".", 1)[0].rstrip(" ").upper()
-        if (
-            not part
-            or part[-1] in " ."
-            or _DEVICE.fullmatch(stem)
-            or _SHORT_ALIAS.fullmatch(part)
-            or any(c in '\\<>:"|?*' or ord(c) < 32 or 0xD800 <= ord(c) <= 0xDFFF for c in part)
-            or len(part.encode("utf-8")) > 200
-        ):
-            raise IsolationError("workspace contains a nonportable path")
-    return unicodedata.normalize("NFC", relative.upper().casefold())
 
 
 def _directory_info(path: Path) -> os.stat_result:
@@ -65,7 +44,7 @@ def checked_tree(fragment: WorkspaceFragment) -> tuple[tuple[TreeEntry, bytes], 
     remaining = MAX_TREE_BYTES
     previous = ""
     for entry in fragment.entries:
-        key = _path_key(entry.path)
+        key = portable_path_key(entry.path)
         if key in seen or previous >= entry.path:
             raise IsolationError("workspace entries are duplicate, ambiguous or unsorted")
         if key in _TOOL_FILES and (entry.path != key or entry.kind != "file"):
@@ -107,7 +86,7 @@ def read_tree(root: Path) -> WorkspaceFragment:
                         raise IsolationError("workspace exceeds its entry limit")
                     path = Path(child.path)
                     relative = path.relative_to(root).as_posix()
-                    _path_key(relative)
+                    portable_path_key(relative)
                     # DirEntry.stat does not populate the link count on Windows.
                     info = path.lstat()
                     if is_linklike(info):
