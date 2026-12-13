@@ -1,0 +1,256 @@
+{
+  "repo": "ydnyshhh/continuum",
+  "pr": 27,
+  "implementation_revision": "3746c08f47688e4e5d71a73fd8c78658ea3c4b96",
+  "tree": "f3ef0188994d383c97b0bd0a44e7ee794da99a15",
+  "event": "pull_request",
+  "run": {
+    "id": 49111621448,
+    "url": "https://github.com/ydnyshhh/continuum/actions/runs/49111621448",
+    "conclusion": "failure",
+    "attempt": 1,
+    "latest_attempt": 2,
+    "latest_conclusion": "success"
+  },
+  "synthetic_merge": {
+    "sha": "279673d8e50efd064c0e4401b0f7c0b66cf28fb9",
+    "base_sha": "86c1aa42a11d91c3d484ed118396a15404a9df7e",
+    "head_comparison": {
+      "status": "ahead",
+      "ahead_by": 1,
+      "behind_by": 0,
+      "files": 0,
+      "merge_base": "3746c08f47688e4e5d71a73fd8c78658ea3c4b96"
+    }
+  },
+  "platforms": [
+    {
+      "os": "ubuntu-latest",
+      "job": 151072486260,
+      "conclusion": "success",
+      "passed": 721,
+      "skipped": 11,
+      "warnings": 6,
+      "seconds": 90.16,
+      "wheel_sha256": "8759d035878b6e83af901239e944a2ccc6db79b9136e444242d9686895be7e46",
+      "sdist_sha256": "6e2ed9600bc0e9ac5dab46934e5fd292e2edf9fb3459e1eb04aa04fb2eb9a673",
+      "log_excerpt": [
+        "2026-12-13T12:49:55.2453090Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +279673d8e50efd064c0e4401b0f7c0b66cf28fb9:refs/remotes/pull/27/merge",
+        "2026-12-13T12:49:55.7090588Z HEAD is now at 279673d Merge 3746c08f47688e4e5d71a73fd8c78658ea3c4b96 into 86c1aa42a11d91c3d484ed118396a15404a9df7e",
+        "2026-12-13T12:50:09.0581064Z 0 errors, 0 warnings, 0 informations ",
+        "2026-12-13T12:51:41.1849921Z 721 passed, 11 skipped, 6 warnings in 90.16s (0:01:30)",
+        "2026-12-13T12:51:47.4859515Z 0 errors, 0 warnings, 0 informations ",
+        "2026-12-13T12:51:53.5614332Z 0 errors, 0 warnings, 0 informations ",
+        "2026-12-13T12:51:54.5854599Z Reproducible source distribution continuum_counterfactual-0.1.0.dev0.tar.gz 6e2ed9600bc0e9ac5dab46934e5fd292e2edf9fb3459e1eb04aa04fb2eb9a673",
+        "2026-12-13T12:51:54.5855870Z Reproducible wheel continuum_counterfactual-0.1.0.dev0-py3-none-any.whl 8759d035878b6e83af901239e944a2ccc6db79b9136e444242d9686895be7e46"
+      ]
+    },
+    {
+      "os": "windows-latest",
+      "job": 151072486043,
+      "conclusion": "failure",
+      "passed": 726,
+      "failed": 1,
+      "skipped": 5,
+      "warnings": 6,
+      "seconds": 276.48,
+      "failed_step": "Test",
+      "case": "tests/test_remote_campaign_transport.py::test_transport_binds_peer_certificate_and_retains_control_failure",
+      "blocked_action": "Waiting for the HTTP response to the existing unenrolled client's register request.",
+      "expected": "RemoteAuthorityError",
+      "observed": "http.client.RemoteDisconnected wrapped in continuum.remote_campaign.transport.RemoteTransportError",
+      "cause": "Cause of the peer closure was not shown by hosted logs.",
+      "distribution_check": "skipped",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run astral-sh/setup-uv@6b9c6063abd6010835644d4c2e1bef4cf5cd0fca",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install CPython 3.12.11",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install locked development environment",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Check loopback certificate tool",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install pinned Chromium headless shell",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Lint",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Check formatting",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Type check",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Test",
+          "status": "completed",
+          "conclusion": "failure"
+        },
+        {
+          "name": "Verify reproducible distributions and clean offline install",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Post Run astral-sh/setup-uv@6b9c6063abd6010835644d4c2e1bef4cf5cd0fca",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    }
+  ],
+  "rerun": {
+    "attempt": 2,
+    "status": "completed",
+    "conclusion": "success",
+    "trigger": "Rerun failed jobs",
+    "ubuntu_carried_forward": {
+      "reported_job": 151074528123,
+      "execution_job": 151072486260,
+      "execution_attempt": 1,
+      "conclusion": "success"
+    },
+    "windows": {
+      "job": 151074524859,
+      "url": "https://github.com/ydnyshhh/continuum/actions/runs/49111621448/job/151074524859",
+      "conclusion": "success",
+      "passed": 727,
+      "failed": 0,
+      "skipped": 5,
+      "warnings": 6,
+      "seconds": 328.31,
+      "distribution_check": "success",
+      "wheel_sha256": "8759d035878b6e83af901239e944a2ccc6db79b9136e444242d9686895be7e46",
+      "sdist_sha256": "6e2ed9600bc0e9ac5dab46934e5fd292e2edf9fb3459e1eb04aa04fb2eb9a673",
+      "checkout_sha": "279673d8e50efd064c0e4401b0f7c0b66cf28fb9",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run astral-sh/setup-uv@6b9c6063abd6010835644d4c2e1bef4cf5cd0fca",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install CPython 3.12.11",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install locked development environment",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Check loopback certificate tool",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install pinned Chromium headless shell",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Lint",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Check formatting",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Type check",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Test",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify reproducible distributions and clean offline install",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run astral-sh/setup-uv@6b9c6063abd6010835644d4c2e1bef4cf5cd0fca",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "log_excerpt": [
+        "2026-12-13T12:56:30.3878684Z [command]\"<git>\" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +279673d8e50efd064c0e4401b0f7c0b66cf28fb9:refs/remotes/pull/27/merge",
+        "2026-12-13T12:56:31.9218315Z HEAD is now at 279673d Merge 3746c08f47688e4e5d71a73fd8c78658ea3c4b96 into 86c1aa42a11d91c3d484ed118396a15404a9df7e",
+        "2026-12-13T12:57:11.6637327Z 0 errors, 0 warnings, 0 informations ",
+        "2026-12-13T13:02:42.7632971Z 727 passed, 5 skipped, 6 warnings in 328.31s (0:05:28)",
+        "2026-12-13T13:02:56.8911497Z 0 errors, 0 warnings, 0 informations ",
+        "2026-12-13T13:03:12.2632478Z 0 errors, 0 warnings, 0 informations ",
+        "2026-12-13T13:03:14.8993319Z Reproducible source distribution continuum_counterfactual-0.1.0.dev0.tar.gz 6e2ed9600bc0e9ac5dab46934e5fd292e2edf9fb3459e1eb04aa04fb2eb9a673",
+        "2026-12-13T13:03:14.8995094Z Reproducible wheel continuum_counterfactual-0.1.0.dev0-py3-none-any.whl 8759d035878b6e83af901239e944a2ccc6db79b9136e444242d9686895be7e46"
+      ]
+    }
+  }
+}

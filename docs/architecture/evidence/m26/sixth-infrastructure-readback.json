@@ -1,0 +1,65 @@
+{
+  "cleanup_verified": false,
+  "driver_exit_code": null,
+  "guests": [
+    {
+      "cpu": 4.0,
+      "disk_gb": 32.0,
+      "gpu_count": 0,
+      "lifetime_minutes": 240,
+      "memory_gb": 8.0,
+      "role": "coordinator",
+      "status": "RUNNING",
+      "vm": true
+    },
+    {
+      "cpu": 4.0,
+      "disk_gb": 32.0,
+      "gpu_count": 0,
+      "lifetime_minutes": 240,
+      "memory_gb": 8.0,
+      "role": "worker",
+      "status": "RUNNING",
+      "vm": true
+    }
+  ],
+  "independent_reads": [
+    "SandboxClient.get",
+    "SandboxClient.get_lan_network"
+  ],
+  "lane_verified": true,
+  "manifest_boot_identities_distinct": true,
+  "manifest_boot_identities_observed": 2,
+  "observed_at_utc": "2026-12-13T12:50:59.169581+00:00",
+  "physical_node_placement_verified": false,
+  "private_lan": {
+    "members": [
+      {
+        "role": "coordinator",
+        "synced": true,
+        "tags": [
+          "coordinator"
+        ]
+      },
+      {
+        "role": "worker",
+        "synced": true,
+        "tags": [
+          "worker"
+        ]
+      }
+    ],
+    "rules": [
+      [
+        "tag:worker",
+        "tag:coordinator",
+        [
+          8443
+        ]
+      ]
+    ],
+    "synced": true
+  },
+  "revision": "3746c08f47688e4e5d71a73fd8c78658ea3c4b96",
+  "sdk_version": "0.5.25"
+}

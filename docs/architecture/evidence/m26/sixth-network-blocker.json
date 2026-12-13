@@ -1,0 +1,116 @@
+{
+  "basic": {
+    "accepted_receipts": 16,
+    "coordinator_timing_rows": 4700,
+    "duplicate_acknowledgements": 16,
+    "duplicate_results": 0,
+    "jobs_by_fixture": {
+      "report-repair": 8,
+      "scheduling": 8
+    },
+    "spent_actions": 16,
+    "tls_connections_opened": 1,
+    "worker_boot_matches_manifest": true,
+    "worker_elapsed_ns": 27570688141
+  },
+  "capacity_started": false,
+  "driver_log_provenance": {
+    "accepted_basic_jobs_reported": 16,
+    "bytes": 1238,
+    "recorded_exception": "prime_campaign_faults._FailedControl",
+    "recorded_message": "one or more required fault controls remain unverified; see the matrix",
+    "redacted_frames": [
+      "verify_prime_campaign.py:main",
+      "verify_prime_campaign.py:Experiment.run",
+      "verify_prime_campaign.py:Experiment._run_faults",
+      "prime_campaign_faults.py:verify_faults"
+    ],
+    "sha256": "0055ac4e691226261b4fa8a7d5cfc395a864ba2340aa157a25f5c6dca9b96b3f"
+  },
+  "evidence_sha256": {
+    "fault-private-network-barrier.json": "dc3b68d41c4030b06b39ae7da4c52af9749668db398ec6111bdf997672228fa0",
+    "fault-private-network-fault-failure.json": "cb9713a8863fd895d56f9e1eaa61458c1afa0e09712be1d50080b976024c6980",
+    "fault-private-network-mtls-before.json": "81bc259177ddd13e74e47210ce77c65ebf3075b2a6700ac03d2dcc4dea150a00",
+    "fault-private-network-mtls-isolated.json": "04caf91871462aaba1cd22c6a5c89fee67eabad71e81541f20506cf8bd0dc89b",
+    "fault-private-network-mtls-restored.json": "81bc259177ddd13e74e47210ce77c65ebf3075b2a6700ac03d2dcc4dea150a00",
+    "fault-private-network-tcp-before.json": "a6ea7831199dd7ce265625709935944d13f575d2ae3487b554fa8463fbe8cb05",
+    "fault-private-network-tcp-coordinator-listener.json": "a6ea7831199dd7ce265625709935944d13f575d2ae3487b554fa8463fbe8cb05",
+    "fault-private-network-tcp-isolated.json": "a6ea7831199dd7ce265625709935944d13f575d2ae3487b554fa8463fbe8cb05",
+    "fault-private-network-tcp-restored.json": "a6ea7831199dd7ce265625709935944d13f575d2ae3487b554fa8463fbe8cb05",
+    "fault-recovery-matrix.json": "1d0e7e2cb60276c4d951df804c33c15c264a040aabbeff15178d505a416f7c46",
+    "trial-summary.json": "fe4e67b93903e245f92a3b6fd65062d12eb721fcf783add14d27f172236dd90d"
+  },
+  "fault_matrix_order": {
+    "failed": [
+      "fault-private-network"
+    ],
+    "skipped": [
+      "fault-process-restoring",
+      "fault-process-action",
+      "fault-lost-completion-reply",
+      "fault-coordinator-restart",
+      "fault-campaign-cancellation",
+      "fault-complete-worker-vm-loss"
+    ],
+    "verified": []
+  },
+  "implementation_build": {
+    "lock": "sha256:e89f3b6293b7f9fbde7f72a23dd20a35ce436dec521c624ba44b1983fff349df",
+    "revision": "3746c08f47688e4e5d71a73fd8c78658ea3c4b96",
+    "version": "0.1.0.dev0",
+    "wheel": "sha256:8759d035878b6e83af901239e944a2ccc6db79b9136e444242d9686895be7e46"
+  },
+  "launcher_cleanup": {
+    "driver_exit_code": 1,
+    "guests_all_provider_terminal": true,
+    "lan_absent": true,
+    "replacement_created": false
+  },
+  "limit": "The sanitized TLS classification does not identify the underlying connection termination subtype or cause. It does not establish authenticated isolation under the fail-closed gate.",
+  "network_first_requested": true,
+  "observation": "The isolated worker TCP connection was accepted, but the TLS handshake ended with a hard transport error. The independently sampled coordinator loopback TCP listener stayed available. The same enrolled worker identity obtained the expected empty authenticated HTTP 404 before membership removal and after reattachment.",
+  "other_fault_controls_started": false,
+  "prime_sdk": "0.5.25",
+  "probe_phases": {
+    "mtls-before": {
+      "expected_reachable": true,
+      "observations": [
+        "authenticated_404"
+      ]
+    },
+    "mtls-isolated": {
+      "expected_reachable": false,
+      "observations": [
+        "tls_transport_error"
+      ]
+    },
+    "mtls-restored": {
+      "expected_reachable": true,
+      "observations": [
+        "authenticated_404"
+      ]
+    },
+    "tcp-before": {
+      "exit_codes": [
+        0
+      ]
+    },
+    "tcp-coordinator-listener": {
+      "exit_codes": [
+        0
+      ]
+    },
+    "tcp-isolated": {
+      "exit_codes": [
+        0
+      ]
+    },
+    "tcp-restored": {
+      "exit_codes": [
+        0
+      ]
+    }
+  },
+  "scaling_started": false,
+  "stale_completion_exercised": false
+}

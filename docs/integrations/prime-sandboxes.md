@@ -146,7 +146,9 @@ enrolled mTLS credentials and the expected coordinator hostname. An empty HTTP
 404 from the authenticated coordinator confirms end-to-end reachability through a
 request that leaves the ledger untouched. The controller records raw TCP,
 authenticated response, and coordinator listener observations separately. The
-isolation gate requires a recognized connection failure or silent TLS timeout.
+isolation gate requires two consecutive recognized connection failures or TLS
+handshake timeouts and a separate successful coordinator loopback probe during
+detachment.
 Certificate and protocol failures, including ambiguous closures after TCP
 establishment, fail the control. The controller checks authenticated reachability
 after synchronized reattachment before releasing the stale worker attempt.
@@ -184,6 +186,18 @@ trial from starting. API readback confirmed all three VMs terminal and the LAN
 absent. [Fault audits](../architecture/evidence/m26/fifth-basic-and-faults.json) ·
 [Network blocker](../architecture/evidence/m26/fifth-network-blocker.json) ·
 [Teardown](../architecture/evidence/m26/fifth-teardown.json)
+
+The sixth deployment exercised `--faults-first` through Basic and the first
+network fault. Raw TCP probes connected before, during and after detachment,
+and the coordinator loopback listener responded during the control. The worker
+received an authenticated 404 before detachment and after reattachment. The
+isolated authenticated request returned `tls_transport_error`, leaving the
+reason for failure and isolation outcome unverified. The controller stopped
+before the other six fault controls, scaling or capacity. Independent API
+readback confirmed both VMs terminal and their LAN absent.
+[Network blocker](../architecture/evidence/m26/sixth-network-blocker.json) ·
+[Benchmarks and stage dispositions](../architecture/evidence/m26/sixth-benchmarks.json) ·
+[Teardown](../architecture/evidence/m26/sixth-teardown.json)
 
 ~~~sh
 "$PRIME_PY" scripts/run_prime_sandboxes.py teardown \

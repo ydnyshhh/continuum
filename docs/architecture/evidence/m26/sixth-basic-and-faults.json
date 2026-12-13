@@ -1,0 +1,161 @@
+{
+  "basic": {
+    "accepted_receipts": 16,
+    "coordinator_timing_rows": 4700,
+    "duplicate_acknowledgements": 16,
+    "duplicate_results": 0,
+    "jobs_by_fixture": {
+      "report-repair": 8,
+      "scheduling": 8
+    },
+    "spent_actions": 16,
+    "tls_connections_opened": 1,
+    "worker_boot_matches_manifest": true,
+    "worker_elapsed_ns": 27570688141
+  },
+  "basic_and_fault_matrix_complete": false,
+  "failed_faults": {
+    "fault-private-network": {
+      "description": "private mTLS probe failed identity, protocol or setup checks",
+      "failure_kind": "_FailedControl",
+      "safe_to_continue": true
+    }
+  },
+  "fault_matrix_order": {
+    "failed": [
+      "fault-private-network"
+    ],
+    "skipped": [
+      "fault-process-restoring",
+      "fault-process-action",
+      "fault-lost-completion-reply",
+      "fault-coordinator-restart",
+      "fault-campaign-cancellation",
+      "fault-complete-worker-vm-loss"
+    ],
+    "verified": []
+  },
+  "faults": {},
+  "files": {
+    "ASSETS.sha256": {
+      "bytes": 879,
+      "sha256": "94ca41442d7b6d651da669169f8112aa1c4fde4c7e69d6138e0addf230c9441a"
+    },
+    "asset-digests.json": {
+      "bytes": 1100,
+      "sha256": "c6ca6ce18a50ffa1f77d9d1003e81a5edf98fb51c72026cc1f2cdef2102a73fe"
+    },
+    "assets.tar.gz": {
+      "bytes": 2947989,
+      "sha256": "23246f11c9e9f300f65ba3af66b9de2c7d3d1ca4614cf824ac069e32b2359297"
+    },
+    "basic-audit.json": {
+      "bytes": 11129,
+      "sha256": "b6b55307ef7d8761fc3fe2d4165791a28b09f70c119832f5b914f366a4e18cf4"
+    },
+    "basic-setup.json": {
+      "bytes": 553,
+      "sha256": "d7109a03690cf8eeb948add455d320d56df1d75b2b3449058f2120a8ccb4b7ac"
+    },
+    "basic-timings-0.jsonl": {
+      "bytes": 249945,
+      "sha256": "3f8cdef561c546aca31183d12d251561b7593c6d26334a2cb7cdc32ffed707e7"
+    },
+    "basic-worker.jsonl": {
+      "bytes": 11321,
+      "sha256": "f006ca444bad0c66dca65b51d2dba24f51fceceb3189e3d32b50a0707a0e41d0"
+    },
+    "fault-private-network-fault-failure.json": {
+      "bytes": 184,
+      "sha256": "cb9713a8863fd895d56f9e1eaa61458c1afa0e09712be1d50080b976024c6980"
+    },
+    "fault-private-network-mtls-before.json": {
+      "bytes": 82,
+      "sha256": "81bc259177ddd13e74e47210ce77c65ebf3075b2a6700ac03d2dcc4dea150a00"
+    },
+    "fault-private-network-mtls-isolated.json": {
+      "bytes": 85,
+      "sha256": "04caf91871462aaba1cd22c6a5c89fee67eabad71e81541f20506cf8bd0dc89b"
+    },
+    "fault-private-network-mtls-restored.json": {
+      "bytes": 82,
+      "sha256": "81bc259177ddd13e74e47210ce77c65ebf3075b2a6700ac03d2dcc4dea150a00"
+    },
+    "fault-private-network-tcp-before.json": {
+      "bytes": 32,
+      "sha256": "a6ea7831199dd7ce265625709935944d13f575d2ae3487b554fa8463fbe8cb05"
+    },
+    "fault-private-network-tcp-coordinator-listener.json": {
+      "bytes": 32,
+      "sha256": "a6ea7831199dd7ce265625709935944d13f575d2ae3487b554fa8463fbe8cb05"
+    },
+    "fault-private-network-tcp-isolated.json": {
+      "bytes": 32,
+      "sha256": "a6ea7831199dd7ce265625709935944d13f575d2ae3487b554fa8463fbe8cb05"
+    },
+    "fault-private-network-tcp-restored.json": {
+      "bytes": 32,
+      "sha256": "a6ea7831199dd7ce265625709935944d13f575d2ae3487b554fa8463fbe8cb05"
+    },
+    "fault-recovery-matrix.json": {
+      "bytes": 486,
+      "sha256": "1d0e7e2cb60276c4d951df804c33c15c264a040aabbeff15178d505a416f7c46"
+    }
+  },
+  "fixture_wheel": "sha256:d6cfee7f34e176a09e825c0953e52f4bf87da0d737c092b60896c6025ce11c4d",
+  "implementation_build": {
+    "lock": "sha256:e89f3b6293b7f9fbde7f72a23dd20a35ce436dec521c624ba44b1983fff349df",
+    "revision": "3746c08f47688e4e5d71a73fd8c78658ea3c4b96",
+    "version": "0.1.0.dev0",
+    "wheel": "sha256:8759d035878b6e83af901239e944a2ccc6db79b9136e444242d9686895be7e46"
+  },
+  "incomplete_network_probes": {
+    "mtls-before": {
+      "expected_reachable": true,
+      "observations": [
+        "authenticated_404"
+      ]
+    },
+    "mtls-isolated": {
+      "expected_reachable": false,
+      "observations": [
+        "tls_transport_error"
+      ]
+    },
+    "mtls-restored": {
+      "expected_reachable": true,
+      "observations": [
+        "authenticated_404"
+      ]
+    },
+    "tcp-before": {
+      "exit_codes": [
+        0
+      ]
+    },
+    "tcp-coordinator-listener": {
+      "exit_codes": [
+        0
+      ]
+    },
+    "tcp-isolated": {
+      "exit_codes": [
+        0
+      ]
+    },
+    "tcp-restored": {
+      "exit_codes": [
+        0
+      ]
+    }
+  },
+  "missing_faults": [
+    "fault-campaign-cancellation",
+    "fault-complete-worker-vm-loss",
+    "fault-coordinator-restart",
+    "fault-lost-completion-reply",
+    "fault-private-network",
+    "fault-process-action",
+    "fault-process-restoring"
+  ]
+}
