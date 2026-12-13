@@ -1,0 +1,4648 @@
+{
+  "cache": "fresh campaign per trial, operating system caches uncontrolled",
+  "filesystem": "ext4",
+  "finished_unix_ns": 1797147190149260776,
+  "host_note": "Local compatibility and install gates had finished before this timing window. Host background activity and operating-system caches uncontrolled. Fresh durable campaign per trial.",
+  "logical_cpus": 16,
+  "order_seed": 8785,
+  "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "pydantic": "2.11.7",
+  "python": "3.12.11",
+  "sqlite": "3.50.4",
+  "started_unix_ns": 1797147014890546219,
+  "summary": [
+    {
+      "max_jobs_per_second": 15.253651,
+      "median_jobs_per_second": 14.241741,
+      "min_jobs_per_second": 13.952361,
+      "workers": 1
+    },
+    {
+      "max_jobs_per_second": 26.694166,
+      "median_jobs_per_second": 25.601331,
+      "min_jobs_per_second": 20.656415,
+      "workers": 4
+    },
+    {
+      "max_jobs_per_second": 24.909804,
+      "median_jobs_per_second": 24.605002,
+      "min_jobs_per_second": 24.352152,
+      "workers": 8
+    },
+    {
+      "max_jobs_per_second": 24.842034,
+      "median_jobs_per_second": 24.171045,
+      "min_jobs_per_second": 21.496336,
+      "workers": 16
+    },
+    {
+      "max_jobs_per_second": 23.069332,
+      "median_jobs_per_second": 21.813663,
+      "min_jobs_per_second": 19.816781,
+      "workers": 32
+    }
+  ],
+  "trials": [
+    {
+      "admission_seconds": 0.147508,
+      "audit_seconds": 0.632192,
+      "audited_events": 1408,
+      "callback_latency": {
+        "action": {
+          "mean_ms": 171.008639,
+          "p50_ms": 23.291367,
+          "p95_ms": 941.964865,
+          "p99_ms": 1367.456611,
+          "samples": 128
+        },
+        "evaluate": {
+          "mean_ms": 213.779714,
+          "p50_ms": 21.452295,
+          "p95_ms": 1134.397896,
+          "p99_ms": 2235.71492,
+          "samples": 128
+        },
+        "plan_blob_read_and_verify": {
+          "mean_ms": 0.234829,
+          "p50_ms": 0.19776,
+          "p95_ms": 0.469381,
+          "p99_ms": 0.7059,
+          "samples": 128
+        },
+        "restore": {
+          "mean_ms": 165.886865,
+          "p50_ms": 21.640175,
+          "p95_ms": 934.259729,
+          "p99_ms": 1433.866177,
+          "samples": 128
+        },
+        "result_blob_stage": {
+          "mean_ms": 2.930628,
+          "p50_ms": 2.622835,
+          "p95_ms": 5.404793,
+          "p99_ms": 8.413829,
+          "samples": 128
+        },
+        "stage": {
+          "mean_ms": 65.089669,
+          "p50_ms": 6.915819,
+          "p95_ms": 134.561018,
+          "p99_ms": 1235.637867,
+          "samples": 128
+        },
+        "validate": {
+          "mean_ms": 84.869134,
+          "p50_ms": 6.675165,
+          "p95_ms": 433.071404,
+          "p99_ms": 1134.933187,
+          "samples": 128
+        }
+      },
+      "callback_threads": 32,
+      "committed_results": 128,
+      "duplicate_accepted_results": 0,
+      "execution_cpu_seconds": 4.474538,
+      "execution_seconds": 6.094005,
+      "jobs": 128,
+      "jobs_per_second": 21.00425,
+      "ledger_latency": {
+        "cleanup": {
+          "mean_ms": 138.45369,
+          "p50_ms": 4.077971,
+          "p95_ms": 633.738121,
+          "p99_ms": 1935.481319,
+          "samples": 128
+        },
+        "commit": {
+          "mean_ms": 136.647976,
+          "p50_ms": 16.998714,
+          "p95_ms": 637.636144,
+          "p99_ms": 1337.749636,
+          "samples": 128
+        },
+        "lease_to_commit": {
+          "mean_ms": 1143.487659,
+          "p50_ms": 802.8143,
+          "p95_ms": 3190.224431,
+          "p99_ms": 3917.925004,
+          "samples": 128
+        },
+        "queue_to_lease": {
+          "mean_ms": 2397.639538,
+          "p50_ms": 2336.64613,
+          "p95_ms": 4877.504754,
+          "p99_ms": 5089.853991,
+          "samples": 128
+        }
+      },
+      "peak_concurrent_leases": 32,
+      "peak_rss_bytes_process_cumulative": 64991232,
+      "repeat": 1,
+      "retained_file_bytes": 1196319,
+      "sqlite_transaction_latency": {
+        "read_acquire": {
+          "mean_ms": 0.007783,
+          "p50_ms": 0.002956,
+          "p95_ms": 0.027555,
+          "p99_ms": 0.061992,
+          "samples": 419
+        },
+        "read_held": {
+          "mean_ms": 0.524217,
+          "p50_ms": 0.400368,
+          "p95_ms": 1.078694,
+          "p99_ms": 1.627545,
+          "samples": 419
+        },
+        "write_acquire": {
+          "mean_ms": 130.606053,
+          "p50_ms": 3.173626,
+          "p95_ms": 829.728701,
+          "p99_ms": 2031.511021,
+          "samples": 1314
+        },
+        "write_held": {
+          "mean_ms": 3.803031,
+          "p50_ms": 3.169041,
+          "p95_ms": 8.080723,
+          "p99_ms": 10.675362,
+          "samples": 1314
+        }
+      },
+      "status": {
+        "active": 0,
+        "attempts": 128,
+        "budget": {
+          "actions": 128,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        },
+        "campaign_id": "sha256:6c653f3e5b2bd89c6bdefb144c69b13b631a54058854b9368109ac97139ee9b9",
+        "cancellation_requested": false,
+        "cancelled": 0,
+        "evaluator_failed": 0,
+        "failed": 0,
+        "invalid": 0,
+        "occupied": {
+          "cpu": 0,
+          "disk_bytes": 0,
+          "environment_slots": 0,
+          "memory_bytes": 0,
+          "provider_slots": 0
+        },
+        "planned": 128,
+        "provider_overage": false,
+        "queued": 0,
+        "record_kind": "campaign-status",
+        "reserved": {
+          "actions": 0,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        },
+        "schema_version": 2,
+        "spent": {
+          "actions": 128,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        },
+        "succeeded": 128,
+        "unattributed_tokens": 0,
+        "unresolved": {
+          "actions": 0,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        }
+      },
+      "workers": 32
+    },
+    {
+      "admission_seconds": 0.162841,
+      "audit_seconds": 0.600783,
+      "audited_events": 1408,
+      "callback_latency": {
+        "action": {
+          "mean_ms": 45.771449,
+          "p50_ms": 6.898802,
+          "p95_ms": 206.625539,
+          "p99_ms": 715.25481,
+          "samples": 128
+        },
+        "evaluate": {
+          "mean_ms": 49.571568,
+          "p50_ms": 5.666905,
+          "p95_ms": 182.846919,
+          "p99_ms": 935.152448,
+          "samples": 128
+        },
+        "plan_blob_read_and_verify": {
+          "mean_ms": 0.216617,
+          "p50_ms": 0.181826,
+          "p95_ms": 0.399964,
+          "p99_ms": 0.590818,
+          "samples": 128
+        },
+        "restore": {
+          "mean_ms": 35.509715,
+          "p50_ms": 6.107243,
+          "p95_ms": 134.82125,
+          "p99_ms": 333.75345,
+          "samples": 128
+        },
+        "result_blob_stage": {
+          "mean_ms": 2.475193,
+          "p50_ms": 2.336252,
+          "p95_ms": 3.795872,
+          "p99_ms": 4.320775,
+          "samples": 128
+        },
+        "stage": {
+          "mean_ms": 24.267061,
+          "p50_ms": 5.505509,
+          "p95_ms": 86.52914,
+          "p99_ms": 235.743288,
+          "samples": 128
+        },
+        "validate": {
+          "mean_ms": 17.621522,
+          "p50_ms": 3.261056,
+          "p95_ms": 81.36471,
+          "p99_ms": 133.790443,
+          "samples": 128
+        }
+      },
+      "callback_threads": 8,
+      "committed_results": 128,
+      "duplicate_accepted_results": 0,
+      "execution_cpu_seconds": 3.653138,
+      "execution_seconds": 5.167599,
+      "jobs": 128,
+      "jobs_per_second": 24.769726,
+      "ledger_latency": {
+        "cleanup": {
+          "mean_ms": 19.170173,
+          "p50_ms": 3.197207,
+          "p95_ms": 57.137547,
+          "p99_ms": 233.975149,
+          "samples": 128
+        },
+        "commit": {
+          "mean_ms": 28.355682,
+          "p50_ms": 8.425586,
+          "p95_ms": 109.546737,
+          "p99_ms": 185.025212,
+          "samples": 128
+        },
+        "lease_to_commit": {
+          "mean_ms": 263.793201,
+          "p50_ms": 125.057006,
+          "p95_ms": 995.081528,
+          "p99_ms": 1306.465255,
+          "samples": 128
+        },
+        "queue_to_lease": {
+          "mean_ms": 2464.081684,
+          "p50_ms": 2372.937333,
+          "p95_ms": 4698.382612,
+          "p99_ms": 4938.245685,
+          "samples": 128
+        }
+      },
+      "peak_concurrent_leases": 8,
+      "peak_rss_bytes_process_cumulative": 65384448,
+      "repeat": 1,
+      "retained_file_bytes": 1192223,
+      "sqlite_transaction_latency": {
+        "read_acquire": {
+          "mean_ms": 0.006886,
+          "p50_ms": 0.002845,
+          "p95_ms": 0.027144,
+          "p99_ms": 0.058836,
+          "samples": 395
+        },
+        "read_held": {
+          "mean_ms": 0.473039,
+          "p50_ms": 0.393061,
+          "p95_ms": 0.977137,
+          "p99_ms": 1.341776,
+          "samples": 395
+        },
+        "write_acquire": {
+          "mean_ms": 26.887016,
+          "p50_ms": 0.008346,
+          "p95_ms": 128.921809,
+          "p99_ms": 629.693683,
+          "samples": 1290
+        },
+        "write_held": {
+          "mean_ms": 3.149403,
+          "p50_ms": 2.780574,
+          "p95_ms": 5.480238,
+          "p99_ms": 6.860757,
+          "samples": 1290
+        }
+      },
+      "status": {
+        "active": 0,
+        "attempts": 128,
+        "budget": {
+          "actions": 128,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        },
+        "campaign_id": "sha256:ba0ce2476ff670ca6d719baff069074b7decb04d71a4a90954ac7899cbdcb288",
+        "cancellation_requested": false,
+        "cancelled": 0,
+        "evaluator_failed": 0,
+        "failed": 0,
+        "invalid": 0,
+        "occupied": {
+          "cpu": 0,
+          "disk_bytes": 0,
+          "environment_slots": 0,
+          "memory_bytes": 0,
+          "provider_slots": 0
+        },
+        "planned": 128,
+        "provider_overage": false,
+        "queued": 0,
+        "record_kind": "campaign-status",
+        "reserved": {
+          "actions": 0,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        },
+        "schema_version": 2,
+        "spent": {
+          "actions": 128,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        },
+        "succeeded": 128,
+        "unattributed_tokens": 0,
+        "unresolved": {
+          "actions": 0,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        }
+      },
+      "workers": 8
+    },
+    {
+      "admission_seconds": 0.169264,
+      "audit_seconds": 0.866883,
+      "audited_events": 1408,
+      "callback_latency": {
+        "action": {
+          "mean_ms": 20.985296,
+          "p50_ms": 5.913446,
+          "p95_ms": 59.900518,
+          "p99_ms": 337.088555,
+          "samples": 128
+        },
+        "evaluate": {
+          "mean_ms": 32.150385,
+          "p50_ms": 3.383778,
+          "p95_ms": 84.06135,
+          "p99_ms": 182.956889,
+          "samples": 128
+        },
+        "plan_blob_read_and_verify": {
+          "mean_ms": 0.211788,
+          "p50_ms": 0.170265,
+          "p95_ms": 0.395238,
+          "p99_ms": 0.613156,
+          "samples": 128
+        },
+        "restore": {
+          "mean_ms": 17.252457,
+          "p50_ms": 3.546998,
+          "p95_ms": 58.689251,
+          "p99_ms": 234.727017,
+          "samples": 128
+        },
+        "result_blob_stage": {
+          "mean_ms": 2.170342,
+          "p50_ms": 2.100947,
+          "p95_ms": 3.133615,
+          "p99_ms": 3.292171,
+          "samples": 128
+        },
+        "stage": {
+          "mean_ms": 15.804173,
+          "p50_ms": 5.056579,
+          "p95_ms": 14.692499,
+          "p99_ms": 59.940403,
+          "samples": 128
+        },
+        "validate": {
+          "mean_ms": 8.572738,
+          "p50_ms": 2.713468,
+          "p95_ms": 37.260091,
+          "p99_ms": 81.76722,
+          "samples": 128
+        }
+      },
+      "callback_threads": 4,
+      "committed_results": 128,
+      "duplicate_accepted_results": 0,
+      "execution_cpu_seconds": 3.372972,
+      "execution_seconds": 4.99974,
+      "jobs": 128,
+      "jobs_per_second": 25.601331,
+      "ledger_latency": {
+        "cleanup": {
+          "mean_ms": 7.331905,
+          "p50_ms": 2.833969,
+          "p95_ms": 21.242506,
+          "p99_ms": 37.277073,
+          "samples": 128
+        },
+        "commit": {
+          "mean_ms": 21.260165,
+          "p50_ms": 5.542769,
+          "p95_ms": 40.923938,
+          "p99_ms": 234.093646,
+          "samples": 128
+        },
+        "lease_to_commit": {
+          "mean_ms": 136.706559,
+          "p50_ms": 56.75195,
+          "p95_ms": 394.734964,
+          "p99_ms": 986.282115,
+          "samples": 128
+        },
+        "queue_to_lease": {
+          "mean_ms": 2422.200955,
+          "p50_ms": 2390.645649,
+          "p95_ms": 4503.918838,
+          "p99_ms": 4701.286221,
+          "samples": 128
+        }
+      },
+      "peak_concurrent_leases": 4,
+      "peak_rss_bytes_process_cumulative": 66301952,
+      "repeat": 1,
+      "retained_file_bytes": 1192223,
+      "sqlite_transaction_latency": {
+        "read_acquire": {
+          "mean_ms": 0.004647,
+          "p50_ms": 0.002735,
+          "p95_ms": 0.006693,
+          "p99_ms": 0.039598,
+          "samples": 391
+        },
+        "read_held": {
+          "mean_ms": 0.42821,
+          "p50_ms": 0.361983,
+          "p95_ms": 0.825164,
+          "p99_ms": 1.196514,
+          "samples": 391
+        },
+        "write_acquire": {
+          "mean_ms": 10.932271,
+          "p50_ms": 0.007555,
+          "p95_ms": 33.641009,
+          "p99_ms": 229.418723,
+          "samples": 1286
+        },
+        "write_held": {
+          "mean_ms": 2.831644,
+          "p50_ms": 2.535966,
+          "p95_ms": 4.548849,
+          "p99_ms": 5.825241,
+          "samples": 1286
+        }
+      },
+      "status": {
+        "active": 0,
+        "attempts": 128,
+        "budget": {
+          "actions": 128,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        },
+        "campaign_id": "sha256:59386c80a0b04b1ceaea150376c89d9f4eaa62bbba1129cb797605e16039f5b2",
+        "cancellation_requested": false,
+        "cancelled": 0,
+        "evaluator_failed": 0,
+        "failed": 0,
+        "invalid": 0,
+        "occupied": {
+          "cpu": 0,
+          "disk_bytes": 0,
+          "environment_slots": 0,
+          "memory_bytes": 0,
+          "provider_slots": 0
+        },
+        "planned": 128,
+        "provider_overage": false,
+        "queued": 0,
+        "record_kind": "campaign-status",
+        "reserved": {
+          "actions": 0,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        },
+        "schema_version": 2,
+        "spent": {
+          "actions": 128,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        },
+        "succeeded": 128,
+        "unattributed_tokens": 0,
+        "unresolved": {
+          "actions": 0,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        }
+      },
+      "workers": 4
+    },
+    {
+      "admission_seconds": 0.243917,
+      "audit_seconds": 0.593714,
+      "audited_events": 1408,
+      "callback_latency": {
+        "action": {
+          "mean_ms": 12.294046,
+          "p50_ms": 11.720696,
+          "p95_ms": 15.851402,
+          "p99_ms": 17.332337,
+          "samples": 128
+        },
+        "evaluate": {
+          "mean_ms": 6.258395,
+          "p50_ms": 5.999938,
+          "p95_ms": 7.971945,
+          "p99_ms": 9.23049,
+          "samples": 128
+        },
+        "plan_blob_read_and_verify": {
+          "mean_ms": 0.239379,
+          "p50_ms": 0.214533,
+          "p95_ms": 0.377844,
+          "p99_ms": 0.438805,
+          "samples": 128
+        },
+        "restore": {
+          "mean_ms": 6.135702,
+          "p50_ms": 5.886705,
+          "p95_ms": 7.459967,
+          "p99_ms": 8.762374,
+          "samples": 128
+        },
+        "result_blob_stage": {
+          "mean_ms": 2.324369,
+          "p50_ms": 2.149778,
+          "p95_ms": 3.552762,
+          "p99_ms": 4.700538,
+          "samples": 128
+        },
+        "stage": {
+          "mean_ms": 8.257471,
+          "p50_ms": 7.799405,
+          "p95_ms": 11.210797,
+          "p99_ms": 12.504458,
+          "samples": 128
+        },
+        "validate": {
+          "mean_ms": 5.928789,
+          "p50_ms": 5.692192,
+          "p95_ms": 7.135816,
+          "p99_ms": 9.349044,
+          "samples": 128
+        }
+      },
+      "callback_threads": 1,
+      "committed_results": 128,
+      "duplicate_accepted_results": 0,
+      "execution_cpu_seconds": 4.102872,
+      "execution_seconds": 8.987665,
+      "jobs": 128,
+      "jobs_per_second": 14.241741,
+      "ledger_latency": {
+        "cleanup": {
+          "mean_ms": 5.946897,
+          "p50_ms": 5.666301,
+          "p95_ms": 7.83208,
+          "p99_ms": 9.941561,
+          "samples": 128
+        },
+        "commit": {
+          "mean_ms": 8.281426,
+          "p50_ms": 7.943386,
+          "p95_ms": 10.109079,
+          "p99_ms": 11.408876,
+          "samples": 128
+        },
+        "lease_to_commit": {
+          "mean_ms": 62.36275,
+          "p50_ms": 60.305662,
+          "p95_ms": 75.988974,
+          "p99_ms": 88.89397,
+          "samples": 128
+        },
+        "queue_to_lease": {
+          "mean_ms": 4624.377648,
+          "p50_ms": 4650.563289,
+          "p95_ms": 8426.141209,
+          "p99_ms": 8774.825779,
+          "samples": 128
+        }
+      },
+      "peak_concurrent_leases": 1,
+      "peak_rss_bytes_process_cumulative": 66301952,
+      "repeat": 1,
+      "retained_file_bytes": 1188127,
+      "sqlite_transaction_latency": {
+        "read_acquire": {
+          "mean_ms": 0.003428,
+          "p50_ms": 0.002855,
+          "p95_ms": 0.004609,
+          "p99_ms": 0.00534,
+          "samples": 388
+        },
+        "read_held": {
+          "mean_ms": 0.402431,
+          "p50_ms": 0.378065,
+          "p95_ms": 0.604514,
+          "p99_ms": 0.709927,
+          "samples": 388
+        },
+        "write_acquire": {
+          "mean_ms": 0.009461,
+          "p50_ms": 0.008486,
+          "p95_ms": 0.013036,
+          "p99_ms": 0.0206,
+          "samples": 1283
+        },
+        "write_held": {
+          "mean_ms": 4.023031,
+          "p50_ms": 3.736906,
+          "p95_ms": 5.546395,
+          "p99_ms": 6.976691,
+          "samples": 1283
+        }
+      },
+      "status": {
+        "active": 0,
+        "attempts": 128,
+        "budget": {
+          "actions": 128,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        },
+        "campaign_id": "sha256:d961b3115a645973d5c0bf0590b18e52e4bddcf9860738ef8870b60e92e646b6",
+        "cancellation_requested": false,
+        "cancelled": 0,
+        "evaluator_failed": 0,
+        "failed": 0,
+        "invalid": 0,
+        "occupied": {
+          "cpu": 0,
+          "disk_bytes": 0,
+          "environment_slots": 0,
+          "memory_bytes": 0,
+          "provider_slots": 0
+        },
+        "planned": 128,
+        "provider_overage": false,
+        "queued": 0,
+        "record_kind": "campaign-status",
+        "reserved": {
+          "actions": 0,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        },
+        "schema_version": 2,
+        "spent": {
+          "actions": 128,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        },
+        "succeeded": 128,
+        "unattributed_tokens": 0,
+        "unresolved": {
+          "actions": 0,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        }
+      },
+      "workers": 1
+    },
+    {
+      "admission_seconds": 0.166546,
+      "audit_seconds": 0.655142,
+      "audited_events": 1408,
+      "callback_latency": {
+        "action": {
+          "mean_ms": 84.104002,
+          "p50_ms": 7.721382,
+          "p95_ms": 440.010023,
+          "p99_ms": 835.694701,
+          "samples": 128
+        },
+        "evaluate": {
+          "mean_ms": 77.896638,
+          "p50_ms": 7.898575,
+          "p95_ms": 432.699557,
+          "p99_ms": 934.851168,
+          "samples": 128
+        },
+        "plan_blob_read_and_verify": {
+          "mean_ms": 0.228891,
+          "p50_ms": 0.174734,
+          "p95_ms": 0.393715,
+          "p99_ms": 0.555143,
+          "samples": 128
+        },
+        "restore": {
+          "mean_ms": 71.9663,
+          "p50_ms": 6.079853,
+          "p95_ms": 467.68636,
+          "p99_ms": 633.613632,
+          "samples": 128
+        },
+        "result_blob_stage": {
+          "mean_ms": 2.497775,
+          "p50_ms": 2.392863,
+          "p95_ms": 3.848789,
+          "p99_ms": 4.101282,
+          "samples": 128
+        },
+        "stage": {
+          "mean_ms": 36.589081,
+          "p50_ms": 5.67737,
+          "p95_ms": 110.109017,
+          "p99_ms": 536.472286,
+          "samples": 128
+        },
+        "validate": {
+          "mean_ms": 25.64395,
+          "p50_ms": 3.442119,
+          "p95_ms": 132.84457,
+          "p99_ms": 182.844384,
+          "samples": 128
+        }
+      },
+      "callback_threads": 16,
+      "committed_results": 128,
+      "duplicate_accepted_results": 0,
+      "execution_cpu_seconds": 3.713258,
+      "execution_seconds": 5.260212,
+      "jobs": 128,
+      "jobs_per_second": 24.333619,
+      "ledger_latency": {
+        "cleanup": {
+          "mean_ms": 28.889607,
+          "p50_ms": 3.050438,
+          "p95_ms": 107.676536,
+          "p99_ms": 433.190222,
+          "samples": 128
+        },
+        "commit": {
+          "mean_ms": 74.658026,
+          "p50_ms": 10.935221,
+          "p95_ms": 436.278238,
+          "p99_ms": 737.560704,
+          "samples": 128
+        },
+        "lease_to_commit": {
+          "mean_ms": 470.962715,
+          "p50_ms": 250.350162,
+          "p95_ms": 1390.953761,
+          "p99_ms": 1772.658922,
+          "samples": 128
+        },
+        "queue_to_lease": {
+          "mean_ms": 2368.014828,
+          "p50_ms": 2304.898749,
+          "p95_ms": 4512.860553,
+          "p99_ms": 4754.235388,
+          "samples": 128
+        }
+      },
+      "peak_concurrent_leases": 16,
+      "peak_rss_bytes_process_cumulative": 66301952,
+      "repeat": 1,
+      "retained_file_bytes": 1188127,
+      "sqlite_transaction_latency": {
+        "read_acquire": {
+          "mean_ms": 0.006113,
+          "p50_ms": 0.002825,
+          "p95_ms": 0.017815,
+          "p99_ms": 0.042554,
+          "samples": 403
+        },
+        "read_held": {
+          "mean_ms": 0.465629,
+          "p50_ms": 0.369999,
+          "p95_ms": 1.010931,
+          "p99_ms": 1.333997,
+          "samples": 403
+        },
+        "write_acquire": {
+          "mean_ms": 56.885338,
+          "p50_ms": 0.009128,
+          "p95_ms": 329.427639,
+          "p99_ms": 1130.313374,
+          "samples": 1298
+        },
+        "write_held": {
+          "mean_ms": 3.21144,
+          "p50_ms": 2.791387,
+          "p95_ms": 5.626971,
+          "p99_ms": 7.642307,
+          "samples": 1298
+        }
+      },
+      "status": {
+        "active": 0,
+        "attempts": 128,
+        "budget": {
+          "actions": 128,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        },
+        "campaign_id": "sha256:cd1b11deb4103843d5562b8b32cdd3e0d059ff43fde2488b7c49656b613f26f1",
+        "cancellation_requested": false,
+        "cancelled": 0,
+        "evaluator_failed": 0,
+        "failed": 0,
+        "invalid": 0,
+        "occupied": {
+          "cpu": 0,
+          "disk_bytes": 0,
+          "environment_slots": 0,
+          "memory_bytes": 0,
+          "provider_slots": 0
+        },
+        "planned": 128,
+        "provider_overage": false,
+        "queued": 0,
+        "record_kind": "campaign-status",
+        "reserved": {
+          "actions": 0,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        },
+        "schema_version": 2,
+        "spent": {
+          "actions": 128,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        },
+        "succeeded": 128,
+        "unattributed_tokens": 0,
+        "unresolved": {
+          "actions": 0,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        }
+      },
+      "workers": 16
+    },
+    {
+      "admission_seconds": 0.280238,
+      "audit_seconds": 0.603856,
+      "audited_events": 1408,
+      "callback_latency": {
+        "action": {
+          "mean_ms": 16.435836,
+          "p50_ms": 5.917403,
+          "p95_ms": 59.828289,
+          "p99_ms": 112.433774,
+          "samples": 128
+        },
+        "evaluate": {
+          "mean_ms": 20.924469,
+          "p50_ms": 3.193048,
+          "p95_ms": 38.675453,
+          "p99_ms": 132.930449,
+          "samples": 128
+        },
+        "plan_blob_read_and_verify": {
+          "mean_ms": 0.209562,
+          "p50_ms": 0.172929,
+          "p95_ms": 0.405348,
+          "p99_ms": 0.688977,
+          "samples": 128
+        },
+        "restore": {
+          "mean_ms": 35.04293,
+          "p50_ms": 3.902693,
+          "p95_ms": 107.300622,
+          "p99_ms": 433.953092,
+          "samples": 128
+        },
+        "result_blob_stage": {
+          "mean_ms": 2.153004,
+          "p50_ms": 2.106839,
+          "p95_ms": 3.103971,
+          "p99_ms": 3.555963,
+          "samples": 128
+        },
+        "stage": {
+          "mean_ms": 7.997611,
+          "p50_ms": 4.862109,
+          "p95_ms": 14.443413,
+          "p99_ms": 59.117509,
+          "samples": 128
+        },
+        "validate": {
+          "mean_ms": 14.366349,
+          "p50_ms": 2.822107,
+          "p95_ms": 39.033829,
+          "p99_ms": 133.15473,
+          "samples": 128
+        }
+      },
+      "callback_threads": 4,
+      "committed_results": 128,
+      "duplicate_accepted_results": 0,
+      "execution_cpu_seconds": 3.342177,
+      "execution_seconds": 4.87216,
+      "jobs": 128,
+      "jobs_per_second": 26.271717,
+      "ledger_latency": {
+        "cleanup": {
+          "mean_ms": 4.25831,
+          "p50_ms": 2.853916,
+          "p95_ms": 7.463422,
+          "p99_ms": 12.781451,
+          "samples": 128
+        },
+        "commit": {
+          "mean_ms": 21.663968,
+          "p50_ms": 5.024335,
+          "p95_ms": 87.094748,
+          "p99_ms": 135.269047,
+          "samples": 128
+        },
+        "lease_to_commit": {
+          "mean_ms": 134.39022,
+          "p50_ms": 65.514661,
+          "p95_ms": 481.763721,
+          "p99_ms": 867.741645,
+          "samples": 128
+        },
+        "queue_to_lease": {
+          "mean_ms": 2472.245145,
+          "p50_ms": 2482.328654,
+          "p95_ms": 4466.939808,
+          "p99_ms": 4661.359857,
+          "samples": 128
+        }
+      },
+      "peak_concurrent_leases": 4,
+      "peak_rss_bytes_process_cumulative": 66301952,
+      "repeat": 2,
+      "retained_file_bytes": 1192223,
+      "sqlite_transaction_latency": {
+        "read_acquire": {
+          "mean_ms": 0.004439,
+          "p50_ms": 0.002746,
+          "p95_ms": 0.008347,
+          "p99_ms": 0.051101,
+          "samples": 391
+        },
+        "read_held": {
+          "mean_ms": 0.415867,
+          "p50_ms": 0.361211,
+          "p95_ms": 0.75666,
+          "p99_ms": 1.110206,
+          "samples": 391
+        },
+        "write_acquire": {
+          "mean_ms": 10.83307,
+          "p50_ms": 0.007455,
+          "p95_ms": 33.7788,
+          "p99_ms": 179.193064,
+          "samples": 1286
+        },
+        "write_held": {
+          "mean_ms": 2.81418,
+          "p50_ms": 2.489934,
+          "p95_ms": 4.524039,
+          "p99_ms": 5.604761,
+          "samples": 1286
+        }
+      },
+      "status": {
+        "active": 0,
+        "attempts": 128,
+        "budget": {
+          "actions": 128,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        },
+        "campaign_id": "sha256:59386c80a0b04b1ceaea150376c89d9f4eaa62bbba1129cb797605e16039f5b2",
+        "cancellation_requested": false,
+        "cancelled": 0,
+        "evaluator_failed": 0,
+        "failed": 0,
+        "invalid": 0,
+        "occupied": {
+          "cpu": 0,
+          "disk_bytes": 0,
+          "environment_slots": 0,
+          "memory_bytes": 0,
+          "provider_slots": 0
+        },
+        "planned": 128,
+        "provider_overage": false,
+        "queued": 0,
+        "record_kind": "campaign-status",
+        "reserved": {
+          "actions": 0,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        },
+        "schema_version": 2,
+        "spent": {
+          "actions": 128,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        },
+        "succeeded": 128,
+        "unattributed_tokens": 0,
+        "unresolved": {
+          "actions": 0,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        }
+      },
+      "workers": 4
+    },
+    {
+      "admission_seconds": 0.162977,
+      "audit_seconds": 0.607566,
+      "audited_events": 1408,
+      "callback_latency": {
+        "action": {
+          "mean_ms": 11.759731,
+          "p50_ms": 11.666539,
+          "p95_ms": 13.348503,
+          "p99_ms": 14.741906,
+          "samples": 128
+        },
+        "evaluate": {
+          "mean_ms": 5.935704,
+          "p50_ms": 5.766785,
+          "p95_ms": 7.060858,
+          "p99_ms": 7.666079,
+          "samples": 128
+        },
+        "plan_blob_read_and_verify": {
+          "mean_ms": 0.207295,
+          "p50_ms": 0.202958,
+          "p95_ms": 0.298446,
+          "p99_ms": 0.346121,
+          "samples": 128
+        },
+        "restore": {
+          "mean_ms": 5.680157,
+          "p50_ms": 5.60583,
+          "p95_ms": 6.432595,
+          "p99_ms": 6.801658,
+          "samples": 128
+        },
+        "result_blob_stage": {
+          "mean_ms": 2.071867,
+          "p50_ms": 2.016151,
+          "p95_ms": 2.934987,
+          "p99_ms": 3.265848,
+          "samples": 128
+        },
+        "stage": {
+          "mean_ms": 7.740136,
+          "p50_ms": 7.51623,
+          "p95_ms": 9.501402,
+          "p99_ms": 10.246809,
+          "samples": 128
+        },
+        "validate": {
+          "mean_ms": 5.617443,
+          "p50_ms": 5.48192,
+          "p95_ms": 6.407197,
+          "p99_ms": 7.231253,
+          "samples": 128
+        }
+      },
+      "callback_threads": 1,
+      "committed_results": 128,
+      "duplicate_accepted_results": 0,
+      "execution_cpu_seconds": 3.947647,
+      "execution_seconds": 8.652469,
+      "jobs": 128,
+      "jobs_per_second": 14.793465,
+      "ledger_latency": {
+        "cleanup": {
+          "mean_ms": 5.740359,
+          "p50_ms": 5.574202,
+          "p95_ms": 7.030909,
+          "p99_ms": 7.918015,
+          "samples": 128
+        },
+        "commit": {
+          "mean_ms": 8.35913,
+          "p50_ms": 7.959717,
+          "p95_ms": 9.895096,
+          "p99_ms": 10.751944,
+          "samples": 128
+        },
+        "lease_to_commit": {
+          "mean_ms": 59.904253,
+          "p50_ms": 58.851775,
+          "p95_ms": 68.650374,
+          "p99_ms": 74.041414,
+          "samples": 128
+        },
+        "queue_to_lease": {
+          "mean_ms": 4256.512586,
+          "p50_ms": 4147.860292,
+          "p95_ms": 8118.833521,
+          "p99_ms": 8449.436224,
+          "samples": 128
+        }
+      },
+      "peak_concurrent_leases": 1,
+      "peak_rss_bytes_process_cumulative": 66314240,
+      "repeat": 2,
+      "retained_file_bytes": 1188127,
+      "sqlite_transaction_latency": {
+        "read_acquire": {
+          "mean_ms": 0.003084,
+          "p50_ms": 0.002836,
+          "p95_ms": 0.004338,
+          "p99_ms": 0.005932,
+          "samples": 388
+        },
+        "read_held": {
+          "mean_ms": 0.396603,
+          "p50_ms": 0.373135,
+          "p95_ms": 0.601542,
+          "p99_ms": 0.712483,
+          "samples": 388
+        },
+        "write_acquire": {
+          "mean_ms": 0.009335,
+          "p50_ms": 0.008416,
+          "p95_ms": 0.012224,
+          "p99_ms": 0.014749,
+          "samples": 1283
+        },
+        "write_held": {
+          "mean_ms": 3.87834,
+          "p50_ms": 3.646161,
+          "p95_ms": 5.316014,
+          "p99_ms": 6.323326,
+          "samples": 1283
+        }
+      },
+      "status": {
+        "active": 0,
+        "attempts": 128,
+        "budget": {
+          "actions": 128,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        },
+        "campaign_id": "sha256:d961b3115a645973d5c0bf0590b18e52e4bddcf9860738ef8870b60e92e646b6",
+        "cancellation_requested": false,
+        "cancelled": 0,
+        "evaluator_failed": 0,
+        "failed": 0,
+        "invalid": 0,
+        "occupied": {
+          "cpu": 0,
+          "disk_bytes": 0,
+          "environment_slots": 0,
+          "memory_bytes": 0,
+          "provider_slots": 0
+        },
+        "planned": 128,
+        "provider_overage": false,
+        "queued": 0,
+        "record_kind": "campaign-status",
+        "reserved": {
+          "actions": 0,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        },
+        "schema_version": 2,
+        "spent": {
+          "actions": 128,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        },
+        "succeeded": 128,
+        "unattributed_tokens": 0,
+        "unresolved": {
+          "actions": 0,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        }
+      },
+      "workers": 1
+    },
+    {
+      "admission_seconds": 0.166278,
+      "audit_seconds": 0.759441,
+      "audited_events": 1408,
+      "callback_latency": {
+        "action": {
+          "mean_ms": 52.506971,
+          "p50_ms": 7.231569,
+          "p95_ms": 190.325802,
+          "p99_ms": 639.097948,
+          "samples": 128
+        },
+        "evaluate": {
+          "mean_ms": 87.260609,
+          "p50_ms": 7.284402,
+          "p95_ms": 433.400828,
+          "p99_ms": 1135.178601,
+          "samples": 128
+        },
+        "plan_blob_read_and_verify": {
+          "mean_ms": 0.221245,
+          "p50_ms": 0.187889,
+          "p95_ms": 0.427993,
+          "p99_ms": 0.499076,
+          "samples": 128
+        },
+        "restore": {
+          "mean_ms": 105.003857,
+          "p50_ms": 12.882387,
+          "p95_ms": 534.132035,
+          "p99_ms": 933.35002,
+          "samples": 128
+        },
+        "result_blob_stage": {
+          "mean_ms": 2.605138,
+          "p50_ms": 2.367594,
+          "p95_ms": 4.351465,
+          "p99_ms": 5.161189,
+          "samples": 128
+        },
+        "stage": {
+          "mean_ms": 48.958403,
+          "p50_ms": 5.831005,
+          "p95_ms": 137.247439,
+          "p99_ms": 538.553076,
+          "samples": 128
+        },
+        "validate": {
+          "mean_ms": 65.597426,
+          "p50_ms": 3.455121,
+          "p95_ms": 133.302144,
+          "p99_ms": 1236.625824,
+          "samples": 128
+        }
+      },
+      "callback_threads": 16,
+      "committed_results": 128,
+      "duplicate_accepted_results": 0,
+      "execution_cpu_seconds": 3.964402,
+      "execution_seconds": 5.596431,
+      "jobs": 128,
+      "jobs_per_second": 22.871721,
+      "ledger_latency": {
+        "cleanup": {
+          "mean_ms": 42.128246,
+          "p50_ms": 3.337317,
+          "p95_ms": 132.920081,
+          "p99_ms": 840.80917,
+          "samples": 128
+        },
+        "commit": {
+          "mean_ms": 72.12997,
+          "p50_ms": 10.935104,
+          "p95_ms": 336.366907,
+          "p99_ms": 836.088183,
+          "samples": 128
+        },
+        "lease_to_commit": {
+          "mean_ms": 513.998404,
+          "p50_ms": 265.676398,
+          "p95_ms": 1599.964837,
+          "p99_ms": 2637.900572,
+          "samples": 128
+        },
+        "queue_to_lease": {
+          "mean_ms": 2516.725878,
+          "p50_ms": 2583.047648,
+          "p95_ms": 4867.23348,
+          "p99_ms": 5059.632477,
+          "samples": 128
+        }
+      },
+      "peak_concurrent_leases": 16,
+      "peak_rss_bytes_process_cumulative": 66445312,
+      "repeat": 2,
+      "retained_file_bytes": 1188127,
+      "sqlite_transaction_latency": {
+        "read_acquire": {
+          "mean_ms": 0.005562,
+          "p50_ms": 0.002896,
+          "p95_ms": 0.01007,
+          "p99_ms": 0.040951,
+          "samples": 403
+        },
+        "read_held": {
+          "mean_ms": 0.491002,
+          "p50_ms": 0.404436,
+          "p95_ms": 0.964139,
+          "p99_ms": 1.462198,
+          "samples": 403
+        },
+        "write_acquire": {
+          "mean_ms": 60.508543,
+          "p50_ms": 0.008967,
+          "p95_ms": 329.365436,
+          "p99_ms": 1230.259355,
+          "samples": 1298
+        },
+        "write_held": {
+          "mean_ms": 3.439098,
+          "p50_ms": 3.009608,
+          "p95_ms": 6.433964,
+          "p99_ms": 8.146067,
+          "samples": 1298
+        }
+      },
+      "status": {
+        "active": 0,
+        "attempts": 128,
+        "budget": {
+          "actions": 128,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        },
+        "campaign_id": "sha256:cd1b11deb4103843d5562b8b32cdd3e0d059ff43fde2488b7c49656b613f26f1",
+        "cancellation_requested": false,
+        "cancelled": 0,
+        "evaluator_failed": 0,
+        "failed": 0,
+        "invalid": 0,
+        "occupied": {
+          "cpu": 0,
+          "disk_bytes": 0,
+          "environment_slots": 0,
+          "memory_bytes": 0,
+          "provider_slots": 0
+        },
+        "planned": 128,
+        "provider_overage": false,
+        "queued": 0,
+        "record_kind": "campaign-status",
+        "reserved": {
+          "actions": 0,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        },
+        "schema_version": 2,
+        "spent": {
+          "actions": 128,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        },
+        "succeeded": 128,
+        "unattributed_tokens": 0,
+        "unresolved": {
+          "actions": 0,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        }
+      },
+      "workers": 16
+    },
+    {
+      "admission_seconds": 0.203166,
+      "audit_seconds": 0.61944,
+      "audited_events": 1408,
+      "callback_latency": {
+        "action": {
+          "mean_ms": 36.303518,
+          "p50_ms": 6.994345,
+          "p95_ms": 188.033797,
+          "p99_ms": 335.633808,
+          "samples": 128
+        },
+        "evaluate": {
+          "mean_ms": 22.063253,
+          "p50_ms": 5.189338,
+          "p95_ms": 107.574513,
+          "p99_ms": 182.290286,
+          "samples": 128
+        },
+        "plan_blob_read_and_verify": {
+          "mean_ms": 0.227768,
+          "p50_ms": 0.178792,
+          "p95_ms": 0.412132,
+          "p99_ms": 0.886506,
+          "samples": 128
+        },
+        "restore": {
+          "mean_ms": 36.050559,
+          "p50_ms": 4.894721,
+          "p95_ms": 132.232823,
+          "p99_ms": 732.83651,
+          "samples": 128
+        },
+        "result_blob_stage": {
+          "mean_ms": 2.399233,
+          "p50_ms": 2.236274,
+          "p95_ms": 4.12286,
+          "p99_ms": 4.648115,
+          "samples": 128
+        },
+        "stage": {
+          "mean_ms": 16.963052,
+          "p50_ms": 5.495374,
+          "p95_ms": 60.317439,
+          "p99_ms": 186.260375,
+          "samples": 128
+        },
+        "validate": {
+          "mean_ms": 21.863219,
+          "p50_ms": 3.141163,
+          "p95_ms": 82.093907,
+          "p99_ms": 332.167641,
+          "samples": 128
+        }
+      },
+      "callback_threads": 8,
+      "committed_results": 128,
+      "duplicate_accepted_results": 0,
+      "execution_cpu_seconds": 3.646996,
+      "execution_seconds": 5.256209,
+      "jobs": 128,
+      "jobs_per_second": 24.352152,
+      "ledger_latency": {
+        "cleanup": {
+          "mean_ms": 32.946195,
+          "p50_ms": 3.18872,
+          "p95_ms": 107.288396,
+          "p99_ms": 183.790777,
+          "samples": 128
+        },
+        "commit": {
+          "mean_ms": 67.520221,
+          "p50_ms": 7.651169,
+          "p95_ms": 235.388727,
+          "p99_ms": 834.973026,
+          "samples": 128
+        },
+        "lease_to_commit": {
+          "mean_ms": 280.251789,
+          "p50_ms": 148.042778,
+          "p95_ms": 924.198273,
+          "p99_ms": 1813.76189,
+          "samples": 128
+        },
+        "queue_to_lease": {
+          "mean_ms": 2528.902146,
+          "p50_ms": 2568.011114,
+          "p95_ms": 4681.98205,
+          "p99_ms": 4860.370201,
+          "samples": 128
+        }
+      },
+      "peak_concurrent_leases": 8,
+      "peak_rss_bytes_process_cumulative": 66445312,
+      "repeat": 2,
+      "retained_file_bytes": 1192223,
+      "sqlite_transaction_latency": {
+        "read_acquire": {
+          "mean_ms": 0.007553,
+          "p50_ms": 0.002816,
+          "p95_ms": 0.014148,
+          "p99_ms": 0.053245,
+          "samples": 395
+        },
+        "read_held": {
+          "mean_ms": 0.457185,
+          "p50_ms": 0.37554,
+          "p95_ms": 0.986733,
+          "p99_ms": 1.520154,
+          "samples": 395
+        },
+        "write_acquire": {
+          "mean_ms": 26.451946,
+          "p50_ms": 0.008587,
+          "p95_ms": 104.323056,
+          "p99_ms": 729.5719,
+          "samples": 1290
+        },
+        "write_held": {
+          "mean_ms": 3.082833,
+          "p50_ms": 2.778702,
+          "p95_ms": 5.084974,
+          "p99_ms": 6.673604,
+          "samples": 1290
+        }
+      },
+      "status": {
+        "active": 0,
+        "attempts": 128,
+        "budget": {
+          "actions": 128,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        },
+        "campaign_id": "sha256:ba0ce2476ff670ca6d719baff069074b7decb04d71a4a90954ac7899cbdcb288",
+        "cancellation_requested": false,
+        "cancelled": 0,
+        "evaluator_failed": 0,
+        "failed": 0,
+        "invalid": 0,
+        "occupied": {
+          "cpu": 0,
+          "disk_bytes": 0,
+          "environment_slots": 0,
+          "memory_bytes": 0,
+          "provider_slots": 0
+        },
+        "planned": 128,
+        "provider_overage": false,
+        "queued": 0,
+        "record_kind": "campaign-status",
+        "reserved": {
+          "actions": 0,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        },
+        "schema_version": 2,
+        "spent": {
+          "actions": 128,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        },
+        "succeeded": 128,
+        "unattributed_tokens": 0,
+        "unresolved": {
+          "actions": 0,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        }
+      },
+      "workers": 8
+    },
+    {
+      "admission_seconds": 0.167273,
+      "audit_seconds": 0.589412,
+      "audited_events": 1408,
+      "callback_latency": {
+        "action": {
+          "mean_ms": 184.040912,
+          "p50_ms": 15.145347,
+          "p95_ms": 939.745466,
+          "p99_ms": 1237.790112,
+          "samples": 128
+        },
+        "evaluate": {
+          "mean_ms": 152.828254,
+          "p50_ms": 12.054412,
+          "p95_ms": 1034.72408,
+          "p99_ms": 1734.281467,
+          "samples": 128
+        },
+        "plan_blob_read_and_verify": {
+          "mean_ms": 0.246796,
+          "p50_ms": 0.18242,
+          "p95_ms": 0.627646,
+          "p99_ms": 0.851523,
+          "samples": 128
+        },
+        "restore": {
+          "mean_ms": 181.309245,
+          "p50_ms": 6.682748,
+          "p95_ms": 1233.75574,
+          "p99_ms": 2038.383598,
+          "samples": 128
+        },
+        "result_blob_stage": {
+          "mean_ms": 2.598689,
+          "p50_ms": 2.360537,
+          "p95_ms": 4.363531,
+          "p99_ms": 5.977693,
+          "samples": 128
+        },
+        "stage": {
+          "mean_ms": 159.471391,
+          "p50_ms": 6.347797,
+          "p95_ms": 1036.083008,
+          "p99_ms": 2337.980401,
+          "samples": 128
+        },
+        "validate": {
+          "mean_ms": 148.718758,
+          "p50_ms": 4.970386,
+          "p95_ms": 833.114049,
+          "p99_ms": 1836.251561,
+          "samples": 128
+        }
+      },
+      "callback_threads": 32,
+      "committed_results": 128,
+      "duplicate_accepted_results": 0,
+      "execution_cpu_seconds": 4.250402,
+      "execution_seconds": 5.867882,
+      "jobs": 128,
+      "jobs_per_second": 21.813663,
+      "ledger_latency": {
+        "cleanup": {
+          "mean_ms": 92.35642,
+          "p50_ms": 3.590068,
+          "p95_ms": 833.651187,
+          "p99_ms": 1136.122161,
+          "samples": 128
+        },
+        "commit": {
+          "mean_ms": 119.762455,
+          "p50_ms": 11.508999,
+          "p95_ms": 436.01708,
+          "p99_ms": 1639.891902,
+          "samples": 128
+        },
+        "lease_to_commit": {
+          "mean_ms": 1091.067907,
+          "p50_ms": 811.048417,
+          "p95_ms": 3051.16468,
+          "p99_ms": 3777.826011,
+          "samples": 128
+        },
+        "queue_to_lease": {
+          "mean_ms": 2207.051617,
+          "p50_ms": 2123.592928,
+          "p95_ms": 4589.512088,
+          "p99_ms": 4822.960101,
+          "samples": 128
+        }
+      },
+      "peak_concurrent_leases": 31,
+      "peak_rss_bytes_process_cumulative": 66576384,
+      "repeat": 2,
+      "retained_file_bytes": 1192223,
+      "sqlite_transaction_latency": {
+        "read_acquire": {
+          "mean_ms": 0.005861,
+          "p50_ms": 0.002885,
+          "p95_ms": 0.028216,
+          "p99_ms": 0.046431,
+          "samples": 419
+        },
+        "read_held": {
+          "mean_ms": 0.512973,
+          "p50_ms": 0.378004,
+          "p95_ms": 1.095283,
+          "p99_ms": 1.689777,
+          "samples": 419
+        },
+        "write_acquire": {
+          "mean_ms": 122.927004,
+          "p50_ms": 1.117671,
+          "p95_ms": 829.954592,
+          "p99_ms": 1931.077415,
+          "samples": 1314
+        },
+        "write_held": {
+          "mean_ms": 3.572053,
+          "p50_ms": 3.029655,
+          "p95_ms": 7.384211,
+          "p99_ms": 9.512213,
+          "samples": 1314
+        }
+      },
+      "status": {
+        "active": 0,
+        "attempts": 128,
+        "budget": {
+          "actions": 128,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        },
+        "campaign_id": "sha256:6c653f3e5b2bd89c6bdefb144c69b13b631a54058854b9368109ac97139ee9b9",
+        "cancellation_requested": false,
+        "cancelled": 0,
+        "evaluator_failed": 0,
+        "failed": 0,
+        "invalid": 0,
+        "occupied": {
+          "cpu": 0,
+          "disk_bytes": 0,
+          "environment_slots": 0,
+          "memory_bytes": 0,
+          "provider_slots": 0
+        },
+        "planned": 128,
+        "provider_overage": false,
+        "queued": 0,
+        "record_kind": "campaign-status",
+        "reserved": {
+          "actions": 0,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        },
+        "schema_version": 2,
+        "spent": {
+          "actions": 128,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        },
+        "succeeded": 128,
+        "unattributed_tokens": 0,
+        "unresolved": {
+          "actions": 0,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        }
+      },
+      "workers": 32
+    },
+    {
+      "admission_seconds": 0.160647,
+      "audit_seconds": 0.611524,
+      "audited_events": 1408,
+      "callback_latency": {
+        "action": {
+          "mean_ms": 43.452217,
+          "p50_ms": 6.382523,
+          "p95_ms": 109.724684,
+          "p99_ms": 938.055959,
+          "samples": 128
+        },
+        "evaluate": {
+          "mean_ms": 45.987833,
+          "p50_ms": 4.539484,
+          "p95_ms": 182.433933,
+          "p99_ms": 533.227985,
+          "samples": 128
+        },
+        "plan_blob_read_and_verify": {
+          "mean_ms": 0.219206,
+          "p50_ms": 0.176456,
+          "p95_ms": 0.393512,
+          "p99_ms": 0.811872,
+          "samples": 128
+        },
+        "restore": {
+          "mean_ms": 28.532796,
+          "p50_ms": 5.025206,
+          "p95_ms": 107.332676,
+          "p99_ms": 182.829355,
+          "samples": 128
+        },
+        "result_blob_stage": {
+          "mean_ms": 2.303331,
+          "p50_ms": 2.196668,
+          "p95_ms": 3.889769,
+          "p99_ms": 4.724878,
+          "samples": 128
+        },
+        "stage": {
+          "mean_ms": 24.875201,
+          "p50_ms": 5.141425,
+          "p95_ms": 109.836434,
+          "p99_ms": 334.891599,
+          "samples": 128
+        },
+        "validate": {
+          "mean_ms": 22.665158,
+          "p50_ms": 3.129309,
+          "p95_ms": 83.112926,
+          "p99_ms": 182.641577,
+          "samples": 128
+        }
+      },
+      "callback_threads": 8,
+      "committed_results": 128,
+      "duplicate_accepted_results": 0,
+      "execution_cpu_seconds": 3.523199,
+      "execution_seconds": 5.138539,
+      "jobs": 128,
+      "jobs_per_second": 24.909804,
+      "ledger_latency": {
+        "cleanup": {
+          "mean_ms": 8.114194,
+          "p50_ms": 3.061115,
+          "p95_ms": 22.105845,
+          "p99_ms": 82.905078,
+          "samples": 128
+        },
+        "commit": {
+          "mean_ms": 55.63881,
+          "p50_ms": 6.095477,
+          "p95_ms": 113.117811,
+          "p99_ms": 1134.991813,
+          "samples": 128
+        },
+        "lease_to_commit": {
+          "mean_ms": 257.935249,
+          "p50_ms": 117.835585,
+          "p95_ms": 1103.437671,
+          "p99_ms": 1465.191343,
+          "samples": 128
+        },
+        "queue_to_lease": {
+          "mean_ms": 2475.900541,
+          "p50_ms": 2471.188986,
+          "p95_ms": 4587.546739,
+          "p99_ms": 4785.416603,
+          "samples": 128
+        }
+      },
+      "peak_concurrent_leases": 8,
+      "peak_rss_bytes_process_cumulative": 66576384,
+      "repeat": 3,
+      "retained_file_bytes": 1188127,
+      "sqlite_transaction_latency": {
+        "read_acquire": {
+          "mean_ms": 0.005917,
+          "p50_ms": 0.002835,
+          "p95_ms": 0.009178,
+          "p99_ms": 0.040519,
+          "samples": 395
+        },
+        "read_held": {
+          "mean_ms": 0.44626,
+          "p50_ms": 0.364765,
+          "p95_ms": 0.916665,
+          "p99_ms": 1.26206,
+          "samples": 395
+        },
+        "write_acquire": {
+          "mean_ms": 26.464632,
+          "p50_ms": 0.007975,
+          "p95_ms": 103.875736,
+          "p99_ms": 729.657415,
+          "samples": 1290
+        },
+        "write_held": {
+          "mean_ms": 3.051892,
+          "p50_ms": 2.728762,
+          "p95_ms": 5.146511,
+          "p99_ms": 6.772108,
+          "samples": 1290
+        }
+      },
+      "status": {
+        "active": 0,
+        "attempts": 128,
+        "budget": {
+          "actions": 128,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        },
+        "campaign_id": "sha256:ba0ce2476ff670ca6d719baff069074b7decb04d71a4a90954ac7899cbdcb288",
+        "cancellation_requested": false,
+        "cancelled": 0,
+        "evaluator_failed": 0,
+        "failed": 0,
+        "invalid": 0,
+        "occupied": {
+          "cpu": 0,
+          "disk_bytes": 0,
+          "environment_slots": 0,
+          "memory_bytes": 0,
+          "provider_slots": 0
+        },
+        "planned": 128,
+        "provider_overage": false,
+        "queued": 0,
+        "record_kind": "campaign-status",
+        "reserved": {
+          "actions": 0,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        },
+        "schema_version": 2,
+        "spent": {
+          "actions": 128,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        },
+        "succeeded": 128,
+        "unattributed_tokens": 0,
+        "unresolved": {
+          "actions": 0,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        }
+      },
+      "workers": 8
+    },
+    {
+      "admission_seconds": 0.160892,
+      "audit_seconds": 0.63673,
+      "audited_events": 1408,
+      "callback_latency": {
+        "action": {
+          "mean_ms": 180.382517,
+          "p50_ms": 14.655942,
+          "p95_ms": 1037.481927,
+          "p99_ms": 1637.839673,
+          "samples": 128
+        },
+        "evaluate": {
+          "mean_ms": 170.139136,
+          "p50_ms": 12.582963,
+          "p95_ms": 733.229021,
+          "p99_ms": 2534.549241,
+          "samples": 128
+        },
+        "plan_blob_read_and_verify": {
+          "mean_ms": 0.24335,
+          "p50_ms": 0.168272,
+          "p95_ms": 0.428611,
+          "p99_ms": 1.06036,
+          "samples": 128
+        },
+        "restore": {
+          "mean_ms": 98.441376,
+          "p50_ms": 11.664872,
+          "p95_ms": 433.47495,
+          "p99_ms": 932.734463,
+          "samples": 128
+        },
+        "result_blob_stage": {
+          "mean_ms": 2.588794,
+          "p50_ms": 2.396079,
+          "p95_ms": 4.126775,
+          "p99_ms": 6.752804,
+          "samples": 128
+        },
+        "stage": {
+          "mean_ms": 159.224746,
+          "p50_ms": 7.246975,
+          "p95_ms": 836.15117,
+          "p99_ms": 2037.852382,
+          "samples": 128
+        },
+        "validate": {
+          "mean_ms": 97.940079,
+          "p50_ms": 4.002501,
+          "p95_ms": 633.830117,
+          "p99_ms": 1034.407228,
+          "samples": 128
+        }
+      },
+      "callback_threads": 32,
+      "committed_results": 128,
+      "duplicate_accepted_results": 0,
+      "execution_cpu_seconds": 4.189325,
+      "execution_seconds": 5.851403,
+      "jobs": 128,
+      "jobs_per_second": 21.875097,
+      "ledger_latency": {
+        "cleanup": {
+          "mean_ms": 78.922953,
+          "p50_ms": 3.564612,
+          "p95_ms": 633.834974,
+          "p99_ms": 1033.051403,
+          "samples": 128
+        },
+        "commit": {
+          "mean_ms": 152.410438,
+          "p50_ms": 13.960988,
+          "p95_ms": 837.632979,
+          "p99_ms": 1340.732714,
+          "samples": 128
+        },
+        "lease_to_commit": {
+          "mean_ms": 1059.835382,
+          "p50_ms": 706.780218,
+          "p95_ms": 2825.953882,
+          "p99_ms": 3597.018609,
+          "samples": 128
+        },
+        "queue_to_lease": {
+          "mean_ms": 2268.400951,
+          "p50_ms": 2221.819103,
+          "p95_ms": 4415.485814,
+          "p99_ms": 4730.559515,
+          "samples": 128
+        }
+      },
+      "peak_concurrent_leases": 31,
+      "peak_rss_bytes_process_cumulative": 66707456,
+      "repeat": 3,
+      "retained_file_bytes": 1192223,
+      "sqlite_transaction_latency": {
+        "read_acquire": {
+          "mean_ms": 0.007718,
+          "p50_ms": 0.002856,
+          "p95_ms": 0.019788,
+          "p99_ms": 0.039377,
+          "samples": 419
+        },
+        "read_held": {
+          "mean_ms": 0.516948,
+          "p50_ms": 0.38781,
+          "p95_ms": 1.07106,
+          "p99_ms": 1.443533,
+          "samples": 419
+        },
+        "write_acquire": {
+          "mean_ms": 119.904166,
+          "p50_ms": 1.118557,
+          "p95_ms": 729.989871,
+          "p99_ms": 1830.782961,
+          "samples": 1314
+        },
+        "write_held": {
+          "mean_ms": 3.49634,
+          "p50_ms": 2.979651,
+          "p95_ms": 7.838408,
+          "p99_ms": 9.802418,
+          "samples": 1314
+        }
+      },
+      "status": {
+        "active": 0,
+        "attempts": 128,
+        "budget": {
+          "actions": 128,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        },
+        "campaign_id": "sha256:6c653f3e5b2bd89c6bdefb144c69b13b631a54058854b9368109ac97139ee9b9",
+        "cancellation_requested": false,
+        "cancelled": 0,
+        "evaluator_failed": 0,
+        "failed": 0,
+        "invalid": 0,
+        "occupied": {
+          "cpu": 0,
+          "disk_bytes": 0,
+          "environment_slots": 0,
+          "memory_bytes": 0,
+          "provider_slots": 0
+        },
+        "planned": 128,
+        "provider_overage": false,
+        "queued": 0,
+        "record_kind": "campaign-status",
+        "reserved": {
+          "actions": 0,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        },
+        "schema_version": 2,
+        "spent": {
+          "actions": 128,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        },
+        "succeeded": 128,
+        "unattributed_tokens": 0,
+        "unresolved": {
+          "actions": 0,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        }
+      },
+      "workers": 32
+    },
+    {
+      "admission_seconds": 0.179557,
+      "audit_seconds": 0.611056,
+      "audited_events": 1408,
+      "callback_latency": {
+        "action": {
+          "mean_ms": 12.445718,
+          "p50_ms": 11.828274,
+          "p95_ms": 17.23352,
+          "p99_ms": 19.071292,
+          "samples": 128
+        },
+        "evaluate": {
+          "mean_ms": 7.200309,
+          "p50_ms": 5.850213,
+          "p95_ms": 8.057989,
+          "p99_ms": 9.150491,
+          "samples": 128
+        },
+        "plan_blob_read_and_verify": {
+          "mean_ms": 0.237486,
+          "p50_ms": 0.216496,
+          "p95_ms": 0.363686,
+          "p99_ms": 0.431069,
+          "samples": 128
+        },
+        "restore": {
+          "mean_ms": 6.108816,
+          "p50_ms": 5.862664,
+          "p95_ms": 8.10927,
+          "p99_ms": 9.654433,
+          "samples": 128
+        },
+        "result_blob_stage": {
+          "mean_ms": 2.257044,
+          "p50_ms": 2.105256,
+          "p95_ms": 3.059519,
+          "p99_ms": 4.134983,
+          "samples": 128
+        },
+        "stage": {
+          "mean_ms": 8.22979,
+          "p50_ms": 7.841724,
+          "p95_ms": 11.493497,
+          "p99_ms": 13.075291,
+          "samples": 128
+        },
+        "validate": {
+          "mean_ms": 5.942787,
+          "p50_ms": 5.686149,
+          "p95_ms": 7.683953,
+          "p99_ms": 8.719716,
+          "samples": 128
+        }
+      },
+      "callback_threads": 1,
+      "committed_results": 128,
+      "duplicate_accepted_results": 0,
+      "execution_cpu_seconds": 4.173184,
+      "execution_seconds": 9.174075,
+      "jobs": 128,
+      "jobs_per_second": 13.952361,
+      "ledger_latency": {
+        "cleanup": {
+          "mean_ms": 5.877136,
+          "p50_ms": 5.652883,
+          "p95_ms": 7.495731,
+          "p99_ms": 8.310105,
+          "samples": 128
+        },
+        "commit": {
+          "mean_ms": 8.410249,
+          "p50_ms": 8.041412,
+          "p95_ms": 11.406283,
+          "p99_ms": 12.705912,
+          "samples": 128
+        },
+        "lease_to_commit": {
+          "mean_ms": 63.785979,
+          "p50_ms": 60.12986,
+          "p95_ms": 80.688422,
+          "p99_ms": 94.269383,
+          "samples": 128
+        },
+        "queue_to_lease": {
+          "mean_ms": 4635.107935,
+          "p50_ms": 4617.508361,
+          "p95_ms": 8672.597105,
+          "p99_ms": 9003.560828,
+          "samples": 128
+        }
+      },
+      "peak_concurrent_leases": 1,
+      "peak_rss_bytes_process_cumulative": 66707456,
+      "repeat": 3,
+      "retained_file_bytes": 1188127,
+      "sqlite_transaction_latency": {
+        "read_acquire": {
+          "mean_ms": 0.003158,
+          "p50_ms": 0.002896,
+          "p95_ms": 0.004819,
+          "p99_ms": 0.005982,
+          "samples": 388
+        },
+        "read_held": {
+          "mean_ms": 0.417129,
+          "p50_ms": 0.395189,
+          "p95_ms": 0.623558,
+          "p99_ms": 0.701501,
+          "samples": 388
+        },
+        "write_acquire": {
+          "mean_ms": 0.009583,
+          "p50_ms": 0.008597,
+          "p95_ms": 0.012795,
+          "p99_ms": 0.016713,
+          "samples": 1283
+        },
+        "write_held": {
+          "mean_ms": 4.116191,
+          "p50_ms": 3.750055,
+          "p95_ms": 5.728923,
+          "p99_ms": 7.609356,
+          "samples": 1283
+        }
+      },
+      "status": {
+        "active": 0,
+        "attempts": 128,
+        "budget": {
+          "actions": 128,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        },
+        "campaign_id": "sha256:d961b3115a645973d5c0bf0590b18e52e4bddcf9860738ef8870b60e92e646b6",
+        "cancellation_requested": false,
+        "cancelled": 0,
+        "evaluator_failed": 0,
+        "failed": 0,
+        "invalid": 0,
+        "occupied": {
+          "cpu": 0,
+          "disk_bytes": 0,
+          "environment_slots": 0,
+          "memory_bytes": 0,
+          "provider_slots": 0
+        },
+        "planned": 128,
+        "provider_overage": false,
+        "queued": 0,
+        "record_kind": "campaign-status",
+        "reserved": {
+          "actions": 0,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        },
+        "schema_version": 2,
+        "spent": {
+          "actions": 128,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        },
+        "succeeded": 128,
+        "unattributed_tokens": 0,
+        "unresolved": {
+          "actions": 0,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        }
+      },
+      "workers": 1
+    },
+    {
+      "admission_seconds": 0.15336,
+      "audit_seconds": 1.06526,
+      "audited_events": 1408,
+      "callback_latency": {
+        "action": {
+          "mean_ms": 75.423827,
+          "p50_ms": 8.271748,
+          "p95_ms": 238.271734,
+          "p99_ms": 994.340084,
+          "samples": 128
+        },
+        "evaluate": {
+          "mean_ms": 98.316175,
+          "p50_ms": 12.807138,
+          "p95_ms": 434.00149,
+          "p99_ms": 1135.508086,
+          "samples": 128
+        },
+        "plan_blob_read_and_verify": {
+          "mean_ms": 0.21896,
+          "p50_ms": 0.183178,
+          "p95_ms": 0.385604,
+          "p99_ms": 0.709777,
+          "samples": 128
+        },
+        "restore": {
+          "mean_ms": 77.770677,
+          "p50_ms": 6.527064,
+          "p95_ms": 433.562179,
+          "p99_ms": 837.195291,
+          "samples": 128
+        },
+        "result_blob_stage": {
+          "mean_ms": 2.484917,
+          "p50_ms": 2.184412,
+          "p95_ms": 4.176175,
+          "p99_ms": 5.288194,
+          "samples": 128
+        },
+        "stage": {
+          "mean_ms": 40.147592,
+          "p50_ms": 6.204635,
+          "p95_ms": 110.801062,
+          "p99_ms": 838.482428,
+          "samples": 128
+        },
+        "validate": {
+          "mean_ms": 71.723455,
+          "p50_ms": 3.610551,
+          "p95_ms": 533.905718,
+          "p99_ms": 1234.943254,
+          "samples": 128
+        }
+      },
+      "callback_threads": 16,
+      "committed_results": 128,
+      "duplicate_accepted_results": 0,
+      "execution_cpu_seconds": 4.487093,
+      "execution_seconds": 5.954503,
+      "jobs": 128,
+      "jobs_per_second": 21.496336,
+      "ledger_latency": {
+        "cleanup": {
+          "mean_ms": 44.147606,
+          "p50_ms": 3.667172,
+          "p95_ms": 233.583438,
+          "p99_ms": 733.843123,
+          "samples": 128
+        },
+        "commit": {
+          "mean_ms": 108.30761,
+          "p50_ms": 10.483847,
+          "p95_ms": 838.994224,
+          "p99_ms": 1137.802186,
+          "samples": 128
+        },
+        "lease_to_commit": {
+          "mean_ms": 608.138449,
+          "p50_ms": 387.614017,
+          "p95_ms": 1498.650816,
+          "p99_ms": 2521.84155,
+          "samples": 128
+        },
+        "queue_to_lease": {
+          "mean_ms": 2678.880582,
+          "p50_ms": 2680.78425,
+          "p95_ms": 5219.520881,
+          "p99_ms": 5389.486363,
+          "samples": 128
+        }
+      },
+      "peak_concurrent_leases": 16,
+      "peak_rss_bytes_process_cumulative": 66707456,
+      "repeat": 3,
+      "retained_file_bytes": 1192223,
+      "sqlite_transaction_latency": {
+        "read_acquire": {
+          "mean_ms": 0.00441,
+          "p50_ms": 0.002835,
+          "p95_ms": 0.009369,
+          "p99_ms": 0.034718,
+          "samples": 403
+        },
+        "read_held": {
+          "mean_ms": 0.468378,
+          "p50_ms": 0.380464,
+          "p95_ms": 0.962065,
+          "p99_ms": 1.351694,
+          "samples": 403
+        },
+        "write_acquire": {
+          "mean_ms": 64.961022,
+          "p50_ms": 0.008947,
+          "p95_ms": 429.380041,
+          "p99_ms": 1230.354759,
+          "samples": 1298
+        },
+        "write_held": {
+          "mean_ms": 3.733201,
+          "p50_ms": 3.290566,
+          "p95_ms": 6.573506,
+          "p99_ms": 8.673354,
+          "samples": 1298
+        }
+      },
+      "status": {
+        "active": 0,
+        "attempts": 128,
+        "budget": {
+          "actions": 128,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        },
+        "campaign_id": "sha256:cd1b11deb4103843d5562b8b32cdd3e0d059ff43fde2488b7c49656b613f26f1",
+        "cancellation_requested": false,
+        "cancelled": 0,
+        "evaluator_failed": 0,
+        "failed": 0,
+        "invalid": 0,
+        "occupied": {
+          "cpu": 0,
+          "disk_bytes": 0,
+          "environment_slots": 0,
+          "memory_bytes": 0,
+          "provider_slots": 0
+        },
+        "planned": 128,
+        "provider_overage": false,
+        "queued": 0,
+        "record_kind": "campaign-status",
+        "reserved": {
+          "actions": 0,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        },
+        "schema_version": 2,
+        "spent": {
+          "actions": 128,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        },
+        "succeeded": 128,
+        "unattributed_tokens": 0,
+        "unresolved": {
+          "actions": 0,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        }
+      },
+      "workers": 16
+    },
+    {
+      "admission_seconds": 0.160466,
+      "audit_seconds": 0.639518,
+      "audited_events": 1408,
+      "callback_latency": {
+        "action": {
+          "mean_ms": 13.615234,
+          "p50_ms": 6.527383,
+          "p95_ms": 53.486278,
+          "p99_ms": 85.417903,
+          "samples": 128
+        },
+        "evaluate": {
+          "mean_ms": 30.500148,
+          "p50_ms": 4.364677,
+          "p95_ms": 107.850363,
+          "p99_ms": 333.914437,
+          "samples": 128
+        },
+        "plan_blob_read_and_verify": {
+          "mean_ms": 0.231508,
+          "p50_ms": 0.198072,
+          "p95_ms": 0.390794,
+          "p99_ms": 0.560041,
+          "samples": 128
+        },
+        "restore": {
+          "mean_ms": 29.32329,
+          "p50_ms": 4.720088,
+          "p95_ms": 84.66662,
+          "p99_ms": 432.978357,
+          "samples": 128
+        },
+        "result_blob_stage": {
+          "mean_ms": 2.52428,
+          "p50_ms": 2.334812,
+          "p95_ms": 3.906767,
+          "p99_ms": 4.560379,
+          "samples": 128
+        },
+        "stage": {
+          "mean_ms": 13.615698,
+          "p50_ms": 5.419897,
+          "p95_ms": 38.725451,
+          "p99_ms": 136.446495,
+          "samples": 128
+        },
+        "validate": {
+          "mean_ms": 15.724231,
+          "p50_ms": 3.174154,
+          "p95_ms": 59.562665,
+          "p99_ms": 109.460442,
+          "samples": 128
+        }
+      },
+      "callback_threads": 4,
+      "committed_results": 128,
+      "duplicate_accepted_results": 0,
+      "execution_cpu_seconds": 3.74016,
+      "execution_seconds": 5.623877,
+      "jobs": 128,
+      "jobs_per_second": 22.760099,
+      "ledger_latency": {
+        "cleanup": {
+          "mean_ms": 16.385947,
+          "p50_ms": 3.067154,
+          "p95_ms": 81.542437,
+          "p99_ms": 134.494433,
+          "samples": 128
+        },
+        "commit": {
+          "mean_ms": 22.030147,
+          "p50_ms": 6.89573,
+          "p95_ms": 87.763097,
+          "p99_ms": 133.735987,
+          "samples": 128
+        },
+        "lease_to_commit": {
+          "mean_ms": 160.909575,
+          "p50_ms": 103.820949,
+          "p95_ms": 585.598186,
+          "p99_ms": 893.651974,
+          "samples": 128
+        },
+        "queue_to_lease": {
+          "mean_ms": 2837.990774,
+          "p50_ms": 2919.601442,
+          "p95_ms": 5224.134667,
+          "p99_ms": 5431.627673,
+          "samples": 128
+        }
+      },
+      "peak_concurrent_leases": 4,
+      "peak_rss_bytes_process_cumulative": 66838528,
+      "repeat": 3,
+      "retained_file_bytes": 1192223,
+      "sqlite_transaction_latency": {
+        "read_acquire": {
+          "mean_ms": 0.005807,
+          "p50_ms": 0.002906,
+          "p95_ms": 0.009488,
+          "p99_ms": 0.050157,
+          "samples": 391
+        },
+        "read_held": {
+          "mean_ms": 0.475202,
+          "p50_ms": 0.398189,
+          "p95_ms": 0.935213,
+          "p99_ms": 1.290193,
+          "samples": 391
+        },
+        "write_acquire": {
+          "mean_ms": 12.505643,
+          "p50_ms": 0.008005,
+          "p95_ms": 78.738347,
+          "p99_ms": 229.38,
+          "samples": 1286
+        },
+        "write_held": {
+          "mean_ms": 3.362786,
+          "p50_ms": 2.797898,
+          "p95_ms": 5.629841,
+          "p99_ms": 8.75298,
+          "samples": 1286
+        }
+      },
+      "status": {
+        "active": 0,
+        "attempts": 128,
+        "budget": {
+          "actions": 128,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        },
+        "campaign_id": "sha256:59386c80a0b04b1ceaea150376c89d9f4eaa62bbba1129cb797605e16039f5b2",
+        "cancellation_requested": false,
+        "cancelled": 0,
+        "evaluator_failed": 0,
+        "failed": 0,
+        "invalid": 0,
+        "occupied": {
+          "cpu": 0,
+          "disk_bytes": 0,
+          "environment_slots": 0,
+          "memory_bytes": 0,
+          "provider_slots": 0
+        },
+        "planned": 128,
+        "provider_overage": false,
+        "queued": 0,
+        "record_kind": "campaign-status",
+        "reserved": {
+          "actions": 0,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        },
+        "schema_version": 2,
+        "spent": {
+          "actions": 128,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        },
+        "succeeded": 128,
+        "unattributed_tokens": 0,
+        "unresolved": {
+          "actions": 0,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        }
+      },
+      "workers": 4
+    },
+    {
+      "admission_seconds": 0.205067,
+      "audit_seconds": 0.627333,
+      "audited_events": 1408,
+      "callback_latency": {
+        "action": {
+          "mean_ms": 152.569722,
+          "p50_ms": 16.397606,
+          "p95_ms": 940.406829,
+          "p99_ms": 1764.744449,
+          "samples": 128
+        },
+        "evaluate": {
+          "mean_ms": 158.568629,
+          "p50_ms": 24.077013,
+          "p95_ms": 733.539105,
+          "p99_ms": 1233.798252,
+          "samples": 128
+        },
+        "plan_blob_read_and_verify": {
+          "mean_ms": 0.252796,
+          "p50_ms": 0.211378,
+          "p95_ms": 0.509042,
+          "p99_ms": 0.958638,
+          "samples": 128
+        },
+        "restore": {
+          "mean_ms": 133.129562,
+          "p50_ms": 7.517376,
+          "p95_ms": 734.190318,
+          "p99_ms": 1235.072151,
+          "samples": 128
+        },
+        "result_blob_stage": {
+          "mean_ms": 2.454715,
+          "p50_ms": 2.23062,
+          "p95_ms": 3.901824,
+          "p99_ms": 5.100611,
+          "samples": 128
+        },
+        "stage": {
+          "mean_ms": 114.327712,
+          "p50_ms": 6.374453,
+          "p95_ms": 836.196906,
+          "p99_ms": 1336.441613,
+          "samples": 128
+        },
+        "validate": {
+          "mean_ms": 132.446274,
+          "p50_ms": 7.420256,
+          "p95_ms": 733.427394,
+          "p99_ms": 1534.609332,
+          "samples": 128
+        }
+      },
+      "callback_threads": 32,
+      "committed_results": 128,
+      "duplicate_accepted_results": 0,
+      "execution_cpu_seconds": 4.858402,
+      "execution_seconds": 6.459172,
+      "jobs": 128,
+      "jobs_per_second": 19.816781,
+      "ledger_latency": {
+        "cleanup": {
+          "mean_ms": 82.050506,
+          "p50_ms": 3.764222,
+          "p95_ms": 635.303323,
+          "p99_ms": 934.797982,
+          "samples": 128
+        },
+        "commit": {
+          "mean_ms": 191.148985,
+          "p50_ms": 15.497591,
+          "p95_ms": 1136.931095,
+          "p99_ms": 2039.026625,
+          "samples": 128
+        },
+        "lease_to_commit": {
+          "mean_ms": 1127.171493,
+          "p50_ms": 751.284163,
+          "p95_ms": 3281.581419,
+          "p99_ms": 4595.886623,
+          "samples": 128
+        },
+        "queue_to_lease": {
+          "mean_ms": 2620.629338,
+          "p50_ms": 2592.363208,
+          "p95_ms": 5157.589493,
+          "p99_ms": 5422.702436,
+          "samples": 128
+        }
+      },
+      "peak_concurrent_leases": 31,
+      "peak_rss_bytes_process_cumulative": 68018176,
+      "repeat": 4,
+      "retained_file_bytes": 1196319,
+      "sqlite_transaction_latency": {
+        "read_acquire": {
+          "mean_ms": 0.007373,
+          "p50_ms": 0.002886,
+          "p95_ms": 0.028547,
+          "p99_ms": 0.061073,
+          "samples": 419
+        },
+        "read_held": {
+          "mean_ms": 0.475737,
+          "p50_ms": 0.38873,
+          "p95_ms": 1.019066,
+          "p99_ms": 1.349123,
+          "samples": 419
+        },
+        "write_acquire": {
+          "mean_ms": 138.130156,
+          "p50_ms": 0.052571,
+          "p95_ms": 929.796111,
+          "p99_ms": 2031.152013,
+          "samples": 1314
+        },
+        "write_held": {
+          "mean_ms": 4.071922,
+          "p50_ms": 3.420062,
+          "p95_ms": 8.222015,
+          "p99_ms": 11.6725,
+          "samples": 1314
+        }
+      },
+      "status": {
+        "active": 0,
+        "attempts": 128,
+        "budget": {
+          "actions": 128,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        },
+        "campaign_id": "sha256:6c653f3e5b2bd89c6bdefb144c69b13b631a54058854b9368109ac97139ee9b9",
+        "cancellation_requested": false,
+        "cancelled": 0,
+        "evaluator_failed": 0,
+        "failed": 0,
+        "invalid": 0,
+        "occupied": {
+          "cpu": 0,
+          "disk_bytes": 0,
+          "environment_slots": 0,
+          "memory_bytes": 0,
+          "provider_slots": 0
+        },
+        "planned": 128,
+        "provider_overage": false,
+        "queued": 0,
+        "record_kind": "campaign-status",
+        "reserved": {
+          "actions": 0,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        },
+        "schema_version": 2,
+        "spent": {
+          "actions": 128,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        },
+        "succeeded": 128,
+        "unattributed_tokens": 0,
+        "unresolved": {
+          "actions": 0,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        }
+      },
+      "workers": 32
+    },
+    {
+      "admission_seconds": 0.207195,
+      "audit_seconds": 0.607927,
+      "audited_events": 1408,
+      "callback_latency": {
+        "action": {
+          "mean_ms": 12.16481,
+          "p50_ms": 11.63886,
+          "p95_ms": 15.574742,
+          "p99_ms": 17.937582,
+          "samples": 128
+        },
+        "evaluate": {
+          "mean_ms": 6.512018,
+          "p50_ms": 5.793549,
+          "p95_ms": 7.676336,
+          "p99_ms": 8.835392,
+          "samples": 128
+        },
+        "plan_blob_read_and_verify": {
+          "mean_ms": 0.224304,
+          "p50_ms": 0.205066,
+          "p95_ms": 0.344669,
+          "p99_ms": 0.380022,
+          "samples": 128
+        },
+        "restore": {
+          "mean_ms": 5.926672,
+          "p50_ms": 5.728469,
+          "p95_ms": 7.466492,
+          "p99_ms": 8.71933,
+          "samples": 128
+        },
+        "result_blob_stage": {
+          "mean_ms": 2.115397,
+          "p50_ms": 2.040487,
+          "p95_ms": 2.944506,
+          "p99_ms": 3.481238,
+          "samples": 128
+        },
+        "stage": {
+          "mean_ms": 8.031639,
+          "p50_ms": 7.669798,
+          "p95_ms": 10.772742,
+          "p99_ms": 12.283908,
+          "samples": 128
+        },
+        "validate": {
+          "mean_ms": 5.821703,
+          "p50_ms": 5.615459,
+          "p95_ms": 6.94585,
+          "p99_ms": 8.679552,
+          "samples": 128
+        }
+      },
+      "callback_threads": 1,
+      "committed_results": 128,
+      "duplicate_accepted_results": 0,
+      "execution_cpu_seconds": 4.024757,
+      "execution_seconds": 9.052638,
+      "jobs": 128,
+      "jobs_per_second": 14.139525,
+      "ledger_latency": {
+        "cleanup": {
+          "mean_ms": 6.510113,
+          "p50_ms": 5.550741,
+          "p95_ms": 7.115491,
+          "p99_ms": 9.65237,
+          "samples": 128
+        },
+        "commit": {
+          "mean_ms": 8.284362,
+          "p50_ms": 7.941822,
+          "p95_ms": 10.335709,
+          "p99_ms": 15.158266,
+          "samples": 128
+        },
+        "lease_to_commit": {
+          "mean_ms": 62.615834,
+          "p50_ms": 59.328466,
+          "p95_ms": 78.307303,
+          "p99_ms": 92.257062,
+          "samples": 128
+        },
+        "queue_to_lease": {
+          "mean_ms": 4676.860673,
+          "p50_ms": 4767.899073,
+          "p95_ms": 8452.383988,
+          "p99_ms": 8783.040156,
+          "samples": 128
+        }
+      },
+      "peak_concurrent_leases": 1,
+      "peak_rss_bytes_process_cumulative": 68018176,
+      "repeat": 4,
+      "retained_file_bytes": 1188127,
+      "sqlite_transaction_latency": {
+        "read_acquire": {
+          "mean_ms": 0.00316,
+          "p50_ms": 0.002916,
+          "p95_ms": 0.004549,
+          "p99_ms": 0.005982,
+          "samples": 388
+        },
+        "read_held": {
+          "mean_ms": 0.402508,
+          "p50_ms": 0.37187,
+          "p95_ms": 0.616364,
+          "p99_ms": 0.703319,
+          "samples": 388
+        },
+        "write_acquire": {
+          "mean_ms": 0.00936,
+          "p50_ms": 0.008507,
+          "p95_ms": 0.012595,
+          "p99_ms": 0.015562,
+          "samples": 1283
+        },
+        "write_held": {
+          "mean_ms": 4.043837,
+          "p50_ms": 3.635669,
+          "p95_ms": 5.599842,
+          "p99_ms": 9.177185,
+          "samples": 1283
+        }
+      },
+      "status": {
+        "active": 0,
+        "attempts": 128,
+        "budget": {
+          "actions": 128,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        },
+        "campaign_id": "sha256:d961b3115a645973d5c0bf0590b18e52e4bddcf9860738ef8870b60e92e646b6",
+        "cancellation_requested": false,
+        "cancelled": 0,
+        "evaluator_failed": 0,
+        "failed": 0,
+        "invalid": 0,
+        "occupied": {
+          "cpu": 0,
+          "disk_bytes": 0,
+          "environment_slots": 0,
+          "memory_bytes": 0,
+          "provider_slots": 0
+        },
+        "planned": 128,
+        "provider_overage": false,
+        "queued": 0,
+        "record_kind": "campaign-status",
+        "reserved": {
+          "actions": 0,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        },
+        "schema_version": 2,
+        "spent": {
+          "actions": 128,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        },
+        "succeeded": 128,
+        "unattributed_tokens": 0,
+        "unresolved": {
+          "actions": 0,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        }
+      },
+      "workers": 1
+    },
+    {
+      "admission_seconds": 0.202422,
+      "audit_seconds": 0.644922,
+      "audited_events": 1408,
+      "callback_latency": {
+        "action": {
+          "mean_ms": 24.053138,
+          "p50_ms": 6.226558,
+          "p95_ms": 69.568477,
+          "p99_ms": 210.810934,
+          "samples": 128
+        },
+        "evaluate": {
+          "mean_ms": 20.256481,
+          "p50_ms": 4.185821,
+          "p95_ms": 83.110443,
+          "p99_ms": 231.92293,
+          "samples": 128
+        },
+        "plan_blob_read_and_verify": {
+          "mean_ms": 0.243684,
+          "p50_ms": 0.189042,
+          "p95_ms": 0.47285,
+          "p99_ms": 0.719937,
+          "samples": 128
+        },
+        "restore": {
+          "mean_ms": 25.765359,
+          "p50_ms": 4.473139,
+          "p95_ms": 82.654843,
+          "p99_ms": 342.208354,
+          "samples": 128
+        },
+        "result_blob_stage": {
+          "mean_ms": 2.729419,
+          "p50_ms": 2.194973,
+          "p95_ms": 6.220446,
+          "p99_ms": 7.366874,
+          "samples": 128
+        },
+        "stage": {
+          "mean_ms": 10.317266,
+          "p50_ms": 5.097781,
+          "p95_ms": 24.787997,
+          "p99_ms": 84.846597,
+          "samples": 128
+        },
+        "validate": {
+          "mean_ms": 17.387787,
+          "p50_ms": 2.940979,
+          "p95_ms": 82.218193,
+          "p99_ms": 181.900986,
+          "samples": 128
+        }
+      },
+      "callback_threads": 4,
+      "committed_results": 128,
+      "duplicate_accepted_results": 0,
+      "execution_cpu_seconds": 4.177269,
+      "execution_seconds": 6.196622,
+      "jobs": 128,
+      "jobs_per_second": 20.656415,
+      "ledger_latency": {
+        "cleanup": {
+          "mean_ms": 24.338642,
+          "p50_ms": 3.039376,
+          "p95_ms": 82.144546,
+          "p99_ms": 233.318736,
+          "samples": 128
+        },
+        "commit": {
+          "mean_ms": 26.776076,
+          "p50_ms": 6.737593,
+          "p95_ms": 109.767621,
+          "p99_ms": 202.066039,
+          "samples": 128
+        },
+        "lease_to_commit": {
+          "mean_ms": 165.95302,
+          "p50_ms": 95.787057,
+          "p95_ms": 468.078834,
+          "p99_ms": 898.445394,
+          "samples": 128
+        },
+        "queue_to_lease": {
+          "mean_ms": 2914.048098,
+          "p50_ms": 2365.106947,
+          "p95_ms": 5865.995831,
+          "p99_ms": 6031.602362,
+          "samples": 128
+        }
+      },
+      "peak_concurrent_leases": 4,
+      "peak_rss_bytes_process_cumulative": 68018176,
+      "repeat": 4,
+      "retained_file_bytes": 1192223,
+      "sqlite_transaction_latency": {
+        "read_acquire": {
+          "mean_ms": 0.005602,
+          "p50_ms": 0.002855,
+          "p95_ms": 0.015009,
+          "p99_ms": 0.052934,
+          "samples": 391
+        },
+        "read_held": {
+          "mean_ms": 0.545988,
+          "p50_ms": 0.368559,
+          "p95_ms": 1.276573,
+          "p99_ms": 2.745175,
+          "samples": 391
+        },
+        "write_acquire": {
+          "mean_ms": 13.720669,
+          "p50_ms": 0.008567,
+          "p95_ms": 78.717696,
+          "p99_ms": 229.314743,
+          "samples": 1286
+        },
+        "write_held": {
+          "mean_ms": 3.713885,
+          "p50_ms": 2.726644,
+          "p95_ms": 8.655288,
+          "p99_ms": 14.021933,
+          "samples": 1286
+        }
+      },
+      "status": {
+        "active": 0,
+        "attempts": 128,
+        "budget": {
+          "actions": 128,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        },
+        "campaign_id": "sha256:59386c80a0b04b1ceaea150376c89d9f4eaa62bbba1129cb797605e16039f5b2",
+        "cancellation_requested": false,
+        "cancelled": 0,
+        "evaluator_failed": 0,
+        "failed": 0,
+        "invalid": 0,
+        "occupied": {
+          "cpu": 0,
+          "disk_bytes": 0,
+          "environment_slots": 0,
+          "memory_bytes": 0,
+          "provider_slots": 0
+        },
+        "planned": 128,
+        "provider_overage": false,
+        "queued": 0,
+        "record_kind": "campaign-status",
+        "reserved": {
+          "actions": 0,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        },
+        "schema_version": 2,
+        "spent": {
+          "actions": 128,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        },
+        "succeeded": 128,
+        "unattributed_tokens": 0,
+        "unresolved": {
+          "actions": 0,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        }
+      },
+      "workers": 4
+    },
+    {
+      "admission_seconds": 0.168625,
+      "audit_seconds": 0.71858,
+      "audited_events": 1408,
+      "callback_latency": {
+        "action": {
+          "mean_ms": 40.909103,
+          "p50_ms": 6.628713,
+          "p95_ms": 135.83842,
+          "p99_ms": 337.955592,
+          "samples": 128
+        },
+        "evaluate": {
+          "mean_ms": 48.480912,
+          "p50_ms": 4.464148,
+          "p95_ms": 134.299803,
+          "p99_ms": 433.684177,
+          "samples": 128
+        },
+        "plan_blob_read_and_verify": {
+          "mean_ms": 0.20167,
+          "p50_ms": 0.163742,
+          "p95_ms": 0.328687,
+          "p99_ms": 0.478753,
+          "samples": 128
+        },
+        "restore": {
+          "mean_ms": 64.232423,
+          "p50_ms": 5.783005,
+          "p95_ms": 333.541472,
+          "p99_ms": 932.720333,
+          "samples": 128
+        },
+        "result_blob_stage": {
+          "mean_ms": 2.406809,
+          "p50_ms": 2.207144,
+          "p95_ms": 3.969284,
+          "p99_ms": 4.509643,
+          "samples": 128
+        },
+        "stage": {
+          "mean_ms": 11.275591,
+          "p50_ms": 5.277005,
+          "p95_ms": 39.13429,
+          "p99_ms": 87.66182,
+          "samples": 128
+        },
+        "validate": {
+          "mean_ms": 22.565631,
+          "p50_ms": 2.902965,
+          "p95_ms": 85.632153,
+          "p99_ms": 236.400888,
+          "samples": 128
+        }
+      },
+      "callback_threads": 8,
+      "committed_results": 128,
+      "duplicate_accepted_results": 0,
+      "execution_cpu_seconds": 3.550452,
+      "execution_seconds": 5.202194,
+      "jobs": 128,
+      "jobs_per_second": 24.605002,
+      "ledger_latency": {
+        "cleanup": {
+          "mean_ms": 13.350079,
+          "p50_ms": 3.22255,
+          "p95_ms": 37.521458,
+          "p99_ms": 133.718684,
+          "samples": 128
+        },
+        "commit": {
+          "mean_ms": 39.918699,
+          "p50_ms": 7.067202,
+          "p95_ms": 62.273029,
+          "p99_ms": 435.585027,
+          "samples": 128
+        },
+        "lease_to_commit": {
+          "mean_ms": 269.993828,
+          "p50_ms": 120.316653,
+          "p95_ms": 981.302601,
+          "p99_ms": 1608.164278,
+          "samples": 128
+        },
+        "queue_to_lease": {
+          "mean_ms": 2427.644518,
+          "p50_ms": 2391.321345,
+          "p95_ms": 4562.30437,
+          "p99_ms": 4753.286982,
+          "samples": 128
+        }
+      },
+      "peak_concurrent_leases": 8,
+      "peak_rss_bytes_process_cumulative": 68018176,
+      "repeat": 4,
+      "retained_file_bytes": 1188127,
+      "sqlite_transaction_latency": {
+        "read_acquire": {
+          "mean_ms": 0.005918,
+          "p50_ms": 0.002796,
+          "p95_ms": 0.016352,
+          "p99_ms": 0.054076,
+          "samples": 395
+        },
+        "read_held": {
+          "mean_ms": 0.439499,
+          "p50_ms": 0.370259,
+          "p95_ms": 0.915652,
+          "p99_ms": 1.18838,
+          "samples": 395
+        },
+        "write_acquire": {
+          "mean_ms": 26.553339,
+          "p50_ms": 0.007915,
+          "p95_ms": 103.834196,
+          "p99_ms": 729.754679,
+          "samples": 1290
+        },
+        "write_held": {
+          "mean_ms": 3.093484,
+          "p50_ms": 2.781556,
+          "p95_ms": 5.212185,
+          "p99_ms": 7.329669,
+          "samples": 1290
+        }
+      },
+      "status": {
+        "active": 0,
+        "attempts": 128,
+        "budget": {
+          "actions": 128,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        },
+        "campaign_id": "sha256:ba0ce2476ff670ca6d719baff069074b7decb04d71a4a90954ac7899cbdcb288",
+        "cancellation_requested": false,
+        "cancelled": 0,
+        "evaluator_failed": 0,
+        "failed": 0,
+        "invalid": 0,
+        "occupied": {
+          "cpu": 0,
+          "disk_bytes": 0,
+          "environment_slots": 0,
+          "memory_bytes": 0,
+          "provider_slots": 0
+        },
+        "planned": 128,
+        "provider_overage": false,
+        "queued": 0,
+        "record_kind": "campaign-status",
+        "reserved": {
+          "actions": 0,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        },
+        "schema_version": 2,
+        "spent": {
+          "actions": 128,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        },
+        "succeeded": 128,
+        "unattributed_tokens": 0,
+        "unresolved": {
+          "actions": 0,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        }
+      },
+      "workers": 8
+    },
+    {
+      "admission_seconds": 0.210474,
+      "audit_seconds": 0.64742,
+      "audited_events": 1408,
+      "callback_latency": {
+        "action": {
+          "mean_ms": 94.824986,
+          "p50_ms": 9.58996,
+          "p95_ms": 537.366548,
+          "p99_ms": 855.92318,
+          "samples": 128
+        },
+        "evaluate": {
+          "mean_ms": 78.104316,
+          "p50_ms": 5.872034,
+          "p95_ms": 433.672988,
+          "p99_ms": 534.24173,
+          "samples": 128
+        },
+        "plan_blob_read_and_verify": {
+          "mean_ms": 0.19492,
+          "p50_ms": 0.173291,
+          "p95_ms": 0.288478,
+          "p99_ms": 0.532557,
+          "samples": 128
+        },
+        "restore": {
+          "mean_ms": 57.551669,
+          "p50_ms": 5.88559,
+          "p95_ms": 331.990044,
+          "p99_ms": 632.648388,
+          "samples": 128
+        },
+        "result_blob_stage": {
+          "mean_ms": 2.197876,
+          "p50_ms": 2.050595,
+          "p95_ms": 3.640272,
+          "p99_ms": 3.917408,
+          "samples": 128
+        },
+        "stage": {
+          "mean_ms": 36.887655,
+          "p50_ms": 5.1733,
+          "p95_ms": 136.153509,
+          "p99_ms": 435.339791,
+          "samples": 128
+        },
+        "validate": {
+          "mean_ms": 67.549666,
+          "p50_ms": 3.206219,
+          "p95_ms": 182.318545,
+          "p99_ms": 934.163057,
+          "samples": 128
+        }
+      },
+      "callback_threads": 16,
+      "committed_results": 128,
+      "duplicate_accepted_results": 0,
+      "execution_cpu_seconds": 3.66863,
+      "execution_seconds": 5.295592,
+      "jobs": 128,
+      "jobs_per_second": 24.171045,
+      "ledger_latency": {
+        "cleanup": {
+          "mean_ms": 39.067793,
+          "p50_ms": 3.259133,
+          "p95_ms": 191.306209,
+          "p99_ms": 532.515013,
+          "samples": 128
+        },
+        "commit": {
+          "mean_ms": 59.952712,
+          "p50_ms": 8.078506,
+          "p95_ms": 237.846309,
+          "p99_ms": 635.931929,
+          "samples": 128
+        },
+        "lease_to_commit": {
+          "mean_ms": 467.800853,
+          "p50_ms": 262.108202,
+          "p95_ms": 1559.925099,
+          "p99_ms": 1900.491955,
+          "samples": 128
+        },
+        "queue_to_lease": {
+          "mean_ms": 2365.09183,
+          "p50_ms": 2339.718972,
+          "p95_ms": 4480.460594,
+          "p99_ms": 4683.489925,
+          "samples": 128
+        }
+      },
+      "peak_concurrent_leases": 15,
+      "peak_rss_bytes_process_cumulative": 68018176,
+      "repeat": 4,
+      "retained_file_bytes": 1196319,
+      "sqlite_transaction_latency": {
+        "read_acquire": {
+          "mean_ms": 0.006445,
+          "p50_ms": 0.002816,
+          "p95_ms": 0.016693,
+          "p99_ms": 0.04547,
+          "samples": 403
+        },
+        "read_held": {
+          "mean_ms": 0.474137,
+          "p50_ms": 0.365579,
+          "p95_ms": 1.080295,
+          "p99_ms": 1.30105,
+          "samples": 403
+        },
+        "write_acquire": {
+          "mean_ms": 56.278096,
+          "p50_ms": 0.009228,
+          "p95_ms": 329.323257,
+          "p99_ms": 1130.036333,
+          "samples": 1298
+        },
+        "write_held": {
+          "mean_ms": 3.147525,
+          "p50_ms": 2.766433,
+          "p95_ms": 5.631377,
+          "p99_ms": 7.566001,
+          "samples": 1298
+        }
+      },
+      "status": {
+        "active": 0,
+        "attempts": 128,
+        "budget": {
+          "actions": 128,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        },
+        "campaign_id": "sha256:cd1b11deb4103843d5562b8b32cdd3e0d059ff43fde2488b7c49656b613f26f1",
+        "cancellation_requested": false,
+        "cancelled": 0,
+        "evaluator_failed": 0,
+        "failed": 0,
+        "invalid": 0,
+        "occupied": {
+          "cpu": 0,
+          "disk_bytes": 0,
+          "environment_slots": 0,
+          "memory_bytes": 0,
+          "provider_slots": 0
+        },
+        "planned": 128,
+        "provider_overage": false,
+        "queued": 0,
+        "record_kind": "campaign-status",
+        "reserved": {
+          "actions": 0,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        },
+        "schema_version": 2,
+        "spent": {
+          "actions": 128,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        },
+        "succeeded": 128,
+        "unattributed_tokens": 0,
+        "unresolved": {
+          "actions": 0,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        }
+      },
+      "workers": 16
+    },
+    {
+      "admission_seconds": 0.162662,
+      "audit_seconds": 0.594895,
+      "audited_events": 1408,
+      "callback_latency": {
+        "action": {
+          "mean_ms": 11.44924,
+          "p50_ms": 11.334287,
+          "p95_ms": 13.063442,
+          "p99_ms": 13.414549,
+          "samples": 128
+        },
+        "evaluate": {
+          "mean_ms": 5.824449,
+          "p50_ms": 5.666871,
+          "p95_ms": 6.988879,
+          "p99_ms": 7.267093,
+          "samples": 128
+        },
+        "plan_blob_read_and_verify": {
+          "mean_ms": 0.217201,
+          "p50_ms": 0.201697,
+          "p95_ms": 0.331503,
+          "p99_ms": 0.392002,
+          "samples": 128
+        },
+        "restore": {
+          "mean_ms": 5.684816,
+          "p50_ms": 5.56848,
+          "p95_ms": 6.539483,
+          "p99_ms": 7.50421,
+          "samples": 128
+        },
+        "result_blob_stage": {
+          "mean_ms": 2.088769,
+          "p50_ms": 2.063705,
+          "p95_ms": 2.804283,
+          "p99_ms": 3.04867,
+          "samples": 128
+        },
+        "stage": {
+          "mean_ms": 7.556853,
+          "p50_ms": 7.50986,
+          "p95_ms": 8.726891,
+          "p99_ms": 8.909116,
+          "samples": 128
+        },
+        "validate": {
+          "mean_ms": 5.570222,
+          "p50_ms": 5.4483,
+          "p95_ms": 6.504281,
+          "p99_ms": 7.269838,
+          "samples": 128
+        }
+      },
+      "callback_threads": 1,
+      "committed_results": 128,
+      "duplicate_accepted_results": 0,
+      "execution_cpu_seconds": 3.853404,
+      "execution_seconds": 8.391433,
+      "jobs": 128,
+      "jobs_per_second": 15.253651,
+      "ledger_latency": {
+        "cleanup": {
+          "mean_ms": 5.564637,
+          "p50_ms": 5.368424,
+          "p95_ms": 6.606827,
+          "p99_ms": 7.316484,
+          "samples": 128
+        },
+        "commit": {
+          "mean_ms": 7.879757,
+          "p50_ms": 7.728561,
+          "p95_ms": 9.109861,
+          "p99_ms": 10.5206,
+          "samples": 128
+        },
+        "lease_to_commit": {
+          "mean_ms": 58.20691,
+          "p50_ms": 58.007357,
+          "p95_ms": 63.123095,
+          "p99_ms": 66.148431,
+          "samples": 128
+        },
+        "queue_to_lease": {
+          "mean_ms": 4218.531068,
+          "p50_ms": 4168.727977,
+          "p95_ms": 7861.764774,
+          "p99_ms": 8184.324907,
+          "samples": 128
+        }
+      },
+      "peak_concurrent_leases": 1,
+      "peak_rss_bytes_process_cumulative": 68018176,
+      "repeat": 5,
+      "retained_file_bytes": 1188127,
+      "sqlite_transaction_latency": {
+        "read_acquire": {
+          "mean_ms": 0.003098,
+          "p50_ms": 0.002786,
+          "p95_ms": 0.003988,
+          "p99_ms": 0.00532,
+          "samples": 388
+        },
+        "read_held": {
+          "mean_ms": 0.377888,
+          "p50_ms": 0.362253,
+          "p95_ms": 0.561927,
+          "p99_ms": 0.651092,
+          "samples": 388
+        },
+        "write_acquire": {
+          "mean_ms": 0.009159,
+          "p50_ms": 0.008426,
+          "p95_ms": 0.011853,
+          "p99_ms": 0.014699,
+          "samples": 1283
+        },
+        "write_held": {
+          "mean_ms": 3.74609,
+          "p50_ms": 3.517959,
+          "p95_ms": 4.946492,
+          "p99_ms": 5.784478,
+          "samples": 1283
+        }
+      },
+      "status": {
+        "active": 0,
+        "attempts": 128,
+        "budget": {
+          "actions": 128,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        },
+        "campaign_id": "sha256:d961b3115a645973d5c0bf0590b18e52e4bddcf9860738ef8870b60e92e646b6",
+        "cancellation_requested": false,
+        "cancelled": 0,
+        "evaluator_failed": 0,
+        "failed": 0,
+        "invalid": 0,
+        "occupied": {
+          "cpu": 0,
+          "disk_bytes": 0,
+          "environment_slots": 0,
+          "memory_bytes": 0,
+          "provider_slots": 0
+        },
+        "planned": 128,
+        "provider_overage": false,
+        "queued": 0,
+        "record_kind": "campaign-status",
+        "reserved": {
+          "actions": 0,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        },
+        "schema_version": 2,
+        "spent": {
+          "actions": 128,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        },
+        "succeeded": 128,
+        "unattributed_tokens": 0,
+        "unresolved": {
+          "actions": 0,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        }
+      },
+      "workers": 1
+    },
+    {
+      "admission_seconds": 0.171584,
+      "audit_seconds": 0.623236,
+      "audited_events": 1408,
+      "callback_latency": {
+        "action": {
+          "mean_ms": 41.315871,
+          "p50_ms": 6.632273,
+          "p95_ms": 111.950622,
+          "p99_ms": 535.979389,
+          "samples": 128
+        },
+        "evaluate": {
+          "mean_ms": 46.954012,
+          "p50_ms": 4.390049,
+          "p95_ms": 132.0535,
+          "p99_ms": 632.911614,
+          "samples": 128
+        },
+        "plan_blob_read_and_verify": {
+          "mean_ms": 0.199256,
+          "p50_ms": 0.166488,
+          "p95_ms": 0.369859,
+          "p99_ms": 0.529012,
+          "samples": 128
+        },
+        "restore": {
+          "mean_ms": 28.300329,
+          "p50_ms": 5.447041,
+          "p95_ms": 56.373988,
+          "p99_ms": 532.519679,
+          "samples": 128
+        },
+        "result_blob_stage": {
+          "mean_ms": 2.350606,
+          "p50_ms": 2.271876,
+          "p95_ms": 3.488784,
+          "p99_ms": 4.07034,
+          "samples": 128
+        },
+        "stage": {
+          "mean_ms": 19.464929,
+          "p50_ms": 5.233291,
+          "p95_ms": 38.775104,
+          "p99_ms": 187.298503,
+          "samples": 128
+        },
+        "validate": {
+          "mean_ms": 19.545675,
+          "p50_ms": 2.931856,
+          "p95_ms": 81.563665,
+          "p99_ms": 182.89168,
+          "samples": 128
+        }
+      },
+      "callback_threads": 8,
+      "committed_results": 128,
+      "duplicate_accepted_results": 0,
+      "execution_cpu_seconds": 3.519228,
+      "execution_seconds": 5.240293,
+      "jobs": 128,
+      "jobs_per_second": 24.426116,
+      "ledger_latency": {
+        "cleanup": {
+          "mean_ms": 30.7368,
+          "p50_ms": 3.040206,
+          "p95_ms": 82.089165,
+          "p99_ms": 232.549036,
+          "samples": 128
+        },
+        "commit": {
+          "mean_ms": 59.196933,
+          "p50_ms": 5.890936,
+          "p95_ms": 237.11479,
+          "p99_ms": 836.093731,
+          "samples": 128
+        },
+        "lease_to_commit": {
+          "mean_ms": 264.733194,
+          "p50_ms": 105.988597,
+          "p95_ms": 946.099482,
+          "p99_ms": 1660.384763,
+          "samples": 128
+        },
+        "queue_to_lease": {
+          "mean_ms": 2598.981136,
+          "p50_ms": 2690.981915,
+          "p95_ms": 4724.803303,
+          "p99_ms": 4893.792553,
+          "samples": 128
+        }
+      },
+      "peak_concurrent_leases": 8,
+      "peak_rss_bytes_process_cumulative": 68018176,
+      "repeat": 5,
+      "retained_file_bytes": 1192223,
+      "sqlite_transaction_latency": {
+        "read_acquire": {
+          "mean_ms": 0.007078,
+          "p50_ms": 0.002786,
+          "p95_ms": 0.013797,
+          "p99_ms": 0.041803,
+          "samples": 395
+        },
+        "read_held": {
+          "mean_ms": 0.432168,
+          "p50_ms": 0.351633,
+          "p95_ms": 0.890635,
+          "p99_ms": 1.234522,
+          "samples": 395
+        },
+        "write_acquire": {
+          "mean_ms": 26.934259,
+          "p50_ms": 0.007815,
+          "p95_ms": 103.88079,
+          "p99_ms": 629.951511,
+          "samples": 1290
+        },
+        "write_held": {
+          "mean_ms": 3.123502,
+          "p50_ms": 2.700971,
+          "p95_ms": 5.268951,
+          "p99_ms": 6.794967,
+          "samples": 1290
+        }
+      },
+      "status": {
+        "active": 0,
+        "attempts": 128,
+        "budget": {
+          "actions": 128,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        },
+        "campaign_id": "sha256:ba0ce2476ff670ca6d719baff069074b7decb04d71a4a90954ac7899cbdcb288",
+        "cancellation_requested": false,
+        "cancelled": 0,
+        "evaluator_failed": 0,
+        "failed": 0,
+        "invalid": 0,
+        "occupied": {
+          "cpu": 0,
+          "disk_bytes": 0,
+          "environment_slots": 0,
+          "memory_bytes": 0,
+          "provider_slots": 0
+        },
+        "planned": 128,
+        "provider_overage": false,
+        "queued": 0,
+        "record_kind": "campaign-status",
+        "reserved": {
+          "actions": 0,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        },
+        "schema_version": 2,
+        "spent": {
+          "actions": 128,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        },
+        "succeeded": 128,
+        "unattributed_tokens": 0,
+        "unresolved": {
+          "actions": 0,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        }
+      },
+      "workers": 8
+    },
+    {
+      "admission_seconds": 0.159316,
+      "audit_seconds": 0.622237,
+      "audited_events": 1408,
+      "callback_latency": {
+        "action": {
+          "mean_ms": 70.554121,
+          "p50_ms": 6.705511,
+          "p95_ms": 336.399127,
+          "p99_ms": 747.604529,
+          "samples": 128
+        },
+        "evaluate": {
+          "mean_ms": 107.73741,
+          "p50_ms": 7.077167,
+          "p95_ms": 632.286371,
+          "p99_ms": 1233.482302,
+          "samples": 128
+        },
+        "plan_blob_read_and_verify": {
+          "mean_ms": 0.223077,
+          "p50_ms": 0.181297,
+          "p95_ms": 0.513742,
+          "p99_ms": 0.676553,
+          "samples": 128
+        },
+        "restore": {
+          "mean_ms": 34.594097,
+          "p50_ms": 7.180983,
+          "p95_ms": 106.356841,
+          "p99_ms": 333.095328,
+          "samples": 128
+        },
+        "result_blob_stage": {
+          "mean_ms": 2.432775,
+          "p50_ms": 2.291252,
+          "p95_ms": 3.509561,
+          "p99_ms": 4.66776,
+          "samples": 128
+        },
+        "stage": {
+          "mean_ms": 22.434618,
+          "p50_ms": 5.522932,
+          "p95_ms": 134.41918,
+          "p99_ms": 188.539481,
+          "samples": 128
+        },
+        "validate": {
+          "mean_ms": 45.91545,
+          "p50_ms": 3.33092,
+          "p95_ms": 234.33351,
+          "p99_ms": 735.677671,
+          "samples": 128
+        }
+      },
+      "callback_threads": 16,
+      "committed_results": 128,
+      "duplicate_accepted_results": 0,
+      "execution_cpu_seconds": 3.683849,
+      "execution_seconds": 5.152557,
+      "jobs": 128,
+      "jobs_per_second": 24.842034,
+      "ledger_latency": {
+        "cleanup": {
+          "mean_ms": 35.039063,
+          "p50_ms": 3.004246,
+          "p95_ms": 106.367813,
+          "p99_ms": 232.853746,
+          "samples": 128
+        },
+        "commit": {
+          "mean_ms": 73.328242,
+          "p50_ms": 9.064266,
+          "p95_ms": 435.568803,
+          "p99_ms": 936.152051,
+          "samples": 128
+        },
+        "lease_to_commit": {
+          "mean_ms": 440.837248,
+          "p50_ms": 236.453718,
+          "p95_ms": 1310.042924,
+          "p99_ms": 1878.471197,
+          "samples": 128
+        },
+        "queue_to_lease": {
+          "mean_ms": 2339.651064,
+          "p50_ms": 2376.768103,
+          "p95_ms": 4453.975492,
+          "p99_ms": 4630.571771,
+          "samples": 128
+        }
+      },
+      "peak_concurrent_leases": 16,
+      "peak_rss_bytes_process_cumulative": 68018176,
+      "repeat": 5,
+      "retained_file_bytes": 1192223,
+      "sqlite_transaction_latency": {
+        "read_acquire": {
+          "mean_ms": 0.009047,
+          "p50_ms": 0.002896,
+          "p95_ms": 0.024389,
+          "p99_ms": 0.052924,
+          "samples": 403
+        },
+        "read_held": {
+          "mean_ms": 0.480453,
+          "p50_ms": 0.365339,
+          "p95_ms": 1.010947,
+          "p99_ms": 1.52282,
+          "samples": 403
+        },
+        "write_acquire": {
+          "mean_ms": 55.332232,
+          "p50_ms": 0.009289,
+          "p95_ms": 229.226623,
+          "p99_ms": 1030.031555,
+          "samples": 1298
+        },
+        "write_held": {
+          "mean_ms": 3.129552,
+          "p50_ms": 2.776728,
+          "p95_ms": 5.593575,
+          "p99_ms": 7.719392,
+          "samples": 1298
+        }
+      },
+      "status": {
+        "active": 0,
+        "attempts": 128,
+        "budget": {
+          "actions": 128,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        },
+        "campaign_id": "sha256:cd1b11deb4103843d5562b8b32cdd3e0d059ff43fde2488b7c49656b613f26f1",
+        "cancellation_requested": false,
+        "cancelled": 0,
+        "evaluator_failed": 0,
+        "failed": 0,
+        "invalid": 0,
+        "occupied": {
+          "cpu": 0,
+          "disk_bytes": 0,
+          "environment_slots": 0,
+          "memory_bytes": 0,
+          "provider_slots": 0
+        },
+        "planned": 128,
+        "provider_overage": false,
+        "queued": 0,
+        "record_kind": "campaign-status",
+        "reserved": {
+          "actions": 0,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        },
+        "schema_version": 2,
+        "spent": {
+          "actions": 128,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        },
+        "succeeded": 128,
+        "unattributed_tokens": 0,
+        "unresolved": {
+          "actions": 0,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        }
+      },
+      "workers": 16
+    },
+    {
+      "admission_seconds": 0.161298,
+      "audit_seconds": 0.614288,
+      "audited_events": 1408,
+      "callback_latency": {
+        "action": {
+          "mean_ms": 13.337057,
+          "p50_ms": 5.72478,
+          "p95_ms": 24.864799,
+          "p99_ms": 61.101369,
+          "samples": 128
+        },
+        "evaluate": {
+          "mean_ms": 6.94859,
+          "p50_ms": 2.862513,
+          "p95_ms": 18.385694,
+          "p99_ms": 82.172856,
+          "samples": 128
+        },
+        "plan_blob_read_and_verify": {
+          "mean_ms": 0.185335,
+          "p50_ms": 0.163281,
+          "p95_ms": 0.284821,
+          "p99_ms": 0.442532,
+          "samples": 128
+        },
+        "restore": {
+          "mean_ms": 20.134175,
+          "p50_ms": 3.351761,
+          "p95_ms": 58.118855,
+          "p99_ms": 234.564003,
+          "samples": 128
+        },
+        "result_blob_stage": {
+          "mean_ms": 2.008686,
+          "p50_ms": 1.961583,
+          "p95_ms": 2.758853,
+          "p99_ms": 3.114006,
+          "samples": 128
+        },
+        "stage": {
+          "mean_ms": 10.467628,
+          "p50_ms": 4.620946,
+          "p95_ms": 8.768054,
+          "p99_ms": 25.975027,
+          "samples": 128
+        },
+        "validate": {
+          "mean_ms": 7.509353,
+          "p50_ms": 2.682649,
+          "p95_ms": 24.217172,
+          "p99_ms": 57.96586,
+          "samples": 128
+        }
+      },
+      "callback_threads": 4,
+      "committed_results": 128,
+      "duplicate_accepted_results": 0,
+      "execution_cpu_seconds": 3.209269,
+      "execution_seconds": 4.795055,
+      "jobs": 128,
+      "jobs_per_second": 26.694166,
+      "ledger_latency": {
+        "cleanup": {
+          "mean_ms": 7.413911,
+          "p50_ms": 2.568779,
+          "p95_ms": 12.245511,
+          "p99_ms": 82.460491,
+          "samples": 128
+        },
+        "commit": {
+          "mean_ms": 31.32903,
+          "p50_ms": 4.855632,
+          "p95_ms": 85.843187,
+          "p99_ms": 335.309843,
+          "samples": 128
+        },
+        "lease_to_commit": {
+          "mean_ms": 113.683963,
+          "p50_ms": 45.738705,
+          "p95_ms": 359.137819,
+          "p99_ms": 640.57677,
+          "samples": 128
+        },
+        "queue_to_lease": {
+          "mean_ms": 2379.829944,
+          "p50_ms": 2361.884096,
+          "p95_ms": 4400.08445,
+          "p99_ms": 4551.019641,
+          "samples": 128
+        }
+      },
+      "peak_concurrent_leases": 4,
+      "peak_rss_bytes_process_cumulative": 68018176,
+      "repeat": 5,
+      "retained_file_bytes": 1192223,
+      "sqlite_transaction_latency": {
+        "read_acquire": {
+          "mean_ms": 0.003631,
+          "p50_ms": 0.002695,
+          "p95_ms": 0.006252,
+          "p99_ms": 0.02577,
+          "samples": 391
+        },
+        "read_held": {
+          "mean_ms": 0.404131,
+          "p50_ms": 0.347104,
+          "p95_ms": 0.811699,
+          "p99_ms": 1.085642,
+          "samples": 391
+        },
+        "write_acquire": {
+          "mean_ms": 10.800237,
+          "p50_ms": 0.007384,
+          "p95_ms": 33.607144,
+          "p99_ms": 229.375636,
+          "samples": 1286
+        },
+        "write_held": {
+          "mean_ms": 2.733601,
+          "p50_ms": 2.397672,
+          "p95_ms": 4.352472,
+          "p99_ms": 5.695126,
+          "samples": 1286
+        }
+      },
+      "status": {
+        "active": 0,
+        "attempts": 128,
+        "budget": {
+          "actions": 128,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        },
+        "campaign_id": "sha256:59386c80a0b04b1ceaea150376c89d9f4eaa62bbba1129cb797605e16039f5b2",
+        "cancellation_requested": false,
+        "cancelled": 0,
+        "evaluator_failed": 0,
+        "failed": 0,
+        "invalid": 0,
+        "occupied": {
+          "cpu": 0,
+          "disk_bytes": 0,
+          "environment_slots": 0,
+          "memory_bytes": 0,
+          "provider_slots": 0
+        },
+        "planned": 128,
+        "provider_overage": false,
+        "queued": 0,
+        "record_kind": "campaign-status",
+        "reserved": {
+          "actions": 0,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        },
+        "schema_version": 2,
+        "spent": {
+          "actions": 128,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        },
+        "succeeded": 128,
+        "unattributed_tokens": 0,
+        "unresolved": {
+          "actions": 0,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        }
+      },
+      "workers": 4
+    },
+    {
+      "admission_seconds": 0.234883,
+      "audit_seconds": 0.59565,
+      "audited_events": 1408,
+      "callback_latency": {
+        "action": {
+          "mean_ms": 131.041818,
+          "p50_ms": 9.235878,
+          "p95_ms": 639.835772,
+          "p99_ms": 1135.482077,
+          "samples": 128
+        },
+        "evaluate": {
+          "mean_ms": 87.059602,
+          "p50_ms": 11.551178,
+          "p95_ms": 332.900881,
+          "p99_ms": 1334.053949,
+          "samples": 128
+        },
+        "plan_blob_read_and_verify": {
+          "mean_ms": 0.217701,
+          "p50_ms": 0.182058,
+          "p95_ms": 0.497403,
+          "p99_ms": 0.66493,
+          "samples": 128
+        },
+        "restore": {
+          "mean_ms": 222.94837,
+          "p50_ms": 8.410061,
+          "p95_ms": 1232.788598,
+          "p99_ms": 2634.961386,
+          "samples": 128
+        },
+        "result_blob_stage": {
+          "mean_ms": 2.599863,
+          "p50_ms": 2.286944,
+          "p95_ms": 5.135129,
+          "p99_ms": 7.223178,
+          "samples": 128
+        },
+        "stage": {
+          "mean_ms": 52.292232,
+          "p50_ms": 5.680987,
+          "p95_ms": 434.516064,
+          "p99_ms": 736.116315,
+          "samples": 128
+        },
+        "validate": {
+          "mean_ms": 70.419394,
+          "p50_ms": 3.603346,
+          "p95_ms": 234.038819,
+          "p99_ms": 938.096394,
+          "samples": 128
+        }
+      },
+      "callback_threads": 32,
+      "committed_results": 128,
+      "duplicate_accepted_results": 0,
+      "execution_cpu_seconds": 4.062438,
+      "execution_seconds": 5.548492,
+      "jobs": 128,
+      "jobs_per_second": 23.069332,
+      "ledger_latency": {
+        "cleanup": {
+          "mean_ms": 100.91229,
+          "p50_ms": 3.660679,
+          "p95_ms": 533.374753,
+          "p99_ms": 1735.783893,
+          "samples": 128
+        },
+        "commit": {
+          "mean_ms": 206.649959,
+          "p50_ms": 13.950969,
+          "p95_ms": 936.750187,
+          "p99_ms": 2545.671993,
+          "samples": 128
+        },
+        "lease_to_commit": {
+          "mean_ms": 948.024135,
+          "p50_ms": 662.063944,
+          "p95_ms": 2684.023104,
+          "p99_ms": 4035.291194,
+          "samples": 128
+        },
+        "queue_to_lease": {
+          "mean_ms": 2197.160337,
+          "p50_ms": 2115.327054,
+          "p95_ms": 4295.75177,
+          "p99_ms": 4449.128739,
+          "samples": 128
+        }
+      },
+      "peak_concurrent_leases": 31,
+      "peak_rss_bytes_process_cumulative": 68018176,
+      "repeat": 5,
+      "retained_file_bytes": 1196319,
+      "sqlite_transaction_latency": {
+        "read_acquire": {
+          "mean_ms": 0.006002,
+          "p50_ms": 0.002876,
+          "p95_ms": 0.016202,
+          "p99_ms": 0.038045,
+          "samples": 419
+        },
+        "read_held": {
+          "mean_ms": 0.49254,
+          "p50_ms": 0.387543,
+          "p95_ms": 1.049005,
+          "p99_ms": 1.365334,
+          "samples": 419
+        },
+        "write_acquire": {
+          "mean_ms": 115.609541,
+          "p50_ms": 1.109254,
+          "p95_ms": 729.684967,
+          "p99_ms": 1930.862244,
+          "samples": 1314
+        },
+        "write_held": {
+          "mean_ms": 3.375613,
+          "p50_ms": 2.84691,
+          "p95_ms": 7.451444,
+          "p99_ms": 9.320073,
+          "samples": 1314
+        }
+      },
+      "status": {
+        "active": 0,
+        "attempts": 128,
+        "budget": {
+          "actions": 128,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        },
+        "campaign_id": "sha256:6c653f3e5b2bd89c6bdefb144c69b13b631a54058854b9368109ac97139ee9b9",
+        "cancellation_requested": false,
+        "cancelled": 0,
+        "evaluator_failed": 0,
+        "failed": 0,
+        "invalid": 0,
+        "occupied": {
+          "cpu": 0,
+          "disk_bytes": 0,
+          "environment_slots": 0,
+          "memory_bytes": 0,
+          "provider_slots": 0
+        },
+        "planned": 128,
+        "provider_overage": false,
+        "queued": 0,
+        "record_kind": "campaign-status",
+        "reserved": {
+          "actions": 0,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        },
+        "schema_version": 2,
+        "spent": {
+          "actions": 128,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        },
+        "succeeded": 128,
+        "unattributed_tokens": 0,
+        "unresolved": {
+          "actions": 0,
+          "active_ms": 0,
+          "environment_ms": 0,
+          "input_tokens": 0,
+          "model_requests": 0,
+          "output_tokens": 0
+        }
+      },
+      "workers": 32
+    }
+  ],
+  "workload": "verified plan, one action, verified staged mock artifact per job"
+}
