@@ -1,0 +1,169 @@
+{
+  "application_transfer_bytes": {
+    "download": 3248951,
+    "upload": 39389184
+  },
+  "artifact_sha256": {
+    "audit.json": "c81697713a58981dd2ae9b941d2f98f2c1d80f5dad761ae4185f942305c44684",
+    "audit.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "audit.stdout": "d94a63c4eeba80791998d7529bf140134a4863e3d827b6b070374253264ac739",
+    "relay-summary.json": "d25557ffe8c800bb936b7472f480cc0d45e280546c06c46d4bc3ec64f5fe0960",
+    "resources.jsonl": "356fde597e278c158cf39c29b74c11dc4a76cf8724ea7186f4293d3a7ff676d0",
+    "setup.json": "6e14d7f8bbdbb75b15344fa34026046e26e2f4a07a6c5b5913b22f9742bccf7b",
+    "timings.jsonl": "5d3a9e6e5e27fe360e79261251a136858e3addf04ec1a301cd834be2937cf288",
+    "worker-rpc-summary.json": "40ad88d495e8da07b2aa1cc56c6a418a265efb24f0f9f4bbb307752d9b51b582",
+    "worker.jsonl": "0ce8982d1e5eb575c174f594262f40706ffaf84f164124a68fb5ece140461153",
+    "worker.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "worker.stdout": "76493bc1f35990b2dc6e57b939d192901cfa2256df329522083f8d91f90b752f"
+  },
+  "attempt_timeout_ms": 60000,
+  "children_terminal": true,
+  "dependency_versions": "{'pydantic': '2.11.7', 'pydantic-core': '2.33.2', 'typing-extensions': '4.16.0', 'typing-inspection': '0.4.5', 'annotated-types': '0.8.0'}",
+  "elapsed_seconds": 1871.63,
+  "harness_sha256": "030872ea7f9d961a8bd40c6cf1efb8d884e5f1a4cb7cdcf31ccc9e83491331cc",
+  "interrupted_worker_rows": 0,
+  "jobs": 1024,
+  "lease_ms": 60000,
+  "ledger_status": {
+    "active": 0,
+    "attempts": 1024,
+    "budget": {
+      "actions": 3072,
+      "active_ms": 0,
+      "environment_ms": 0,
+      "input_tokens": 0,
+      "model_requests": 0,
+      "output_tokens": 0
+    },
+    "cancellation_requested": false,
+    "cancelled": 0,
+    "evaluator_failed": 0,
+    "failed": 0,
+    "invalid": 0,
+    "occupied": {
+      "cpu": 0,
+      "disk_bytes": 0,
+      "environment_slots": 0,
+      "memory_bytes": 0,
+      "provider_slots": 0
+    },
+    "planned": 1024,
+    "provider_overage": false,
+    "queued": 0,
+    "record_kind": "campaign-status",
+    "reserved": {
+      "actions": 0,
+      "active_ms": 0,
+      "environment_ms": 0,
+      "input_tokens": 0,
+      "model_requests": 0,
+      "output_tokens": 0
+    },
+    "schema_version": 2,
+    "spent": {
+      "actions": 1024,
+      "active_ms": 0,
+      "environment_ms": 0,
+      "input_tokens": 0,
+      "model_requests": 0,
+      "output_tokens": 0
+    },
+    "succeeded": 1024,
+    "unattributed_tokens": 0,
+    "unresolved": {
+      "actions": 0,
+      "active_ms": 0,
+      "environment_ms": 0,
+      "input_tokens": 0,
+      "model_requests": 0,
+      "output_tokens": 0
+    }
+  },
+  "namespace_interfaces": [
+    "lo"
+  ],
+  "namespace_routes": {
+    "-4": [],
+    "-6": []
+  },
+  "one_way_delay_ms": 65,
+  "openssl": "OpenSSL 3.5.4 30 Sep 2025",
+  "packaged_sha256": {
+    "continuum_counterfactual-0.1.0.dev0-py3-none-any.whl": "9852216c15c2fd91aad67a37a5ed760a819764c63b160c4b3eabf309a92969ff",
+    "continuum_m19_consumer-0.1.0-py3-none-any.whl": "d6cfee7f34e176a09e825c0953e52f4bf87da0d737c092b60896c6025ce11c4d",
+    "run_remote_campaign.py": "9aa78cecaa46289fa77a1ce2d55fd711ae86f31acf296b703eee8a63dbcc6b08",
+    "uv.lock": "e89f3b6293b7f9fbde7f72a23dd20a35ce436dec521c624ba44b1983fff349df"
+  },
+  "phase_seconds": {
+    "audit": 346.213,
+    "install": 0.251,
+    "prepare": 112.948,
+    "start_listener": 20.012,
+    "worker": 1391.456
+  },
+  "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "python": "3.12.11",
+  "queue_to_commit_ns": {
+    "p50": 578996933272,
+    "p95": 1315700155335,
+    "p99": 1386751111922
+  },
+  "queue_to_lease_ns": {
+    "p50": 571300488720,
+    "p95": 1303180977029,
+    "p99": 1373874809033
+  },
+  "raw_report_sha256": "eb0f9dba7a30ff61588d6db636ab78fd60ad86e59354c91a05902d78322730b7",
+  "redaction": "The local kernel boot UUID was omitted. Artifact digests refer to raw outputs.",
+  "relay_closed": true,
+  "revision": "0026e9cb7635829198bdfcfb6818fbcc0a845f19",
+  "status": "verified",
+  "tree": "ee1e1e335d567f6070fc8af782c7d76044f4a9e4",
+  "verification": {
+    "accepted": 1024,
+    "action_charges": 1024,
+    "duplicates": 0,
+    "journal_events": 11264,
+    "lease_to_commit_ns": {
+      "p50": 9193593724,
+      "p95": 15274911969,
+      "p99": 17082956691
+    },
+    "profile_counts": {
+      "report-repair": 512,
+      "scheduling": 512
+    },
+    "reference_parity_verified": true,
+    "unique_attempts": 1024,
+    "unique_slots": 1024,
+    "worker_summary": {
+      "build": {
+        "lock": "sha256:e89f3b6293b7f9fbde7f72a23dd20a35ce436dec521c624ba44b1983fff349df",
+        "revision": "0026e9cb7635829198bdfcfb6818fbcc0a845f19",
+        "version": "0.1.0.dev0",
+        "wheel": "sha256:9852216c15c2fd91aad67a37a5ed760a819764c63b160c4b3eabf309a92969ff"
+      },
+      "cache_mode": "cold",
+      "cache_present_at_start": false,
+      "elapsed_ns": 1390747615500,
+      "fixture_wheel": "sha256:d6cfee7f34e176a09e825c0953e52f4bf87da0d737c092b60896c6025ce11c4d",
+      "kernel_boot_id": true,
+      "kind": "worker_summary",
+      "process_cpu_ns": 283959940899,
+      "process_peak_rss_bytes": 75530240,
+      "target": 1024,
+      "tls_connections_opened": 8,
+      "unmet": 0,
+      "workers": 8
+    }
+  },
+  "worker_attempt_ns": {
+    "maximum": 18837825140,
+    "median": 9176401763.0,
+    "p95": 15239376457
+  },
+  "worker_limit_seconds": 3600,
+  "worker_targeted_relay_only": true,
+  "worker_throughput_jobs_per_second": 0.7362946292968137,
+  "workers": 8
+}

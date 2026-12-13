@@ -1,0 +1,329 @@
+{
+  "campaign_bounds": {
+    "distinct_profile_timeout_ms": [
+      60000
+    ],
+    "lease_ms": 60000,
+    "max_attempts": 3
+  },
+  "exact_release_inputs": {
+    "fixture_wheel": {
+      "bytes": 13132,
+      "sha256": "d6cfee7f34e176a09e825c0953e52f4bf87da0d737c092b60896c6025ce11c4d"
+    },
+    "guest": {
+      "bytes": 28977,
+      "sha256": "9aa78cecaa46289fa77a1ce2d55fd711ae86f31acf296b703eee8a63dbcc6b08"
+    },
+    "lock": {
+      "bytes": 236143,
+      "sha256": "e89f3b6293b7f9fbde7f72a23dd20a35ce436dec521c624ba44b1983fff349df"
+    },
+    "wheel": {
+      "bytes": 447001,
+      "sha256": "9852216c15c2fd91aad67a37a5ed760a819764c63b160c4b3eabf309a92969ff"
+    }
+  },
+  "fixture_profile_counts": {
+    "report-repair": 512,
+    "scheduling": 512
+  },
+  "inputs": {
+    "audit": {
+      "bytes": 630065,
+      "sha256": "c81697713a58981dd2ae9b941d2f98f2c1d80f5dad761ae4185f942305c44684"
+    },
+    "ledger_database": {
+      "bytes": 9621504,
+      "sha256": "c974997da60fbfbc50a80c3b901f22ca7fb956f52475e877edd426e8dfd4b37d"
+    },
+    "manifest": {
+      "bytes": 1798235,
+      "sha256": "2164be4d344a190c0fa148c4f0fd3781a3ede7b0188bf2c715d61f9a3c680ea5"
+    },
+    "setup": {
+      "bytes": 485,
+      "sha256": "6e14d7f8bbdbb75b15344fa34026046e26e2f4a07a6c5b5913b22f9742bccf7b"
+    },
+    "timings_jsonl": {
+      "bytes": 14809729,
+      "sha256": "5d3a9e6e5e27fe360e79261251a136858e3addf04ec1a301cd834be2937cf288"
+    },
+    "worker_jsonl": {
+      "bytes": 685135,
+      "sha256": "0ce8982d1e5eb575c174f594262f40706ffaf84f164124a68fb5ece140461153"
+    }
+  },
+  "ledger_event_chain": {
+    "canonical_jsonl_sha256": "955dde5ec475e2332b719987389adc3f67749c65a3d999e68dcada3654d046d7",
+    "elapsed_ns_percentiles": {
+      "lease_to_commit_ns": {
+        "p50": 9193593724,
+        "p95": 15274911969,
+        "p99": 17082956691
+      },
+      "queue_to_commit_ns": {
+        "p50": 578996933272,
+        "p95": 1315700155335,
+        "p99": 1386751111922
+      },
+      "queue_to_lease_ns": {
+        "p50": 571300488720,
+        "p95": 1303180977029,
+        "p99": 1373874809033
+      }
+    },
+    "record_counts": {
+      "action_admitted": 1024,
+      "cleanup": 1024,
+      "committing": 1024,
+      "evaluating": 1024,
+      "freezing": 1024,
+      "leased": 1024,
+      "queued": 1024,
+      "restoring": 1024,
+      "running": 1024,
+      "succeeded": 1024,
+      "validating": 1024
+    },
+    "records": 11264
+  },
+  "metrics": {
+    "cache_hit_fraction": 0.7107979910714286,
+    "cache_hits": 5095,
+    "cache_misses": 2073,
+    "coordinator_transactions": {
+      "read": {
+        "count": 262320,
+        "quantiles": {
+          "held_ns": {
+            "p50": 1025435,
+            "p95": 12860293,
+            "p99": 24352616
+          },
+          "wait_ns": {
+            "p50": 5161,
+            "p95": 1492525,
+            "p99": 3940836
+          }
+        },
+        "total": {
+          "held_ns": 728967828083,
+          "wait_ns": 57913256250
+        }
+      },
+      "write": {
+        "count": 11264,
+        "quantiles": {
+          "held_ns": {
+            "p50": 8586008,
+            "p95": 94713312,
+            "p99": 307068614
+          },
+          "wait_ns": {
+            "p50": 20722,
+            "p95": 79224115,
+            "p99": 330628799
+          }
+        },
+        "total": {
+          "held_ns": 259822530800,
+          "wait_ns": 140715689755
+        }
+      }
+    },
+    "download_attempt_seconds_sum": 506.358946469,
+    "download_bytes": 3248951,
+    "download_bytes_per_summed_transfer_second": 6416.300181236958,
+    "upload_attempt_seconds_sum": 2188.897196782,
+    "upload_bytes": 39389184,
+    "upload_bytes_per_summed_transfer_second": 17994.990380502055,
+    "worker_attempt_timings_ns": {
+      "branch_ns": {
+        "p50": 5032245704,
+        "p95": 5866835566,
+        "p99": 6627855414
+      },
+      "download_ns": {
+        "p50": 421299979,
+        "p95": 931726714,
+        "p99": 1159787055
+      },
+      "elapsed_ns": {
+        "p50": 9174849362,
+        "p95": 15238149105,
+        "p99": 17097576184
+      },
+      "restoration_ns": {
+        "p50": 960490058,
+        "p95": 1390368237,
+        "p99": 1753088514
+      },
+      "source_materialization_ns": {
+        "p50": 41268484,
+        "p95": 107138793,
+        "p99": 185958582
+      },
+      "upload_ns": {
+        "p50": 1804646838,
+        "p95": 4223809645,
+        "p99": 5655898742
+      }
+    },
+    "worker_cpu_seconds": 283.959940899,
+    "worker_jobs_per_second": 0.7362946292968137,
+    "worker_peak_rss_bytes": 75530240,
+    "worker_tls_connections_opened": 8,
+    "worker_wall_seconds": 1390.7476155
+  },
+  "offline_harness_readback": {
+    "artifact_route_predecessors": {
+      "download": {
+        "check": 1024,
+        "download": 1049
+      },
+      "upload": {
+        "stage": 1024,
+        "upload": 6656
+      }
+    },
+    "driver_worker_jobs_per_second": 0.735919784743463,
+    "installed_dependency_versions": "{'pydantic': '2.11.7', 'pydantic-core': '2.33.2', 'typing-extensions': '4.16.0', 'typing-inspection': '0.4.5', 'annotated-types': '0.8.0'}",
+    "offline_only_network_namespace": true,
+    "phase_seconds": {
+      "audit": 346.213,
+      "install": 0.251,
+      "prepare": 112.948,
+      "start_listener": 20.012,
+      "worker": 1391.456
+    },
+    "platform": {
+      "openssl": "OpenSSL 3.5.4 30 Sep 2025",
+      "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+      "python": "3.12.11"
+    },
+    "relay_peak_active_connections": 8,
+    "relay_sessions": 8,
+    "relayed_ciphertext": {
+      "to_coordinator": {
+        "ciphertext_bytes": 64426945,
+        "forwarded_chunks": 67094,
+        "max_forwarding_delay_ns": 161547520,
+        "min_forwarding_delay_ns": 65004462
+      },
+      "to_worker": {
+        "ciphertext_bytes": 15950521,
+        "forwarded_chunks": 65851,
+        "max_forwarding_delay_ns": 163199919,
+        "min_forwarding_delay_ns": 65004109
+      }
+    },
+    "route_calls": {
+      "admit-action": 1024,
+      "check": 26624,
+      "claim": 1024,
+      "complete": 1024,
+      "download": 2073,
+      "phase": 7168,
+      "register": 16,
+      "stage": 1024,
+      "upload": 7680
+    },
+    "route_instrumentation_seconds_sum": {
+      "admit-action": 171.474928213,
+      "check": 3926.292709477,
+      "claim": 368.294073344,
+      "complete": 2018.98052188,
+      "download": 506.500973962,
+      "phase": 1250.339164154,
+      "register": 4.832259529,
+      "stage": 207.513396144,
+      "upload": 2188.556917743
+    },
+    "run_harness_sha256": "030872ea7f9d961a8bd40c6cf1efb8d884e5f1a4cb7cdcf31ccc9e83491331cc",
+    "run_summary_fingerprint": {
+      "bytes": 3790,
+      "sha256": "eb0f9dba7a30ff61588d6db636ab78fd60ad86e59354c91a05902d78322730b7"
+    },
+    "sparse_process_memory": {
+      "coordinator": {
+        "peak_observed_highwater_bytes": 125788160,
+        "peak_observed_rss_bytes": 124989440,
+        "samples": 279
+      },
+      "worker": {
+        "peak_observed_highwater_bytes": 75530240,
+        "peak_observed_rss_bytes": 75243520,
+        "samples": 279
+      }
+    },
+    "subprocesses_and_relay_cleaned_up": true,
+    "verified_copied_artifact_fingerprints": {
+      "audit.json": {
+        "bytes": 630065,
+        "sha256": "c81697713a58981dd2ae9b941d2f98f2c1d80f5dad761ae4185f942305c44684"
+      },
+      "relay-summary.json": {
+        "bytes": 4901,
+        "sha256": "d25557ffe8c800bb936b7472f480cc0d45e280546c06c46d4bc3ec64f5fe0960"
+      },
+      "resources.jsonl": {
+        "bytes": 42983,
+        "sha256": "356fde597e278c158cf39c29b74c11dc4a76cf8724ea7186f4293d3a7ff676d0"
+      },
+      "setup.json": {
+        "bytes": 485,
+        "sha256": "6e14d7f8bbdbb75b15344fa34026046e26e2f4a07a6c5b5913b22f9742bccf7b"
+      },
+      "timings.jsonl": {
+        "bytes": 14809729,
+        "sha256": "5d3a9e6e5e27fe360e79261251a136858e3addf04ec1a301cd834be2937cf288"
+      },
+      "worker-rpc-summary.json": {
+        "bytes": 2722,
+        "sha256": "40ad88d495e8da07b2aa1cc56c6a418a265efb24f0f9f4bbb307752d9b51b582"
+      },
+      "worker.jsonl": {
+        "bytes": 685135,
+        "sha256": "0ce8982d1e5eb575c174f594262f40706ffaf84f164124a68fb5ece140461153"
+      }
+    },
+    "verified_forwarding_delay_ns_per_direction": 65000000,
+    "worker_limit_seconds": 3600
+  },
+  "revision": "0026e9cb7635829198bdfcfb6818fbcc0a845f19",
+  "run_invariants": {
+    "attempts": 1024,
+    "charged_actions": 1024,
+    "distinct_generation_one_attempts": 1024,
+    "distinct_staged_and_accepted_artifact_refs": 1024,
+    "duplicate_results": 0,
+    "independent_local_score_probe_and_frozen_parity": true,
+    "jobs_audited": 1024,
+    "provider_requests": 0,
+    "reserved_actions": 0,
+    "target": 1024,
+    "verified_distinct_coordinator_cas_bytes": 4507422,
+    "verified_distinct_coordinator_cas_objects": 6159,
+    "worker_summary": {
+      "end_byte_exclusive": 685135,
+      "line": 1025,
+      "sha256": "76493bc1f35990b2dc6e57b939d192901cfa2256df329522083f8d91f90b752f",
+      "start_byte_inclusive": 684427
+    },
+    "workers": 8,
+    "zero_reserved_or_unresolved_usage": true
+  },
+  "scope": {
+    "latency_basis": "Queue intervals start at durable enqueue. Percentiles are sorted floor rank. Worker time is worker-local and SQLite timings are coordinator-local.",
+    "mode": "Owned offline synthetic delayed loopback. Independent VM placement and live capacity are outside this measurement.",
+    "offset_basis": "Original worker JSONL bytes, beginning inclusive and ending exclusive. SQLite locations are durable event sequence numbers.",
+    "transfer_basis": "Verified transfer bytes divided by the sum of attempt transfer durations. Durations overlap across threads."
+  },
+  "source_tree": "ee1e1e335d567f6070fc8af782c7d76044f4a9e4",
+  "verifier_sha256": "0894be42370e920daa7cd7e0d89af0209fd58044ce6647734f56a74ca5e1afe1",
+  "worker_and_ledger_index": {
+    "bytes": 477024,
+    "sha256": "10fb240e78d934a08c6ddc50ffca3952eaaac25b352290b84989e23f0bd6e81c"
+  }
+}

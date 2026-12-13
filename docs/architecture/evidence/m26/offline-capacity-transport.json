@@ -1,0 +1,304 @@
+{
+  "local_process_resource_peak_kib": {
+    "coordinator": 122840,
+    "worker": 73760
+  },
+  "relay": {
+    "accepted": 8,
+    "active": 0,
+    "ciphertext_forwarded_without_tls_termination": true,
+    "destination": "127.0.0.1",
+    "fixed_one_way_delay_ns": 65000000,
+    "peak_active": 8,
+    "sessions": [
+      {
+        "connect_error": null,
+        "connection": 1,
+        "to_coordinator": {
+          "forwarded_bytes": 8052627,
+          "forwarded_chunks": 8406,
+          "max_observed_delay_ns": 72338354,
+          "min_observed_delay_ns": 65009082,
+          "received_bytes": 8052627,
+          "terminal_observation": "eof"
+        },
+        "to_worker": {
+          "forwarded_bytes": 1975782,
+          "forwarded_chunks": 8284,
+          "max_observed_delay_ns": 66650158,
+          "min_observed_delay_ns": 65010202,
+          "received_bytes": 1975782,
+          "terminal_observation": "eof"
+        }
+      },
+      {
+        "connect_error": null,
+        "connection": 2,
+        "to_coordinator": {
+          "forwarded_bytes": 8946623,
+          "forwarded_chunks": 8517,
+          "max_observed_delay_ns": 161547520,
+          "min_observed_delay_ns": 65004462,
+          "received_bytes": 8946623,
+          "terminal_observation": "eof"
+        },
+        "to_worker": {
+          "forwarded_bytes": 1979447,
+          "forwarded_chunks": 8201,
+          "max_observed_delay_ns": 120763349,
+          "min_observed_delay_ns": 65008882,
+          "received_bytes": 1979447,
+          "terminal_observation": "eof"
+        }
+      },
+      {
+        "connect_error": null,
+        "connection": 3,
+        "to_coordinator": {
+          "forwarded_bytes": 8809485,
+          "forwarded_chunks": 8501,
+          "max_observed_delay_ns": 78140683,
+          "min_observed_delay_ns": 65005614,
+          "received_bytes": 8809485,
+          "terminal_observation": "eof"
+        },
+        "to_worker": {
+          "forwarded_bytes": 1977925,
+          "forwarded_chunks": 8293,
+          "max_observed_delay_ns": 66932456,
+          "min_observed_delay_ns": 65009758,
+          "received_bytes": 1977925,
+          "terminal_observation": "eof"
+        }
+      },
+      {
+        "connect_error": null,
+        "connection": 4,
+        "to_coordinator": {
+          "forwarded_bytes": 7887707,
+          "forwarded_chunks": 8382,
+          "max_observed_delay_ns": 67242225,
+          "min_observed_delay_ns": 65008194,
+          "received_bytes": 7887707,
+          "terminal_observation": "eof"
+        },
+        "to_worker": {
+          "forwarded_bytes": 2028829,
+          "forwarded_chunks": 8018,
+          "max_observed_delay_ns": 163199919,
+          "min_observed_delay_ns": 65004109,
+          "received_bytes": 2028829,
+          "terminal_observation": "eof"
+        }
+      },
+      {
+        "connect_error": null,
+        "connection": 5,
+        "to_coordinator": {
+          "forwarded_bytes": 7532569,
+          "forwarded_chunks": 8333,
+          "max_observed_delay_ns": 141875964,
+          "min_observed_delay_ns": 65006167,
+          "received_bytes": 7532569,
+          "terminal_observation": "eof"
+        },
+        "to_worker": {
+          "forwarded_bytes": 1992748,
+          "forwarded_chunks": 8343,
+          "max_observed_delay_ns": 72745319,
+          "min_observed_delay_ns": 65009171,
+          "received_bytes": 1992748,
+          "terminal_observation": "eof"
+        }
+      },
+      {
+        "connect_error": null,
+        "connection": 6,
+        "to_coordinator": {
+          "forwarded_bytes": 8191508,
+          "forwarded_chunks": 8355,
+          "max_observed_delay_ns": 69233707,
+          "min_observed_delay_ns": 65008411,
+          "received_bytes": 8191508,
+          "terminal_observation": "eof"
+        },
+        "to_worker": {
+          "forwarded_bytes": 2046416,
+          "forwarded_chunks": 8140,
+          "max_observed_delay_ns": 69792039,
+          "min_observed_delay_ns": 65008950,
+          "received_bytes": 2046416,
+          "terminal_observation": "eof"
+        }
+      },
+      {
+        "connect_error": null,
+        "connection": 7,
+        "to_coordinator": {
+          "forwarded_bytes": 7434996,
+          "forwarded_chunks": 8283,
+          "max_observed_delay_ns": 80844985,
+          "min_observed_delay_ns": 65005754,
+          "received_bytes": 7434996,
+          "terminal_observation": "eof"
+        },
+        "to_worker": {
+          "forwarded_bytes": 1977071,
+          "forwarded_chunks": 8322,
+          "max_observed_delay_ns": 70509423,
+          "min_observed_delay_ns": 65008686,
+          "received_bytes": 1977071,
+          "terminal_observation": "eof"
+        }
+      },
+      {
+        "connect_error": null,
+        "connection": 8,
+        "to_coordinator": {
+          "forwarded_bytes": 7571430,
+          "forwarded_chunks": 8317,
+          "max_observed_delay_ns": 157688543,
+          "min_observed_delay_ns": 65007521,
+          "received_bytes": 7571430,
+          "terminal_observation": "eof"
+        },
+        "to_worker": {
+          "forwarded_bytes": 1972303,
+          "forwarded_chunks": 8250,
+          "max_observed_delay_ns": 100726217,
+          "min_observed_delay_ns": 65010452,
+          "received_bytes": 1972303,
+          "terminal_observation": "eof"
+        }
+      }
+    ]
+  },
+  "resource_sample_interval_seconds": 5,
+  "resource_samples": 279,
+  "scope": "Separate worker and coordinator processes on one Linux host with an isolated delay relay.",
+  "worker_rpc": {
+    "artifact_route_predecessors": {
+      "download": {
+        "check": 1024,
+        "download": 1049
+      },
+      "upload": {
+        "stage": 1024,
+        "upload": 6656
+      }
+    },
+    "fixed_bucket_upper_ms": [
+      5,
+      25,
+      50,
+      75,
+      100,
+      125,
+      150,
+      175,
+      200,
+      250,
+      500,
+      1000,
+      5000
+    ],
+    "observed_errors": {},
+    "routes": {
+      "admit-action": {
+        "bucket_ms_1000": 6,
+        "bucket_ms_150": 339,
+        "bucket_ms_175": 500,
+        "bucket_ms_200": 98,
+        "bucket_ms_250": 49,
+        "bucket_ms_500": 32,
+        "calls": 1024,
+        "duration_ns": 171474928213,
+        "max_ns": 701370458
+      },
+      "check": {
+        "bucket_ms_1000": 4,
+        "bucket_ms_150": 21044,
+        "bucket_ms_175": 3562,
+        "bucket_ms_200": 1099,
+        "bucket_ms_250": 718,
+        "bucket_ms_500": 197,
+        "calls": 26624,
+        "duration_ns": 3926292709477,
+        "max_ns": 696981312
+      },
+      "claim": {
+        "bucket_ms_1000": 177,
+        "bucket_ms_175": 106,
+        "bucket_ms_200": 84,
+        "bucket_ms_250": 141,
+        "bucket_ms_500": 508,
+        "bucket_ms_5000": 8,
+        "calls": 1024,
+        "duration_ns": 368294073344,
+        "max_ns": 1215082753
+      },
+      "complete": {
+        "bucket_ms_1000": 355,
+        "bucket_ms_500": 108,
+        "bucket_ms_5000": 531,
+        "bucket_ms_above": 30,
+        "calls": 1024,
+        "duration_ns": 2018980521880,
+        "max_ns": 8286302956
+      },
+      "download": {
+        "bucket_ms_1000": 93,
+        "bucket_ms_150": 50,
+        "bucket_ms_175": 711,
+        "bucket_ms_200": 342,
+        "bucket_ms_250": 284,
+        "bucket_ms_500": 593,
+        "calls": 2073,
+        "duration_ns": 506500973962,
+        "max_ns": 924057511
+      },
+      "phase": {
+        "bucket_ms_1000": 56,
+        "bucket_ms_150": 2538,
+        "bucket_ms_175": 2981,
+        "bucket_ms_200": 672,
+        "bucket_ms_250": 472,
+        "bucket_ms_500": 449,
+        "calls": 7168,
+        "duration_ns": 1250339164154,
+        "max_ns": 977661555
+      },
+      "register": {
+        "bucket_ms_175": 2,
+        "bucket_ms_200": 4,
+        "bucket_ms_250": 2,
+        "bucket_ms_500": 8,
+        "calls": 16,
+        "duration_ns": 4832259529,
+        "max_ns": 456593421
+      },
+      "stage": {
+        "bucket_ms_1000": 7,
+        "bucket_ms_150": 102,
+        "bucket_ms_175": 422,
+        "bucket_ms_200": 184,
+        "bucket_ms_250": 138,
+        "bucket_ms_500": 171,
+        "calls": 1024,
+        "duration_ns": 207513396144,
+        "max_ns": 714516640
+      },
+      "upload": {
+        "bucket_ms_1000": 566,
+        "bucket_ms_175": 1848,
+        "bucket_ms_200": 1431,
+        "bucket_ms_250": 1679,
+        "bucket_ms_500": 2030,
+        "bucket_ms_5000": 126,
+        "calls": 7680,
+        "duration_ns": 2188556917743,
+        "max_ns": 3018580191
+      }
+    }
+  }
+}
