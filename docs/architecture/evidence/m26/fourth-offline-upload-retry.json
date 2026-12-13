@@ -1,0 +1,52 @@
+{
+  "implementation_revision": "a45e74546f513f5ecb9d19a6cc3240d1e014ca6c",
+  "started_at_utc": "2026-12-13T10:27:40.1203704Z",
+  "completed_at_utc": "2026-12-13T10:28:08.5229535Z",
+  "environment": {
+    "os": "Win32NT",
+    "python": "Python 3.12.11",
+    "pytest": "8.4.1"
+  },
+  "command": ".venv\\Scripts\\python.exe -m pytest -p no:cacheprovider --color=no -q --junitxml <local-xml> tests\\test_prime_asset_staging.py",
+  "provider_calls": 0,
+  "process_exit_code": 0,
+  "passed": 7,
+  "elapsed_seconds": 20.671,
+  "cases": [
+    {
+      "name": "test_partial_timeout_retries_in_a_fresh_private_stage_before_replacing",
+      "duration_s": 5.035,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_lost_upload_ack_recovers_exact_bytes_without_reupload",
+      "duration_s": 2.416,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_lost_atomic_publish_ack_verifies_existing_receipt",
+      "duration_s": 1.849,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_nontransient_error_is_not_retried_and_prior_bytes_survive",
+      "duration_s": 0.795,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_wrong_digest_with_successful_upload_is_rejected_without_retry",
+      "duration_s": 2.405,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_documented_timeouts_exhaust_the_bounded_limit",
+      "duration_s": 6.487,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_every_operation_respects_the_runtime_reserve",
+      "duration_s": 1.45,
+      "outcome": "passed"
+    }
+  ]
+}

@@ -1,0 +1,262 @@
+{
+  "by_package": {
+    "campaign": {
+      "branch_pct": 73.08,
+      "covered_branches": 285,
+      "covered_lines": 981,
+      "modules": {
+        "continuum/campaign/__init__.py": {
+          "covered_branches": 0,
+          "covered_lines": 4,
+          "num_branches": 0,
+          "num_partial_branches": 0,
+          "num_statements": 4,
+          "source_sha256": "204edabd3c5701749c56f35c5be89c3af2ceab5904b5718825b8b684edc95a16"
+        },
+        "continuum/campaign/records.py": {
+          "covered_branches": 14,
+          "covered_lines": 178,
+          "num_branches": 26,
+          "num_partial_branches": 12,
+          "num_statements": 190,
+          "source_sha256": "88d00de622b8c85798f43afa5932f8afc6df765b654a58adf16b9bae23641f2e"
+        },
+        "continuum/campaign/runner.py": {
+          "covered_branches": 21,
+          "covered_lines": 104,
+          "num_branches": 28,
+          "num_partial_branches": 7,
+          "num_statements": 125,
+          "source_sha256": "4eec5eabf12bbc558d0ca0ce49780391b4d38fbcf325e8ef9fa0657f215df7aa"
+        },
+        "continuum/campaign/runtime.py": {
+          "covered_branches": 35,
+          "covered_lines": 95,
+          "num_branches": 48,
+          "num_partial_branches": 13,
+          "num_statements": 108,
+          "source_sha256": "5e92732649410727c3a96a412224573c2a2839aee216996f1f30033d113edea0"
+        },
+        "continuum/campaign/store.py": {
+          "covered_branches": 215,
+          "covered_lines": 600,
+          "num_branches": 288,
+          "num_partial_branches": 63,
+          "num_statements": 687,
+          "source_sha256": "1c1414eeaad6608e077ac293192282f65fc724bb2a6f4846a80b49e777b5b697"
+        }
+      },
+      "num_branches": 390,
+      "num_partial_branches": 95,
+      "num_statements": 1114,
+      "statement_pct": 88.06
+    },
+    "execution": {
+      "branch_pct": 79.09,
+      "covered_branches": 367,
+      "covered_lines": 1422,
+      "modules": {
+        "continuum/execution/__init__.py": {
+          "covered_branches": 0,
+          "covered_lines": 7,
+          "num_branches": 0,
+          "num_partial_branches": 0,
+          "num_statements": 7,
+          "source_sha256": "47e91dea43a0a3285d3f3d8c74245bf8b404e4bcd4a0274fe8e11fe715080743"
+        },
+        "continuum/execution/audit.py": {
+          "covered_branches": 57,
+          "covered_lines": 197,
+          "num_branches": 66,
+          "num_partial_branches": 9,
+          "num_statements": 207,
+          "source_sha256": "a0dac98d2a33df66eae8e9923c8148f4aded016c42d427db321fb14a3f2243d5"
+        },
+        "continuum/execution/controls.py": {
+          "covered_branches": 0,
+          "covered_lines": 7,
+          "num_branches": 0,
+          "num_partial_branches": 0,
+          "num_statements": 7,
+          "source_sha256": "f81cf4786f38ef79f05e59458d78d0ed5eb37708d9919ddd23b1219fa1ec0c59"
+        },
+        "continuum/execution/protocols.py": {
+          "covered_branches": 3,
+          "covered_lines": 46,
+          "num_branches": 4,
+          "num_partial_branches": 1,
+          "num_statements": 47,
+          "source_sha256": "f9a7b56d06b86348927cfcd50643d6d81c051838f3f3d29cb83cd22a1a718141"
+        },
+        "continuum/execution/records.py": {
+          "covered_branches": 9,
+          "covered_lines": 130,
+          "num_branches": 18,
+          "num_partial_branches": 9,
+          "num_statements": 139,
+          "source_sha256": "9cd743da1fa1552527dd40dd4e515554292ce7a65be56459969e217f496e05bf"
+        },
+        "continuum/execution/runtime.py": {
+          "covered_branches": 134,
+          "covered_lines": 531,
+          "num_branches": 166,
+          "num_partial_branches": 30,
+          "num_statements": 571,
+          "source_sha256": "c3685e08ea5d7122f136c0de49bb064de1ac8b27dbd97d69d763c7a0f6d7398b"
+        },
+        "continuum/execution/sdk.py": {
+          "covered_branches": 63,
+          "covered_lines": 271,
+          "num_branches": 84,
+          "num_partial_branches": 21,
+          "num_statements": 294,
+          "source_sha256": "c31dc2dba5bf795e113fd50dc3e87f7fbe9560e25851b8123de3d134631fa730"
+        },
+        "continuum/execution/store.py": {
+          "covered_branches": 101,
+          "covered_lines": 233,
+          "num_branches": 126,
+          "num_partial_branches": 23,
+          "num_statements": 266,
+          "source_sha256": "695f12588605cade669c3dd6389db2f3db0eff78333dd1a13359936a16b9354b"
+        }
+      },
+      "num_branches": 464,
+      "num_partial_branches": 93,
+      "num_statements": 1538,
+      "statement_pct": 92.46
+    },
+    "remote_campaign": {
+      "branch_pct": 69.79,
+      "covered_branches": 201,
+      "covered_lines": 910,
+      "modules": {
+        "continuum/remote_campaign/__init__.py": {
+          "covered_branches": 0,
+          "covered_lines": 5,
+          "num_branches": 0,
+          "num_partial_branches": 0,
+          "num_statements": 5,
+          "source_sha256": "9717b0ad2de0494e6233d40a1309322560222bdd9f3265b28393a7b46f1cf5b5"
+        },
+        "continuum/remote_campaign/artifacts.py": {
+          "covered_branches": 65,
+          "covered_lines": 195,
+          "num_branches": 90,
+          "num_partial_branches": 23,
+          "num_statements": 216,
+          "source_sha256": "8520c0314d9ff06baa0c6e4cce016e3bcf0c991755fbe682e9e5b98f46fe6d17"
+        },
+        "continuum/remote_campaign/coordinator.py": {
+          "covered_branches": 51,
+          "covered_lines": 169,
+          "num_branches": 70,
+          "num_partial_branches": 17,
+          "num_statements": 191,
+          "source_sha256": "c886cb6f6918b0b949a7225b916ab120026106f590d5d4387eaa475b832ac7aa"
+        },
+        "continuum/remote_campaign/records.py": {
+          "covered_branches": 0,
+          "covered_lines": 60,
+          "num_branches": 0,
+          "num_partial_branches": 0,
+          "num_statements": 60,
+          "source_sha256": "72b1c3cede44172ef2ee741bfc5230a19366bfdbb4d0f75ec3958a7b2434b2d0"
+        },
+        "continuum/remote_campaign/transport.py": {
+          "covered_branches": 64,
+          "covered_lines": 300,
+          "num_branches": 98,
+          "num_partial_branches": 26,
+          "num_statements": 350,
+          "source_sha256": "c4ec249e794e6c59865f120ddc795659f956c054c267889424c0694296ec970d"
+        },
+        "continuum/remote_campaign/worker.py": {
+          "covered_branches": 21,
+          "covered_lines": 181,
+          "num_branches": 30,
+          "num_partial_branches": 7,
+          "num_statements": 203,
+          "source_sha256": "4125e28462ffe1787fb070877d1b586acba86e95b43b4274f528be4e0ce95d49"
+        }
+      },
+      "num_branches": 288,
+      "num_partial_branches": 73,
+      "num_statements": 1025,
+      "statement_pct": 88.78
+    }
+  },
+  "coverage_data_sha256": "d75e7a5edc1547daef8c27488ff700d53c593b8ae9f459a9cf680232b284edbe",
+  "ended_utc": "2026-12-13T10:33:33.5904433+00:00",
+  "limits": [
+    "Results instrument the parent test process and threads. Subprocess bodies, independent installed interpreters, and separate VM executions are excluded.",
+    "The selected bootstrap retry and provisioning cases execute outside the three measured package denominators. Guest and provisioning scripts have no percentage reported here.",
+    "Each denominator counts branch arcs in the named packages as reported by coverage.py. Values describe this exact test selection and archive."
+  ],
+  "provenance": {
+    "command": [
+      "python",
+      "-m",
+      "coverage",
+      "run",
+      "--branch",
+      "--source=continuum.campaign,continuum.execution,continuum.remote_campaign",
+      "-m",
+      "pytest",
+      "-q",
+      "-rs",
+      "-p",
+      "no:cacheprovider",
+      "--basetemp=<evidence>/pytest-tmp",
+      "tests/test_remote_campaign_artifacts.py",
+      "tests/test_remote_campaign_runtime.py",
+      "tests/test_remote_campaign_transport.py",
+      "tests/test_campaign_creation_recovery.py",
+      "tests/test_campaign_process_crashes.py",
+      "tests/test_campaign_registry.py",
+      "tests/test_campaign_runtime.py",
+      "tests/test_execution_conformance.py",
+      "tests/test_execution_outcome_retry.py",
+      "tests/test_execution_sdk.py",
+      "tests/test_execution_store.py",
+      "tests/test_sdk_cli.py",
+      "tests/test_sdk_imports.py",
+      "tests/test_prime_asset_staging.py",
+      "tests/test_prime_provisioning.py"
+    ],
+    "commit": "a45e74546f513f5ecb9d19a6cc3240d1e014ca6c",
+    "dependency_source": "Existing pinned Windows project virtual environment plus cached coverage.py overlay, with imports bound to a fresh independent Git archive extraction.",
+    "filesystem": "Windows local filesystem",
+    "instrumentation": "coverage.py branch mode in the main Python test process, including threads. No subprocess injection or exit hooks.",
+    "lock_sha256": "e89f3b6293b7f9fbde7f72a23dd20a35ce436dec521c624ba44b1983fff349df",
+    "openssl": "OpenSSL 3.3.1 4 Jun 2024 (Library: OpenSSL 3.3.1 4 Jun 2024)",
+    "runtime": {
+      "machine": "AMD64",
+      "packages": {
+        "coverage": "7.10.7",
+        "hypothesis": "6.135.20",
+        "pydantic": "2.11.7",
+        "pytest": "8.4.1"
+      },
+      "platform": "Windows-11-10.0.26300-SP0",
+      "python": "3.12.11",
+      "python_implementation": "cpython",
+      "sqlite": "3.47.1"
+    },
+    "source_zip_sha256": "e99b2dd80a6a8885e44795df5e0ca5f32782119f2094291bbb26a1357546790b",
+    "started_utc": "2026-12-13T10:23:40.8743204+00:00",
+    "tree": "309f1b2e85715979681e87b570865da92bf60d06"
+  },
+  "raw_coverage_sha256": "a0522471e0857b4a7589d062b91ef021e29a6ab38a59de7003ea1057e54ae2b7",
+  "test_log_sha256": "9e1f256e69a12ace9aa9dd088cfc00ed4af9af1860f67db746baa85ec0e8d218",
+  "test_summary": "145 passed in 576.22s (0:09:36)",
+  "totals": {
+    "branch_pct": 74.69,
+    "covered_branches": 853,
+    "covered_lines": 3313,
+    "num_branches": 1142,
+    "num_partial_branches": 261,
+    "num_statements": 3677,
+    "statement_pct": 90.1
+  }
+}

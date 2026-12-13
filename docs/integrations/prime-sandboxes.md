@@ -81,15 +81,20 @@ rounds and reserve the fault window. A full round uses 128 jobs at each of 1,
 reuses the precise copied input inventory. The 8-thread case uses the same
 4-vCPU worker allocation with cooperative threads sharing CPU time. Capacity
 verification requires three completed matched rounds, the fault audit, and
-sufficient remaining lifetime. Keep the per-trial worker, audit and coordinator
-timing files if a run ends before all stages.
+sufficient remaining lifetime. Both copies share the original enqueue
+timestamps. Warm queue intervals include the preceding cold trial and the time
+before warm activation. Use worker throughput, lease-to-commit and transfer
+metrics for matched cache comparisons. Keep the per-trial worker, audit and
+coordinator timing files if a run ends before all stages.
 
 Bootstrap uploads use private staging and publish only after length and SHA-256
 verification. A transient management-channel timeout can be reconciled against an
 exact staged object. Otherwise the driver can retry that immutable upload in a new
 staging directory within the launcher's reserve. This retry has offline fault
-conformance. Live bootstrap revalidation is still open after the observed Prime
-management-channel timeout.
+conformance. The fourth deployment independently verified successful publishing,
+all nine staged asset digests and the installed releases on both original VMs.
+Retry evidence comes from the offline fault tests. [Live installation readback](../architecture/evidence/m26/fourth-install-readback.json) ·
+[Offline retry controls](../architecture/evidence/m26/fourth-offline-upload-retry.json)
 
 Each SDK creation is independent and carries a per-run idempotency key.
 The script verifies the provider VM flag, resource allocations, image reference
@@ -130,6 +135,24 @@ tests the previously resolved private TCP address while the coordinator still
 responds locally. It then checks synchronized reattachment and TCP reachability
 before releasing the stale worker attempt. Provider control-plane status by
 itself cannot establish a data-plane cut. [Prime network membership](https://docs.primeintellect.ai/sandboxes/networks#managing-networks)
+
+In the fourth deployment, the SDK's `get_background_job_status` command timed out during
+the last warm scaling trial with a configured timeout of 15 seconds. The retained worker and
+coordinator records verify 17 scaling trials. The final worker outcome remains
+unverified. The live LAN isolation and replacement controls and the capacity
+stage did not start. Teardown was independently verified. [Benchmarks](../architecture/evidence/m26/fourth-benchmarks.json) ·
+[Polling failure](../architecture/evidence/m26/fourth-scaling-blocker.json) ·
+[Teardown](../architecture/evidence/m26/fourth-teardown.json)
+
+The offline follow-up retries `CommandTimeoutError` and `APITimeoutError` only
+while observing the existing background job. An observation can read both job
+status and terminal output. The controller caps the timeout supplied to the SDK
+using the remaining time and accepts a completed result only when observed by
+the deadline. An SDK call already in progress can exceed its requested timeout
+through internal retries. The launcher controls the outer subprocess deadline.
+The controller preserves terminal responses and propagates other errors.
+The controller submits each background job once. Live revalidation is pending.
+[Offline polling verification](../architecture/evidence/m26/job-poll-offline-verification.json)
 
 ~~~sh
 "$PRIME_PY" scripts/run_prime_sandboxes.py teardown \

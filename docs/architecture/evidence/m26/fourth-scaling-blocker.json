@@ -1,0 +1,36 @@
+{
+  "auxiliary_injected_upload_control": "Not executed. The launcher retained no safe worker replacement window.",
+  "bootstrap": "Both guests installed successfully and passed Basic. Whether a spontaneous upload timeout triggered the retry branch is unobserved.",
+  "capacity_on_this_pair": "Not started after scaling failure.",
+  "completed_scaling_trials": 17,
+  "failed_trial": "scale-3-8-warm",
+  "failure_chain": [
+    "ConnectError(Code.DEADLINE_EXCEEDED, Request timed out)",
+    "prime_sandboxes.exceptions.CommandTimeoutError"
+  ],
+  "failure_scope": "Control-plane observation of an existing worker background job. The guest job completion could not be established.",
+  "fault_matrix_on_this_pair": "Not started after scaling failure.",
+  "implementation_revision": "a45e74546f513f5ecb9d19a6cc3240d1e014ca6c",
+  "launcher_cleanup": {
+    "guests": [
+      "provider-terminal",
+      "provider-terminal"
+    ],
+    "private_network": "absent",
+    "replacement_created": false
+  },
+  "launcher_driver_exit_code": 1,
+  "management_sdk_version": "0.5.25",
+  "planned_scaling_trials": 18,
+  "raw_operator_trace_sha256": "c4e3aebd9e78ee33d7bcaefdc336d55896e3c4c7a947e657c222ce38a19fcfdc",
+  "retained_successful_scaling_receipts": 2176,
+  "status_probe_timeout_seconds": 15,
+  "traceback_frames": [
+    "verify_prime_campaign.py:wait",
+    "SandboxClient.get_background_job_status",
+    "SandboxClient._get_background_job_status_unleased",
+    "SandboxClient.execute_command",
+    "SandboxClient._execute_command_connect_rpc"
+  ],
+  "trial_summary_sha256": "37476862ddb4ca553474253286a1d7d164ab87910ec759dd4608ef8f4031c753"
+}

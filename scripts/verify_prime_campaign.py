@@ -507,12 +507,22 @@ class Experiment:
 
     def wait(self, guest, job, *, timeout=900):
         until = min(self.deadline, time.monotonic() + timeout)
-        while time.monotonic() < until:
-            status = self.sdk.get_background_job_status(guest, job, timeout=15)
-            if status.completed:
-                return self.sdk.get_background_job(guest, job, timeout=15)
-            time.sleep(1)
-        raise TimeoutError("fixture job exceeded its bounded runtime")
+        last_timeout = None
+        # The SDK reads status first and can then spend a separate timeout on output.
+        while (read_budget := math.floor((until - time.monotonic()) / 2)) > 0:
+            try:
+                result = self.sdk.get_background_job(guest, job, timeout=min(15, read_budget))
+            except (CommandTimeoutError, APITimeoutError) as error:
+                # Retry observation of this handle, never start the fixture again.
+                last_timeout = error
+            else:
+                if result.completed and time.monotonic() <= until:
+                    return result
+                last_timeout = None
+            delay = min(1, until - time.monotonic())
+            if delay > 0:
+                time.sleep(delay)
+        raise TimeoutError("fixture job exceeded its bounded runtime") from last_timeout
 
     def wait_file(self, guest, path):
         until = time.monotonic() + 60

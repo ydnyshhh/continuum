@@ -1,4 +1,4 @@
-"""Offline checks for bounded bootstrap asset staging in the optional Prime driver."""
+"""Offline checks for bounded management operations in the optional Prime driver."""
 
 import importlib.util
 import shlex
@@ -197,3 +197,87 @@ def test_every_operation_respects_the_runtime_reserve(driver, tmp_path, asset):
     stage(driver, guest, asset, seconds=lambda: 9)
     assert guest.upload_timeouts == [4]
     assert all(0 < timeout <= 9 for timeout in guest.command_timeouts)
+
+
+@pytest.fixture
+def poll_job(driver, monkeypatch):
+    def run(outcomes, *, lifecycle=60, timeout=60, observation_seconds=0):
+        remaining = deque(outcomes)
+        clock = SimpleNamespace(seconds=0)
+        job = object()
+        requested = []
+
+        def sleep(seconds):
+            clock.seconds += seconds
+
+        def get_background_job(guest, handle, *, timeout):
+            assert guest == "offline-guest" and handle is job
+            requested.append(timeout)
+            clock.seconds += observation_seconds
+            outcome = remaining.popleft()
+            if isinstance(outcome, Exception):
+                raise outcome
+            return outcome
+
+        monkeypatch.setattr(
+            driver, "time", SimpleNamespace(monotonic=lambda: clock.seconds, sleep=sleep)
+        )
+        experiment = SimpleNamespace(
+            deadline=lifecycle, sdk=SimpleNamespace(get_background_job=get_background_job)
+        )
+        return (
+            lambda: driver.Experiment.wait(experiment, "offline-guest", job, timeout=timeout),
+            requested,
+            clock,
+        )
+
+    return run
+
+
+def test_background_job_timeout_retries_the_same_handle_and_preserves_its_outcome(poll_job):
+    final = SimpleNamespace(completed=True, exit_code=23, stdout="observed worker result")
+    wait, requested, _ = poll_job(
+        [
+            CommandTimeoutError("status subprocess timed out"),
+            SimpleNamespace(completed=False),
+            APITimeoutError("status gateway timed out"),
+            final,
+        ]
+    )
+    assert wait() is final
+    assert requested == [15, 15, 15, 15]
+
+
+@pytest.mark.parametrize(("lifecycle", "operation"), [(4, 120), (120, 4)])
+def test_background_job_observations_respect_both_deadlines(poll_job, lifecycle, operation):
+    last = CommandTimeoutError("last observation timed out")
+    wait, requested, clock = poll_job(
+        [CommandTimeoutError("first"), APITimeoutError("second"), last],
+        lifecycle=lifecycle,
+        timeout=operation,
+    )
+    with pytest.raises(TimeoutError, match="bounded runtime") as received:
+        wait()
+    assert received.value.__cause__ is last
+    assert requested == [2, 1, 1]
+    assert clock.seconds <= min(lifecycle, operation)
+
+
+def test_background_job_completion_returned_after_deadline_is_rejected(poll_job):
+    final = SimpleNamespace(completed=True, exit_code=0)
+    wait, requested, clock = poll_job([final], timeout=4, observation_seconds=5)
+    with pytest.raises(TimeoutError, match="bounded runtime"):
+        wait()
+    assert requested == [2]
+    assert clock.seconds == 5
+
+
+@pytest.mark.parametrize(
+    "error", [UnauthorizedError("scope changed"), RuntimeError("worker is terminal")]
+)
+def test_background_job_stops_on_nontransient_failure(poll_job, error):
+    wait, requested, _ = poll_job([error])
+    with pytest.raises(type(error)) as received:
+        wait()
+    assert received.value is error
+    assert requested == [15]

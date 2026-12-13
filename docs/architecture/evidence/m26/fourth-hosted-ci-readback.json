@@ -1,0 +1,198 @@
+{
+  "implementation_revision": "a45e74546f513f5ecb9d19a6cc3240d1e014ca6c",
+  "tree": "309f1b2e85715979681e87b570865da92bf60d06",
+  "workflow": {
+    "event": "push",
+    "url": "https://github.com/ydnyshhh/continuum/actions/runs/49095830374",
+    "id": 49095830374,
+    "name": "Offline conformance",
+    "status": "completed",
+    "conclusion": "success"
+  },
+  "jobs": [
+    {
+      "id": 151022469996,
+      "name": "verify (ubuntu-latest)",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/ydnyshhh/continuum/actions/runs/49095830374/job/151022469996",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "name": "Run astral-sh/setup-uv@6b9c6063abd6010835644d4c2e1bef4cf5cd0fca",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "name": "Install CPython 3.12.11",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "name": "Install locked development environment",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "name": "Check loopback certificate tool",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "name": "Install pinned Chromium headless shell",
+          "conclusion": "skipped",
+          "status": "completed"
+        },
+        {
+          "name": "Lint",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "name": "Check formatting",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "name": "Type check",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "name": "Test",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "name": "Verify reproducible distributions and clean offline install",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "name": "Post Run astral-sh/setup-uv@6b9c6063abd6010835644d4c2e1bef4cf5cd0fca",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success",
+          "status": "completed"
+        }
+      ],
+      "log_lines": [
+        "2026-12-13T10:01:13.8305451Z 0 errors, 0 warnings, 0 informations ",
+        "2026-12-13T10:02:24.7608454Z 697 passed, 11 skipped, 6 warnings in 69.09s (0:01:09)",
+        "2026-12-13T10:02:30.2456995Z 0 errors, 0 warnings, 0 informations ",
+        "2026-12-13T10:02:34.7864996Z 0 errors, 0 warnings, 0 informations ",
+        "2026-12-13T10:02:35.6346495Z Reproducible source distribution continuum_counterfactual-0.1.0.dev0.tar.gz df990b9336d6accba1d148246bc0ffb6b40a029cdb398ccc63abb19bc0691a3e",
+        "2026-12-13T10:02:35.6347366Z Reproducible wheel continuum_counterfactual-0.1.0.dev0-py3-none-any.whl 8759d035878b6e83af901239e944a2ccc6db79b9136e444242d9686895be7e46"
+      ]
+    },
+    {
+      "id": 151022470328,
+      "name": "verify (windows-latest)",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/ydnyshhh/continuum/actions/runs/49095830374/job/151022470328",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "name": "Run astral-sh/setup-uv@6b9c6063abd6010835644d4c2e1bef4cf5cd0fca",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "name": "Install CPython 3.12.11",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "name": "Install locked development environment",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "name": "Check loopback certificate tool",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "name": "Install pinned Chromium headless shell",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "name": "Lint",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "name": "Check formatting",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "name": "Type check",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "name": "Test",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "name": "Verify reproducible distributions and clean offline install",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "name": "Post Run astral-sh/setup-uv@6b9c6063abd6010835644d4c2e1bef4cf5cd0fca",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success",
+          "status": "completed"
+        }
+      ],
+      "log_lines": [
+        "2026-12-13T10:01:49.0653294Z 0 errors, 0 warnings, 0 informations ",
+        "2026-12-13T10:08:11.4973264Z 703 passed, 5 skipped, 6 warnings in 379.63s (0:06:19)",
+        "2026-12-13T10:08:25.7592789Z 0 errors, 0 warnings, 0 informations ",
+        "2026-12-13T10:08:41.1656791Z 0 errors, 0 warnings, 0 informations ",
+        "2026-12-13T10:08:43.7576218Z Reproducible source distribution continuum_counterfactual-0.1.0.dev0.tar.gz df990b9336d6accba1d148246bc0ffb6b40a029cdb398ccc63abb19bc0691a3e",
+        "2026-12-13T10:08:43.7577531Z Reproducible wheel continuum_counterfactual-0.1.0.dev0-py3-none-any.whl 8759d035878b6e83af901239e944a2ccc6db79b9136e444242d9686895be7e46"
+      ]
+    }
+  ]
+}
