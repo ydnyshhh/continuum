@@ -4,7 +4,10 @@ import sqlite3
 from collections import deque
 from collections.abc import Callable, Iterable, Iterator
 from contextlib import contextmanager
+from contextvars import ContextVar
+from dataclasses import dataclass
 from pathlib import Path
+from threading import Lock
 from typing import Never, Protocol, cast
 from uuid import uuid4
 
@@ -53,6 +56,30 @@ _SELECT = (
 )
 type _Row = tuple[str, str, bytes, int, str]
 _PROVIDER_ID: TypeAdapter[str] = TypeAdapter(ProviderID)
+type _ObserveSettlement = Callable[[ProviderReceipt], None]
+
+
+@dataclass(frozen=True, slots=True)
+class _DispatchAccounting:
+    check: Callable[[], None]
+    admit: Callable[[ProviderReceipt], _ObserveSettlement]
+
+
+_accounting: ContextVar[_DispatchAccounting | None] = ContextVar(
+    "structured_provider_dispatch_accounting", default=None
+)
+
+
+@contextmanager
+def account_offline_dispatch(
+    check: Callable[[], None], admit: Callable[[ProviderReceipt], _ObserveSettlement]
+) -> Iterator[None]:
+    """Observe the shipped mock transport in one trusted synchronous call scope."""
+    token = _accounting.set(_DispatchAccounting(check, admit))
+    try:
+        yield
+    finally:
+        _accounting.reset(token)
 
 
 class StructuredTransport(Protocol):
@@ -93,6 +120,7 @@ class MockToolTransport:
 
     def __init__(self, responses: Iterable[TransportReply | Exception]) -> None:
         self._responses = deque(responses)
+        self._lock = Lock()
         self.requests: list[tuple[str, bytes]] = []
 
     def send(
@@ -102,10 +130,11 @@ class MockToolTransport:
         deadline: Deadline,
         cancelled: Callable[[], bool] | None,
     ) -> TransportReply:
-        self.requests.append((client_request_id, wire))
-        if not self._responses:
-            raise ProviderUnavailable("offline mock has no further response")
-        reply = self._responses.popleft()
+        with self._lock:
+            self.requests.append((client_request_id, wire))
+            if not self._responses:
+                raise ProviderUnavailable("offline mock has no further response")
+            reply = self._responses.popleft()
         if isinstance(reply, Exception):
             raise reply
         return reply
@@ -399,6 +428,7 @@ class StructuredProviderGateway:
         provider_request_id: str | None = None,
         completion: ProviderCompletion | None = None,
         rejected_usage: ProviderReportedUsage | None = None,
+        observe: _ObserveSettlement | None = None,
     ) -> ProviderReceipt:
         receipt = admitted.model_copy(
             update={
@@ -416,6 +446,8 @@ class StructuredProviderGateway:
             )
             if written.rowcount != 1:
                 raise ArtifactIntegrityError("provider request was already settled")
+        if observe is not None:
+            observe(receipt)
         return receipt
 
     def _unknown(
@@ -427,6 +459,7 @@ class StructuredProviderGateway:
         cancelled: Callable[[], bool] | None,
         provider_request_id: str | None = None,
         report: ProviderReportedUsage | None = None,
+        observe: _ObserveSettlement | None = None,
     ) -> Never:
         if provider_request_id is None and isinstance(error, UncertainProviderResult):
             provider_request_id = _provider_id(error.provider_request_id)
@@ -438,6 +471,7 @@ class StructuredProviderGateway:
             "over_budget" if overage else "unknown",
             provider_request_id=provider_request_id,
             rejected_usage=report,
+            observe=observe,
         )
         _check_request(deadline, cancelled)
         if overage:
@@ -461,32 +495,43 @@ class StructuredProviderGateway:
     ) -> ProviderReceipt:
         """Admit, dispatch, and settle known or conservatively reserved usage."""
         request = ProviderRequest.model_validate(request)
-        if self.transport.identity != self._binding:
+        transport = self.transport
+        if transport.identity != self._binding:
             raise ConfigError("provider transport identity changed after ledger initialization")
+        accounting = _accounting.get()
+        if accounting is not None:
+            if type(transport) is not MockToolTransport:
+                raise ConfigError("campaign provider dispatch requires the shipped offline mock")
+            accounting.check()
         _check_request(deadline, cancelled)
         admitted = self._admit(request)
         if admitted.status != "admitted":
             _check_request(deadline, cancelled)
             return admitted
+        observe = None
         try:
+            if accounting is not None:
+                observe = accounting.admit(admitted)
             _check_request(deadline, cancelled)
+            if accounting is not None:
+                accounting.check()
         except Exception:
-            self._settle(admitted, "not_dispatched")
+            self._settle(admitted, "not_dispatched", observe=observe)
             raise
 
         try:
-            delivered = self.transport.send(
+            delivered = transport.send(
                 request.wire,
                 admitted.client_request_id,
                 deadline,
                 cancelled,
             )
         except ProviderUnavailable:
-            self._settle(admitted, "not_dispatched")
+            self._settle(admitted, "not_dispatched", observe=observe)
             _check_request(deadline, cancelled)
             raise
         except Exception as error:
-            self._unknown(admitted, error, deadline=deadline, cancelled=cancelled)
+            self._unknown(admitted, error, deadline=deadline, cancelled=cancelled, observe=observe)
 
         reply: TransportReply | None = None
         try:
@@ -504,11 +549,16 @@ class StructuredProviderGateway:
                 cancelled=cancelled,
                 provider_request_id=reply.provider_request_id if reply is not None else None,
                 report=error.report if isinstance(error, ProviderActionRejected) else None,
+                observe=observe,
             )
 
         status = self._usage_status(admitted, completion)
         settled = self._settle(
-            admitted, status, provider_request_id=reply.provider_request_id, completion=completion
+            admitted,
+            status,
+            provider_request_id=reply.provider_request_id,
+            completion=completion,
+            observe=observe,
         )
         _check_request(deadline, cancelled)
         if status == "over_budget":

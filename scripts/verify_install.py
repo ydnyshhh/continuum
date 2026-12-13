@@ -17,6 +17,7 @@ from email.parser import BytesParser
 from pathlib import Path
 from shutil import copytree, ignore_patterns
 from tempfile import TemporaryDirectory
+from textwrap import dedent
 from time import monotonic
 from zipfile import ZipFile
 
@@ -26,7 +27,11 @@ ROOT = Path(__file__).resolve().parents[1]
 ARCHITECTURE_EVIDENCE = Path("docs/architecture/evidence")
 RESEARCH_EVIDENCE = Path("docs/research/experiments/m16")
 LOCAL_VM_EVIDENCE = ARCHITECTURE_EVIDENCE / "m13/native-sample.tar.gz"
-TYPING_MARKERS = (Path("continuum/v2/py.typed"), Path("continuum/execution/py.typed"))
+TYPING_MARKERS = (
+    Path("continuum/v2/py.typed"),
+    Path("continuum/execution/py.typed"),
+    Path("continuum/campaign/py.typed"),
+)
 DOWNSTREAM_CONSUMER = Path("tests/fixtures/m19_consumer")
 REQUIRED_SOURCE_EVIDENCE = (
     ARCHITECTURE_EVIDENCE / "m7/codex-report.json",
@@ -402,6 +407,67 @@ def verify_installed_queue(cli: Path, work: Path) -> None:
     verify_fixture_report(report)
 
 
+def verify_installed_campaign(python: str, work: Path) -> None:
+    source = dedent("""\
+        import sys
+        from importlib.resources import files
+        from pathlib import Path
+
+        import continuum.campaign
+        from continuum.campaign import (
+            PHASES,
+            Attempt,
+            AttemptResult,
+            Campaign,
+            CampaignJob,
+            CampaignPolicy,
+            Usage,
+            WorkerProfile,
+        )
+        from continuum.v2 import ImplementationRef, SchemaRef, bytes_identity
+
+        assert Path(continuum.campaign.__file__).is_relative_to(Path(sys.prefix))
+        assert files(continuum.campaign).joinpath("py.typed").is_file()
+        root = Path("installed-campaign")
+        artifact_store = Campaign(root).store
+        plan = artifact_store.put_blob(b"offline campaign installation plan")
+        evidence = artifact_store.put_blob(b"verified detached completion")
+        implementation = ImplementationRef(
+            implementation=SchemaRef(
+                namespace="continuum.install", name="local-campaign", version=1,
+            ),
+            configuration_digest=bytes_identity(b"installed-campaign-smoke-v1"),
+        )
+        consumption = Usage(actions=1)
+        job = CampaignJob(
+            slot="control", plan=plan, implementation=implementation, allowance=consumption,
+        )
+        campaign = Campaign.create(
+            root,
+            CampaignPolicy(budget=consumption),
+            (job,),
+        )
+
+        def execute(attempt: Attempt) -> AttemptResult:
+            for phase in PHASES:
+                attempt.phase(phase)
+                if phase == "running":
+                    attempt.admit_action()
+            return AttemptResult(status="succeeded", artifact=evidence)
+
+        status = campaign.run(WorkerProfile(implementations=(implementation,)), execute)
+        assert status.succeeded == status.attempts == 1
+        assert status.spent == consumption and status.reserved == status.unresolved == Usage()
+        reopened = Campaign(root)
+        assert reopened.status() == status
+        assert reopened.audit()[-1].kind == "succeeded"
+        (committed,) = reopened.results()
+        assert committed.result.artifact == evidence
+        print("Installed campaign scheduled, committed, reopened and audited one offline attempt.")
+    """)
+    run(python, "-I", "-c", source, cwd=work)
+
+
 def verify_installed_research(python: str, work: Path) -> None:
     adapters = json.loads(
         run(
@@ -544,6 +610,7 @@ def main() -> None:
         verify_installed_commands(cli, run_cwd)
         verify_installed_experiment(cli, run_cwd)
         verify_installed_queue(cli, run_cwd)
+        verify_installed_campaign(python, run_cwd)
         verify_installed_research(python, run_cwd)
         run(python, "-I", "-m", "continuum.research", "audit-r0", "--help", cwd=run_cwd)
         run(python, "-I", "-m", "continuum.vm_fixture", "audit", "--help", cwd=run_cwd)

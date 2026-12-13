@@ -60,6 +60,10 @@ CREATE INDEX events_by_attempt ON events (experiment_id, attempt_id, kind, seque
 """
 
 
+class AttemptAlreadyStarted(ArtifactIntegrityError):
+    """A definite conflict with an existing execution start."""
+
+
 class LocalStore:
     """Retain bounded blobs and committed roots on one trusted local filesystem.
 
@@ -72,6 +76,10 @@ class LocalStore:
     def __init__(self, root: Path) -> None:
         self._artifacts = ArtifactStore(root / "execution")
         self._journal_path = self._artifacts.root / "journal.sqlite3"
+
+    def shares_storage(self, other: "LocalStore", /) -> bool:
+        """Check whether two handles address the same local artifact and journal paths."""
+        return self._journal_path == other._journal_path
 
     def put_blob(self, data: bytes) -> BlobRef:
         """Stage one exact, immutable blob within the local byte limit."""
@@ -360,6 +368,18 @@ class LocalStore:
         self._verify_components(manifest.components)
 
     def _verify_publication(self, connection: sqlite3.Connection, event: RuntimeEvent) -> None:
+        if event.kind in ("record_started", "branch_created"):
+            started = connection.execute(
+                """
+                SELECT 1 FROM events
+                WHERE experiment_id = ? AND attempt_id = ?
+                    AND kind IN ('record_started', 'branch_created')
+                LIMIT 1
+                """,
+                (event.lineage.experiment_id, event.lineage.attempt_id),
+            ).fetchone()
+            if started is not None:
+                raise AttemptAlreadyStarted("execution attempt identity was already started")
         if event.subject is None:
             if event.kind in (
                 "branch_created",

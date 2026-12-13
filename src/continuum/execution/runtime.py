@@ -11,10 +11,13 @@ from weakref import WeakValueDictionary
 
 from ..core.errors import (
     ArtifactIntegrityError,
+    ArtifactWriteError,
+    BudgetExceeded,
     CapabilityError,
     InvalidBoundaryError,
     IsolationError,
     JobCancelled,
+    LeaseLost,
     RestoreMismatchError,
 )
 from ..v2 import (
@@ -39,10 +42,12 @@ from ..v2 import (
 from .audit import JournalAudit, audit
 from .controls import NOOP_ACTION, NOOP_OBSERVATION, NOOP_SCHEMA, terminal_reference
 from .protocols import (
+    AttemptControl,
     ComponentSlot,
     Deadline,
     Domain,
     Evaluator,
+    ExecutionPhase,
     Participant,
     Policy,
     PolicyFactory,
@@ -69,7 +74,7 @@ from .records import (
 from .records import (
     TurnVisibility as Visibility,
 )
-from .store import LocalStore
+from .store import AttemptAlreadyStarted, LocalStore
 
 _MAX_NONWEAK_INSTANCES = 512
 _MAX_HISTORY = MAX_SESSION_ACTIONS
@@ -82,7 +87,7 @@ def _id(prefix: str) -> str:
 
 
 def _reason(error: Exception) -> InvalidReason:
-    if isinstance(error, JobCancelled):
+    if isinstance(error, JobCancelled | LeaseLost):
         return InvalidReason.CANCELLED
     if isinstance(error, CapabilityError):
         return InvalidReason.UNSUPPORTED_CAPABILITY
@@ -132,6 +137,8 @@ def _publish_exact(
         return receipt
     try:
         return store.append(kind, lineage, subject=subject, invocation_id=invocation_id)
+    except AttemptAlreadyStarted:
+        raise
     except Exception:
         receipt = committed()
         if receipt is None:
@@ -402,32 +409,62 @@ class Experiment:
     ) -> "Session":
         """Verify a published cut in fresh resources, then stage its first treatment."""
         deadline = Deadline.after(timeout)
-        manifest, proposal = self._cut(cut)
-        deadline.check()
-        treatment = Intervention.model_validate(intervention)
-        if treatment.payload is not None:
-            _validate_action(self.domain, treatment.payload)
         spec = BranchSpec(
             experiment_id=self.experiment_id,
             parent_cut=cut,
-            intervention=treatment,
+            intervention=intervention,
             policy=self._policy.identity,
             evaluator=self._evaluator.identity,
             replicate=replicate,
         )
-        branch = self.store.put(spec)
+        return self._fork(spec, deadline)
+
+    def fork_plan(self, plan: BlobRef, *, attempt_id: str, control: AttemptControl) -> "Session":
+        """Open a verified, already staged branch plan under a fresh nominated attempt ID."""
+        control.check()
+        spec = self.store.get(BranchSpec, plan)
+        return self._fork(spec, control.deadline, plan, attempt_id, control)
+
+    def _fork(
+        self,
+        spec: BranchSpec,
+        deadline: Deadline,
+        branch: BlobRef | None = None,
+        attempt_id: str | None = None,
+        control: AttemptControl | None = None,
+    ) -> "Session":
+        cut, treatment = spec.parent_cut, spec.intervention
+        if (spec.experiment_id, spec.policy, spec.evaluator) != (
+            self.experiment_id,
+            self._policy.identity,
+            self._evaluator.identity,
+        ):
+            raise CapabilityError("branch plan has incompatible experiment, policy or evaluator")
+        manifest, proposal = self._cut(cut)
+        deadline.check()
+        if treatment.payload is not None:
+            _validate_action(self.domain, treatment.payload)
+        if branch is None:
+            branch = self.store.put(spec)
         lineage = Lineage(
             experiment_id=self.experiment_id,
             trajectory_id=_id("trj"),
             branch_id=branch.digest,
-            attempt_id=_id("att"),
+            attempt_id=attempt_id if attempt_id is not None else _id("att"),
         )
         deadline.check()
+        if control is not None:
+            control.check()
         _publish_exact(self.store, "branch_created", lineage, branch)
+        restore_receipt = None
         try:
             with ExitStack() as resources:
                 history = self._history(manifest.history_head, manifest.proposal_sequence, deadline)
+                if control is not None:
+                    control.check()
                 parts, policy = self._resources(resources, manifest, deadline)
+                if control is not None:
+                    control.phase("validating")
                 components, probes = _snapshot(self, parts, policy, deadline, checkpoint=True)
                 if (components, probes) != (manifest.components, manifest.probes):
                     raise RestoreMismatchError("restored components or independent probes diverged")
@@ -438,7 +475,12 @@ class Experiment:
                     RestoreReceipt(cut=cut, components=components, probes=probes)
                 )
                 deadline.check()
+                if control is not None:
+                    control.check()
                 _publish_exact(self.store, "restore_succeeded", lineage, receipt)
+                restore_receipt = receipt
+                if control is not None:
+                    control.phase("running")
                 return Session(
                     self,
                     lineage,
@@ -451,10 +493,16 @@ class Experiment:
                     history=history,
                     restore_receipt=receipt,
                     first=(treatment, proposal),
+                    control=control,
                 )
         except Exception as error:
             self._terminate_setup(
-                lineage, _reason(error), cut, manifest.history_head, manifest.remaining_actions
+                lineage,
+                _reason(error),
+                cut,
+                manifest.history_head,
+                manifest.remaining_actions,
+                restore_receipt=restore_receipt,
             )
             raise
 
@@ -465,9 +513,13 @@ class Experiment:
         cut: BlobRef | None,
         history: BlobRef | None,
         actions: int,
+        *,
+        restore_receipt: BlobRef | None = None,
     ) -> None:
         _record_failure(self.store, lineage, reason)
-        outcome = _invalid(self._evaluator, lineage, reason, cut, history, actions)
+        outcome = _invalid(
+            self._evaluator, lineage, reason, cut, history, actions, restore_receipt=restore_receipt
+        )
         _publish_exact(self.store, "outcome", lineage, self.store.put(outcome))
         self.store.append("closed", lineage)
 
@@ -581,6 +633,7 @@ class Session:
         history: tuple[VisibleTurn, ...] = (),
         restore_receipt: BlobRef | None = None,
         first: tuple[Intervention, ActionEnvelope] | None = None,
+        control: AttemptControl | None = None,
     ) -> None:
         self.lineage = lineage
         self._experiment = experiment
@@ -594,9 +647,12 @@ class Session:
         self._history = history
         self._first = first
         self._restore_receipt = restore_receipt
+        self._control = control
         self._pending: _Pending | None = None
         self._failure: InvalidReason | None = None
+        self._terminal: ComponentRef | None = None
         self._outcome: Outcome | None = None
+        self._outcome_ref: BlobRef | None = None
         self._prepared_outcome: Outcome | None = None
         self._last_capture: tuple[str, BlobRef] | None = None
         self._closed = False
@@ -610,6 +666,11 @@ class Session:
     def restore_receipt(self) -> BlobRef | None:
         """Return the verified restore receipt of a branch session."""
         return self._restore_receipt
+
+    @property
+    def outcome_ref(self) -> BlobRef | None:
+        """Return the exact published outcome reference after a committed rollout."""
+        return self._outcome_ref
 
     def __enter__(self) -> Self:
         if self._closed:
@@ -641,14 +702,23 @@ class Session:
         self._failure = reason
         _record_failure(self._experiment.store, self.lineage, reason)
 
+    def _check(self, deadline: Deadline) -> None:
+        deadline.check()
+        if self._control is not None:
+            self._control.check()
+
+    def _phase(self, name: ExecutionPhase) -> None:
+        if self._control is not None:
+            self._control.phase(name)
+
     def _admission(self, deadline: Deadline) -> None:
         if not self._can_act(deadline):
             raise InvalidBoundaryError("terminal state or exhausted action budget")
 
     def _can_act(self, deadline: Deadline) -> bool:
-        deadline.check()
+        self._check(deadline)
         has_action = self._remaining > 0 and not self._experiment.domain.terminal(self._parts)
-        deadline.check()
+        self._check(deadline)
         return has_action
 
     def _propose(self, deadline: Deadline) -> ActionEnvelope:
@@ -659,12 +729,13 @@ class Session:
         treatment, original = self._first if self._first is not None else (None, None)
         if treatment is None or treatment.kind == "open":
             before = _context(self._experiment, self._policy, deadline)
+            self._check(deadline)
             payload = Payload.model_validate(
                 self._policy.propose(
                     PolicyView(self._history, self._remaining, self.lineage, deadline)
                 )
             )
-            deadline.check()
+            self._check(deadline)
             if before != _context(self._experiment, self._policy, deadline):
                 raise CapabilityError("policy proposal changed checkpoint context")
         else:
@@ -682,7 +753,7 @@ class Session:
             _validate_action(self._experiment.domain, payload)
         envelope = ActionEnvelope(invocation_id=_id("inv"), origin=origin, payload=payload)
         ref = self._experiment.store.put(envelope)
-        deadline.check()
+        self._check(deadline)
         event = _publish_exact(
             self._experiment.store,
             "proposed",
@@ -749,6 +820,8 @@ class Session:
 
     def _step(self, pending: _Pending, deadline: Deadline) -> ObservationEnvelope:
         proposal = pending.action
+        if self._control is not None:
+            self._control.admit_action()
         _publish_exact(
             self._experiment.store,
             "action_admitted",
@@ -759,18 +832,18 @@ class Session:
         self._remaining -= 1
         self._pending = None
         self._first = None
-        deadline.check()
+        self._check(deadline)
         if proposal.payload == NOOP_ACTION:
             status: ObservationStatus = "ok"
             payload = NOOP_OBSERVATION
         else:
             status, payload = self._experiment.domain.apply(self._parts, proposal.payload, deadline)
-            deadline.check()
+            self._check(deadline)
             payload = Payload.model_validate(payload)
             if payload.kind != "observation" or payload.schema_ref == NOOP_SCHEMA:
                 raise CapabilityError("expected a registered domain observation")
             self._experiment.domain.validate_observation(payload)
-        deadline.check()
+        self._check(deadline)
         observation = ObservationEnvelope(
             invocation_id=proposal.invocation_id,
             status=status,
@@ -786,9 +859,9 @@ class Session:
                 visibility=pending.visibility,
             )
         )
-        deadline.check()
+        self._check(deadline)
         self._policy.observe(visible)
-        deadline.check()
+        self._check(deadline)
         _publish_exact(
             self._experiment.store,
             "observation",
@@ -817,6 +890,8 @@ class Session:
         if self._pending is not None:
             raise InvalidBoundaryError("a pending proposal prevents terminal evaluation")
         experiment = self._experiment
+        self._phase("freezing")
+        self._check(deadline)
         components, _ = _snapshot(
             self._experiment, self._parts, self._policy, deadline, checkpoint=False
         )
@@ -827,13 +902,17 @@ class Session:
         verified = MappingProxyType(
             {item.component_id: experiment.store.get_blob(item.artifact) for item in components}
         )
-        deadline.check()
+        self._check(deadline)
         _publish_exact(experiment.store, "frozen", self.lineage, frozen)
+        self._terminal = terminal
+        if self._control is not None:
+            self._phase("evaluating")
+            self._check(deadline)
         try:
             deadline.check()
             result = experiment.evaluator.score(verified)
             deadline.check()
-            return Evaluation(
+            evaluation = Evaluation(
                 evaluator=experiment.evaluator_descriptor, terminal=terminal, result=result
             )
         except Exception as error:
@@ -841,20 +920,27 @@ class Session:
                 _reason(error) if isinstance(error, JobCancelled) else InvalidReason.EVALUATOR_ERROR
             )
             self._failed(reason)
-            return Evaluation(
+            evaluation = Evaluation(
                 evaluator=experiment.evaluator_descriptor,
                 terminal=terminal,
                 result=Invalid(reason=reason),
             )
+        if self._control is not None:
+            self._check(deadline)
+        return evaluation
 
-    def rollout(self, *, timeout: float = 5.0) -> Outcome:
+    def rollout(self, *, timeout: float | None = None) -> Outcome:
         """Run or continue to a frozen terminal result or typed invalidity."""
-        deadline = Deadline.after(timeout)
+        deadline = (
+            self._control.deadline
+            if timeout is None and self._control is not None
+            else Deadline.after(5.0 if timeout is None else timeout)
+        )
         with self._operation(result_ok=True):
             if self._outcome is not None:
                 return self._outcome
             if self._prepared_outcome is not None:
-                deadline.check()
+                self._check(deadline)
                 return self._commit_outcome(self._prepared_outcome, retry=True)
             experiment = self._experiment
             evaluation = None
@@ -869,6 +955,11 @@ class Session:
                 except Exception as error:
                     if self._failure is None:
                         self._failed(_reason(error))
+                    if self._control is not None and isinstance(
+                        error,
+                        JobCancelled | LeaseLost | BudgetExceeded | ArtifactWriteError | OSError,
+                    ):
+                        raise
             if evaluation is None:
                 outcome = _invalid(
                     experiment.evaluator_descriptor,
@@ -878,6 +969,7 @@ class Session:
                     self._history_head,
                     self._remaining,
                     restore_receipt=self._restore_receipt,
+                    terminal=self._terminal,
                 )
             else:
                 outcome = Outcome(
@@ -893,8 +985,12 @@ class Session:
 
     def _commit_outcome(self, outcome: Outcome, *, retry: bool = False) -> Outcome:
         store = self._experiment.store
-        _publish_exact(store, "outcome", self.lineage, store.put(outcome), retry=retry)
+        ref = store.put(outcome)
+        if self._control is not None:
+            self._control.check()
+        _publish_exact(store, "outcome", self.lineage, ref, retry=retry)
         self._outcome = outcome
+        self._outcome_ref = ref
         return outcome
 
     def close(self) -> None:

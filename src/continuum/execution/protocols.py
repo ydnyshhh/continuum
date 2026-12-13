@@ -4,7 +4,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from math import isfinite
 from time import monotonic
-from typing import TYPE_CHECKING, Protocol
+from typing import TYPE_CHECKING, Literal, Protocol
 
 from ..core.errors import JobCancelled
 from ..v2 import (
@@ -44,6 +44,22 @@ class Deadline:
     def remaining(self) -> float:
         """Return the remaining seconds for a cooperative operation budget."""
         return max(0.0, self.expires_at - monotonic())
+
+
+type ExecutionPhase = Literal["validating", "running", "freezing", "evaluating"]
+
+
+class AttemptControl(Protocol):
+    """Cooperative fencing and durable action admission for a named attempt."""
+
+    @property
+    def deadline(self) -> Deadline: ...
+
+    def check(self) -> None: ...
+
+    def phase(self, name: ExecutionPhase, /) -> None: ...
+
+    def admit_action(self) -> None: ...
 
 
 class ComponentSlot(DomainPayload):

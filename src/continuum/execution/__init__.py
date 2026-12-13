@@ -12,10 +12,12 @@ from ..core.errors import (
     RestoreMismatchError,
 )
 from .protocols import (
+    AttemptControl,
     ComponentSlot,
     Deadline,
     Domain,
     Evaluator,
+    ExecutionPhase,
     Participant,
     ParticipantFactory,
     Policy,
@@ -58,6 +60,7 @@ __all__ = [
     "MAX_SESSION_ACTIONS",
     "ArtifactIntegrityError",
     "ArtifactWriteError",
+    "AttemptControl",
     "BranchSpec",
     "CapabilityError",
     "CheckpointManifest",
@@ -68,6 +71,7 @@ __all__ = [
     "Domain",
     "Evaluator",
     "ExecutionConfig",
+    "ExecutionPhase",
     "Experiment",
     "ExperimentReport",
     "Failure",

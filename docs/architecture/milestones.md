@@ -27,6 +27,7 @@
 | M22 Streaming artifacts and portable evidence | VERIFIED | Reviewed bounded local capture, restore, retention, and portable bundle recovery. Exact Windows and Ubuntu gates passed, with matched workloads and a verified two-root 100 MiB import on ext4. |
 | M23 Generic provider and evaluator adapters | VERIFIED | Registered-tool mock continuations, durable usage and accepted-turn receipts, two pinned SWG visible-input families, and real frozen Inspect scorer parity from exact installed wheels on Windows and Ubuntu. |
 | M24 Installed native harness integration | VERIFIED | Exact installed Windows and Ubuntu conformance, Codex T0–T2 and Claude T0–T1 native canned runs, and a separately verified single-file Claude workspace pilot. |
+| M25 General durable campaign runner and budget ledger | IMPLEMENTED_UNVERIFIED | Separate versioned ledger, exact plan binding, fenced local execution, provider reconciliation and process recovery. [Campaign guide](local-campaigns.md) · [ADR 0039](adr/0039-fenced-local-campaigns.md) |
 
 The initial audit found an empty workspace with no Git metadata, license, dependency lock or prior tests. The source specification is revision 0.1 dated 2026-12-12. Public licensing and publication require owner review.
 
