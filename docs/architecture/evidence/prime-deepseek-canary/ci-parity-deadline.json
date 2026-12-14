@@ -1,0 +1,86 @@
+{
+  "source": "unmodified prior CI parity test and production runtime",
+  "platform": "win32",
+  "python": "3.12.11",
+  "profile": "schedule",
+  "observations": [
+    {
+      "condition": "frozen",
+      "synthetic_local_clock_advance_seconds": 0.0,
+      "parity_assertions_passed": true,
+      "advanced": false,
+      "results": [
+        {
+          "kind": "scored",
+          "scalar": 1.0,
+          "metrics": [
+            {
+              "name": "mean-tardiness",
+              "value": 0.0
+            }
+          ],
+          "success": true
+        },
+        {
+          "kind": "scored",
+          "scalar": 1.0,
+          "metrics": [
+            {
+              "name": "mean-tardiness",
+              "value": 0.0
+            }
+          ],
+          "success": true
+        }
+      ],
+      "deadlines": [
+        {
+          "detached_remaining_seconds": 60.0
+        }
+      ],
+      "in_local_rollout": false
+    },
+    {
+      "condition": "local-five-second-expiry",
+      "synthetic_local_clock_advance_seconds": 5.0,
+      "parity_assertions_passed": false,
+      "advanced": true,
+      "results": [
+        {
+          "kind": "scored",
+          "scalar": 1.0,
+          "metrics": [
+            {
+              "name": "mean-tardiness",
+              "value": 0.0
+            }
+          ],
+          "success": true
+        },
+        {
+          "kind": "invalid",
+          "reason": "cancelled",
+          "detail": null
+        }
+      ],
+      "deadlines": [
+        {
+          "detached_remaining_seconds": 60.0
+        },
+        {
+          "local_remaining_seconds": 5.0
+        }
+      ],
+      "in_local_rollout": false
+    }
+  ],
+  "regression": {
+    "command": "python -m pytest -q -p no:cacheprovider --junitxml=<report> tests/test_remote_campaign_artifacts.py tests/test_execution_conformance.py::test_cooperative_deadline_during_second_quiesce_releases_both_participants tests/test_remote_campaign_runtime.py -k 'remote_campaign_artifacts or deadline or expiry or cancellation'",
+    "junit_sha256": "c702249f0c7712bdda63519a3003c9fbf9a58139654b1879d8fc29ee81cee350",
+    "passed": 13,
+    "failures": 0,
+    "errors": 0,
+    "deselected": 8,
+    "reported_seconds": 21.74
+  }
+}

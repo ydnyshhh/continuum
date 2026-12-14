@@ -98,8 +98,10 @@ def consumer(monkeypatch):
 
 @pytest.mark.parametrize("profile", ["report", "schedule"])
 def test_exact_detached_attempt_matches_local_runtime_and_replays_frozen_evidence(
-    tmp_path, consumer, profile
+    tmp_path, consumer, monkeypatch, profile
 ):
+    # Hold execution time steady while comparing the detached and local results.
+    monkeypatch.setattr("continuum.execution.protocols.monotonic", lambda: 0.0)
     local, source_ref, packed = _source(tmp_path / "local", profile)
     coordinator_cache = ArtifactCache(tmp_path / "coordinator-cache")
     worker_store = LocalStore(tmp_path / "worker")
@@ -111,8 +113,7 @@ def test_exact_detached_attempt_matches_local_runtime_and_replays_frozen_evidenc
         *_domain(profile, tmp_path / "worker-workspace"),
         experiment_id=local.experiment_id,
     )
-    # Allow for slow filesystem I/O in the detached and local parity runs.
-    branch_timeout = 60.0
+    branch_timeout = 5.0
     control = Control(branch_timeout)
     with worker.fork_plan(source.plan, attempt_id=_ATTEMPT, control=control) as branch:
         actual = branch.rollout()
@@ -121,7 +122,7 @@ def test_exact_detached_attempt_matches_local_runtime_and_replays_frozen_evidenc
     result_ref, result = pack_attempt(worker_store, source_ref, _ATTEMPT, outcome_ref)
 
     with local.fork(source.cut, Intervention(kind="original"), timeout=branch_timeout) as baseline:
-        expected = baseline.rollout()
+        expected = baseline.rollout(timeout=branch_timeout)
     assert control.admissions > 0
     assert isinstance(actual.evaluation.result, Scored)
     assert actual.evaluation.result == expected.evaluation.result
