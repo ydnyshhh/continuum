@@ -1,0 +1,229 @@
+{
+  "approved_bundle": {
+    "member_sha256": {
+      "catalog.json": "68876580e5294408cc105943a3b2fb324aa9b3e9f402cacfd21f8a62b884cb12",
+      "design.toml": "cce17d208ac6f98d9bf5eac1b3b694b8c7b2b5f198c406f125c90dbef5f341cb",
+      "plan.json": "23e93f0f5c442af33cc925b24b35cd0e6958a86382fc2ada325452924090a726",
+      "slots.jsonl": "4d1439040b26bf78e71ef0431f6dbbfcc6a024265456104793f7380b279dc7eb"
+    },
+    "receipt": {
+      "blockers": [
+        "account-inference-entitlement-unverified",
+        "billed-token-bound-unverified",
+        "provider-tool-continuation-unverified",
+        "source-cut-campaign-binding-unverified",
+        "owner-approval-required"
+      ],
+      "effective_dispatch_authorized": false,
+      "plan": "sha256:23e93f0f5c442af33cc925b24b35cd0e6958a86382fc2ada325452924090a726",
+      "stages": [
+        {
+          "approved_cap_microusd": 0,
+          "conditional_token_only_total_microusd": 404712,
+          "continuations": 8,
+          "cut_slots": 4,
+          "judge_requests": 0,
+          "maximum_billed_output_tokens": 96000,
+          "maximum_input_tokens": 288000,
+          "proposed_cap_microusd": 5000000,
+          "proposed_concurrency_per_model": 1,
+          "proposed_wall_seconds": 1800,
+          "quotes": [
+            {
+              "catalog_output_microusd_per_million": 4000000,
+              "conditional_token_only_microusd": 364800,
+              "conditional_token_only_microusd_per_request": 15200,
+              "conservative_input_microusd_per_million": 1200000,
+              "model": "z-ai/glm-5.4"
+            },
+            {
+              "catalog_output_microusd_per_million": 700000,
+              "conditional_token_only_microusd": 39912,
+              "conditional_token_only_microusd_per_request": 1663,
+              "conservative_input_microusd_per_million": 43680,
+              "model": "deepseek/deepseek-v4.1-flash-1017"
+            }
+          ],
+          "request_admissions": 48,
+          "request_admissions_per_model": 24,
+          "source_traces": 4,
+          "stage": "canary",
+          "verified_dual_hosted_exposure_microusd": null
+        }
+      ],
+      "status": "blocked"
+    }
+  },
+  "canary_planned_admissions_by_model": {
+    "deepseek/deepseek-v4.1-flash-1017": 24,
+    "z-ai/glm-5.4": 24
+  },
+  "canary_planned_continuations": 8,
+  "canary_planned_sources": 4,
+  "canary_planned_total_slots": 12,
+  "canary_test_witnesses": [
+    "test_calculator_accepts_only_typed_bounded_actions_and_authenticates_state",
+    "test_canary_refuses_cross_model_and_live_transport_before_admission",
+    "test_first_alternative_uses_public_typed_order_and_rejects_invalid_originals",
+    "test_fresh_cuts_bind_and_reopen_under_one_authority",
+    "test_missing_cut_invalidates_its_two_declared_siblings_without_dispatch",
+    "test_registered_canary_tasks_record_bind_restore_and_settle_the_exact_roster",
+    "test_registered_roots_require_exact_task_and_swg_manifest",
+    "test_registered_tools_restore_both_arms_and_match_frozen_scores[development-calculator]",
+    "test_registered_tools_restore_both_arms_and_match_frozen_scores[development-record-lookup]"
+  ],
+  "capped_branch_record_identity": "sha256:a2bacc3b1a1e2afb3fdf336ed0c8630a527021d29149ccb9989d5367004d4c22",
+  "credential_reflection_and_uncertain_cost_negative_controls": true,
+  "documentation": [
+    "Verified 78 local documentation links in 11 entry points."
+  ],
+  "every_modified_member_refused": true,
+  "focused_installed": {
+    "errors": 0,
+    "failures": 0,
+    "passed": 244,
+    "skipped": 0,
+    "tests": 244
+  },
+  "focused_junit_sha256": "433b0713adabd073346e2479f8a27892f9eff06a179eea8a9c7e78c2b3dbea2f",
+  "historical_bundle": {
+    "member_sha256": {
+      "catalog.json": "13ed144b5d921c6891c1bbbf04a1d748cf730c58cbb1ab0077a483efeb2c8dba",
+      "design.toml": "64e5606255137b424f5ceb53dc058db495bf796f46559f491e28885e29070f9a",
+      "plan.json": "78d1bc3e342a2e3262f6f936e98e8a9f16db08de3de9af90d2eb8958fa35125b",
+      "slots.jsonl": "cffcf19b6db21a6474de09237862a1c64dccc6b94b7d2dba5442b32ffeed2b5e"
+    },
+    "receipt": {
+      "blockers": [
+        "kimi-hosted-route-unverified",
+        "account-inference-entitlement-unverified",
+        "billed-token-bound-unverified",
+        "owner-approval-required"
+      ],
+      "effective_dispatch_authorized": false,
+      "plan": "sha256:78d1bc3e342a2e3262f6f936e98e8a9f16db08de3de9af90d2eb8958fa35125b",
+      "stages": [
+        {
+          "approved_cap_microusd": 0,
+          "continuations": 8,
+          "cut_slots": 4,
+          "illustrative_glm_microusd": 576000,
+          "illustrative_kimi_microusd": 206400,
+          "illustrative_total_microusd": 782400,
+          "judge_requests": 0,
+          "maximum_billed_output_tokens": 96000,
+          "maximum_input_tokens": 288000,
+          "proposed_cap_microusd": 5000000,
+          "proposed_concurrency_per_model": 1,
+          "proposed_wall_seconds": 1800,
+          "request_admissions": 48,
+          "request_admissions_per_model": 24,
+          "source_traces": 4,
+          "stage": "canary",
+          "verified_dual_hosted_exposure_microusd": null
+        },
+        {
+          "approved_cap_microusd": 0,
+          "continuations": 144,
+          "cut_slots": 8,
+          "illustrative_glm_microusd": 5568000,
+          "illustrative_kimi_microusd": 1995200,
+          "illustrative_total_microusd": 7563200,
+          "judge_requests": 8,
+          "maximum_billed_output_tokens": 928000,
+          "maximum_input_tokens": 2784000,
+          "proposed_cap_microusd": 20000000,
+          "proposed_concurrency_per_model": 1,
+          "proposed_wall_seconds": 14400,
+          "request_admissions": 464,
+          "request_admissions_per_model": 232,
+          "source_traces": 4,
+          "stage": "exploratory",
+          "verified_dual_hosted_exposure_microusd": null
+        }
+      ],
+      "status": "blocked"
+    }
+  },
+  "inference_requests": 0,
+  "legacy_branch_record_identity": "sha256:0fc656e17b7b4453fe2d80f5d4bf3e1e5848411772dcca6c8a6220ec2ba65efc",
+  "optional_synthetic_workflow_report_sha256": null,
+  "provider_credentials_available": false,
+  "retained_distribution_hashes": {
+    "build-verification.json": "aeb890361de66cf34af384b15846e89fb7d1ca2547ea2eaad805bb291e46d11a",
+    "continuum_counterfactual-0.1.0.dev0-py3-none-any.whl": "b3bec3e86713c23ccda4bfd49adbff1ac4ae1c78b0488e192d533fe7b076119f",
+    "continuum_counterfactual-0.1.0.dev0.tar.gz": "18033d76365eca36bb331a2ab1d0a47d2b61c8c6cc7eab60a0ebdbbd4057f2af",
+    "dependency-notice-inventory.json": "84ec078aee0fde6bd02e6fc287fa8f769ab9e0963700007ddef23907bc47c57c",
+    "sbom.cdx.json": "761ef273ffde97e5822624d330c580c2b63ea8297b7a6670b89d04d8e1aae1c0"
+  },
+  "run_subcommand_refused": true,
+  "runtime": {
+    "implementation": "CPython",
+    "local": [
+      "x86_64",
+      "6.18.58.1-microsoft-standard-WSL2",
+      "ext4",
+      "PRETTY_NAME=\"Ubuntu 24.04.4 LTS\"",
+      "uv 0.11.4 (x86_64-unknown-linux-gnu)",
+      "v22.16.0"
+    ],
+    "python": "3.12.11",
+    "sqlite": "3.50.4"
+  },
+  "sdist_sha256": "18033d76365eca36bb331a2ab1d0a47d2b61c8c6cc7eab60a0ebdbbd4057f2af",
+  "source": {
+    "archive_sha256": "d4599b3a5d1c3b5664f975e17b65ccc45163da45ff777acb02fb4e37475b4e2f",
+    "commit": "11e4c0e05a59a6a3b5554a9392a2e52a2bc27e87",
+    "tree": "d3364be0292ef56d07a87526068738db8d745cdf"
+  },
+  "synthetic_workflow": {
+    "actions": 44,
+    "audited_request_bindings": 36,
+    "branches_scored_zero": 8,
+    "credential_headers": 0,
+    "inference_requests_during_restore": 0,
+    "models": {
+      "deepseek/deepseek-v4.1-flash-1017": {
+        "admissions": 18,
+        "in_flight": 0,
+        "reserved_microusd": 0,
+        "settled_microusd": 90,
+        "unresolved_microusd": 0
+      },
+      "z-ai/glm-5.4": {
+        "admissions": 18,
+        "in_flight": 0,
+        "reserved_microusd": 0,
+        "settled_microusd": 954,
+        "unresolved_microusd": 0
+      }
+    },
+    "plan": "sha256:23e93f0f5c442af33cc925b24b35cd0e6958a86382fc2ada325452924090a726",
+    "real_inference_requests": 0,
+    "source_cut_bindings": 4,
+    "sources_scored_one": 4,
+    "synthetic_settled_microusd": 1044
+  },
+  "test_cases_by_module": {
+    "test_campaign_creation_recovery": 3,
+    "test_campaign_process_crashes": 11,
+    "test_campaign_registry": 10,
+    "test_campaign_runtime": 20,
+    "test_execution_conformance": 18,
+    "test_execution_outcome_retry": 6,
+    "test_execution_store": 9,
+    "test_prime_canary_binding": 3,
+    "test_prime_canary_tasks": 5,
+    "test_prime_canary_workflow": 1,
+    "test_prime_inference": 72,
+    "test_prime_live_plan": 24,
+    "test_prime_provider_money": 21,
+    "test_remote_campaign_artifacts": 6,
+    "test_structured_provider": 16,
+    "test_structured_provider_faults": 5,
+    "test_v1_compatibility": 10,
+    "test_v2_domain_conformance": 4
+  },
+  "wheel_sha256": "b3bec3e86713c23ccda4bfd49adbff1ac4ae1c78b0488e192d533fe7b076119f",
+  "wrong_digest_cross_read_refused": true
+}

@@ -1,0 +1,89 @@
+{
+  "source": {
+    "archive_sha256": "d4599b3a5d1c3b5664f975e17b65ccc45163da45ff777acb02fb4e37475b4e2f",
+    "commit": "11e4c0e05a59a6a3b5554a9392a2e52a2bc27e87",
+    "tree": "d3364be0292ef56d07a87526068738db8d745cdf"
+  },
+  "environment": [
+    "Windows 11 build 26300 x86_64",
+    "NTFS",
+    "CPython 3.12.11",
+    "SQLite 3.47.1",
+    "uv 0.7.15"
+  ],
+  "focused_tests": {
+    "passed": 244,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "pytest_reported_seconds": 227.39,
+    "junit_sha256": "6aff25d2e33f595635e4fb0e6153275e872e74237fdc6ba081fd7a49cd1be7ba",
+    "command": "python -m pytest -q -rs -p no:cacheprovider --junitxml=<report>",
+    "selection": [
+      "tests/test_execution_conformance.py",
+      "tests/test_execution_store.py",
+      "tests/test_execution_outcome_retry.py",
+      "tests/test_campaign_runtime.py",
+      "tests/test_campaign_registry.py",
+      "tests/test_campaign_creation_recovery.py",
+      "tests/test_campaign_process_crashes.py",
+      "tests/test_remote_campaign_artifacts.py",
+      "tests/test_prime_inference.py",
+      "tests/test_prime_provider_money.py",
+      "tests/test_prime_live_plan.py",
+      "tests/test_structured_provider.py",
+      "tests/test_structured_provider_faults.py",
+      "tests/test_v1_compatibility.py",
+      "tests/test_v2_domain_conformance.py",
+      "tests/test_prime_canary_binding.py",
+      "tests/test_prime_canary_tasks.py",
+      "tests/test_prime_canary_workflow.py"
+    ]
+  },
+  "verification_command": "python scripts/verify_docs.py",
+  "docs_report": [
+    "Verified 78 local documentation links in 11 entry points."
+  ],
+  "synthetic_workflow": {
+    "actions": 44,
+    "audited_request_bindings": 36,
+    "branches_scored_zero": 8,
+    "credential_headers": 0,
+    "inference_requests_during_restore": 0,
+    "models": {
+      "deepseek/deepseek-v4.1-flash-1017": {
+        "admissions": 18,
+        "in_flight": 0,
+        "reserved_microusd": 0,
+        "settled_microusd": 90,
+        "unresolved_microusd": 0
+      },
+      "z-ai/glm-5.4": {
+        "admissions": 18,
+        "in_flight": 0,
+        "reserved_microusd": 0,
+        "settled_microusd": 954,
+        "unresolved_microusd": 0
+      }
+    },
+    "plan": "sha256:23e93f0f5c442af33cc925b24b35cd0e6958a86382fc2ada325452924090a726",
+    "real_inference_requests": 0,
+    "source_cut_bindings": 4,
+    "sources_scored_one": 4,
+    "synthetic_settled_microusd": 1044
+  },
+  "install": {
+    "command": "python scripts/verify_install.py --retain-to <fresh-output>",
+    "distributions": {
+      "continuum_counterfactual-0.1.0.dev0-py3-none-any.whl": "b3bec3e86713c23ccda4bfd49adbff1ac4ae1c78b0488e192d533fe7b076119f",
+      "continuum_counterfactual-0.1.0.dev0.tar.gz": "18033d76365eca36bb331a2ab1d0a47d2b61c8c6cc7eab60a0ebdbbd4057f2af",
+      "dependency-notice-inventory.json": "90cbc9a7125792f4bdb661014cad72c6a85a828de5ee6062105b7da33ea7d4a2",
+      "sbom.cdx.json": "761ef273ffde97e5822624d330c580c2b63ea8297b7a6670b89d04d8e1aae1c0"
+    },
+    "lock_sha256": "e89f3b6293b7f9fbde7f72a23dd20a35ce436dec521c624ba44b1983fff349df",
+    "amended_readback": "sha256:23e93f0f5c442af33cc925b24b35cd0e6958a86382fc2ada325452924090a726",
+    "historical_readback": "sha256:78d1bc3e342a2e3262f6f936e98e8a9f16db08de3de9af90d2eb8958fa35125b",
+    "detached_plan_command": "python -I -m continuum.research.live_plan verify-plan --plan <frozen> --expected <external-digest>",
+    "cross_platform_wheel_sdist_match": true
+  }
+}

@@ -1,6 +1,6 @@
 # ADR 0047 - Bind newly recorded canary cuts inside the local campaign
 
-Proposed during offline verification. [Reviewed design](../../research/experiments/live-credit-assignment/deepseek-canary/protocol.md)
+Accepted for the offline local campaign. [Reviewed design](../../research/experiments/live-credit-assignment/deepseek-canary/protocol.md) · [Verification](../milestones.md#offline-binding-of-newly-recorded-canary-cuts)
 
 ## Context
 

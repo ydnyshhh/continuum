@@ -1,0 +1,13 @@
+{
+  "python": "Python 3.12.11",
+  "windows": "Windows-11-10.0.26300-SP0",
+  "command": "python -m pytest --collect-only -q -p no:cacheprovider [sorted shard paths]",
+  "collection": {
+    "files": 64,
+    "unsharded": 943,
+    "first": 387,
+    "second": 556,
+    "disjoint_union_exact": true,
+    "canonical_sorted_node_ids_sha256": "e2bce058f557e49590d3e1acf847519afc9420a1e9300b0da28d04db7dc5a72f"
+  }
+}
