@@ -35,7 +35,8 @@
 | M30A Offline alpha preparation | VERIFIED | Windows and Ubuntu reproduced exact package artifacts and detached quickstarts with zero provider calls. [ADR 0044](adr/0044-alpha-maintenance-boundaries.md) · [Alpha gate](release-alpha.md) |
 | M30B Public alpha publication | BLOCKED | Owner license, release scope, metadata, and publication approval are pending. [Decision queue](release-alpha.md#owner-decisions-and-publication-gate) |
 | M31 Prime Hosted offline implementation | VERIFIED | Exact Windows and WSL conformance, independent detached wheel verification, monetary fault reconciliation, and byte-identical zero-spend research planning. [ADR 0045](adr/0045-metered-hosted-inference.md) · [Acceptance evidence](#m31-offline-prime-verification) |
-| M31 Prime Hosted paid canary | BLOCKED | The authenticated catalog marks exact Kimi K3 as Gateway. Both model contracts, inference entitlement, and owner approval are prerequisites for a fresh executable plan. [Canary and exploratory protocol](../research/experiments/live-credit-assignment/protocol.md) |
+| M31 original Kimi and GLM paid canary | BLOCKED | The authenticated catalog marks exact Kimi K3 as Gateway. The original canary and exploratory plans remain available for immutable readback. [Original protocol](../research/experiments/live-credit-assignment/protocol.md) |
+| M31 GLM and DeepSeek canary amendment | IN VERIFICATION | The exact Prime Hosted profiles, simulated tool restoration, and the revised zero-dispatch $5 plan are being independently checked. [Decision](adr/0046-deepseek-canary-profile.md) |
 
 The initial audit found an empty workspace with no Git metadata, license, dependency lock or prior tests. The source specification is revision 0.1 dated 2026-12-12. Public licensing and publication require owner review.
 

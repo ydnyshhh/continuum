@@ -8,14 +8,28 @@ import pytest
 from pydantic import ValidationError
 
 from continuum.core.canonical import digest, encode
-from continuum.core.errors import ArtifactIntegrityError
-from continuum.research.live_plan import MODELS, Source, publish, verify
+from continuum.core.errors import ArtifactIntegrityError, CapabilityError
+from continuum.integrations.prime_inference import profile_from_catalog
+from continuum.research.live_plan import (
+    CANARY_MODELS,
+    MODELS,
+    CanaryPlan,
+    Plan,
+    Source,
+    publish,
+    verify,
+)
 
 REPO = Path(__file__).resolve().parents[1]
 PROTOCOL = REPO / "docs" / "research" / "experiments" / "live-credit-assignment"
 DESIGN = PROTOCOL / "design.toml"
 CATALOG = PROTOCOL / "catalog-evidence.json"
 RECHECK = PROTOCOL / "catalog-recheck.json"
+AMENDMENT = PROTOCOL / "deepseek-canary"
+AMENDED_DESIGN = AMENDMENT / "design.toml"
+AMENDED_CATALOG = AMENDMENT / "catalog-evidence.json"
+AMENDED_RECHECK = AMENDMENT / "catalog-recheck.json"
+LEGACY_PIN = "sha256:78d1bc3e342a2e3262f6f936e98e8a9f16db08de3de9af90d2eb8958fa35125b"
 SOURCE = Source(
     revision="a" * 40,
     lock_sha256=digest(b"lock"),
@@ -83,6 +97,170 @@ def test_frozen_dual_model_plan_binds_exact_slots_cost_and_route(tmp_path):
     assert exploratory.maximum_billed_output_tokens == 928_000
     assert canary.verified_dual_hosted_exposure_microusd is None
     assert exploratory.verified_dual_hosted_exposure_microusd is None
+
+
+def test_existing_kimi_bundle_still_verifies_at_original_external_pin():
+    assert isinstance(verify(PROTOCOL / "frozen-plan", LEGACY_PIN), Plan)
+
+
+def test_amended_canary_freezes_only_the_exact_scoped_pair(tmp_path):
+    first = tmp_path / "first"
+    second = tmp_path / "second"
+    plan = publish(first, AMENDED_DESIGN, AMENDED_CATALOG, SOURCE)
+    assert isinstance(plan, CanaryPlan)
+    assert plan == publish(second, AMENDED_DESIGN, AMENDED_CATALOG, SOURCE)
+    for path in first.iterdir():
+        assert path.read_bytes() == (second / path.name).read_bytes()
+    assert verify(first, digest(encode(plan))) == plan
+    with pytest.raises(ArtifactIntegrityError, match="external digest"):
+        verify(first, LEGACY_PIN)
+
+    original = verify(PROTOCOL / "frozen-plan", LEGACY_PIN)
+    assert plan.roots == tuple(root for root in original.roots if root.stage == "canary")
+    legacy = [
+        json.loads(line)
+        for line in (PROTOCOL / "frozen-plan" / "slots.jsonl").read_bytes().splitlines()
+    ]
+    slots = [json.loads(line) for line in (first / "slots.jsonl").read_bytes().splitlines()]
+    assert {row["stage"] for row in slots} == {"canary"}
+    assert Counter(row["phase"] for row in slots) == {"source": 4, "restore-control": 8}
+    assert Counter(row["arm"] for row in slots) == {None: 4, "original": 4, "alternative-a": 4}
+    assert {row["model"] for row in slots} == set(CANARY_MODELS)
+    assert {row["source"] for row in slots}.isdisjoint(row["source"] for row in legacy)
+    assert {row["sample"] for row in slots}.isdisjoint(row["sample"] for row in legacy)
+    admissions = [request for row in slots for request in row["request_admissions"]]
+    assert len(admissions) == len(set(admissions)) == 48
+    assert set(admissions).isdisjoint(
+        request for row in legacy for request in row["request_admissions"]
+    )
+    assert {
+        model: sum(len(row["request_admissions"]) for row in slots if row["model"] == model)
+        for model in CANARY_MODELS
+    } == dict.fromkeys(CANARY_MODELS, 24)
+    assert not plan.effective_dispatch_authorized and plan.effective_concurrency == 0
+    assert plan.protocol.reasoning_effort == "low" and plan.protocol.tool_choice == "auto"
+    assert plan.protocol.deepseek_required_continuation_field == "reasoning_content"
+    assert plan.protocol.include_usage and not plan.protocol.streaming
+    assert plan.protocol.maximum_tool_calls_per_response == plan.protocol.response_choices == 1
+    assert plan.blockers == (
+        "account-inference-entitlement-unverified",
+        "billed-token-bound-unverified",
+        "provider-tool-continuation-unverified",
+        "source-cut-campaign-binding-unverified",
+        "owner-approval-required",
+    )
+    (stage,) = plan.stages
+    assert stage.proposed_cap_microusd == 5_000_000 and stage.approved_cap_microusd == 0
+    assert (stage.maximum_input_tokens, stage.maximum_billed_output_tokens) == (288_000, 96_000)
+    assert stage.verified_dual_hosted_exposure_microusd is None
+    assert stage.proposed_wall_seconds == 1_800 and stage.proposed_concurrency_per_model == 1
+    assert [quote.conditional_token_only_microusd_per_request for quote in stage.quotes] == [
+        15_200,
+        1_663,
+    ]
+    assert stage.conditional_token_only_total_microusd == 404_712
+
+
+def test_amended_catalog_can_form_metadata_profiles_without_a_live_contract(tmp_path):
+    evidence = json.loads(AMENDED_CATALOG.read_bytes())
+    recheck = json.loads(AMENDED_RECHECK.read_bytes())
+    assert evidence["agreeing_recheck_sha256"] == digest(AMENDED_RECHECK.read_bytes())
+    assert evidence["agreeing_recheck_at_ist"] == recheck["observed_at_ist"]
+    assert evidence["targets"] == recheck["selected"]
+    assert recheck["exact_selected_fields_match_initial_readback"]
+    assert recheck["inference_requests"] == 0
+    raw = json.dumps(recheck["runtime_catalog_projection"]).encode("utf-8")
+    plan = publish(tmp_path / "amendment", AMENDED_DESIGN, AMENDED_CATALOG, SOURCE)
+    assert isinstance(plan, CanaryPlan)
+    for quote, row, observed in zip(
+        plan.stages[0].quotes,
+        recheck["runtime_catalog_projection"]["data"],
+        evidence["targets"],
+        strict=True,
+    ):
+        profile = profile_from_catalog(
+            raw,
+            quote.model,
+            observed_at_utc=evidence["observed_at_ist"],
+            billing_alias="personal",
+        )
+        assert profile.model == row["id"] == observed["id"]
+        assert profile.serving == row["serving"] == observed["serving"]
+        assert profile.context_window == observed["context_window"]
+        assert profile.max_output_tokens == observed["max_output_tokens"]
+        tariff = profile.tariff
+        assert (
+            max(
+                tariff.input_microusd_per_million,
+                tariff.cache_read_microusd_per_million,
+                tariff.cache_write_microusd_per_million,
+            )
+            == quote.conservative_input_microusd_per_million
+        )
+        assert tariff.output_microusd_per_million == quote.catalog_output_microusd_per_million
+        assert "low" in profile.reasoning_efforts
+        assert profile.protocol is None and profile.inference_write_evidence is None
+        with pytest.raises(CapabilityError, match="unverified"):
+            profile.require_live_contract()
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    (
+        ("id", "moonshotai/kimi-k3"),
+        ("serving", "gateway"),
+        ("pricing", None),
+        ("tool_and_sampling_parameters", ["max_tokens", "tools", "tool_choice"]),
+        ("reasoning_efforts", ["high", "max"]),
+    ),
+)
+def test_amended_canary_refuses_incompatible_catalog(tmp_path, field, value):
+    evidence = json.loads(AMENDED_CATALOG.read_bytes())
+    evidence["targets"][1][field] = value
+    altered = tmp_path / "bad-catalog.json"
+    altered.write_text(json.dumps(evidence), "utf-8")
+    with pytest.raises(ValueError, match="catalog|Hosted"):
+        publish(tmp_path / "not-published", AMENDED_DESIGN, altered, SOURCE)
+    assert not (tmp_path / "not-published").exists()
+
+
+def test_amended_quote_uses_most_expensive_cache_category_and_refuses_invalid_rates(tmp_path):
+    evidence = json.loads(AMENDED_CATALOG.read_bytes())
+    pricing = evidence["targets"][1]["pricing"]
+    evidence_path = tmp_path / "alternate-pricing.json"
+    pricing["cache_read_usd_per_mtok"] = 2
+    evidence_path.write_text(json.dumps(evidence), "utf-8")
+    plan = publish(tmp_path / "higher-cache-price", AMENDED_DESIGN, evidence_path, SOURCE)
+    assert isinstance(plan, CanaryPlan)
+    quote = plan.stages[0].quotes[1]
+    assert quote.conservative_input_microusd_per_million == 2_000_000
+    assert quote.conditional_token_only_microusd_per_request == 13_400
+    for bad_rate in (0.0000001, 100):
+        pricing["cache_read_usd_per_mtok"] = bad_rate
+        evidence_path.write_text(json.dumps(evidence), "utf-8")
+        with pytest.raises(ValueError, match="microunit|exceeds"):
+            publish(tmp_path / "refused-rate", AMENDED_DESIGN, evidence_path, SOURCE)
+        assert not (tmp_path / "refused-rate").exists()
+
+
+@pytest.mark.parametrize(
+    ("name", "replacement"),
+    (
+        ("deepseek/deepseek-v4.1-flash-1017", "deepseek/deepseek-v4.1-flash"),
+        ("approved_microusd = 0", "approved_microusd = 5000000"),
+        ('stage = "canary"', 'stage = "exploratory"'),
+        ("a=17, b=8, c=3", "a=18, b=8, c=3"),
+    ),
+)
+def test_amended_design_refuses_model_alias_authority_or_fixture_changes(
+    tmp_path, name, replacement
+):
+    design = tmp_path / "bad-design.toml"
+    text = AMENDED_DESIGN.read_text(encoding="utf-8")
+    design.write_text(text.replace(name, replacement), "utf-8")
+    with pytest.raises(ValidationError):
+        publish(tmp_path / "not-published", design, AMENDED_CATALOG, SOURCE)
+    assert not (tmp_path / "not-published").exists()
 
 
 def test_catalog_and_authenticated_recheck_agree():

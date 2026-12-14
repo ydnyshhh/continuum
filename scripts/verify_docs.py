@@ -1,4 +1,4 @@
-"""Verify local navigation in the offline alpha documentation entry points."""
+"""Verify local navigation in the offline documentation entry points."""
 
 import re
 from pathlib import Path
@@ -11,9 +11,11 @@ ENTRY_POINTS = (
     "docs/reference/public-api.md",
     "docs/architecture/release-alpha.md",
     "docs/architecture/adr/0044-alpha-maintenance-boundaries.md",
+    "docs/architecture/adr/0046-deepseek-canary-profile.md",
     "docs/integrations/prime-inference.md",
     "docs/research/experiments/live-credit-assignment/protocol.md",
     "docs/research/experiments/live-credit-assignment/reproduce.md",
+    "docs/research/experiments/live-credit-assignment/deepseek-canary/protocol.md",
 )
 LINK = re.compile(r"\]\(([^\s)]+)\)")
 

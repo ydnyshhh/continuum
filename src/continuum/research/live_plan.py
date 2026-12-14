@@ -12,13 +12,15 @@ from typing import Annotated, Literal, Self
 from pydantic import Field, StringConstraints, ValidationError, model_validator
 
 from ..artifacts import ArtifactStore, read_bounded_file, staged_output
-from ..core.canonical import decode, digest, encode, json_bytes
+from ..campaign.monetary import Tariff
+from ..core.canonical import decode, digest, encode, identity, json_bytes
 from ..core.errors import ArtifactIntegrityError, ContinuumError
 from ..core.models import Digest, Name, Record, VersionedRecord
 from ..v2._json import read_json_object
 from .records import file_sha
 
-type ModelId = Literal["moonshotai/kimi-k3", "z-ai/glm-5.4"]
+type ModelId = Literal["moonshotai/kimi-k3", "z-ai/glm-5.4", "deepseek/deepseek-v4.1-flash-1017"]
+type CanaryVariant = Literal["glm-deepseek-canary"]
 type Stage = Literal["canary", "exploratory"]
 type Phase = Literal["source", "restore-control", "discovery", "reference", "judge"]
 type Arm = Literal["original", "alternative-a", "alternative-b"]
@@ -30,12 +32,20 @@ type Blocker = Literal[
     "tariff-above-planning-rate",
     "account-inference-entitlement-unverified",
     "billed-token-bound-unverified",
+    "provider-tool-continuation-unverified",
+    "source-cut-campaign-binding-unverified",
     "owner-approval-required",
 ]
 type Commit = Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{40}$")]
 type ShortText = Annotated[str, Field(min_length=1, max_length=240)]
 
 MODELS: tuple[ModelId, ModelId] = ("moonshotai/kimi-k3", "z-ai/glm-5.4")
+CANARY_MODELS: tuple[ModelId, ModelId] = ("z-ai/glm-5.4", "deepseek/deepseek-v4.1-flash-1017")
+CANARY_VARIANT: CanaryVariant = "glm-deepseek-canary"
+CANARY_ROOT_IDENTITIES = (
+    "sha256:f59d3f08e60d26315279c7edc4cc78a3d6377b0fba2d3a22c671715090f0e93e",
+    "sha256:89784e580013a0ab1c4407cf50c6af74422145f982aa82618436cc5a1ae1304d",
+)
 ARMS: tuple[Arm, Arm, Arm] = ("original", "alternative-a", "alternative-b")
 STAGES: tuple[Stage, Stage] = ("canary", "exploratory")
 SOURCE_CALLS = 6
@@ -64,13 +74,16 @@ class Root(Record):
         return digest(json_bytes((self.generator, self.seed, self.public_inputs)))
 
 
-class Design(VersionedRecord):
+class _Design(VersionedRecord):
     study: Literal["r1b-live"]
     provider: Literal["prime-hosted"]
     paid_requests_authorized: Literal[False]
     approved_microusd: Annotated[int, Field(ge=0, le=0)]
     ordering_seed: Annotated[int, Field(ge=0, le=2**32 - 1)]
     models: tuple[ModelId, ModelId]
+
+
+class Design(_Design):
     roots: Annotated[tuple[Root, ...], Field(min_length=4, max_length=4)]
 
     @model_validator(mode="after")
@@ -90,6 +103,19 @@ class Design(VersionedRecord):
         }
         if {(root.stage, root.family) for root in self.roots} != expected:
             raise ValueError("root roster differs from the registered stages")
+        return self
+
+
+class CanaryDesign(_Design):
+    variant: CanaryVariant
+    roots: tuple[Root, Root]
+
+    @model_validator(mode="after")
+    def check_registered_canary(self) -> Self:
+        if self.models != CANARY_MODELS:
+            raise ValueError("only the exact amended canary pair is eligible")
+        if tuple(identity(root) for root in self.roots) != CANARY_ROOT_IDENTITIES:
+            raise ValueError("amended canary requires the two unchanged development fixtures")
         return self
 
 
@@ -148,7 +174,7 @@ class Catalog(VersionedRecord):
         return self
 
 
-class StageSummary(Record):
+class _StageSummary(Record):
     stage: Stage
     proposed_cap_microusd: int
     approved_cap_microusd: Literal[0] = 0
@@ -160,30 +186,54 @@ class StageSummary(Record):
     judge_requests: int
     maximum_input_tokens: int
     maximum_billed_output_tokens: int
-    illustrative_kimi_microusd: int
-    illustrative_glm_microusd: int
-    illustrative_total_microusd: int
     verified_dual_hosted_exposure_microusd: None = None
     proposed_concurrency_per_model: Literal[1] = 1
     proposed_wall_seconds: int
 
 
-class Protocol(Record):
+class StageSummary(_StageSummary):
+    illustrative_kimi_microusd: int
+    illustrative_glm_microusd: int
+    illustrative_total_microusd: int
+
+
+class CanaryQuote(Record):
+    model: ModelId
+    conservative_input_microusd_per_million: int
+    catalog_output_microusd_per_million: int
+    conditional_token_only_microusd_per_request: int
+    conditional_token_only_microusd: int
+
+
+class CanaryStageSummary(_StageSummary):
+    quotes: tuple[CanaryQuote, CanaryQuote]
+    conditional_token_only_total_microusd: int
+
+
+class _ContinuationProtocol(Record):
     source_actions: Literal[6] = 6
     continuation_actions_including_forced: Literal[4] = 4
     input_admission_tokens: Literal[6000] = INPUT_MAX
     output_admission_tokens_including_reasoning: Literal[2000] = OUTPUT_MAX
     canary_cuts_per_trace: Literal[1] = 1
+    response_choices: Literal[1] = 1
+    maximum_tool_calls_per_response: Literal[1] = 1
+    streaming: Literal[False] = False
+    mode: Literal["independent-arm-draws"] = "independent-arm-draws"
+    intervention: str = (
+        "Both original and alternative are controller-forced after fresh restore. "
+        "Use the lesser of four actions and the remaining source budget. Count the first "
+        "action and exclude its rejected proposal from accepted prefix."
+    )
+
+
+class Protocol(_ContinuationProtocol):
     exploratory_cuts_per_trace: Literal[2] = 2
     exploratory_discovery_repeats: Literal[2] = 2
     exploratory_reference_repeats: Literal[4] = 4
     exploratory_valid_slots_target_percent: Literal[90] = 90
     near_tie_thousandths: Literal[100] = 100
-    response_choices: Literal[1] = 1
-    maximum_tool_calls_per_response: Literal[1] = 1
-    streaming: Literal[False] = False
     sampling_settings: Literal["awaiting-model-specific-canary"] = "awaiting-model-specific-canary"
-    mode: Literal["independent-arm-draws"] = "independent-arm-draws"
     primary: Literal["equal-root-weighted-top-one-fractional-credit"] = (
         "equal-root-weighted-top-one-fractional-credit"
     )
@@ -200,14 +250,25 @@ class Protocol(Record):
         "First eligible mutation or decision, then last distinct eligible pre-submit or action "
         "for exploratory. Unavailable slots remain missing. Selection uses no future score."
     )
-    intervention: str = (
-        "Both original and alternative are controller-forced after fresh restore. "
-        "Use the lesser of four actions and the remaining source budget. Count the first "
-        "action and exclude its rejected proposal from accepted prefix."
-    )
     judge: str = (
         "Independent stateless trace-only judgment by both exact models on every exploratory "
         "source trace. No evaluator, counterfactual outcomes, replay ranks, or reference labels."
+    )
+
+
+class CanaryProtocol(_ContinuationProtocol):
+    reasoning_effort: Literal["low"] = "low"
+    tool_choice: Literal["auto"] = "auto"
+    include_usage: Literal[True] = True
+    deepseek_required_continuation_field: Literal["reasoning_content"] = "reasoning_content"
+    cut_selector: str = (
+        "Select the first eligible before-action mutation or decision using public facts only. "
+        "Use the original and first legal alternative. Retain missing planned slots."
+    )
+    acceptance: str = (
+        "Require a genuine accepted two-turn tool continuation and at least one verified "
+        "original/alternative pair per model, exact frozen score and action receipt parity, "
+        "zero historical requests during restore, and reconciled exposure."
     )
 
 
@@ -225,7 +286,7 @@ class Slot(VersionedRecord):
     request_admissions: tuple[Digest, ...]
 
 
-class Plan(VersionedRecord):
+class _Plan(VersionedRecord):
     status: Literal["blocked"] = "blocked"
     effective_dispatch_authorized: Literal[False] = False
     effective_concurrency: Literal[0] = 0
@@ -233,11 +294,20 @@ class Plan(VersionedRecord):
     catalog_sha256: Digest
     slots_sha256: Digest
     source: Source
-    protocol: Protocol
     roots: tuple[Root, ...]
     catalog: Catalog
     blockers: tuple[Blocker, ...]
+
+
+class Plan(_Plan):
+    protocol: Protocol
     stages: tuple[StageSummary, StageSummary]
+
+
+class CanaryPlan(_Plan):
+    variant: CanaryVariant
+    protocol: CanaryProtocol
+    stages: tuple[CanaryStageSummary]
 
 
 # These are assumptions from the design, independent of the observed provider tariff.
@@ -247,8 +317,10 @@ PLANNING_RATES: dict[ModelId, tuple[int, int]] = {
 }
 
 
-def _design(data: bytes) -> Design:
-    return Design.model_validate_json(json_bytes(tomllib.loads(data.decode("utf-8"))))
+def _design(data: bytes) -> Design | CanaryDesign:
+    parsed = tomllib.loads(data.decode("utf-8"))
+    model = CanaryDesign if "variant" in parsed else Design
+    return model.model_validate_json(json_bytes(parsed))
 
 
 def _catalog(data: bytes) -> Catalog:
@@ -292,19 +364,40 @@ def _blockers(catalog: Catalog) -> tuple[Blocker, ...]:
     return tuple(results)
 
 
+def _amended_catalog_rows(catalog: Catalog) -> tuple[ObservedModel, ObservedModel]:
+    by_id = {row.id: row for row in catalog.targets}
+    if by_id.keys() != set(CANARY_MODELS):
+        raise ValueError("amended canary requires both exact catalog model IDs")
+    glm, deepseek = (by_id[model] for model in CANARY_MODELS)
+    for row in (glm, deepseek):
+        if (
+            row.serving != "hosted"
+            or row.pricing is None
+            or (row.context_window or 0) < INPUT_MAX + OUTPUT_MAX
+            or (row.max_output_tokens or 0) < OUTPUT_MAX
+            or not (REQUIRED_PARAMETERS | {"reasoning_effort"}).issubset(
+                row.tool_and_sampling_parameters or ()
+            )
+            or "low" not in (row.reasoning_efforts or ())
+        ):
+            raise ValueError("amended canary requires Hosted routing and the frozen parameters")
+    return glm, deepseek
+
+
 def _slot(
     root: Root,
     source_model: ModelId,
     phase: Phase,
     calls: int,
     *,
+    source_namespace: str,
     judge_model: ModelId | None = None,
     cut: int | None = None,
     arm: Arm | None = None,
     repeat: int = 0,
 ) -> Slot:
     root_id = root.root_identity()
-    source = digest(json_bytes(("prime-source-v1", root.stage, root_id, source_model)))
+    source = digest(json_bytes((source_namespace, root.stage, root_id, source_model)))
     actor = judge_model or source_model
     sample = digest(
         json_bytes(("prime-sample-v1", root.stage, phase, source, actor, cut, arm, repeat))
@@ -327,32 +420,56 @@ def _slot(
     )
 
 
-def _slots(design: Design, protocol: Protocol) -> tuple[Slot, ...]:
+def _slots(design: Design | CanaryDesign, protocol: Protocol | CanaryProtocol) -> tuple[Slot, ...]:
+    source_namespace = "prime-source-v1"
+    if isinstance(design, CanaryDesign):
+        source_namespace = f"{source_namespace}/{design.variant}"
     slots: list[Slot] = []
     for root in design.roots:
         canary = root.stage == "canary"
-        phases: tuple[tuple[Phase, int], ...] = (
-            (("restore-control", 1),)
-            if canary
-            else (
+        phases: tuple[tuple[Phase, int], ...]
+        if canary:
+            phases = (("restore-control", 1),)
+            cuts = protocol.canary_cuts_per_trace
+        elif isinstance(protocol, Protocol):
+            phases = (
                 ("discovery", protocol.exploratory_discovery_repeats),
                 ("reference", protocol.exploratory_reference_repeats),
             )
-        )
+            cuts = protocol.exploratory_cuts_per_trace
+        else:
+            raise ArtifactIntegrityError("amended canary cannot compile exploratory slots")
         for model in design.models:
-            slots.append(_slot(root, model, "source", SOURCE_CALLS))
-            for cut in range(
-                protocol.canary_cuts_per_trace if canary else protocol.exploratory_cuts_per_trace
-            ):
+            slots.append(
+                _slot(root, model, "source", SOURCE_CALLS, source_namespace=source_namespace)
+            )
+            for cut in range(cuts):
                 for arm in ARMS[:2] if canary else ARMS:
                     for phase, repeats in phases:
                         slots.extend(
-                            _slot(root, model, phase, BRANCH_CALLS, cut=cut, arm=arm, repeat=repeat)
+                            _slot(
+                                root,
+                                model,
+                                phase,
+                                BRANCH_CALLS,
+                                source_namespace=source_namespace,
+                                cut=cut,
+                                arm=arm,
+                                repeat=repeat,
+                            )
                             for repeat in range(repeats)
                         )
             if not canary:
                 slots.extend(
-                    _slot(root, model, "judge", 1, judge_model=judge) for judge in design.models
+                    _slot(
+                        root,
+                        model,
+                        "judge",
+                        1,
+                        source_namespace=source_namespace,
+                        judge_model=judge,
+                    )
+                    for judge in design.models
                 )
     phase_order = {"source": 0, "restore-control": 1, "discovery": 1, "reference": 2, "judge": 3}
     return tuple(
@@ -403,15 +520,111 @@ def _summarize(slots: tuple[Slot, ...], stage: Stage) -> StageSummary:
     )
 
 
-def _compile(design_data: bytes, catalog_data: bytes, source: Source) -> tuple[Plan, bytes]:
-    design = _design(design_data)
+def _model_quote(row: ObservedModel, catalog_sha256: str, admissions: int) -> CanaryQuote:
+    rates = row.pricing
+    if rates is None:
+        raise ArtifactIntegrityError("canary quote requires an observed tariff")
+
+    def rate(value: Decimal) -> int:
+        exponent = value.as_tuple().exponent
+        if not isinstance(exponent, int) or abs(exponent) > 24 or value > MICRO:
+            raise ValueError("catalog rate exceeds the campaign tariff bounds")
+        numerator, denominator = value.as_integer_ratio()
+        amount, remainder = divmod(numerator * MICRO, denominator)
+        if remainder:
+            raise ValueError("catalog rate is finer than one USD microunit per million tokens")
+        return amount
+
+    tariff = Tariff(
+        evidence_digest=catalog_sha256,
+        input_microusd_per_million=rate(rates.input_usd_per_mtok),
+        output_microusd_per_million=rate(rates.output_usd_per_mtok),
+        cache_read_microusd_per_million=(
+            None if rates.cache_read_usd_per_mtok is None else rate(rates.cache_read_usd_per_mtok)
+        ),
+        cache_write_microusd_per_million=(
+            None if rates.cache_write_usd_per_mtok is None else rate(rates.cache_write_usd_per_mtok)
+        ),
+    )
+    quote = tariff.quote(INPUT_MAX, OUTPUT_MAX)
+    return CanaryQuote(
+        model=row.id,
+        conservative_input_microusd_per_million=tariff.maximum_input_rate,
+        catalog_output_microusd_per_million=tariff.output_microusd_per_million,
+        conditional_token_only_microusd_per_request=quote,
+        conditional_token_only_microusd=admissions * quote,
+    )
+
+
+def _summarize_amended_canary(
+    slots: tuple[Slot, ...], rows: tuple[ObservedModel, ObservedModel], catalog_sha256: str
+) -> CanaryStageSummary:
+    admissions = [
+        sum(len(slot.request_admissions) for slot in slots if slot.model == row.id) for row in rows
+    ]
+    if admissions != [24, 24]:
+        raise ArtifactIntegrityError("amended canary request ceilings do not reconcile")
+    glm, deepseek = (_model_quote(row, catalog_sha256, 24) for row in rows)
+    estimate = glm.conditional_token_only_microusd + deepseek.conditional_token_only_microusd
+    cap = 5 * MICRO
+    if estimate > cap:
+        raise ValueError("catalog token quote already exceeds the proposed canary cap")
+    total_requests = sum(admissions)
+    branches = tuple(slot for slot in slots if slot.cut is not None)
+    return CanaryStageSummary(
+        stage="canary",
+        proposed_cap_microusd=cap,
+        request_admissions_per_model=24,
+        request_admissions=total_requests,
+        source_traces=sum(slot.phase == "source" for slot in slots),
+        cut_slots=len({(slot.source, slot.cut) for slot in branches}),
+        continuations=len(branches),
+        judge_requests=0,
+        maximum_input_tokens=total_requests * INPUT_MAX,
+        maximum_billed_output_tokens=total_requests * OUTPUT_MAX,
+        quotes=(glm, deepseek),
+        conditional_token_only_total_microusd=estimate,
+        proposed_wall_seconds=1800,
+    )
+
+
+def _compile(
+    design: Design | CanaryDesign, design_data: bytes, catalog_data: bytes, source: Source
+) -> tuple[Plan | CanaryPlan, bytes]:
     catalog = _catalog(catalog_data)
-    protocol = Protocol()
+    if any(row.id not in design.models for row in catalog.targets):
+        raise ValueError("catalog evidence includes a model outside the design")
+    design_sha256 = digest(design_data)
+    catalog_sha256 = digest(catalog_data)
+    protocol = CanaryProtocol() if isinstance(design, CanaryDesign) else Protocol()
     slots = _slots(design, protocol)
     slot_bytes = b"".join(encode(slot) + b"\n" for slot in slots)
+    if isinstance(protocol, CanaryProtocol):
+        rows = _amended_catalog_rows(catalog)
+        return (
+            CanaryPlan(
+                variant=CANARY_VARIANT,
+                design_sha256=design_sha256,
+                catalog_sha256=catalog_sha256,
+                slots_sha256=digest(slot_bytes),
+                source=source,
+                protocol=protocol,
+                roots=design.roots,
+                catalog=catalog,
+                blockers=(
+                    "account-inference-entitlement-unverified",
+                    "billed-token-bound-unverified",
+                    "provider-tool-continuation-unverified",
+                    "source-cut-campaign-binding-unverified",
+                    "owner-approval-required",
+                ),
+                stages=(_summarize_amended_canary(slots, rows, catalog_sha256),),
+            ),
+            slot_bytes,
+        )
     plan = Plan(
-        design_sha256=digest(design_data),
-        catalog_sha256=digest(catalog_data),
+        design_sha256=design_sha256,
+        catalog_sha256=catalog_sha256,
         slots_sha256=digest(slot_bytes),
         source=source,
         protocol=protocol,
@@ -423,11 +636,11 @@ def _compile(design_data: bytes, catalog_data: bytes, source: Source) -> tuple[P
     return plan, slot_bytes
 
 
-def publish(output: Path, design: Path, catalog: Path, source: Source) -> Plan:
+def publish(output: Path, design: Path, catalog: Path, source: Source) -> Plan | CanaryPlan:
     """Atomically publish the declared design and its deterministic request roster."""
     design_data = read_bounded_file(design, limit=INPUT_LIMIT)
     catalog_data = read_bounded_file(catalog, limit=INPUT_LIMIT)
-    plan, slots = _compile(design_data, catalog_data, source)
+    plan, slots = _compile(_design(design_data), design_data, catalog_data, source)
     with staged_output(output) as stage:
         store = ArtifactStore(stage)
         store.write_named("plan.json", data=encode(plan))
@@ -437,7 +650,7 @@ def publish(output: Path, design: Path, catalog: Path, source: Source) -> Plan:
     return plan
 
 
-def verify(root: Path, expected: str) -> Plan:
+def verify(root: Path, expected: str) -> Plan | CanaryPlan:
     """Verify the external plan pin and rebuild exact bytes using only the retained bundle."""
     store = ArtifactStore(root)
     if {path.name for path in root.iterdir()} != MEMBERS:
@@ -445,9 +658,15 @@ def verify(root: Path, expected: str) -> Plan:
     plan_data = store.read_named("plan.json", limit=INPUT_LIMIT)
     if digest(plan_data) != expected:
         raise ArtifactIntegrityError("plan differs from its external digest")
-    plan = decode(Plan, plan_data)
+    design_data = store.read_named("design.toml", limit=INPUT_LIMIT)
+    design = _design(design_data)
+    if isinstance(design, CanaryDesign):
+        plan = decode(CanaryPlan, plan_data)
+    else:
+        plan = decode(Plan, plan_data)
     rebuilt, slots = _compile(
-        store.read_named("design.toml", limit=INPUT_LIMIT),
+        design,
+        design_data,
         store.read_named("catalog.json", limit=INPUT_LIMIT),
         plan.source,
     )
@@ -459,7 +678,7 @@ def verify(root: Path, expected: str) -> Plan:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="action", required=True)
-    builder = commands.add_parser("plan", help="freeze both offline stages")
+    builder = commands.add_parser("plan", help="freeze a registered offline design")
     for option in ("config", "catalog", "lock", "wheel", "output"):
         builder.add_argument(f"--{option}", type=Path, required=True)
     builder.add_argument("--revision", required=True)

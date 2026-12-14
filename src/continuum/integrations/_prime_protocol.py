@@ -33,8 +33,9 @@ from ._structured_records import (
 )
 
 CATALOG_URL = "https://api.pinference.ai/api/v1/models"
-MODELS = ("moonshotai/kimi-k3", "z-ai/glm-5.4")
-type ModelID = Literal["moonshotai/kimi-k3", "z-ai/glm-5.4"]
+_DEEPSEEK_1017 = "deepseek/deepseek-v4.1-flash-1017"
+MODELS = ("moonshotai/kimi-k3", "z-ai/glm-5.4", _DEEPSEEK_1017)
+type ModelID = Literal["moonshotai/kimi-k3", "z-ai/glm-5.4", "deepseek/deepseek-v4.1-flash-1017"]
 type Source = Literal["authenticated-catalog", "offline-fixture"]
 type BillingScope = Literal["personal", "team"]
 _PositiveTokenCount = Annotated[int, Field(ge=1, le=10_000_000)]
@@ -118,6 +119,15 @@ class ProviderProfile(V2Record):
             (self.source == "offline-fixture") != (self.protocol.source == "offline-fixture")
         ):
             raise ValueError("Prime catalog and protocol belong to different evidence modes")
+        if (
+            self.model == _DEEPSEEK_1017
+            and self.protocol is not None
+            and (
+                self.protocol.context_mode != "required-reasoning-content"
+                or self.protocol.tool_choice != "auto"
+            )
+        ):
+            raise ValueError("DeepSeek 1017 requires retained reasoning and automatic tool choice")
         return self
 
     @property
@@ -239,7 +249,7 @@ def profile_from_catalog(
 ) -> ProviderProfile:
     """Read an authenticated catalog or explicit fixture without requesting a completion."""
     if model not in MODELS:
-        raise CapabilityError("Prime model is outside the exact dual-model allowlist")
+        raise CapabilityError("Prime model is outside the exact model allowlist")
     try:
         read_json_object(catalog, max_bytes=4 * 1024 * 1024)
         listing = _object(json.loads(catalog, parse_float=Decimal))
@@ -313,6 +323,11 @@ class PrimeChatDialect:
             and sampling.reasoning_effort not in profile.reasoning_efforts
         ):
             raise CapabilityError("Prime profile does not support the requested sampling settings")
+        if profile.model == _DEEPSEEK_1017 and (
+            self._settings.keys() != {"reasoning_effort"}
+            or sampling.reasoning_effort not in ("low", "high", "max")
+        ):
+            raise CapabilityError("DeepSeek 1017 requires an explicit thinking effort alone")
         self._identity = ImplementationRef(
             implementation=_WIRE_IMPLEMENTATION,
             configuration_digest=bytes_identity(
@@ -494,6 +509,16 @@ class PrimeChatDialect:
             raise ValueError("Prime chose an unsupported or repeated tool")
         call = calls[0]
         function = _object(call.get("function"))
+        # The sole call's ordinal is implicit in the restored message array.
+        ordinal = call.get("index", 0)
+        if self.model == _DEEPSEEK_1017 and (
+            call.keys() - {"id", "type", "function", "index"}
+            or type(ordinal) is not int
+            or ordinal != 0
+            or function.keys() != {"name", "arguments"}
+            or message.get("server_tool_calls") not in (None, [])
+        ):
+            raise ValueError("DeepSeek 1017 selected an unsupported tool call shape")
         reasoning = None
         if self._protocol.context_mode == "required-reasoning-content":
             reasoning = message.get("reasoning_content")
