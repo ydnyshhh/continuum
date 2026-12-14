@@ -20,6 +20,8 @@ The same execution session API records source turns and forks restored cuts. Use
 
 The local controller assumes a trusted installed application, a private credential-bearing process, and one authoritative campaign store for the approved run. Operator approval binds a unique run and its planned output. Copies of registries and spending elsewhere on the wallet fall outside the local authority. The projected amount bounds client admissions. Provider delays, usage disagreements, and final invoices need provider-side limits and separate settlement evidence.
 
+The approval digest and billing alias are controller-supplied bindings. The ledger enforces the approved run, plan, model profile, and time window. The transport enforces personal or team billing header selection. An operational approval path still needs to authenticate the approval and verify that the configured credential and team resolve to that billing alias.
+
 Model catalog data establishes route and selected features at readback. The exact Kimi K3 entry is currently Gateway. GLM 5.4 is Hosted and its live write entitlement, complete prompt and billed-output bounds, and Prime-specific continuation dialect need additional evidence. Both proposed stages currently have zero effective paid authorization.
 
 Offline tests cover the two modeled dialects, symmetric controller history, request/authentication bounds, cancellation, ambiguity, concurrent budget admission, restarted reconciliation, and legacy identities. The live canary retains a separate gate for a dual-model source-to-new-cut run with authoritative billing. [Acceptance evidence](../milestones.md#m31-offline-prime-verification)

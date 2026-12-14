@@ -21,6 +21,8 @@ The factory stores the accepted assistant call ID, argument spelling, public tex
 
 The real transport requires an authenticated `current_profile` that agrees with the frozen model, tariff, limits and protocol. The transport checks the observation timestamp at construction, before connecting and before the POST. It accepts observations from the previous five minutes through the current time. It consumes a one-use permit for the exact wire and attempt after the local campaign authority records its monetary reservation and dispatch marker. The transport limits its deadline to the approval expiry and checks the expiry again after TLS connects, immediately before POST. The HTTP path uses the fixed Prime endpoint, no redirect or automatic retry, bounded connect/read/total time, and one active dispatch per transport. A cancellation before the marker can release the reservation. Ambiguous failure after the marker remains reserved for reconciliation. Receipt status and observed tokens are distinct from final provider billing. [Campaign recovery and accounting](../architecture/local-campaigns.md)
 
+A live stage longer than five minutes needs authenticated refresh and rebind against the same frozen profile. The offline transport check does not operate a refresh loop. A dispatch that reaches the freshness check after its marker retains the reservation on failure.
+
 ## Offline verification and credentials
 
 ```sh

@@ -1,0 +1,985 @@
+{
+  "aggregate_reported_modules": {
+    "branches": {
+      "covered": 465,
+      "percent": 75.73,
+      "total": 614
+    },
+    "combined_percent": 86.95,
+    "lines": {
+      "covered": 1721,
+      "percent": 90.58,
+      "total": 1900
+    }
+  },
+  "coverage_version": "7.10.7",
+  "matched_module_count": 8,
+  "modules": {
+    "campaign/_money.py": {
+      "branches": {
+        "covered": 59,
+        "percent": 79.73,
+        "total": 74
+      },
+      "combined_percent": 86.13,
+      "function_details_reported": true,
+      "lines": {
+        "covered": 146,
+        "percent": 89.02,
+        "total": 164
+      },
+      "selected_uncovered_functions": [
+        {
+          "branches": {
+            "covered": 4,
+            "percent": 66.67,
+            "total": 6
+          },
+          "combined_percent": 75.0,
+          "function": "reserved_entry",
+          "lines": {
+            "covered": 8,
+            "percent": 80.0,
+            "total": 10
+          },
+          "sample_missing_branch_arcs": [
+            [
+              77,
+              78
+            ],
+            [
+              87,
+              91
+            ]
+          ],
+          "sample_missing_lines": [
+            78,
+            91
+          ],
+          "scope": "Request identity, tariff, and approved token-envelope checks"
+        },
+        {
+          "branches": {
+            "covered": 10,
+            "percent": 71.43,
+            "total": 14
+          },
+          "combined_percent": 74.19,
+          "function": "settled",
+          "lines": {
+            "covered": 13,
+            "percent": 76.47,
+            "total": 17
+          },
+          "sample_missing_branch_arcs": [
+            [
+              241,
+              242
+            ],
+            [
+              244,
+              245
+            ],
+            [
+              246,
+              247
+            ],
+            [
+              258,
+              259
+            ]
+          ],
+          "sample_missing_lines": [
+            242,
+            245,
+            247,
+            259
+          ],
+          "scope": "Dispatch marker, uncertainty, and charged-evidence transitions"
+        },
+        {
+          "branches": {
+            "covered": 22,
+            "percent": 84.62,
+            "total": 26
+          },
+          "combined_percent": 88.89,
+          "function": "audit",
+          "lines": {
+            "covered": 34,
+            "percent": 91.89,
+            "total": 37
+          },
+          "sample_missing_branch_arcs": [
+            [
+              287,
+              288
+            ],
+            [
+              301,
+              305
+            ],
+            [
+              313,
+              314
+            ],
+            [
+              320,
+              285
+            ]
+          ],
+          "sample_missing_lines": [
+            288,
+            305,
+            314
+          ],
+          "scope": "Independent replay of the monetary projection"
+        }
+      ],
+      "status": "reported"
+    },
+    "campaign/monetary.py": {
+      "branches": {
+        "covered": 3,
+        "percent": 75.0,
+        "total": 4
+      },
+      "combined_percent": 97.98,
+      "function_details_reported": true,
+      "lines": {
+        "covered": 94,
+        "percent": 98.95,
+        "total": 95
+      },
+      "selected_uncovered_functions": [
+        {
+          "branches": {
+            "covered": 1,
+            "percent": 50.0,
+            "total": 2
+          },
+          "combined_percent": 60.0,
+          "function": "MonetaryPolicy.check_scope",
+          "lines": {
+            "covered": 2,
+            "percent": 66.67,
+            "total": 3
+          },
+          "sample_missing_branch_arcs": [
+            [
+              118,
+              121
+            ]
+          ],
+          "sample_missing_lines": [
+            121
+          ],
+          "scope": "Approval time-window and duplicate-model validation"
+        }
+      ],
+      "status": "reported"
+    },
+    "campaign/runtime.py": {
+      "branches": {
+        "covered": 58,
+        "percent": 61.7,
+        "total": 94
+      },
+      "combined_percent": 78.16,
+      "function_details_reported": true,
+      "lines": {
+        "covered": 189,
+        "percent": 85.14,
+        "total": 222
+      },
+      "selected_uncovered_functions": [
+        {
+          "branches": {
+            "covered": 4,
+            "percent": 40.0,
+            "total": 10
+          },
+          "combined_percent": 57.69,
+          "function": "_metered_settlement",
+          "lines": {
+            "covered": 11,
+            "percent": 68.75,
+            "total": 16
+          },
+          "sample_missing_branch_arcs": [
+            [
+              190,
+              191
+            ],
+            [
+              193,
+              195
+            ],
+            [
+              195,
+              196
+            ],
+            [
+              195,
+              197
+            ],
+            [
+              207,
+              208
+            ]
+          ],
+          "sample_missing_lines": [
+            191,
+            195,
+            196,
+            208,
+            231
+          ],
+          "scope": "Metered receipt translation and fail-closed usage evidence"
+        },
+        {
+          "branches": {
+            "covered": 7,
+            "percent": 70.0,
+            "total": 10
+          },
+          "combined_percent": 80.0,
+          "function": "reconcile_runtime_provider",
+          "lines": {
+            "covered": 17,
+            "percent": 85.0,
+            "total": 20
+          },
+          "sample_missing_branch_arcs": [
+            [
+              337,
+              338
+            ],
+            [
+              339,
+              342
+            ],
+            [
+              343,
+              344
+            ]
+          ],
+          "sample_missing_lines": [
+            338,
+            342,
+            344
+          ],
+          "scope": "Late settlement and no-dispatch recovery"
+        },
+        {
+          "branches": {
+            "covered": 12,
+            "percent": 66.67,
+            "total": 18
+          },
+          "combined_percent": 80.0,
+          "function": "execute_runtime_attempt",
+          "lines": {
+            "covered": 36,
+            "percent": 85.71,
+            "total": 42
+          },
+          "sample_missing_branch_arcs": [
+            [
+              398,
+              399
+            ],
+            [
+              401,
+              402
+            ],
+            [
+              403,
+              404
+            ],
+            [
+              405,
+              406
+            ],
+            [
+              448,
+              459
+            ]
+          ],
+          "sample_missing_lines": [
+            399,
+            402,
+            404,
+            406,
+            459
+          ],
+          "scope": "Leased branch restore, settlement, and scored acceptance"
+        },
+        {
+          "branches": {
+            "covered": 11,
+            "percent": 55.0,
+            "total": 20
+          },
+          "combined_percent": 70.37,
+          "function": "execute_prime_source",
+          "lines": {
+            "covered": 27,
+            "percent": 79.41,
+            "total": 34
+          },
+          "sample_missing_branch_arcs": [
+            [
+              486,
+              487
+            ],
+            [
+              488,
+              489
+            ],
+            [
+              490,
+              491
+            ],
+            [
+              493,
+              498
+            ],
+            [
+              508,
+              510
+            ]
+          ],
+          "sample_missing_lines": [
+            487,
+            489,
+            491,
+            498,
+            515
+          ],
+          "scope": "Leased source recording and approved attribution"
+        }
+      ],
+      "status": "reported"
+    },
+    "integrations/_prime_protocol.py": {
+      "branches": {
+        "covered": 85,
+        "percent": 78.7,
+        "total": 108
+      },
+      "combined_percent": 88.18,
+      "function_details_reported": true,
+      "lines": {
+        "covered": 273,
+        "percent": 91.61,
+        "total": 298
+      },
+      "selected_uncovered_functions": [
+        {
+          "branches": {
+            "covered": 15,
+            "percent": 75.0,
+            "total": 20
+          },
+          "combined_percent": 77.78,
+          "function": "PrimeChatDialect._check_text_history",
+          "lines": {
+            "covered": 20,
+            "percent": 80.0,
+            "total": 25
+          },
+          "sample_missing_branch_arcs": [
+            [
+              382,
+              383
+            ],
+            [
+              392,
+              398
+            ],
+            [
+              405,
+              414
+            ],
+            [
+              409,
+              410
+            ],
+            [
+              415,
+              416
+            ]
+          ],
+          "sample_missing_lines": [
+            383,
+            398,
+            410,
+            414,
+            416
+          ],
+          "scope": "Bounded accepted tool-pair reconstruction"
+        },
+        {
+          "branches": {
+            "covered": 9,
+            "percent": 90.0,
+            "total": 10
+          },
+          "combined_percent": 94.29,
+          "function": "PrimeChatDialect._metering",
+          "lines": {
+            "covered": 24,
+            "percent": 96.0,
+            "total": 25
+          },
+          "sample_missing_branch_arcs": [
+            [
+              549,
+              550
+            ]
+          ],
+          "sample_missing_lines": [
+            550
+          ],
+          "scope": "Unverified price and usage reconciliation"
+        }
+      ],
+      "status": "reported"
+    },
+    "integrations/_structured_gateway.py": {
+      "branches": {
+        "covered": 85,
+        "percent": 75.89,
+        "total": 112
+      },
+      "combined_percent": 86.49,
+      "function_details_reported": true,
+      "lines": {
+        "covered": 280,
+        "percent": 90.32,
+        "total": 310
+      },
+      "selected_uncovered_functions": [
+        {
+          "branches": {
+            "covered": 3,
+            "percent": 75.0,
+            "total": 4
+          },
+          "combined_percent": 83.33,
+          "function": "StructuredProviderGateway._settle",
+          "lines": {
+            "covered": 7,
+            "percent": 87.5,
+            "total": 8
+          },
+          "sample_missing_branch_arcs": [
+            [
+              488,
+              489
+            ]
+          ],
+          "sample_missing_lines": [
+            489
+          ],
+          "scope": "Durable settlement and independent campaign callback"
+        },
+        {
+          "branches": {
+            "covered": 6,
+            "percent": 75.0,
+            "total": 8
+          },
+          "combined_percent": 80.0,
+          "function": "StructuredProviderGateway._unknown",
+          "lines": {
+            "covered": 10,
+            "percent": 83.33,
+            "total": 12
+          },
+          "sample_missing_branch_arcs": [
+            [
+              509,
+              510
+            ],
+            [
+              526,
+              527
+            ]
+          ],
+          "sample_missing_lines": [
+            510,
+            527
+          ],
+          "scope": "Uncertain dispatch and observed overage handling"
+        },
+        {
+          "branches": {
+            "covered": 33,
+            "percent": 78.57,
+            "total": 42
+          },
+          "combined_percent": 85.37,
+          "function": "StructuredProviderGateway.infer",
+          "lines": {
+            "covered": 72,
+            "percent": 88.89,
+            "total": 81
+          },
+          "sample_missing_branch_arcs": [
+            [
+              544,
+              545
+            ],
+            [
+              551,
+              552
+            ],
+            [
+              553,
+              554
+            ],
+            [
+              557,
+              558
+            ],
+            [
+              567,
+              568
+            ]
+          ],
+          "sample_missing_lines": [
+            545,
+            552,
+            554,
+            558,
+            568
+          ],
+          "scope": "Reservation ordering, transport, and dispatch refusal"
+        }
+      ],
+      "status": "reported"
+    },
+    "integrations/prime_inference.py": {
+      "branches": {
+        "covered": 82,
+        "percent": 87.23,
+        "total": 94
+      },
+      "combined_percent": 90.18,
+      "function_details_reported": true,
+      "lines": {
+        "covered": 221,
+        "percent": 91.32,
+        "total": 242
+      },
+      "selected_uncovered_functions": [
+        {
+          "branches": {
+            "covered": 18,
+            "percent": 90.0,
+            "total": 20
+          },
+          "combined_percent": 87.04,
+          "function": "PrimeHostedTransport.send",
+          "lines": {
+            "covered": 29,
+            "percent": 85.29,
+            "total": 34
+          },
+          "sample_missing_branch_arcs": [
+            [
+              216,
+              217
+            ],
+            [
+              244,
+              245
+            ]
+          ],
+          "sample_missing_lines": [
+            217,
+            235,
+            236,
+            237,
+            245
+          ],
+          "scope": "Deadline, cancellation, and one-shot transport fencing"
+        },
+        {
+          "branches": {
+            "covered": 15,
+            "percent": 83.33,
+            "total": 18
+          },
+          "combined_percent": 91.23,
+          "function": "PrimeHostedTransport._post",
+          "lines": {
+            "covered": 37,
+            "percent": 94.87,
+            "total": 39
+          },
+          "sample_missing_branch_arcs": [
+            [
+              256,
+              257
+            ],
+            [
+              277,
+              278
+            ],
+            [
+              289,
+              295
+            ]
+          ],
+          "sample_missing_lines": [
+            257,
+            278
+          ],
+          "scope": "HTTP and privacy error handling"
+        },
+        {
+          "branches": {
+            "covered": 12,
+            "percent": 85.71,
+            "total": 14
+          },
+          "combined_percent": 91.18,
+          "function": "PrimeHostedTransport._read_body",
+          "lines": {
+            "covered": 19,
+            "percent": 95.0,
+            "total": 20
+          },
+          "sample_missing_branch_arcs": [
+            [
+              330,
+              331
+            ],
+            [
+              337,
+              345
+            ]
+          ],
+          "sample_missing_lines": [
+            331
+          ],
+          "scope": "Bounded and interrupted response reads"
+        },
+        {
+          "branches": {
+            "covered": 14,
+            "percent": 100.0,
+            "total": 14
+          },
+          "combined_percent": 93.33,
+          "function": "PrimeHostedTransport._json_contains_secret",
+          "lines": {
+            "covered": 14,
+            "percent": 87.5,
+            "total": 16
+          },
+          "sample_missing_branch_arcs": [],
+          "sample_missing_lines": [
+            383,
+            384
+          ],
+          "scope": "Credential redaction controls"
+        }
+      ],
+      "status": "reported"
+    },
+    "integrations/structured_provider.py": {
+      "branches": {
+        "covered": 61,
+        "percent": 78.21,
+        "total": 78
+      },
+      "combined_percent": 90.63,
+      "function_details_reported": true,
+      "lines": {
+        "covered": 268,
+        "percent": 94.04,
+        "total": 285
+      },
+      "selected_uncovered_functions": [
+        {
+          "branches": {
+            "covered": 9,
+            "percent": 75.0,
+            "total": 12
+          },
+          "combined_percent": 83.33,
+          "function": "StructuredProviderFactory._require_history",
+          "lines": {
+            "covered": 21,
+            "percent": 87.5,
+            "total": 24
+          },
+          "sample_missing_branch_arcs": [
+            [
+              431,
+              432
+            ],
+            [
+              435,
+              436
+            ],
+            [
+              438,
+              439
+            ]
+          ],
+          "sample_missing_lines": [
+            432,
+            436,
+            439
+          ],
+          "scope": "Restored prefix and tool-pair binding"
+        },
+        {
+          "branches": {
+            "covered": 5,
+            "percent": 50.0,
+            "total": 10
+          },
+          "combined_percent": 62.96,
+          "function": "StructuredProviderPolicy.propose",
+          "lines": {
+            "covered": 12,
+            "percent": 70.59,
+            "total": 17
+          },
+          "sample_missing_branch_arcs": [
+            [
+              546,
+              547
+            ],
+            [
+              550,
+              551
+            ],
+            [
+              552,
+              555
+            ],
+            [
+              558,
+              559
+            ],
+            [
+              575,
+              576
+            ]
+          ],
+          "sample_missing_lines": [
+            547,
+            551,
+            555,
+            559,
+            576
+          ],
+          "scope": "Model-visible context and proposal boundaries"
+        },
+        {
+          "branches": {
+            "covered": 7,
+            "percent": 70.0,
+            "total": 10
+          },
+          "combined_percent": 80.65,
+          "function": "StructuredProviderPolicy.observe",
+          "lines": {
+            "covered": 18,
+            "percent": 85.71,
+            "total": 21
+          },
+          "sample_missing_branch_arcs": [
+            [
+              589,
+              594
+            ],
+            [
+              601,
+              602
+            ],
+            [
+              605,
+              609
+            ]
+          ],
+          "sample_missing_lines": [
+            594,
+            602,
+            609
+          ],
+          "scope": "Acceptance and context update consistency"
+        }
+      ],
+      "status": "reported"
+    },
+    "research/live_plan.py": {
+      "branches": {
+        "covered": 32,
+        "percent": 64.0,
+        "total": 50
+      },
+      "combined_percent": 84.43,
+      "function_details_reported": true,
+      "lines": {
+        "covered": 250,
+        "percent": 88.03,
+        "total": 284
+      },
+      "selected_uncovered_functions": [
+        {
+          "branches": {
+            "covered": 4,
+            "percent": 66.67,
+            "total": 6
+          },
+          "combined_percent": 71.43,
+          "function": "Design.check_registered_roster",
+          "lines": {
+            "covered": 6,
+            "percent": 75.0,
+            "total": 8
+          },
+          "sample_missing_branch_arcs": [
+            [
+              78,
+              79
+            ],
+            [
+              80,
+              84
+            ]
+          ],
+          "sample_missing_lines": [
+            79,
+            84
+          ],
+          "scope": "Frozen model and independent root roster"
+        },
+        {
+          "branches": {
+            "covered": 7,
+            "percent": 50.0,
+            "total": 14
+          },
+          "combined_percent": 63.33,
+          "function": "_blockers",
+          "lines": {
+            "covered": 12,
+            "percent": 75.0,
+            "total": 16
+          },
+          "sample_missing_branch_arcs": [
+            [
+              261,
+              263
+            ],
+            [
+              263,
+              264
+            ],
+            [
+              266,
+              274
+            ],
+            [
+              274,
+              275
+            ],
+            [
+              274,
+              276
+            ]
+          ],
+          "sample_missing_lines": [
+            264,
+            274,
+            275,
+            284
+          ],
+          "scope": "Unverified catalog, capability, and entitlement gates"
+        },
+        {
+          "branches": {
+            "covered": 5,
+            "percent": 83.33,
+            "total": 6
+          },
+          "combined_percent": 88.24,
+          "function": "verify",
+          "lines": {
+            "covered": 10,
+            "percent": 90.91,
+            "total": 11
+          },
+          "sample_missing_branch_arcs": [
+            [
+              443,
+              444
+            ]
+          ],
+          "sample_missing_lines": [
+            444
+          ],
+          "scope": "Independent plan and manifest readback"
+        },
+        {
+          "branches": {
+            "covered": 0,
+            "percent": 0.0,
+            "total": 4
+          },
+          "combined_percent": 0.0,
+          "function": "main",
+          "lines": {
+            "covered": 0,
+            "percent": 0.0,
+            "total": 23
+          },
+          "sample_missing_branch_arcs": [
+            [
+              463,
+              464
+            ],
+            [
+              463,
+              465
+            ],
+            [
+              472,
+              473
+            ],
+            [
+              472,
+              487
+            ]
+          ],
+          "sample_missing_lines": [
+            460,
+            461,
+            462,
+            463,
+            464
+          ],
+          "scope": "CLI acceptance and bounded input failure categories"
+        }
+      ],
+      "status": "reported"
+    }
+  },
+  "raw_sha256": "e76cfbd45ec762ff8a257b163fe99b1a6373c8d38e5977f5bc8dbbe89e7e62df",
+  "schema_version": 1,
+  "scope": [
+    "Line and branch denominators come from the input run. Combined coverage is the sum of covered lines and arcs divided by the sum of their denominators.",
+    "Each selected function lists observed coverage gaps. These counters describe instrumented execution and are independent of conformance strength.",
+    "Separate subprocess instrumentation and live-provider evidence require their own measured reports."
+  ],
+  "target_module_count": 8
+}
