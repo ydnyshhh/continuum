@@ -458,6 +458,7 @@ class Experiment:
         ):
             raise CapabilityError("branch plan has incompatible experiment, policy or evaluator")
         manifest, proposal = self._cut(cut)
+        remaining = spec.action_budget(manifest.remaining_actions)
         deadline.check()
         if treatment.payload is not None:
             _validate_action(self.domain, treatment.payload)
@@ -504,7 +505,7 @@ class Experiment:
                     parts,
                     policy,
                     resources.pop_all(),
-                    manifest.remaining_actions,
+                    remaining,
                     parent_cut=cut,
                     history_head=manifest.history_head,
                     history=history,
@@ -518,7 +519,7 @@ class Experiment:
                 _reason(error),
                 cut,
                 manifest.history_head,
-                manifest.remaining_actions,
+                remaining,
                 restore_receipt=restore_receipt,
             )
             raise

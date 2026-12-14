@@ -37,6 +37,7 @@
 | M31 Prime Hosted offline implementation | VERIFIED | Exact Windows and WSL conformance, independent detached wheel verification, monetary fault reconciliation, and byte-identical zero-spend research planning. [ADR 0045](adr/0045-metered-hosted-inference.md) · [Acceptance evidence](#m31-offline-prime-verification) |
 | M31 original Kimi and GLM paid canary | BLOCKED | The authenticated catalog marks exact Kimi K3 as Gateway. The original canary and exploratory plans remain available for immutable readback. [Original protocol](../research/experiments/live-credit-assignment/protocol.md) |
 | M31 GLM and DeepSeek canary amendment | OFFLINE VERIFIED | Exact Windows source and WSL installed wheel conformance, matching package and plan bytes, and zero effective paid authorization. [Decision](adr/0046-deepseek-canary-profile.md) · [Amended gate](#glm-and-deepseek-canary-amendment) |
+| M31 GLM and DeepSeek canary dispatch | BLOCKED | The owner approved the amended design and $5 ceiling conditional on preflight. The exact Hosted catalog still matches. Live credential, continuation and billing limits remain unverified, and the changed controller requires bound execution provenance. [Cut binding decision](adr/0047-bind-canary-cuts-inside-campaign.md) |
 
 The initial audit found an empty workspace with no Git metadata, license, dependency lock or prior tests. The source specification is revision 0.1 dated 2026-12-12. Public licensing and publication require owner review.
 

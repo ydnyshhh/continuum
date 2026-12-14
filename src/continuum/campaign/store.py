@@ -26,12 +26,14 @@ from ..local_sqlite import private_sqlite_file
 from ..v2 import (
     BlobRef,
     ImplementationRef,
+    Payload,
     bytes_identity,
     decode_record,
     encode_record,
     record_identity,
 )
-from . import _money
+from . import _canary, _money
+from ._canary import CanaryBinding, CanaryRequestBinding, CanarySlot
 from .monetary import MonetaryPolicy, MonetaryStatus
 from .records import (
     PHASES,
@@ -338,6 +340,8 @@ class Campaign:
             data.update(job.identity.encode("ascii"))
         if not eligible:
             raise ConfigError("campaign plan must contain at least one job")
+        if policy.canary is not None:
+            _canary.check_roster(campaign.store, policy, tuple(eligible))
         empty = Usage().model_dump_json()
         with campaign._transaction(create=True) as db:
             for statement in _SCHEMA.split(";"):
@@ -346,6 +350,8 @@ class Campaign:
             if policy.money is not None:
                 db.execute(_money.SCHEMA)
                 db.execute(_money.INDEX)
+            if policy.canary is not None:
+                db.execute(_canary.SCHEMA)
             db.execute(
                 """INSERT INTO campaign(singleton,id,policy,policy_hash,reserved,spent,unresolved,
                                         last_clock) VALUES (1,?,?,?,?,?,?,?)""",
@@ -524,6 +530,7 @@ class Campaign:
                 job = decode_record(CampaignJob, spec)
                 if (
                     job.implementation in worker.implementations
+                    and self._canary_ready(db, settings, job)
                     and job.resources.fits(worker.resources)
                     and (
                         scope is None
@@ -538,6 +545,137 @@ class Campaign:
                     self._verify_queued(db, settings.campaign_id, job, ordinal)
                     return self._claim(db, settings, job, generation, scope)
             return None
+
+    def _canary_ready(self, db: sqlite3.Connection, settings: _Settings, job: CampaignJob) -> bool:
+        if settings.policy.canary is None:
+            return True
+        slot = self.store.get(CanarySlot, job.plan)
+        return slot.arm is None or self._read_canary_binding(db, settings, slot.source) is not None
+
+    @staticmethod
+    def _read_canary_binding(
+        db: sqlite3.Connection, settings: _Settings, source: str
+    ) -> CanaryBinding | None:
+        row = cast(
+            tuple[bytes, int, str, bytes] | None,
+            db.execute(
+                """SELECT b.body,b.event,e.hash,e.body FROM canary_bindings b
+                   JOIN events e ON b.event=e.sequence WHERE b.source=?""",
+                (source,),
+            ).fetchone(),
+        )
+        if row is None:
+            return None
+        encoded, sequence, event_hash, raw_event = row
+        binding = decode_record(CanaryBinding, encoded)
+        event = decode_record(CampaignEvent, raw_event)
+        if (
+            binding.source != source
+            or event.sequence != sequence
+            or event.campaign_id != settings.campaign_id
+            or event.kind != "canary_source_bound"
+            or event.subject != bytes_identity(encoded)
+            or bytes_identity(raw_event) != event_hash
+        ):
+            raise ArtifactIntegrityError("canary source binding differs from its campaign event")
+        return binding
+
+    def canary_execution_plan(self, lease: Lease) -> tuple[CanarySlot | None, BlobRef | None]:
+        """Read the already committed runtime plan for one fenced lease."""
+        with self._transaction(write=False) as db:
+            self._require(db, lease)
+            settings = self._settings(db)
+            if settings.policy.canary is None:
+                return None, lease.job.plan
+            slot = self.store.get(CanarySlot, lease.job.plan)
+            if slot.arm is None:
+                return slot, slot.source_plan
+            binding = self._read_canary_binding(db, settings, slot.source)
+            if binding is None:
+                raise ConfigError("canary branch has no accepted source binding")
+            return slot, binding.branch(slot.arm)
+
+    def bind_canary_source(
+        self, source_sample: str, *, cut: BlobRef | None, alternative: Payload | None = None
+    ) -> CanaryBinding:
+        """Bind this source's planned siblings once after its exact result is accepted."""
+        if cut is None and alternative is not None:
+            raise ConfigError("an alternative requires the source cut")
+        try:
+            job_name = _canary.slot_name(source_sample)
+        except ValueError as error:
+            raise ConfigError("invalid reviewed source identity") from error
+        with self._transaction() as db:
+            settings = self._settings(db)
+            if settings.policy.canary is None or settings.cancelled or settings.overage:
+                raise ConfigError("campaign is not available for offline canary bindings")
+            row = cast(
+                tuple[bytes, str, bytes] | None,
+                db.execute(
+                    """SELECT j.spec,a.id,a.result FROM jobs j
+                       JOIN attempts a ON j.slot=a.slot
+                       WHERE j.slot=? AND a.active=2""",
+                    (job_name,),
+                ).fetchone(),
+            )
+            if row is None:
+                raise ConfigError("canary source must have an accepted campaign result")
+            spec, attempt_id, result_data = row
+            job = decode_record(CampaignJob, spec)
+            source = self.store.get(CanarySlot, job.plan)
+            result = decode_record(AttemptResult, result_data)
+            if source.arm is not None or source.sample != source_sample:
+                raise ConfigError("canary binding needs an exact source slot")
+            if result.status != "succeeded" or result.artifact is None:
+                raise ConfigError("canary source lacks an accepted scored outcome")
+            proof = _canary.source_cut(self.store, source, attempt_id, result.artifact, cut)
+            marker = original = alternative_branch = None
+            if cut is not None and proof is not None:
+                manifest, marker = proof
+                original = self.store.put(_canary.construct_branch(self.store, cut, manifest, None))
+                if alternative is not None:
+                    alternative_branch = self.store.put(
+                        _canary.construct_branch(self.store, cut, manifest, alternative)
+                    )
+            binding = CanaryBinding(
+                source=source.source,
+                source_attempt=attempt_id,
+                outcome=result.artifact,
+                cut=cut,
+                checkpoint_event=marker,
+                original=original,
+                alternative=alternative_branch,
+            )
+            previous = self._read_canary_binding(db, settings, source.source)
+            if previous is not None:
+                if previous != binding:
+                    raise ArtifactIntegrityError("canary source was already bound differently")
+                return previous
+            self._append(db, kind="canary_source_bound", job=job, subject=record_identity(binding))
+            db.execute(
+                """INSERT INTO canary_bindings(source,event,body)
+                   VALUES (?,(SELECT MAX(sequence) FROM events),?)""",
+                (source.source, encode_record(binding)),
+            )
+            return binding
+
+    def canary_bindings(self) -> tuple[CanaryBinding, ...]:
+        """Return every anchored binding in campaign publication order."""
+        with self._transaction(write=False) as db:
+            settings = self._settings(db)
+            if settings.policy.canary is None:
+                return ()
+            sources = cast(
+                list[tuple[str]],
+                db.execute("SELECT source FROM canary_bindings ORDER BY event").fetchall(),
+            )
+            bindings: list[CanaryBinding] = []
+            for (source,) in sources:
+                binding = self._read_canary_binding(db, settings, source)
+                if binding is None:
+                    raise ArtifactIntegrityError("canary binding has no campaign event")
+                bindings.append(binding)
+            return tuple(bindings)
 
     @staticmethod
     def _verify_queued(
@@ -851,6 +989,14 @@ class Campaign:
             rows = self._provider_rows(db, lease.attempt_id)
             if settings.overage or len(rows) >= _MAX_REQUESTS_PER_ATTEMPT:
                 raise BudgetExceeded("campaign provider admissions are closed")
+            if settings.policy.canary is not None:
+                slot = self.store.get(CanarySlot, lease.job.plan)
+                if slot.model != admission.model or len(rows) >= len(slot.request_admissions):
+                    raise ConfigError("provider admission is outside its frozen canary slot")
+                if slot.arm is not None:
+                    binding = self._read_canary_binding(db, settings, slot.source)
+                    if binding is None or binding.branch(slot.arm) is None:
+                        raise ConfigError("canary branch has no authorized concrete plan")
             exposure = _Exposure(self._local_usage(db, lease.attempt_id))
             for prior, settled in rows:
                 if prior.client_request_id == admission.client_request_id:
@@ -1076,6 +1222,14 @@ class Campaign:
         local = self._local_usage(db, lease.attempt_id)
         provider = self._provider_usage(db, lease.attempt_id)
         if result.status == "succeeded":
+            if settings.policy.canary is not None:
+                slot = self.store.get(CanarySlot, lease.job.plan)
+                binding = (
+                    None
+                    if slot.arm is None
+                    else self._read_canary_binding(db, settings, slot.source)
+                )
+                _canary.verify_result(self.store, slot, lease.attempt_id, result, binding)
             if settings.policy.money is not None:
                 _money.require_settled(db, lease.attempt_id)
             overage = any(
@@ -1249,6 +1403,15 @@ class Campaign:
 
     def audit(self) -> tuple[CampaignEvent, ...]:
         """Verify the event chain, stable plan and independent accounting totals."""
+        events, _ = self._audit()
+        return events
+
+    def canary_request_bindings(self) -> tuple[CanaryRequestBinding, ...]:
+        """Audit and map admitted provider requests to the frozen review roster."""
+        _, requests = self._audit()
+        return requests
+
+    def _audit(self) -> tuple[tuple[CampaignEvent, ...], tuple[CanaryRequestBinding, ...]]:
         with self._transaction(write=False) as db:
             settings = self._settings(db)
             raw_events = cast(
@@ -1273,6 +1436,14 @@ class Campaign:
             )
             monetary = settings.policy.money
             projections = _money.entries(db) if monetary is not None else None
+            canary_bindings = (
+                cast(
+                    list[tuple[str, int, bytes]],
+                    db.execute("SELECT source,event,body FROM canary_bindings").fetchall(),
+                )
+                if settings.policy.canary is not None
+                else None
+            )
 
         digest = hashlib.sha256(encode_record(settings.policy))
         plans: dict[str, CampaignJob] = {}
@@ -1311,18 +1482,30 @@ class Campaign:
                 or bytes_identity(raw) != observed_hash
             ):
                 raise ArtifactIntegrityError("campaign event chain diverged")
-            self._audit_event(
-                event,
-                plans,
-                attempts,
-                requests,
-                history,
-                local,
-                phases,
-                terminals,
-                queued,
-                monetary,
-            )
+            if event.kind == "canary_source_bound" and canary_bindings is not None:
+                if (
+                    event.slot not in plans
+                    or event.attempt_id is not None
+                    or event.rollout_id != rollout_identity(event.campaign_id, plans[event.slot])
+                    or event.generation is not None
+                    or event.usage is not None
+                    or event.provider_request is not None
+                    or event.settlement is not None
+                ):
+                    raise ArtifactIntegrityError("invalid canary source binding event scope")
+            else:
+                self._audit_event(
+                    event,
+                    plans,
+                    attempts,
+                    requests,
+                    history,
+                    local,
+                    phases,
+                    terminals,
+                    queued,
+                    monetary,
+                )
             previous = observed_hash
             events.append(event)
         if (
@@ -1406,7 +1589,21 @@ class Campaign:
             raise ArtifactIntegrityError("campaign budget does not reconcile with attempts")
         if monetary is not None and projections is not None:
             _money.audit(monetary, events, requests, projections)
-        return tuple(events)
+        stage_requests: tuple[CanaryRequestBinding, ...] = ()
+        if canary_bindings is not None:
+            stage_requests = _canary.audit(
+                self.store,
+                _canary.check_roster(self.store, settings.policy, tuple(plans.values())),
+                canary_bindings,
+                events,
+                {
+                    attempt: decode_record(AttemptResult, raw)
+                    for attempt, _, _, _, _, raw in raw_attempts
+                    if raw is not None
+                },
+                {key: request[0] for key, request in requests.items()},
+            )
+        return tuple(events), stage_requests
 
     @staticmethod
     def _audit_event(
@@ -1526,6 +1723,7 @@ class Campaign:
                 job = decode_record(CampaignJob, spec)
                 if (
                     job.implementation in worker.implementations
+                    and self._canary_ready(db, settings, job)
                     and job.resources.fits(worker.resources)
                     and (availability + job.allowance).fits(settings.policy.budget)
                 ):

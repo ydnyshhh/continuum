@@ -1,8 +1,16 @@
 """Persisted checkpoint, branch, and event records for local execution."""
 
-from typing import Annotated, Literal, Self
+from typing import Annotated, Literal, Self, cast
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    SerializerFunctionWrapHandler,
+    StringConstraints,
+    model_serializer,
+    model_validator,
+)
 
 from ..v2.records import (
     BlobRef,
@@ -154,6 +162,17 @@ class BranchSpec(V2Record):
     policy: ImplementationRef
     evaluator: ImplementationRef
     replicate: Annotated[int, Field(ge=0, le=(2**31 - 1))] = 0
+    action_limit: Annotated[int, Field(ge=1, le=MAX_SESSION_ACTIONS)] | None = None
+
+    @model_serializer(mode="wrap")
+    def _serialize_limit(self, serializer: SerializerFunctionWrapHandler) -> dict[str, object]:
+        value = cast(dict[str, object], serializer(self))
+        if self.action_limit is None:
+            value.pop("action_limit", None)
+        return value
+
+    def action_budget(self, available: int) -> int:
+        return available if self.action_limit is None else min(available, self.action_limit)
 
 
 class AttemptStart(V2Record):
