@@ -1,0 +1,55 @@
+{
+  "source": {
+    "archive_sha256": "f2605db8ab72db0b5164227e3ff787f0e2106715fb1a788b58a6c5837f955476",
+    "commit": "c92504bcca75a76a6bc6d465b538401bd185e33e",
+    "specification_sha256": "sha256:241d4cb0664e4d1fca8aa3c54ed8573782d2f569a6e59edb1d29d4b98a449821",
+    "tree": "913d1098790d66d064718b6ed7f78369dd507403"
+  },
+  "environment": [
+    "Windows 11 build 26300 x86_64",
+    "NTFS",
+    "CPython 3.12.11",
+    "SQLite 3.47.1",
+    "uv 0.7.15"
+  ],
+  "native_source_tests": {
+    "passed": 178,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "reported_seconds": 53.7,
+    "junit_sha256": "49c632c112791a8f580f3d53008d90687694b2e2970c637e7f93ee88c2c47e47",
+    "command": "python -m pytest -q -rs -p no:cacheprovider --junitxml=<junit> tests/test_prime_inference.py tests/test_prime_live_plan.py tests/test_prime_provider_money.py tests/test_structured_provider.py tests/test_structured_provider_faults.py tests/test_campaign_runtime.py tests/test_campaign_registry.py tests/test_v1_compatibility.py"
+  },
+  "verified_docs": "Verified 72 local documentation links in 10 entry points.",
+  "distributions": {
+    "continuum_counterfactual-0.1.0.dev0-py3-none-any.whl": "14b33e37de2d5a2ddaadca92c88a8782df90c79bcfa5887b71f85ceec88f0c84",
+    "continuum_counterfactual-0.1.0.dev0.tar.gz": "760023accd9e31d63389f973ca32f4b7291e7daa66057abc0df82071249d75a3",
+    "dependency-notice-inventory.json": "90cbc9a7125792f4bdb661014cad72c6a85a828de5ee6062105b7da33ea7d4a2",
+    "sbom.cdx.json": "761ef273ffde97e5822624d330c580c2b63ea8297b7a6670b89d04d8e1aae1c0"
+  },
+  "matching_windows_wsl": [
+    "wheel",
+    "source distribution",
+    "SBOM",
+    "all four plan members"
+  ],
+  "install_command": "python scripts/verify_install.py --retain-to <fresh-output>",
+  "detached_commands": [
+    "uv sync --locked --offline --python 3.12.11 --no-dev --no-install-project",
+    "uv pip install --offline --no-deps --python <detached-python> <wheel>",
+    "python -I -m continuum.research.live_plan plan --config <design> --catalog <catalog> --revision <technical-source-commit> --lock <lock> --wheel <wheel> --specification-sha256 <spec-sha> --output <fresh-plan>",
+    "python -I -m continuum.research.live_plan verify-plan --plan <new-plan> --expected <new-external-pin>",
+    "python -I -m continuum.research.live_plan verify-plan --plan <original-plan> --expected <original-external-pin>"
+  ],
+  "amended_pin": "sha256:23e93f0f5c442af33cc925b24b35cd0e6958a86382fc2ada325452924090a726",
+  "amended_members": {
+    "catalog.json": "68876580e5294408cc105943a3b2fb324aa9b3e9f402cacfd21f8a62b884cb12",
+    "design.toml": "cce17d208ac6f98d9bf5eac1b3b694b8c7b2b5f198c406f125c90dbef5f341cb",
+    "plan.json": "23e93f0f5c442af33cc925b24b35cd0e6958a86382fc2ada325452924090a726",
+    "slots.jsonl": "4d1439040b26bf78e71ef0431f6dbbfcc6a024265456104793f7380b279dc7eb"
+  },
+  "original_pin": "sha256:78d1bc3e342a2e3262f6f936e98e8a9f16db08de3de9af90d2eb8958fa35125b",
+  "effective_dispatch_authorized": false,
+  "paid_inference_requests": 0
+}

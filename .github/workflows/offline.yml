@@ -10,10 +10,20 @@ permissions:
 
 jobs:
   verify:
+    name: verify (${{ matrix.label }})
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, ubuntu-latest]
+        include:
+          - os: ubuntu-latest
+            label: ubuntu-latest
+            shard: full
+          - os: windows-latest
+            label: windows-latest
+            shard: first
+          - os: windows-latest
+            label: windows-latest second shard
+            shard: second
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     steps:
@@ -43,14 +53,39 @@ jobs:
         env:
           PYRIGHT_PYTHON_IGNORE_WARNINGS: '1'
       - name: Test
+        if: runner.os != 'Windows'
         run: uv run --offline --no-sync pytest -q -rs --junitxml=offline-conformance.xml
         env:
-          CONTINUUM_TEST_BROWSER: ${{ runner.os == 'Windows' && '1' || '0' }}
+          CONTINUUM_TEST_BROWSER: '0'
+          HF_DATASETS_OFFLINE: '1'
+          HF_HUB_DISABLE_TELEMETRY: '1'
+          HF_HUB_OFFLINE: '1'
+          INSPECT_DISPLAY: none
+      - name: Test Windows shard
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          # Partition the default pytest file patterns into disjoint sorted ranges.
+          $files = @(Get-ChildItem tests -Recurse -File -Include 'test_*.py','*_test.py' |
+            Sort-Object FullName | ForEach-Object FullName)
+          if ($files.Count -lt 2) { throw 'Windows test corpus must have at least two files' }
+          $boundary = [int][Math]::Ceiling($files.Count / 2)
+          $paths = if ($env:CONTINUUM_TEST_SHARD -eq 'first') {
+            @($files | Select-Object -First $boundary)
+          } else {
+            @($files | Select-Object -Skip $boundary)
+          }
+          uv run --offline --no-sync pytest -q -rs --durations=12 --junitxml=offline-conformance.xml @paths
+        env:
+          CONTINUUM_TEST_SHARD: ${{ matrix.shard }}
+          CONTINUUM_TEST_BROWSER: '1'
           HF_DATASETS_OFFLINE: '1'
           HF_HUB_DISABLE_TELEMETRY: '1'
           HF_HUB_OFFLINE: '1'
           INSPECT_DISPLAY: none
       - name: Verify offline documentation navigation
+        if: matrix.shard != 'second'
         run: uv run --offline --no-sync python scripts/verify_docs.py
       - name: Verify reproducible distributions and clean offline install
+        if: matrix.shard != 'second'
         run: uv run --offline --no-sync python scripts/verify_install.py

@@ -1,0 +1,141 @@
+{
+  "source_head": "351613f3284db6cecfecbc949b73baec69a0ab8e",
+  "test_used": "git show exact-head:tests/test_prime_inference.py, then execute test_prime_dialects_restore_a_fresh_fork_and_reach_frozen_scores in local CPython 3.12.11",
+  "hosted_job": "https://github.com/ydnyshhh/continuum/actions/runs/49340397935/job/151833754515",
+  "hosted_observations": {
+    "kimi_historical_posts": 2,
+    "kimi_expected": 3,
+    "glm_original_posts": 3,
+    "glm_expected": 4,
+    "actual_elapsed_before_omitted_post_seconds": null
+  },
+  "conditions": {
+    "clock": "controlled continuum.execution.protocols.monotonic",
+    "initial_clock_seconds": 1000,
+    "advance_point": "before first Session._can_act check, inside the selected Session.rollout call only",
+    "observed_rollout_budget_seconds": 5,
+    "advance_seconds": 5.01,
+    "transport": "fixture _HTTP injection, no external provider requests"
+  },
+  "observed_local_cases": [
+    {
+      "model": "moonshotai/kimi-k3",
+      "case": "stable_monotonic_control",
+      "fixture_passed": true,
+      "observations": [
+        {
+          "scope": "historical",
+          "mock_post_count": 3,
+          "result": {
+            "kind": "scored",
+            "scalar": 0,
+            "metrics": [],
+            "success": false
+          }
+        },
+        {
+          "scope": "original",
+          "mock_post_count": 4,
+          "result": {
+            "kind": "scored",
+            "scalar": 0,
+            "metrics": [],
+            "success": false
+          }
+        },
+        {
+          "scope": "alternative",
+          "mock_post_count": 5,
+          "result": {
+            "kind": "scored",
+            "scalar": 1,
+            "metrics": [],
+            "success": true
+          }
+        }
+      ]
+    },
+    {
+      "model": "z-ai/glm-5.4",
+      "case": "stable_monotonic_control",
+      "fixture_passed": true,
+      "observations": [
+        {
+          "scope": "historical",
+          "mock_post_count": 3,
+          "result": {
+            "kind": "scored",
+            "scalar": 0,
+            "metrics": [],
+            "success": false
+          }
+        },
+        {
+          "scope": "original",
+          "mock_post_count": 4,
+          "result": {
+            "kind": "scored",
+            "scalar": 0,
+            "metrics": [],
+            "success": false
+          }
+        },
+        {
+          "scope": "alternative",
+          "mock_post_count": 5,
+          "result": {
+            "kind": "scored",
+            "scalar": 1,
+            "metrics": [],
+            "success": true
+          }
+        }
+      ]
+    },
+    {
+      "model": "moonshotai/kimi-k3",
+      "case": "historical_rollout_expiry",
+      "fixture_passed": false,
+      "observations": [
+        {
+          "scope": "historical",
+          "mock_post_count": 2,
+          "result": {
+            "kind": "invalid",
+            "reason": "cancelled",
+            "detail": null
+          }
+        }
+      ]
+    },
+    {
+      "model": "z-ai/glm-5.4",
+      "case": "original_rollout_expiry",
+      "fixture_passed": false,
+      "observations": [
+        {
+          "scope": "historical",
+          "mock_post_count": 3,
+          "result": {
+            "kind": "scored",
+            "scalar": 0,
+            "metrics": [],
+            "success": false
+          }
+        },
+        {
+          "scope": "original",
+          "mock_post_count": 3,
+          "result": {
+            "kind": "invalid",
+            "reason": "cancelled",
+            "detail": null
+          }
+        }
+      ]
+    }
+  ],
+  "production_or_test_source_edited": false,
+  "paid_inference_calls": 0,
+  "real_inference_calls": 0
+}

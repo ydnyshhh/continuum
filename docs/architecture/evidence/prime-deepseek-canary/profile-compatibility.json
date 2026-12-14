@@ -1,0 +1,21 @@
+{
+  "baseline": "40067fab5cee28eb148a9b93f2893a92b3c59a25",
+  "baseline_archive_sha256": "80dec26963ee0c41888b24904b06c8d7b96313993d7cdd359e50eabaf70ae7f2",
+  "artifacts_match": true,
+  "models": {
+    "moonshotai/kimi-k3": {
+      "catalog_sha256": "sha256:e1da8a75dd1c5a92a44cd4c80376ce65250138daf9adad2739d6fc10504f9380",
+      "dialect": "sha256:0c32e52925c705ded18a00080c242b3d88209417ca823b4a38636af7d4dc8dbe",
+      "profile": "sha256:96567697270168619f52a3a30d0a878b885e7f80aa912fe62830bb6d9bb6a545",
+      "transport": "sha256:8f7ace15141fb8a2ee3db09edce78737febe06380100e5311a839b874e55b365",
+      "wire": "sha256:dcd621574a7a1a61500ed2aa7c6701c55893b0c80dc6905d441ebb6bf6dd39f3"
+    },
+    "z-ai/glm-5.4": {
+      "catalog_sha256": "sha256:ca080578d87aaf069d4dc09a7aed098b61e967bb857b2e5f6af48cebd1aff695",
+      "dialect": "sha256:7a712e4bd993b17ee622a7244c458bf42dde02886cdec84ed3070ce706c9b1d2",
+      "profile": "sha256:2e63c0013a6d1e4aff432f43bd0841b1e333c732a7ad89c928496064d422dc8f",
+      "transport": "sha256:65bf96486f79abf827af6dcef3378813cc441732c897e8277f244ca0705f5873",
+      "wire": "sha256:64faacc09700420ce3350ebccdea3a8a7a1bb5543f013c327804a821d611853e"
+    }
+  }
+}

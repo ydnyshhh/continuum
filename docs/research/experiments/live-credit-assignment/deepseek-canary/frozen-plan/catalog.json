@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "published_endpoint": "https://api.pinference.ai/api/v1/models",
+  "observed_at_ist": "2026-12-14T21:55:08.0950240+05:30",
+  "direct_and_cli_agree": true,
+  "authenticated_catalog_http_status": 200,
+  "catalog_row_count": 125,
+  "direct_readback_sha256": "sha256:7c953acbf5cc3e29e0617fdef5593d6cfeec7e0ef235ad847424978562e2c8ae",
+  "agreeing_recheck_sha256": "sha256:3fbaea8aa8b99ddaac2e0326d1cf00eca5962aa5aebe4915aca0dfc3154ee493",
+  "agreeing_recheck_at_ist": "2026-12-14T21:58:31.7229990+05:30",
+  "targets": [
+    {
+      "id": "z-ai/glm-5.4",
+      "serving": "hosted",
+      "pricing": {
+        "input_usd_per_mtok": 1.2,
+        "output_usd_per_mtok": 4,
+        "cache_read_usd_per_mtok": 0.22,
+        "cache_write_usd_per_mtok": 1.2
+      },
+      "context_window": 1048576,
+      "max_output_tokens": 943718,
+      "tool_and_sampling_parameters": [
+        "max_tokens",
+        "temperature",
+        "top_p",
+        "top_k",
+        "min_p",
+        "stop",
+        "seed",
+        "frequency_penalty",
+        "presence_penalty",
+        "repetition_penalty",
+        "logit_bias",
+        "tools",
+        "tool_choice",
+        "reasoning",
+        "reasoning_effort"
+      ],
+      "reasoning_efforts": [
+        "low",
+        "high",
+        "max"
+      ],
+      "default_reasoning_effort": "max",
+      "tier": null,
+      "revision": null
+    },
+    {
+      "id": "deepseek/deepseek-v4.1-flash-1017",
+      "serving": "hosted",
+      "pricing": {
+        "input_usd_per_mtok": 0.04368,
+        "output_usd_per_mtok": 0.7,
+        "cache_read_usd_per_mtok": 0.0024,
+        "cache_write_usd_per_mtok": 0.04368
+      },
+      "context_window": 1048576,
+      "max_output_tokens": 131072,
+      "tool_and_sampling_parameters": [
+        "max_tokens",
+        "max_completion_tokens",
+        "temperature",
+        "top_p",
+        "top_k",
+        "stop",
+        "frequency_penalty",
+        "repetition_penalty",
+        "tools",
+        "tool_choice",
+        "parallel_tool_calls",
+        "response_format",
+        "reasoning",
+        "reasoning_effort"
+      ],
+      "reasoning_efforts": [
+        "none",
+        "low",
+        "high",
+        "max"
+      ],
+      "default_reasoning_effort": "max",
+      "tier": null,
+      "revision": null
+    }
+  ]
+}

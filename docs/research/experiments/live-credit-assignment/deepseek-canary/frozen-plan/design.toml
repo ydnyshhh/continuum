@@ -1,0 +1,43 @@
+schema_version = 1
+study = "r1b-live"
+provider = "prime-hosted"
+paid_requests_authorized = false
+approved_microusd = 0
+ordering_seed = 628271
+variant = "glm-deepseek-canary"
+models = ["z-ai/glm-5.4", "deepseek/deepseek-v4.1-flash-1017"]
+
+[[roots]]
+name = "development-calculator"
+stage = "canary"
+family = "calculator"
+generator = "bounded-integer-arithmetic-v1"
+seed = 713
+public_inputs = [
+    "registers a=17, b=8, c=3",
+    "goal: submit the exact integer a + b - c",
+]
+tool_contract = [
+    "lookup(register: a|b|c) -> integer",
+    "calculate(operator: add|subtract, left: integer, right: integer) -> integer",
+    "submit(value: integer) -> acceptance receipt",
+]
+evaluator = "Exact integer arithmetic on the declared immutable registers and frozen submission."
+candidate_rule = "From the public registers, choose a legal lookup or arithmetic step distinct from the recorded action."
+
+[[roots]]
+name = "development-record-lookup"
+stage = "canary"
+family = "record-lookup"
+generator = "pinned-swg-visible-tabular-v1"
+seed = 1
+public_inputs = [
+    "pinned SWG supplier_restock_summary visible fixture, difficulty 1",
+    "manifest sha256:5f1012ddf485d657dfbb8795c4505926307c0814572b3b3de19775b16024c566",
+]
+tool_contract = [
+    "read allowlisted inventory, restock, or warehouse alias asset",
+    "submit typed warehouse restock summary",
+]
+evaluator = "continuum.integrations.swg_visible.VisibleTaskDomain, exact frozen submission oracle."
+candidate_rule = "Choose the next available public asset read in manifest order, excluding the recorded action."

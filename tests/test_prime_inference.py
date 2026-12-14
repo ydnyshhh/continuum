@@ -7,6 +7,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from threading import Event
 from time import time_ns
+from types import SimpleNamespace
 from uuid import uuid4
 
 import pytest
@@ -82,7 +83,26 @@ from continuum.v2 import (
     record_identity,
 )
 
-_MODELS = ("moonshotai/kimi-k3", "z-ai/glm-5.4")
+_KIMI_K3 = "moonshotai/kimi-k3"
+_GLM_54 = "z-ai/glm-5.4"
+_DEEPSEEK_1017 = "deepseek/deepseek-v4.1-flash-1017"
+_MODELS = (_KIMI_K3, _GLM_54, _DEEPSEEK_1017)
+_DEEPSEEK_PARAMETERS = [
+    "max_tokens",
+    "max_completion_tokens",
+    "temperature",
+    "top_p",
+    "top_k",
+    "stop",
+    "frequency_penalty",
+    "repetition_penalty",
+    "tools",
+    "tool_choice",
+    "parallel_tool_calls",
+    "response_format",
+    "reasoning",
+    "reasoning_effort",
+]
 _ACTION = SchemaRef(namespace="example.prime", name="set-number", version=1)
 _OBSERVATION = SchemaRef(namespace="example.prime", name="number-result", version=1)
 _ARGUMENTS = '{ "number" : 9 }'
@@ -92,35 +112,45 @@ class SetNumber(DomainPayload):
     number: int
 
 
-def catalog(model, *, serving="hosted", parameters=None, input_rate="1.20"):
-    return json.dumps(
-        {
-            "data": [
-                {
-                    "id": model,
-                    "serving": serving,
-                    "context_window": 1048576,
-                    "max_output_tokens": 943718,
-                    "specs": {"context_window": 1048576, "max_output_tokens": 943718},
-                    "supported_parameters": (
-                        ["max_tokens", "tools", "tool_choice", "reasoning_effort"]
-                        if parameters is None
-                        else parameters
-                    ),
-                    "reasoning": {"supported_efforts": ["low", "max"], "default_effort": "max"},
-                    "pricing": {
-                        "input_usd_per_mtok": input_rate,
-                        "output_usd_per_mtok": 4,
-                        "cache_read_usd_per_mtok": "0.22",
-                        "cache_write_usd_per_mtok": input_rate,
-                    },
-                }
-            ]
-        }
-    ).encode("utf-8")
+def catalog(model, *, serving="hosted", parameters=None, input_rate=None):
+    deepseek = model == _DEEPSEEK_1017
+    if input_rate is None:
+        input_rate = 0.04368 if deepseek else "1.20"
+    if parameters is None:
+        parameters = (
+            _DEEPSEEK_PARAMETERS
+            if deepseek
+            else ["max_tokens", "tools", "tool_choice", "reasoning_effort"]
+        )
+    max_output = 131072 if deepseek else 943718
+    reasoning = {"supported_efforts": ["low", "max"], "default_effort": "max"}
+    if deepseek:
+        reasoning.update(
+            supported_efforts=["none", "low", "high", "max"],
+            default_enabled=True,
+            mandatory=False,
+        )
+    row = {
+        "id": model,
+        "serving": serving,
+        "context_window": 1048576,
+        "max_output_tokens": max_output,
+        "specs": {"context_window": 1048576, "max_output_tokens": max_output},
+        "supported_parameters": parameters,
+        "reasoning": reasoning,
+        "pricing": {
+            "input_usd_per_mtok": input_rate,
+            "output_usd_per_mtok": 0.70 if deepseek else 4,
+            "cache_read_usd_per_mtok": 0.0024 if deepseek else "0.22",
+            "cache_write_usd_per_mtok": input_rate,
+        },
+    }
+    if deepseek:
+        row["supported_sampling_parameters"] = parameters
+    return json.dumps({"data": [row]}).encode("utf-8")
 
 
-def profile(model, **kwargs):
+def profile(model, *, tool_choice=None, **kwargs):
     return profile_from_catalog(
         catalog(model),
         model,
@@ -130,10 +160,8 @@ def profile(model, **kwargs):
         protocol=PrimeProtocolEvidence(
             digest=bytes_identity(b"synthetic protocol fixture"),
             source="offline-fixture",
-            context_mode="public-tool-pairs"
-            if model == _MODELS[0]
-            else "required-reasoning-content",
-            tool_choice="required",
+            context_mode="public-tool-pairs" if model == _KIMI_K3 else "required-reasoning-content",
+            tool_choice=tool_choice or ("auto" if model == _DEEPSEEK_1017 else "required"),
             max_tokens_includes_all_billed_output=True,
             utf8_upper_bound_verified=True,
             prompt_overhead_tokens=64,
@@ -174,8 +202,14 @@ def reply(model, call_id="first", **replacements):
             "cost": "0.00005",
         },
     }
-    if model == _MODELS[1]:
+    if model == _GLM_54:
         value["choices"][0]["message"]["reasoning_content"] = "provider-returned fixture\nπ"
+    if model == _DEEPSEEK_1017:
+        message = value["choices"][0]["message"]
+        message["content"] = None
+        message["reasoning_content"] = f"protected synthetic context {call_id}\nπ"
+        message["tool_calls"][0]["index"] = 0
+        value["usage"]["cost"] = "0.000004"
     value.update(replacements)
     return value
 
@@ -238,9 +272,19 @@ class _HTTP:
 
 def _policy(path, model, responses):
     http = _HTTP(responses)
-    transport = PrimeHostedTransport(profile(model), connection_factory=http.open)
+    transport = _fixture_transport(model, http)
     gateway, factory = _factory(path, model, transport)
     return http, gateway, factory
+
+
+def _fixture_transport(model, http, *, canary=False):
+    return PrimeHostedTransport(
+        profile(model, tool_choice="auto" if canary else None),
+        sampling=PrimeSampling(reasoning_effort="low")
+        if canary or model == _DEEPSEEK_1017
+        else None,
+        connection_factory=http.open,
+    )
 
 
 def _factory(path, model, transport):
@@ -299,7 +343,7 @@ def test_profile_negotiates_exact_hosted_catalog_and_fails_closed():
         PrimeHostedTransport(observed)
     with pytest.raises(CapabilityError, match="not offered through Prime Hosted"):
         profile_from_catalog(catalog(_MODELS[0], serving="gateway"), _MODELS[0], **options)
-    with pytest.raises(CapabilityError, match="exact dual-model"):
+    with pytest.raises(CapabilityError, match="exact model allowlist"):
         profile_from_catalog(catalog(model), "z-ai/glm-5.3", **options)
     with pytest.raises(ConfigError, match="catalog entry"):
         profile_from_catalog(catalog(model, parameters=["max_tokens"]), model, **options)
@@ -319,6 +363,61 @@ def test_profile_negotiates_exact_hosted_catalog_and_fails_closed():
             sampling=PrimeSampling(temperature=1.0),
             connection_factory=_HTTP(()).open,
         )
+
+
+def test_deepseek_profile_binds_the_exact_catalog_snapshot_without_live_authority():
+    model = _DEEPSEEK_1017
+    options = {"observed_at_utc": "2026-12-14T16:25:08Z", "billing_alias": "personal"}
+    observed = profile_from_catalog(catalog(model), model, **options)
+    assert observed.model == model and observed.serving == "hosted"
+    assert observed.context_window == 1_048_576 and observed.max_output_tokens == 131_072
+    assert observed.model_revision is None
+    assert observed.reasoning_efforts == ("high", "low", "max", "none")
+    assert observed.default_reasoning_effort == "max"
+    assert observed.reasoning_default_enabled and observed.reasoning_mandatory is False
+    assert observed.tariff.input_microusd_per_million == 43_680
+    assert observed.tariff.output_microusd_per_million == 700_000
+    assert observed.tariff.cache_read_microusd_per_million == 2_400
+    assert observed.tariff.cache_write_microusd_per_million == 43_680
+    with pytest.raises(CapabilityError, match="context, prompt bound and billed output"):
+        PrimeHostedTransport(observed)
+    for alternate in ("deepseek/deepseek-v4.1-flash", "deepseek/deepseek-v4.1-flash-1214"):
+        with pytest.raises(CapabilityError, match="exact model allowlist"):
+            profile_from_catalog(catalog(alternate), alternate, **options)
+    with pytest.raises(CapabilityError, match="not offered through Prime Hosted"):
+        profile_from_catalog(catalog(model, serving="gateway"), model, **options)
+
+
+@pytest.mark.parametrize("fault", ["public", "required", "unset", "off", "temperature", "top_p"])
+def test_deepseek_rejects_a_wire_that_cannot_preserve_its_thinking_history(fault):
+    model = _DEEPSEEK_1017
+    if fault in ("public", "required"):
+        offline = profile(model)
+        update = (
+            {"context_mode": "public-tool-pairs"}
+            if fault == "public"
+            else {"tool_choice": "required"}
+        )
+        with pytest.raises(ConfigError, match="catalog entry"):
+            profile_from_catalog(
+                catalog(model),
+                model,
+                observed_at_utc=offline.observed_at_utc,
+                billing_alias=offline.billing_alias,
+                source="offline-fixture",
+                protocol=offline.require_protocol().model_copy(update=update),
+            )
+        return
+    sampling = {
+        "unset": PrimeSampling(),
+        "off": PrimeSampling(reasoning_effort="none"),
+        "temperature": PrimeSampling(reasoning_effort="low", temperature=0.5),
+        "top_p": PrimeSampling(reasoning_effort="low", top_p=0.975),
+    }[fault]
+    http = _HTTP(())
+    with pytest.raises(CapabilityError, match="explicit thinking effort"):
+        PrimeHostedTransport(profile(model), sampling=sampling, connection_factory=http.open)
+    assert http.requests == []
 
 
 @pytest.mark.parametrize("fault", ["duplicate", "limit", "rate", "parameters", "tier"])
@@ -364,7 +463,7 @@ def test_restore_preserves_accepted_pairs_and_new_siblings_dispatch_identical_wi
     source.propose(_view(lineage, accepted))
     assert source.capture_context(Deadline.after(5)) == captured
     assert b"accepted" in captured and b"pending" not in captured
-    if model == _MODELS[1]:
+    if model != _KIMI_K3:
         changed = json.loads(captured)
         changed["turns"][0]["selection"]["reasoning_content"] = "different provider continuation"
         changed_bytes = json.dumps(
@@ -397,8 +496,13 @@ def test_restore_preserves_accepted_pairs_and_new_siblings_dispatch_identical_wi
     assert controller["role"] == "user"
     assert json.loads(controller["content"])["controller_intervention"] == "forced"
     assert b"forced_original" not in wire and b"forced_alternative" not in wire
-    if model == _MODELS[1]:
+    if model == _GLM_54:
         assert assistant["reasoning_content"] == "provider-returned fixture\nπ"
+    elif model == _DEEPSEEK_1017:
+        assert assistant["reasoning_content"] == "protected synthetic context accepted\nπ"
+        assert assistant["content"] is None
+        assert body["tool_choice"] == "auto" and body["reasoning_effort"] == "low"
+        assert not {"temperature", "top_p", "thinking"} & body.keys()
     else:
         assert "reasoning_content" not in assistant
     assert b"pending" not in wire
@@ -406,12 +510,46 @@ def test_restore_preserves_accepted_pairs_and_new_siblings_dispatch_identical_wi
     assert receipt.provider_request_id == "prime-request"
     metering = receipt.completion.metering
     assert metering.cached_input_tokens == 10 and metering.cache_write_input_tokens == 5
-    assert metering.reasoning_output_tokens == 2 and metering.reported_cost_microusd == 50
+    assert metering.reasoning_output_tokens == 2
+    assert metering.reported_cost_microusd == (4 if model == _DEEPSEEK_1017 else 50)
     assert "provider-returned" not in metering.model_dump_json()
+    assert "protected synthetic context" not in metering.model_dump_json()
     assert len(gateway.records()) == 4
 
 
-def _runtime_fixture(tmp_path, model, sequence):
+def test_deepseek_retains_every_accepted_tool_pair_and_excludes_the_pending_turn(tmp_path):
+    model = _DEEPSEEK_1017
+    identifiers = ("first", "second", "pending", "branch")
+    http, gateway, factory = _policy(
+        tmp_path, model, [_Response(reply(model, identifier)) for identifier in identifiers]
+    )
+    lineage = _lineage()
+    policy = factory.create(None, Deadline.after(5))
+    accepted = []
+    for _ in range(2):
+        turn = _turn(policy.propose(_view(lineage, *accepted)))
+        policy.observe(turn)
+        accepted.append(turn)
+    captured = policy.capture_context(Deadline.after(5))
+    policy.propose(_view(lineage, *accepted))
+    assert policy.capture_context(Deadline.after(5)) == captured
+    restored = factory.create(captured, Deadline.after(5))
+    assert len(http.requests) == 3
+    restored.propose(_view(_lineage(), *accepted))
+    history = json.loads(http.requests[-1][2])["messages"]
+    for index, identifier in enumerate(identifiers[:2]):
+        assistant, tool = history[2 * index + 1 : 2 * index + 3]
+        assert assistant["content"] is None
+        assert assistant["reasoning_content"] == f"protected synthetic context {identifier}\nπ"
+        assert assistant["tool_calls"][0]["id"] == tool["tool_call_id"] == identifier
+        assert assistant["tool_calls"][0]["function"]["arguments"] == _ARGUMENTS
+        assert json.loads(tool["content"])["payload"] == {"value": 9}
+    assert len(history) == 5
+    assert b"pending" not in http.requests[-1][2]
+    assert {record.status for record in gateway.records()} == {"complete"}
+
+
+def _runtime_fixture(tmp_path, model, sequence, *, canary=False):
     task = load_visible_task(
         Path(__file__).parent / "fixtures/swg_visible/retrieval",
         "sha256:6912bb5a9e8ff2924d7fc5212a8b362cfcdee7f4ff6a6fc58fccf664e9b36be3",
@@ -449,14 +587,15 @@ def _runtime_fixture(tmp_path, model, sequence):
         return _Response(data)
 
     http = _HTTP(operation(identifier, kind) for identifier, kind in sequence)
-    transport = PrimeHostedTransport(profile(model), connection_factory=http.open)
+    transport = _fixture_transport(model, http, canary=canary)
+    max_output = 2000 if canary else 16
     gateway = StructuredProviderGateway(
         tmp_path / "provider.sqlite3",
         transport,
         ProviderLimits(
             max_calls=len(sequence),
             prompt_reserve_per_request=6000,
-            max_token_exposure=6016 * len(sequence),
+            max_token_exposure=(6000 + max_output) * len(sequence),
         ),
     )
     factory = StructuredProviderFactory(
@@ -464,7 +603,7 @@ def _runtime_fixture(tmp_path, model, sequence):
         tools,
         model=model,
         instruction="Reconcile the fixture service configuration.",
-        max_completion_tokens=16,
+        max_completion_tokens=max_output,
         dialect=transport.dialect,
     )
     experiment = Experiment(
@@ -473,8 +612,16 @@ def _runtime_fixture(tmp_path, model, sequence):
     return experiment, transport, gateway, http, domain.codecs.pack(domain.read, read_contract)
 
 
+@pytest.fixture
+def fixed_execution_clock(monkeypatch):
+    """Hold execution time steady while comparing semantic evidence."""
+    monkeypatch.setattr("continuum.execution.protocols.monotonic", lambda: 0.0)
+
+
 @pytest.mark.parametrize("model", _MODELS)
-def test_prime_dialects_restore_a_fresh_fork_and_reach_frozen_scores(tmp_path, model):
+def test_prime_dialects_restore_a_fresh_fork_and_reach_frozen_scores(
+    tmp_path, fixed_execution_clock, model
+):
     experiment, _, gateway, http, alternative_action = _runtime_fixture(
         tmp_path,
         model,
@@ -515,8 +662,13 @@ def test_prime_dialects_restore_a_fresh_fork_and_reach_frozen_scores(tmp_path, m
     assert b"source-pending" not in http.requests[4][2]
 
 
-def test_one_campaign_meters_a_source_and_a_separately_leased_fork(tmp_path):
-    model = _MODELS[1]
+@pytest.mark.parametrize("model, expected_settled", [(_GLM_54, 212), (_DEEPSEEK_1017, 20)])
+def test_one_campaign_meters_a_source_and_a_separately_leased_fork(
+    tmp_path, fixed_execution_clock, monkeypatch, model, expected_settled
+):
+    # Keep the fixture authority inside its approval and lease windows.
+    utc_ns = 1_800_000_000_000_000_000
+    monkeypatch.setattr("continuum.campaign._money.time", SimpleNamespace(time_ns=lambda: utc_ns))
     experiment, transport, gateway, http, alternative_action = _runtime_fixture(
         tmp_path,
         model,
@@ -528,6 +680,7 @@ def test_one_campaign_meters_a_source_and_a_separately_leased_fork(tmp_path):
             ("source-submit", "bad"),
             ("branch-submit", "good"),
         ],
+        canary=True,
     )
     # Campaign rosters are immutable. A completed offline seed provides the cut
     # for the predeclared branch, independently of the metered recording slot.
@@ -550,10 +703,11 @@ def test_one_campaign_meters_a_source_and_a_separately_leased_fork(tmp_path):
         intervention=Intervention(kind="alternative", payload=alternative_action),
         replicate=0,
     )
-    source_allowance = Usage(actions=3, model_requests=3, input_tokens=18_000, output_tokens=48)
-    branch_allowance = Usage(actions=2, model_requests=1, input_tokens=6_000, output_tokens=16)
+    source_allowance = Usage(actions=3, model_requests=3, input_tokens=18_000, output_tokens=6000)
+    branch_allowance = Usage(actions=2, model_requests=1, input_tokens=6_000, output_tokens=2000)
     tariff = prime_tariff(transport.profile)
-    quote = tariff.quote(6000, 16)
+    quote = tariff.quote(6000, 2000)
+    assert quote == (15_200 if model == _GLM_54 else 1_663)
     economic = MonetaryPolicy(
         stage="canary-fixture",
         run_id="prime-source-branch-fixture",
@@ -562,7 +716,7 @@ def test_one_campaign_meters_a_source_and_a_separately_leased_fork(tmp_path):
         billing_alias=transport.profile.billing_alias,
         cap_microusd=4 * quote,
         max_requests=4,
-        expires_utc_ns=time_ns() + 60_000_000_000,
+        expires_utc_ns=utc_ns + 60_000_000_000,
         models=(
             MonetaryModelLimit(
                 model=model,
@@ -571,7 +725,7 @@ def test_one_campaign_meters_a_source_and_a_separately_leased_fork(tmp_path):
                 cap_microusd=4 * quote,
                 max_requests=4,
                 max_input_tokens=24_000,
-                max_output_tokens=64,
+                max_output_tokens=8000,
             ),
         ),
     )
@@ -597,6 +751,7 @@ def test_one_campaign_meters_a_source_and_a_separately_leased_fork(tmp_path):
             money=economic,
         ),
         (source_job, branch_job),
+        clock_ns=lambda: 0,
     )
     worker = WorkerProfile(
         implementations=(PRIME_SOURCE_IMPLEMENTATION, PRIME_RUNTIME_IMPLEMENTATION)
@@ -618,11 +773,23 @@ def test_one_campaign_meters_a_source_and_a_separately_leased_fork(tmp_path):
     assert status.spent == Usage(actions=5, model_requests=4, input_tokens=140, output_tokens=20)
     assert len(captures) == 1 and captures[0] != seed_cut
     totals = campaign.monetary_status()
-    assert totals.admissions == 4 and totals.settled_microusd == 212
+    assert totals.admissions == 4 and totals.settled_microusd == expected_settled
     assert totals.reserved_microusd == totals.unresolved_microusd == 0
     assert not totals.blocked
     records = {record.client_request_id: record for record in gateway.records()}
     assert len(records) == len(http.requests) == 6
+    for _, _, wire, headers in http.requests:
+        body = json.loads(wire)
+        assert (body["model"], body["tool_choice"], body["reasoning_effort"]) == (
+            model,
+            "auto",
+            "low",
+        )
+        assert body["max_tokens"] == 2000 and body["usage"] == {"include": True}
+        assert (
+            not {"max_completion_tokens", "parallel_tool_calls", "thinking", "stream"} & body.keys()
+        )
+        assert "Authorization" not in headers
     for result in campaign.results():
         is_source = result.job.slot == "source"
         outcome = campaign.store.get(Outcome, result.result.artifact)
@@ -630,6 +797,7 @@ def test_one_campaign_meters_a_source_and_a_separately_leased_fork(tmp_path):
         assert outcome.lineage.branch_id == (None if is_source else branch_job.plan.digest)
         assert isinstance(outcome.evaluation.result, Scored)
         assert outcome.evaluation.result.scalar == (0 if is_source else 1)
+        assert "protected synthetic context" not in outcome.model_dump_json()
         providers = campaign.provider_records(result.attempt_id)
         assert len(providers) == (3 if is_source else 1)
         for admission, settlement in providers:
@@ -639,6 +807,7 @@ def test_one_campaign_meters_a_source_and_a_separately_leased_fork(tmp_path):
             assert admission.money.approval_digest == economic.approval_digest
             assert settlement.money.raw_usage_digest == receipt.completion.metering.raw_usage_digest
             assert settlement.money.http_status == 200
+            assert "protected synthetic context" not in settlement.model_dump_json()
     assert sum(event.kind == "provider_dispatch_attempted" for event in campaign.audit()) == 4
 
 
@@ -660,10 +829,10 @@ def test_one_campaign_meters_a_source_and_a_separately_leased_fork(tmp_path):
         ("malformed", False),
     ],
 )
+@pytest.mark.parametrize("model", (_GLM_54, _DEEPSEEK_1017))
 def test_invalid_prime_response_cannot_be_reused_or_mistaken_for_a_tool(
-    tmp_path, fault, retains_usage
+    tmp_path, fault, retains_usage, model
 ):
-    model = _MODELS[1]
     value = reply(model)
     choice = value["choices"][0]
     message = choice["message"]
@@ -703,6 +872,28 @@ def test_invalid_prime_response_cannot_be_reused_or_mistaken_for_a_tool(
     (receipt,) = gateway.records()
     assert receipt.status == "unknown"
     assert (receipt.rejected_usage is not None) is retains_usage
+
+
+@pytest.mark.parametrize("fault", ["ordinal", "boolean-ordinal", "namespace", "server-tool"])
+def test_deepseek_rejects_unmodeled_tool_calls_without_executing_them(tmp_path, fault):
+    value = reply(_DEEPSEEK_1017)
+    message = value["choices"][0]["message"]
+    call = message["tool_calls"][0]
+    if fault == "ordinal":
+        call["index"] = 1
+    elif fault == "boolean-ordinal":
+        call["index"] = False
+    elif fault == "namespace":
+        call["function"]["namespace"] = "other"
+    else:
+        message["server_tool_calls"] = [{"id": "unmodeled"}]
+    http, gateway, factory = _policy(tmp_path, _DEEPSEEK_1017, [_Response(value)])
+    policy = factory.create(None, Deadline.after(5))
+    with pytest.raises(UncertainProviderResult):
+        policy.propose(_view(_lineage()))
+    assert len(http.requests) == 1
+    (receipt,) = gateway.records()
+    assert receipt.completion is None and receipt.rejected_usage is not None
 
 
 def test_missing_cache_detail_and_strict_prompt_cap(tmp_path):
