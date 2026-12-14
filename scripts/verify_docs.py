@@ -12,6 +12,7 @@ ENTRY_POINTS = (
     "docs/architecture/release-alpha.md",
     "docs/architecture/adr/0044-alpha-maintenance-boundaries.md",
     "docs/architecture/adr/0046-deepseek-canary-profile.md",
+    "docs/architecture/adr/0047-bind-canary-cuts-inside-campaign.md",
     "docs/integrations/prime-inference.md",
     "docs/research/experiments/live-credit-assignment/protocol.md",
     "docs/research/experiments/live-credit-assignment/reproduce.md",

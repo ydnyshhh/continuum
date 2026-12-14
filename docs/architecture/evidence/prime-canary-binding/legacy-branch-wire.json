@@ -1,0 +1,55 @@
+[
+  {
+    "legacy_originates_from_exact_archive": true,
+    "live_provider_calls": 0,
+    "mode": "baseline",
+    "omitted_limit_legacy_digest": "sha256:0fc656e17b7b4453fe2d80f5d4bf3e1e5848411772dcca6c8a6220ec2ba65efc",
+    "python": "3.12.11"
+  },
+  {
+    "capped_digest": "sha256:a2bacc3b1a1e2afb3fdf336ed0c8630a527021d29149ccb9989d5367004d4c22",
+    "capped_effective_budgets": [
+      0,
+      1,
+      3,
+      4,
+      4
+    ],
+    "input_budgets": [
+      0,
+      1,
+      3,
+      4,
+      9
+    ],
+    "legacy_originates_from_exact_archive": false,
+    "live_provider_calls": 0,
+    "mode": "draft",
+    "omitted_limit_legacy_digest": "sha256:0fc656e17b7b4453fe2d80f5d4bf3e1e5848411772dcca6c8a6220ec2ba65efc",
+    "one_action_effective_budgets": [
+      0,
+      1,
+      1,
+      1,
+      1
+    ],
+    "python": "3.12.11",
+    "rejected_horizon_values": [
+      false,
+      true,
+      0,
+      -1,
+      1025,
+      "4",
+      1.5
+    ]
+  },
+  {
+    "legacy_originates_from_exact_archive": true,
+    "live_provider_calls": 0,
+    "mode": "baseline-reject-capped",
+    "omitted_limit_legacy_digest": "sha256:0fc656e17b7b4453fe2d80f5d4bf3e1e5848411772dcca6c8a6220ec2ba65efc",
+    "previous_reader_refuses_capped_record": true,
+    "python": "3.12.11"
+  }
+]

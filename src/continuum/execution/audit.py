@@ -126,7 +126,7 @@ class JournalAudit:
             parent.domain,
             parent.evaluator,
             parent.policy,
-            parent.remaining_actions,
+            branch.action_budget(parent.remaining_actions),
             self.attempts[parent.lineage.attempt_id].slots,
             parent=branch.parent_cut,
             latest=branch.parent_cut,

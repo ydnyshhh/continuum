@@ -404,8 +404,19 @@ def execute_runtime_attempt(
         raise ConfigError("the local runtime binding does not meter elapsed usage allowances")
     if not attempt.store.shares_storage(experiment.store):
         raise ConfigError("campaign and execution must share the exact local store")
+    plan_ref = lease.job.plan
+    if isinstance(attempt, Attempt) and prime_transport is not None:
+        slot, concrete = attempt.campaign.canary_execution_plan(lease)
+        if slot is not None:
+            if slot.arm is None or slot.model != prime_transport.profile.model:
+                raise ConfigError("Prime continuation does not match its reviewed canary slot")
+            if not prime_transport.offline:
+                raise ConfigError("reviewed canary binding permits only offline transport")
+            if concrete is None:
+                return AttemptResult(status="invalid", reason="canary_missing_branch")
+            plan_ref = concrete
     attempt.phase("restoring")
-    plan = attempt.store.get(BranchSpec, lease.job.plan)
+    plan = attempt.store.get(BranchSpec, plan_ref)
 
     def admit(receipt: ProviderReceipt) -> Callable[[ProviderReceipt], None]:
         return _reserve(attempt, plan, receipt)
@@ -416,7 +427,7 @@ def execute_runtime_attempt(
         return _reserve_metered(
             attempt,
             plan.experiment_id,
-            lease.job.plan.digest,
+            plan_ref.digest,
             plan.policy,
             prime_transport,
             receipt,
@@ -429,9 +440,7 @@ def execute_runtime_attempt(
     )
     with accounting:
         try:
-            session = experiment.fork_plan(
-                lease.job.plan, attempt_id=lease.attempt_id, control=attempt
-            )
+            session = experiment.fork_plan(plan_ref, attempt_id=lease.attempt_id, control=attempt)
         except (ArtifactIntegrityError, CapabilityError, RestoreMismatchError):
             return AttemptResult(status="invalid", reason="restore_invalid")
         with session:
@@ -450,7 +459,7 @@ def execute_runtime_attempt(
         or restore is None
         or terminal is None
         or lineage.experiment_id != plan.experiment_id
-        or lineage.branch_id != lease.job.plan.digest
+        or lineage.branch_id != plan_ref.digest
         or lineage.attempt_id != lease.attempt_id
         or outcome.parent_cut != plan.parent_cut
         or outcome.evaluation.evaluator.identity != plan.evaluator
@@ -464,7 +473,7 @@ def execute_runtime_attempt(
     for component in (*restored.components, *frozen.components):
         attempt.store.get_blob(component.artifact)
     publications: tuple[tuple[EventKind, BlobRef], ...] = (
-        ("branch_created", lease.job.plan),
+        ("branch_created", plan_ref),
         ("restore_succeeded", restore),
         ("frozen", terminal.artifact),
         ("outcome", reference),
@@ -489,7 +498,15 @@ def execute_prime_source(
         raise ConfigError("the local runtime binding does not meter elapsed usage allowances")
     if not attempt.store.shares_storage(experiment.store):
         raise ConfigError("campaign and execution must share the exact local store")
-    plan = attempt.store.get(PrimeSourcePlan, lease.job.plan)
+    slot, plan_ref = attempt.campaign.canary_execution_plan(lease)
+    if slot is not None:
+        if slot.arm is not None or slot.model != transport.profile.model:
+            raise ConfigError("Prime source does not match its reviewed canary slot")
+        if not transport.offline:
+            raise ConfigError("reviewed canary binding permits only offline transport")
+    if plan_ref is None:
+        raise ConfigError("Prime source does not have a concrete recording plan")
+    plan = attempt.store.get(PrimeSourcePlan, plan_ref)
     if (plan.experiment_id, plan.policy, plan.evaluator) != (
         experiment.experiment_id,
         experiment.policy_spec.identity,

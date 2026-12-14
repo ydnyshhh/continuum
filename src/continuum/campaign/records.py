@@ -14,6 +14,7 @@ from pydantic import (
 from ..core.canonical import json_bytes
 from ..v2 import BlobRef, DomainPayload, ImplementationRef, bytes_identity, record_identity
 from ..v2.records import Digest, Name, V2Record
+from ._canary import CanaryAuthority
 from .monetary import MonetaryEvidence, MonetaryPolicy, MonetaryRequest
 
 type Count = Annotated[int, Field(ge=0, le=2**62)]
@@ -86,6 +87,8 @@ class _MonetaryRecord(V2Record):
         value = cast(dict[str, object], serializer(self))
         if value.get("money") is None:
             value.pop("money", None)
+        if value.get("canary") is None:
+            value.pop("canary", None)
         return value
 
 
@@ -99,11 +102,14 @@ class CampaignPolicy(_MonetaryRecord):
     retry_ms: Annotated[int, Field(ge=0, le=60_000)] = 0
     max_attempts: Annotated[int, Field(ge=1, le=8)] = 2
     money: MonetaryPolicy | None = None
+    canary: CanaryAuthority | None = None
 
     @model_validator(mode="after")
     def planning_bounds(self) -> Self:
         if any(value > 10**15 for value in (*self.budget.values(), *self.capacity.values())):
             raise ValueError("campaign planning dimensions cannot exceed 10**15")
+        if self.canary is not None and self.money is None:
+            raise ValueError("offline canary slots require a scoped campaign money ledger")
         return self
 
 
