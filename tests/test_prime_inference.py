@@ -7,6 +7,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from threading import Event
 from time import time_ns
+from types import SimpleNamespace
 from uuid import uuid4
 
 import pytest
@@ -611,8 +612,16 @@ def _runtime_fixture(tmp_path, model, sequence, *, canary=False):
     return experiment, transport, gateway, http, domain.codecs.pack(domain.read, read_contract)
 
 
+@pytest.fixture
+def fixed_execution_clock(monkeypatch):
+    """Hold execution time steady while comparing semantic evidence."""
+    monkeypatch.setattr("continuum.execution.protocols.monotonic", lambda: 0.0)
+
+
 @pytest.mark.parametrize("model", _MODELS)
-def test_prime_dialects_restore_a_fresh_fork_and_reach_frozen_scores(tmp_path, model):
+def test_prime_dialects_restore_a_fresh_fork_and_reach_frozen_scores(
+    tmp_path, fixed_execution_clock, model
+):
     experiment, _, gateway, http, alternative_action = _runtime_fixture(
         tmp_path,
         model,
@@ -655,8 +664,11 @@ def test_prime_dialects_restore_a_fresh_fork_and_reach_frozen_scores(tmp_path, m
 
 @pytest.mark.parametrize("model, expected_settled", [(_GLM_54, 212), (_DEEPSEEK_1017, 20)])
 def test_one_campaign_meters_a_source_and_a_separately_leased_fork(
-    tmp_path, model, expected_settled
+    tmp_path, fixed_execution_clock, monkeypatch, model, expected_settled
 ):
+    # Keep the fixture authority inside its approval and lease windows.
+    utc_ns = 1_800_000_000_000_000_000
+    monkeypatch.setattr("continuum.campaign._money.time", SimpleNamespace(time_ns=lambda: utc_ns))
     experiment, transport, gateway, http, alternative_action = _runtime_fixture(
         tmp_path,
         model,
@@ -704,7 +716,7 @@ def test_one_campaign_meters_a_source_and_a_separately_leased_fork(
         billing_alias=transport.profile.billing_alias,
         cap_microusd=4 * quote,
         max_requests=4,
-        expires_utc_ns=time_ns() + 60_000_000_000,
+        expires_utc_ns=utc_ns + 60_000_000_000,
         models=(
             MonetaryModelLimit(
                 model=model,
@@ -739,6 +751,7 @@ def test_one_campaign_meters_a_source_and_a_separately_leased_fork(
             money=economic,
         ),
         (source_job, branch_job),
+        clock_ns=lambda: 0,
     )
     worker = WorkerProfile(
         implementations=(PRIME_SOURCE_IMPLEMENTATION, PRIME_RUNTIME_IMPLEMENTATION)
