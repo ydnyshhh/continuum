@@ -84,9 +84,16 @@ class Attempt:
         try:
             self.deadline.check()
         except JobCancelled:
-            self.settle_provider(ticket, ProviderSettlement(status="not_dispatched"))
+            billing = "tariff_estimate" if admission.money is not None else "offline_no_billing"
+            self.settle_provider(
+                ticket, ProviderSettlement(status="not_dispatched", billing=billing)
+            )
             raise
         return ticket
+
+    def mark_provider_dispatch(self, ticket: ProviderTicket) -> None:
+        self._renew_if_due()
+        self.campaign.mark_provider_dispatch(self.lease, ticket)
 
     def settle_provider(self, ticket: ProviderTicket, settlement: ProviderSettlement) -> None:
         if (

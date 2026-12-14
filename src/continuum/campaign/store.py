@@ -31,6 +31,8 @@ from ..v2 import (
     encode_record,
     record_identity,
 )
+from . import _money
+from .monetary import MonetaryPolicy, MonetaryStatus
 from .records import (
     PHASES,
     AcceptedResult,
@@ -341,6 +343,9 @@ class Campaign:
             for statement in _SCHEMA.split(";"):
                 if statement.strip():
                     db.execute(statement)
+            if policy.money is not None:
+                db.execute(_money.SCHEMA)
+                db.execute(_money.INDEX)
             db.execute(
                 """INSERT INTO campaign(singleton,id,policy,policy_hash,reserved,spent,unresolved,
                                         last_clock) VALUES (1,?,?,?,?,?,?,?)""",
@@ -443,6 +448,8 @@ class Campaign:
         worker = WorkerProfile.model_validate(worker)
         if scope is not None:
             scope = WorkerClaimScope.model_validate(scope)
+            if self.policy().money is not None:
+                raise ConfigError("metered campaigns require the local controller")
         while (lease := self._claim_compatible(worker, scope)) is not None:
             try:
                 self.store.get_blob(lease.job.plan)
@@ -830,12 +837,17 @@ class Campaign:
         *,
         deadline: Deadline | None = None,
     ) -> ProviderTicket:
-        """Reserve a single synthetic dispatch and fence further use of its client ID."""
+        """Reserve a single dispatch and fence further use of its client ID."""
         admission = ProviderAdmission.model_validate(admission)
         with self._transaction() as db:
             if self._require(db, lease) != "running":
                 raise ConfigError("provider dispatch requires the running phase")
             settings = self._settings(db)
+            monetary = settings.policy.money
+            if (monetary is None) != (admission.money is None):
+                raise ConfigError(
+                    "provider admission requires its matching campaign billing policy"
+                )
             rows = self._provider_rows(db, lease.attempt_id)
             if settings.overage or len(rows) >= _MAX_REQUESTS_PER_ATTEMPT:
                 raise BudgetExceeded("campaign provider admissions are closed")
@@ -854,6 +866,10 @@ class Campaign:
                 "INSERT INTO provider(attempt,request,admission) VALUES (?,?,?)",
                 (lease.attempt_id, admission.client_request_id, encode_record(admission)),
             )
+            if monetary is not None:
+                _money.admit(
+                    db, monetary, _money.reserved_entry(monetary, lease.attempt_id, admission)
+                )
             ticket = ProviderTicket(
                 campaign_id=lease.campaign_id,
                 attempt_id=lease.attempt_id,
@@ -871,6 +887,57 @@ class Campaign:
             if deadline is not None:
                 deadline.check()
             return ticket
+
+    def mark_provider_dispatch(self, lease: Lease, ticket: ProviderTicket) -> None:
+        """Commit the one-shot effect marker before allowing metered transport I/O."""
+        ticket = ProviderTicket.model_validate(ticket)
+        with self._transaction() as db:
+            if self._require(db, lease) != "running":
+                raise ConfigError("provider dispatch requires the running phase")
+            settings = self._settings(db)
+            policy = settings.policy.money
+            if policy is None:
+                raise ConfigError("metered dispatch requires a local monetary policy")
+            if (ticket.campaign_id, ticket.attempt_id) != (lease.campaign_id, lease.attempt_id):
+                raise ArtifactIntegrityError("provider dispatch ticket crosses the attempt fence")
+            row = cast(
+                tuple[bytes] | None,
+                db.execute(
+                    "SELECT admission FROM provider WHERE attempt=? AND request=?",
+                    (ticket.attempt_id, ticket.client_request_id),
+                ).fetchone(),
+            )
+            if row is None or bytes_identity(row[0]) != ticket.admission_digest:
+                raise ArtifactIntegrityError(
+                    "provider dispatch ticket differs from its reservation"
+                )
+            _money.check_window(policy)
+            if _money.status(db, policy, blocked=settings.overage).blocked:
+                raise BudgetExceeded("monetary dispatch is blocked pending reconciliation")
+            projection = _money.entry(db, ticket.attempt_id, ticket.client_request_id)
+            _money.update(db, _money.dispatched(projection))
+            self._append(
+                db,
+                kind="provider_dispatch_attempted",
+                lease=lease,
+                subject=ticket.admission_digest,
+                provider_request=ticket.client_request_id,
+            )
+
+    def monetary_status(self) -> MonetaryStatus:
+        """Report settled estimates, active reservations, and unresolved USD exposure."""
+        with self._transaction(write=False) as db:
+            settings = self._settings(db)
+            policy = settings.policy.money
+            if policy is None:
+                raise ConfigError("campaign has no monetary policy")
+            now = time.time_ns()
+            blocked = (
+                settings.cancelled
+                or settings.overage
+                or not policy.not_before_utc_ns <= now < policy.expires_utc_ns
+            )
+            return _money.status(db, policy, blocked=blocked)
 
     def settle_provider(self, ticket: ProviderTicket, settlement: ProviderSettlement) -> None:
         """Account observed usage independently of eligibility to accept a result."""
@@ -900,7 +967,11 @@ class Campaign:
             previous = decode_record(ProviderSettlement, row[1]) if row[1] else None
             if previous == settlement:
                 return
-            _validate_settlement(admission, previous, settlement)
+            monetary = settings.policy.money
+            _validate_settlement(admission, previous, settlement, monetary)
+            if monetary is not None:
+                projection = _money.entry(db, ticket.attempt_id, ticket.client_request_id)
+                _money.update(db, _money.settled(monetary, admission, projection, settlement))
             db.execute(
                 "UPDATE provider SET settlement=? WHERE attempt=? AND request=?",
                 (encode_record(settlement), ticket.attempt_id, ticket.client_request_id),
@@ -1005,6 +1076,8 @@ class Campaign:
         local = self._local_usage(db, lease.attempt_id)
         provider = self._provider_usage(db, lease.attempt_id)
         if result.status == "succeeded":
+            if settings.policy.money is not None:
+                _money.require_settled(db, lease.attempt_id)
             overage = any(
                 observed is not None and observed.status == "over_budget"
                 for _, observed in self._provider_rows(db, lease.attempt_id)
@@ -1198,6 +1271,8 @@ class Campaign:
                 list[tuple[str, str, bytes, bytes | None]],
                 db.execute("SELECT attempt,request,admission,settlement FROM provider").fetchall(),
             )
+            monetary = settings.policy.money
+            projections = _money.entries(db) if monetary is not None else None
 
         digest = hashlib.sha256(encode_record(settings.policy))
         plans: dict[str, CampaignJob] = {}
@@ -1237,7 +1312,16 @@ class Campaign:
             ):
                 raise ArtifactIntegrityError("campaign event chain diverged")
             self._audit_event(
-                event, plans, attempts, requests, history, local, phases, terminals, queued
+                event,
+                plans,
+                attempts,
+                requests,
+                history,
+                local,
+                phases,
+                terminals,
+                queued,
+                monetary,
             )
             previous = observed_hash
             events.append(event)
@@ -1320,6 +1404,8 @@ class Campaign:
             or sum(event.kind == "cancellation_requested" for event in events) != settings.cancelled
         ):
             raise ArtifactIntegrityError("campaign budget does not reconcile with attempts")
+        if monetary is not None and projections is not None:
+            _money.audit(monetary, events, requests, projections)
         return tuple(events)
 
     @staticmethod
@@ -1333,6 +1419,7 @@ class Campaign:
         phases: dict[str, str],
         terminals: dict[str, CampaignEvent],
         queued: set[str],
+        monetary: MonetaryPolicy | None,
     ) -> None:
         attempt = event.attempt_id
         if attempt is None:
@@ -1375,7 +1462,7 @@ class Campaign:
             ):
                 raise ArtifactIntegrityError("action admission is outside its execution phase")
             local[attempt] = local.get(attempt, Usage()) + event.usage
-        elif event.kind in ("provider_admitted", "provider_settled"):
+        elif event.kind in ("provider_admitted", "provider_dispatch_attempted", "provider_settled"):
             key = (attempt, event.provider_request or "")
             if key not in requests:
                 raise ArtifactIntegrityError("provider event has no admitted request")
@@ -1388,6 +1475,17 @@ class Campaign:
                 ):
                     raise ArtifactIntegrityError("provider admission evidence differs")
                 history[key] = None
+            elif event.kind == "provider_dispatch_attempted":
+                if (
+                    monetary is None
+                    or key not in history
+                    or history[key] is not None
+                    or phases[attempt] != "running"
+                    or event.subject != record_identity(admission)
+                ):
+                    raise ArtifactIntegrityError(
+                        "provider dispatch does not bind an active admission"
+                    )
             else:
                 settled = event.settlement
                 if (
@@ -1396,7 +1494,7 @@ class Campaign:
                     or event.subject != record_identity(settled)
                 ):
                     raise ArtifactIntegrityError("provider settlement evidence differs")
-                _validate_settlement(admission, history[key], settled)
+                _validate_settlement(admission, history[key], settled, monetary)
                 history[key] = settled
         elif event.kind in (
             "succeeded",
@@ -1450,16 +1548,43 @@ def _validate_settlement(
     admission: ProviderAdmission,
     previous: ProviderSettlement | None,
     current: ProviderSettlement,
+    monetary: MonetaryPolicy | None = None,
 ) -> None:
+    if (admission.money is None) != (current.billing == "offline_no_billing"):
+        raise ArtifactIntegrityError("provider settlement uses the wrong billing profile")
+    if (monetary is None) != (admission.money is None):
+        raise ArtifactIntegrityError("provider admission has the wrong campaign billing policy")
     overage = (
         (current.input_tokens or 0) > admission.input_tokens
         or (current.output_tokens or 0) > admission.output_tokens
         or (current.reported_total_tokens or 0) > admission.input_tokens + admission.output_tokens
     )
+    if monetary is not None:
+        overage |= _money.overage(monetary, admission, current)
     if overage != (current.status == "over_budget"):
         raise ConfigError("provider overage status disagrees with observed counts")
     if previous is None:
         return
+    if (
+        previous.money is not None
+        and previous.money.unverified_cost_format
+        and (
+            current.money is None
+            or (
+                not current.money.unverified_cost_format
+                and current.money.reported_cost_microusd is None
+            )
+        )
+    ):
+        raise ArtifactIntegrityError("unverified cost requires authoritative monetary evidence")
+    if previous.money is not None and any(
+        getattr(previous.money, field) is not None
+        and getattr(previous.money, field) != getattr(current.money, field, None)
+        for field in ("reported_cost_microusd", "cache_write_tokens")
+    ):
+        raise ArtifactIntegrityError(
+            "provider reconciliation cannot replace observed monetary facts"
+        )
     fields = (
         "provider_request_id",
         "input_tokens",

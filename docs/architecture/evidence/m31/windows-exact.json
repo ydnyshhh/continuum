@@ -1,0 +1,58 @@
+{
+  "source": {
+    "archive_sha256": "c1fad479d39ecd17f812d79190154c0a4af439062d35158b47084070b8673bcc",
+    "commit": "98227f10c9031461f8fbf761cde9bffddd6a5257",
+    "specification_sha256": "sha256:241d4cb0664e4d1fca8aa3c54ed8573782d2f569a6e59edb1d29d4b98a449821",
+    "tree": "091541091c83d2ebfc00e9258a0edf4aac03d5ab"
+  },
+  "environment": [
+    "Windows 11 build 26300 x86_64",
+    "NTFS",
+    "CPython 3.12.11",
+    "SQLite 3.47.1",
+    "uv 0.7.15"
+  ],
+  "focused_tests": {
+    "passed": 137,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 56.96,
+    "junit_sha256": "0e12aadb9631e1f44b3dc16ce87b04a07c533ae1c0407da0d237e6b1680e6f24",
+    "command": "python -m pytest -q -rs -p no:cacheprovider --junitxml=focused.xml tests/test_prime_inference.py tests/test_prime_live_plan.py tests/test_prime_provider_money.py tests/test_structured_provider.py tests/test_structured_provider_faults.py tests/test_campaign_runtime.py tests/test_campaign_registry.py tests/test_v1_compatibility.py"
+  },
+  "install": {
+    "command": "python scripts/verify_install.py --retain-to <fresh-output>",
+    "distributions": {
+      "continuum_counterfactual-0.1.0.dev0-py3-none-any.whl": "d2fd58483f73019419e84497bbfb39e8a68c2aabe0ac01e0623f0b1a02c2ca1a",
+      "continuum_counterfactual-0.1.0.dev0.tar.gz": "7c64af4e795a1189f0112517d7c294b81aa6685d8be17691978c5e1ed5cfdf16",
+      "dependency-notice-inventory.json": "90cbc9a7125792f4bdb661014cad72c6a85a828de5ee6062105b7da33ea7d4a2",
+      "sbom.cdx.json": "761ef273ffde97e5822624d330c580c2b63ea8297b7a6670b89d04d8e1aae1c0"
+    },
+    "dependency_lock_sha256": "e89f3b6293b7f9fbde7f72a23dd20a35ce436dec521c624ba44b1983fff349df",
+    "matches_wsl_wheel_sdist_sbom": true,
+    "notice_difference": "The installed pydantic-core 2.33.2 LICENSE digest differs by platform, as in the alpha verification."
+  },
+  "documentation": {
+    "command": "python scripts/verify_docs.py",
+    "verified_links": 57,
+    "entry_points": 8
+  },
+  "plan": {
+    "commands": [
+      "uv sync --locked --offline --python 3.12.11 --no-dev --no-install-project",
+      "uv pip install --offline --no-deps --python <detached-python> <wheel>",
+      "python -I -m continuum.research.live_plan plan --config <design> --catalog <catalog> --revision <commit> --lock <lock> --wheel <wheel> --specification-sha256 <spec-sha> --output <fresh-plan>",
+      "python -I -m continuum.research.live_plan verify-plan --plan <fresh-plan> --expected <plan-sha>"
+    ],
+    "members_sha256": {
+      "catalog.json": "13ed144b5d921c6891c1bbbf04a1d748cf730c58cbb1ab0077a483efeb2c8dba",
+      "design.toml": "64e5606255137b424f5ceb53dc058db495bf796f46559f491e28885e29070f9a",
+      "plan.json": "78d1bc3e342a2e3262f6f936e98e8a9f16db08de3de9af90d2eb8958fa35125b",
+      "slots.jsonl": "cffcf19b6db21a6474de09237862a1c64dccc6b94b7d2dba5442b32ffeed2b5e"
+    },
+    "every_member_matches_independent_wsl": true,
+    "provider_requests": 0,
+    "authorized_microusd": 0
+  }
+}

@@ -1,0 +1,123 @@
+{
+  "detached_installed_focused_tests": {
+    "errors": 0,
+    "failures": 0,
+    "passed": 137,
+    "skipped": 0,
+    "tests": 137
+  },
+  "detached_installed_research_report": {
+    "blockers": [
+      "kimi-hosted-route-unverified",
+      "account-inference-entitlement-unverified",
+      "billed-token-bound-unverified",
+      "owner-approval-required"
+    ],
+    "effective_dispatch_authorized": false,
+    "plan": "sha256:78d1bc3e342a2e3262f6f936e98e8a9f16db08de3de9af90d2eb8958fa35125b",
+    "stages": [
+      {
+        "approved_cap_microusd": 0,
+        "continuations": 8,
+        "cut_slots": 4,
+        "illustrative_glm_microusd": 576000,
+        "illustrative_kimi_microusd": 206400,
+        "illustrative_total_microusd": 782400,
+        "judge_requests": 0,
+        "maximum_billed_output_tokens": 96000,
+        "maximum_input_tokens": 288000,
+        "proposed_cap_microusd": 5000000,
+        "proposed_concurrency_per_model": 1,
+        "proposed_wall_seconds": 1800,
+        "request_admissions": 48,
+        "request_admissions_per_model": 24,
+        "source_traces": 4,
+        "stage": "canary",
+        "verified_dual_hosted_exposure_microusd": null
+      },
+      {
+        "approved_cap_microusd": 0,
+        "continuations": 144,
+        "cut_slots": 8,
+        "illustrative_glm_microusd": 5568000,
+        "illustrative_kimi_microusd": 1995200,
+        "illustrative_total_microusd": 7563200,
+        "judge_requests": 8,
+        "maximum_billed_output_tokens": 928000,
+        "maximum_input_tokens": 2784000,
+        "proposed_cap_microusd": 20000000,
+        "proposed_concurrency_per_model": 1,
+        "proposed_wall_seconds": 14400,
+        "request_admissions": 464,
+        "request_admissions_per_model": 232,
+        "source_traces": 4,
+        "stage": "exploratory",
+        "verified_dual_hosted_exposure_microusd": null
+      }
+    ],
+    "status": "blocked"
+  },
+  "distribution_hashes": {
+    "continuum_counterfactual-0.1.0.dev0-py3-none-any.whl": "d2fd58483f73019419e84497bbfb39e8a68c2aabe0ac01e0623f0b1a02c2ca1a",
+    "continuum_counterfactual-0.1.0.dev0.tar.gz": "7c64af4e795a1189f0112517d7c294b81aa6685d8be17691978c5e1ed5cfdf16",
+    "dependency-notice-inventory.json": "84ec078aee0fde6bd02e6fc287fa8f769ab9e0963700007ddef23907bc47c57c",
+    "sbom.cdx.json": "761ef273ffde97e5822624d330c580c2b63ea8297b7a6670b89d04d8e1aae1c0"
+  },
+  "docs_report": [
+    "Verified 57 local documentation links in 8 entry points."
+  ],
+  "environment": {
+    "implementation": "CPython",
+    "local": [
+      "x86_64",
+      "6.18.58.1-microsoft-standard-WSL2",
+      "ext2/ext3",
+      "PRETTY_NAME=\"Ubuntu 24.04.4 LTS\"",
+      "uv 0.11.4 (x86_64-unknown-linux-gnu)",
+      "v22.16.0"
+    ],
+    "python": "3.12.11",
+    "sqlite": "3.50.4"
+  },
+  "installed_plan": {
+    "execution_subcommand_refused": true,
+    "external_pin_required": true,
+    "members_sha256": {
+      "catalog.json": "13ed144b5d921c6891c1bbbf04a1d748cf730c58cbb1ab0077a483efeb2c8dba",
+      "design.toml": "64e5606255137b424f5ceb53dc058db495bf796f46559f491e28885e29070f9a",
+      "plan.json": "78d1bc3e342a2e3262f6f936e98e8a9f16db08de3de9af90d2eb8958fa35125b",
+      "slots.jsonl": "cffcf19b6db21a6474de09237862a1c64dccc6b94b7d2dba5442b32ffeed2b5e"
+    },
+    "provider_calls_made_by_verification": 0,
+    "repeated_member_bytes_agree": true,
+    "requests_by_stage_and_model": {
+      "canary/moonshotai/kimi-k3": 24,
+      "canary/z-ai/glm-5.4": 24,
+      "exploratory/moonshotai/kimi-k3": 232,
+      "exploratory/z-ai/glm-5.4": 232
+    },
+    "slot_count": 168,
+    "unique_request_admissions": 512
+  },
+  "sdist": {
+    "file": "continuum_counterfactual-0.1.0.dev0.tar.gz",
+    "sha256": "7c64af4e795a1189f0112517d7c294b81aa6685d8be17691978c5e1ed5cfdf16"
+  },
+  "source": {
+    "archive_sha256": "c1fad479d39ecd17f812d79190154c0a4af439062d35158b47084070b8673bcc",
+    "commit": "98227f10c9031461f8fbf761cde9bffddd6a5257",
+    "specification_sha256": "sha256:241d4cb0664e4d1fca8aa3c54ed8573782d2f569a6e59edb1d29d4b98a449821",
+    "tree": "091541091c83d2ebfc00e9258a0edf4aac03d5ab"
+  },
+  "source_focused_tests": {
+    "errors": 0,
+    "failures": 0,
+    "passed": 137,
+    "skipped": 0,
+    "tests": 137
+  },
+  "wheel": {
+    "file": "continuum_counterfactual-0.1.0.dev0-py3-none-any.whl",
+    "sha256": "d2fd58483f73019419e84497bbfb39e8a68c2aabe0ac01e0623f0b1a02c2ca1a"
+  }
+}

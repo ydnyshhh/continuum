@@ -2,7 +2,7 @@
 
 from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Annotated, Literal, Self
+from typing import Annotated, Literal, Protocol, Self
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
@@ -42,6 +42,7 @@ from ._structured_records import (
     ProviderReportedUsage,
     ProviderRequest,
     ProviderText,
+    ProviderWireProfile,
     ToolName,
     ToolSelection,
 )
@@ -50,6 +51,12 @@ _MAX_CONTEXT_BYTES = 256 * 1024
 _MAX_TOOLS = 32
 _IMPLEMENTATION = SchemaRef(namespace="continuum.provider", name="registered-tools", version=1)
 _CONTEXT = SchemaRef(namespace="continuum.provider", name="public-context", version=1)
+_DIALECT_IMPLEMENTATION = SchemaRef(
+    namespace="continuum.provider", name="registered-tools", version=2
+)
+_DIALECT_CONTEXT = SchemaRef(
+    namespace="continuum.provider", name="accepted-provider-context", version=1
+)
 _CONTEXT_SLOT = "agent_context"
 
 __all__ = [
@@ -60,9 +67,34 @@ __all__ = [
     "StructuredProviderGateway",
     "StructuredProviderPolicy",
     "StructuredTransport",
+    "StructuredWireDialect",
     "ToolRegistry",
     "TransportReply",
 ]
+
+
+class StructuredWireDialect(Protocol):
+    """Serialize accepted tool history for one registered model and response contract."""
+
+    @property
+    def model(self) -> str: ...
+
+    @property
+    def wire_profile(self) -> ProviderWireProfile: ...
+
+    @property
+    def identity(self) -> ImplementationRef: ...
+
+    def wire(
+        self,
+        messages: list[dict[str, object]],
+        tools: list[dict[str, object]],
+        max_output_tokens: int,
+    ) -> str: ...
+
+    def decode(
+        self, data: bytes, resolve: Callable[[ToolSelection], Payload]
+    ) -> ProviderCompletion: ...
 
 
 @dataclass(frozen=True, slots=True)
@@ -232,30 +264,28 @@ def _message_observation(observation: ObservationEnvelope) -> dict[str, object]:
     }
 
 
-def _messages(context: _Context) -> list[dict[str, object]]:
+def _messages(context: _Context, *, disclose_origin: bool) -> list[dict[str, object]]:
     messages: list[dict[str, object]] = [{"role": "user", "content": context.instruction}]
     for turn in context.turns:
         observed = _message_observation(turn.observation)
         if turn.selection is not None:
             selection = turn.selection
-            messages.extend(
-                (
+            assistant: dict[str, object] = {
+                "role": "assistant",
+                "content": selection.assistant_text,
+                "tool_calls": [
                     {
-                        "role": "assistant",
-                        "content": selection.assistant_text,
-                        "tool_calls": [
-                            {
-                                "id": selection.call_id,
-                                "type": "function",
-                                "function": {
-                                    "name": selection.name,
-                                    "arguments": selection.arguments,
-                                },
-                            }
-                        ],
-                    },
-                    {"role": "tool", "tool_call_id": selection.call_id, "content": _text(observed)},
-                )
+                        "id": selection.call_id,
+                        "type": "function",
+                        "function": {"name": selection.name, "arguments": selection.arguments},
+                    }
+                ],
+            }
+            if selection.reasoning_content is not None:
+                assistant["reasoning_content"] = selection.reasoning_content
+            messages.append(assistant)
+            messages.append(
+                {"role": "tool", "tool_call_id": selection.call_id, "content": _text(observed)}
             )
         elif turn.action is None:
             messages.append({"role": "user", "content": _text({"observation": observed})})
@@ -265,7 +295,9 @@ def _messages(context: _Context) -> list[dict[str, object]]:
                     "role": "user",
                     "content": _text(
                         {
-                            "controller_intervention": turn.action.origin,
+                            "controller_intervention": turn.action.origin
+                            if disclose_origin
+                            else "forced",
                             "action": {
                                 "schema": turn.action.payload.schema_ref.model_dump(mode="json"),
                                 "arguments": _object(
@@ -280,13 +312,22 @@ def _messages(context: _Context) -> list[dict[str, object]]:
     return messages
 
 
-def _wire(settings: _Settings, tools: dict[str, _Tool], context: _Context) -> str:
+def _wire(
+    settings: _Settings,
+    tools: dict[str, _Tool],
+    context: _Context,
+    dialect: StructuredWireDialect | None,
+) -> str:
+    messages = _messages(context, disclose_origin=dialect is None)
+    declarations = [_object(tool.declaration, MAX_ARGUMENT_BYTES) for tool in tools.values()]
+    if dialect is not None:
+        return dialect.wire(messages, declarations, settings.max_completion_tokens)
     return _text(
         {
             "model": settings.model,
             "max_completion_tokens": settings.max_completion_tokens,
-            "messages": _messages(context),
-            "tools": [_object(tool.declaration, MAX_ARGUMENT_BYTES) for tool in tools.values()],
+            "messages": messages,
+            "tools": declarations,
             "tool_choice": "required",
             "n": 1,
             "parallel_tool_calls": False,
@@ -306,6 +347,7 @@ class StructuredProviderFactory:
         instruction: str,
         max_completion_tokens: int = 100,
         cancelled: Callable[[], bool] | None = None,
+        dialect: StructuredWireDialect | None = None,
     ) -> None:
         self._gateway = gateway
         self._settings = _Settings(
@@ -313,33 +355,36 @@ class StructuredProviderFactory:
         )
         self._tools = {tool.name: tool for tool in tools.snapshot()}
         self._cancelled = cancelled
+        self._dialect = dialect
+        self._dialect_identity = dialect.identity if dialect is not None else None
         self._transport = ImplementationRef.model_validate(gateway.transport.identity)
-        binding = bytes_identity(
-            _text(
+        if dialect is not None and dialect.model != model:
+            raise ConfigError("provider dialect model differs from the registered policy")
+        implementation = _IMPLEMENTATION if dialect is None else _DIALECT_IMPLEMENTATION
+        context_schema = _CONTEXT if dialect is None else _DIALECT_CONTEXT
+        configuration: dict[str, object] = {
+            "implementation": implementation.model_dump(mode="json"),
+            "context": context_schema.model_dump(mode="json"),
+            "settings": self._settings.model_dump(mode="json"),
+            "transport": self._transport.model_dump(mode="json"),
+            "limits": gateway.limits.model_dump(mode="json"),
+            "tools": [
                 {
-                    "implementation": _IMPLEMENTATION.model_dump(mode="json"),
-                    "context": _CONTEXT.model_dump(mode="json"),
-                    "settings": self._settings.model_dump(mode="json"),
-                    "transport": self._transport.model_dump(mode="json"),
-                    "limits": gateway.limits.model_dump(mode="json"),
-                    "tools": [
-                        {
-                            "schema": tool.schema.model_dump(mode="json"),
-                            "declaration": _object(tool.declaration, MAX_ARGUMENT_BYTES),
-                        }
-                        for tool in self._tools.values()
-                    ],
+                    "schema": tool.schema.model_dump(mode="json"),
+                    "declaration": _object(tool.declaration, MAX_ARGUMENT_BYTES),
                 }
-            ).encode("utf-8")
-        )
+                for tool in self._tools.values()
+            ],
+        }
+        if self._dialect_identity is not None:
+            configuration["dialect"] = self._dialect_identity.model_dump(mode="json")
+        binding = bytes_identity(_text(configuration).encode("utf-8"))
         self.spec = PolicySpec(
-            identity=ImplementationRef(
-                implementation=_IMPLEMENTATION, configuration_digest=binding
-            ),
+            identity=ImplementationRef(implementation=implementation, configuration_digest=binding),
             capabilities=PolicyCapability(
                 checkpoint="checkpointed",
                 context_component_id=_CONTEXT_SLOT,
-                context_schema=_CONTEXT,
+                context_schema=context_schema,
                 context_backend_fingerprint=binding,
             ),
         )
@@ -348,6 +393,8 @@ class StructuredProviderFactory:
         deadline.check()
         if self._gateway.transport.identity != self._transport:
             raise CapabilityError("provider transport identity changed after policy registration")
+        if self._dialect is not None and self._dialect.identity != self._dialect_identity:
+            raise CapabilityError("provider dialect identity changed after policy registration")
         if context is None:
             accepted = _Context(
                 policy_digest=self.spec.identity.configuration_digest,
@@ -372,6 +419,7 @@ class StructuredProviderFactory:
             self.spec.identity,
             accepted,
             self._cancelled,
+            self._dialect,
         )
 
     def _require_history(self, context: _Context, deadline: Deadline) -> None:
@@ -403,7 +451,8 @@ class StructuredProviderFactory:
                 receipt.status not in ("complete", "missing")
                 or completion is None
                 or receipt.request.policy != self.spec.identity
-                or receipt.request.wire_json != _wire(self._settings, self._tools, prefix)
+                or receipt.request.wire_json
+                != _wire(self._settings, self._tools, prefix, self._dialect)
                 or receipt.request.context_digest != bytes_identity(_encode_context(prefix))
                 or record_identity(receipt) != ref.digest
                 or completion.selection != selection
@@ -426,6 +475,7 @@ class StructuredProviderPolicy:
         identity: ImplementationRef,
         context: _Context,
         cancelled: Callable[[], bool] | None,
+        dialect: StructuredWireDialect | None = None,
     ) -> None:
         self._gateway = gateway
         self._settings = settings
@@ -434,6 +484,7 @@ class StructuredProviderPolicy:
         self._context = context
         self._context_bytes = _encode_context(context)
         self._cancelled = cancelled
+        self._dialect = dialect
         self._lineage: Lineage | None = None
         self._pending: ProviderReceipt | None = None
         self._closed = False
@@ -443,6 +494,8 @@ class StructuredProviderPolicy:
             raise CapabilityError("provider policy is closed")
 
     def _decode_completion(self, data: bytes) -> ProviderCompletion:
+        if self._dialect is not None:
+            return self._dialect.decode(data, self._resolve_selection)
         fields = read_json_object(data, max_bytes=MAX_WIRE_BYTES)
         report = _WireReport.model_validate(fields)
         if report.model != self._settings.model:
@@ -455,18 +508,13 @@ class StructuredProviderPolicy:
         try:
             message = _WireResponse.model_validate(fields).choices[0].message
             call = message.tool_calls[0]
-            if any(
-                turn.selection is not None and turn.selection.call_id == call.id
-                for turn in self._context.turns
-            ):
-                raise ValueError("provider reused an accepted tool call ID")
             selection = ToolSelection(
                 call_id=call.id,
                 name=call.function.name,
                 arguments=call.function.arguments,
                 assistant_text=message.content,
             )
-            action = _selection(self._tools, selection)
+            action = self._resolve_selection(selection)
         except (ArtifactIntegrityError, ValueError, RecursionError) as error:
             if usage is None:
                 raise
@@ -484,6 +532,14 @@ class StructuredProviderPolicy:
             action=action,
             usage=usage,
         )
+
+    def _resolve_selection(self, selection: ToolSelection) -> Payload:
+        if any(
+            turn.selection is not None and turn.selection.call_id == selection.call_id
+            for turn in self._context.turns
+        ):
+            raise ValueError("provider reused an accepted tool call ID")
+        return _selection(self._tools, selection)
 
     def propose(self, view: PolicyView, /) -> Payload:
         self._require_open()
@@ -508,7 +564,8 @@ class StructuredProviderPolicy:
             remaining_actions=view.remaining_actions,
             model=self._settings.model,
             max_completion_tokens=self._settings.max_completion_tokens,
-            wire_json=_wire(self._settings, self._tools, self._context),
+            wire_json=_wire(self._settings, self._tools, self._context, self._dialect),
+            wire_profile=self._dialect.wire_profile if self._dialect is not None else None,
         )
         self._lineage = view.lineage
         receipt = self._gateway.infer(

@@ -288,16 +288,25 @@ class Experiment:
         deadline.check()
         return MappingProxyType(parts), policy
 
-    def record(self, actions: int, *, timeout: float = 5.0) -> "Session":
+    def record(
+        self,
+        actions: int,
+        *,
+        timeout: float = 5.0,
+        attempt_id: str | None = None,
+        control: AttemptControl | None = None,
+    ) -> "Session":
         """Start recording a fresh trajectory with the declared action budget."""
-        deadline = Deadline.after(timeout)
+        if (attempt_id is None) != (control is None):
+            raise ValueError("nominated source attempts require their execution control")
+        deadline = control.deadline if control is not None else Deadline.after(timeout)
         if type(actions) is not int or not 1 <= actions <= MAX_SESSION_ACTIONS:
             raise ValueError("invalid local action budget")
         lineage = Lineage(
             experiment_id=self.experiment_id,
             trajectory_id=_id("trj"),
             branch_id=None,
-            attempt_id=_id("att"),
+            attempt_id=_id("att") if attempt_id is None else attempt_id,
         )
         start = self.store.put(
             AttemptStart(
@@ -308,11 +317,19 @@ class Experiment:
                 slots=self._slots,
             )
         )
+        if control is not None:
+            control.check()
         _publish_exact(self.store, "record_started", lineage, start)
         try:
             with ExitStack() as resources:
+                if control is not None:
+                    control.phase("validating")
                 parts, policy = self._resources(resources, None, deadline)
-                return Session(self, lineage, parts, policy, resources.pop_all(), actions)
+                if control is not None:
+                    control.phase("running")
+                return Session(
+                    self, lineage, parts, policy, resources.pop_all(), actions, control=control
+                )
         except Exception as error:
             self._terminate_setup(lineage, _reason(error), None, None, actions)
             raise
