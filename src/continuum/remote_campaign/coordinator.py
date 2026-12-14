@@ -270,6 +270,8 @@ class Coordinator:
                     raise LeaseLost("remote attempt tried to repeat or skip a phase") from error
             case "admit-provider":
                 admission = decode_record(AdmitProvider, body)
+                if admission.admission.money is not None:
+                    raise CapabilityError("metered provider dispatch requires the local controller")
                 lease, _ = self._assignment(principal, admission.token)
                 ticket = self.campaign.admit_provider(lease, admission.admission)
                 return encode_record(
@@ -279,6 +281,10 @@ class Coordinator:
                 )
             case "settle-provider":
                 settlement = decode_record(SettleProvider, body)
+                if settlement.settlement.billing != "offline_no_billing":
+                    raise CapabilityError(
+                        "metered provider settlement requires the local controller"
+                    )
                 lease, _ = self._assignment(principal, settlement.token)
                 if (settlement.ticket.attempt_id, settlement.ticket.campaign_id) != (
                     lease.attempt_id,

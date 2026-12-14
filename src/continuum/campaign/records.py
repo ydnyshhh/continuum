@@ -3,11 +3,18 @@
 from dataclasses import dataclass
 from typing import Annotated, Literal, Self, cast
 
-from pydantic import Field, StringConstraints, model_validator
+from pydantic import (
+    Field,
+    SerializerFunctionWrapHandler,
+    StringConstraints,
+    model_serializer,
+    model_validator,
+)
 
 from ..core.canonical import json_bytes
 from ..v2 import BlobRef, DomainPayload, ImplementationRef, bytes_identity, record_identity
 from ..v2.records import Digest, Name, V2Record
+from .monetary import MonetaryEvidence, MonetaryPolicy, MonetaryRequest
 
 type Count = Annotated[int, Field(ge=0, le=2**62)]
 type Tokens = Annotated[int, Field(ge=0, le=10**9)]
@@ -73,7 +80,16 @@ class Usage(_Vector):
     environment_ms: Count = 0
 
 
-class CampaignPolicy(V2Record):
+class _MonetaryRecord(V2Record):
+    @model_serializer(mode="wrap")
+    def _serialize_money(self, serializer: SerializerFunctionWrapHandler) -> dict[str, object]:
+        value = cast(dict[str, object], serializer(self))
+        if value.get("money") is None:
+            value.pop("money", None)
+        return value
+
+
+class CampaignPolicy(_MonetaryRecord):
     record_kind: Literal["campaign-policy"] = "campaign-policy"
     budget: Usage
     namespace: Name = "local"
@@ -82,6 +98,7 @@ class CampaignPolicy(V2Record):
     lease_ms: Annotated[int, Field(ge=50, le=600_000)] = 30_000
     retry_ms: Annotated[int, Field(ge=0, le=60_000)] = 0
     max_attempts: Annotated[int, Field(ge=1, le=8)] = 2
+    money: MonetaryPolicy | None = None
 
     @model_validator(mode="after")
     def planning_bounds(self) -> Self:
@@ -160,15 +177,22 @@ class AttemptResult(V2Record):
         return self
 
 
-class ProviderAdmission(V2Record):
-    """The supported synthetic endpoint has no monetary billing."""
+class ProviderAdmission(_MonetaryRecord):
+    """Reserve tokens and, when explicitly metered, bind a monetary request."""
 
     record_kind: Literal["campaign-provider-admission"] = "campaign-provider-admission"
     client_request_id: RequestId
     model: ProviderModel
-    endpoint_class: Literal["offline_mock"] = "offline_mock"
+    endpoint_class: Literal["offline_mock", "hosted_metered"] = "offline_mock"
     input_tokens: Tokens
     output_tokens: Tokens
+    money: MonetaryRequest | None = None
+
+    @model_validator(mode="after")
+    def check_endpoint(self) -> Self:
+        if (self.endpoint_class == "hosted_metered") != (self.money is not None):
+            raise ValueError("metered endpoint and monetary request must be declared together")
+        return self
 
     @property
     def exposure(self) -> Usage:
@@ -184,7 +208,7 @@ class ProviderTicket(DomainPayload):
     admission_digest: Digest
 
 
-class ProviderSettlement(V2Record):
+class ProviderSettlement(_MonetaryRecord):
     record_kind: Literal["campaign-provider-settlement"] = "campaign-provider-settlement"
     status: ProviderStatus
     provider_request_id: RequestId | None = None
@@ -193,10 +217,22 @@ class ProviderSettlement(V2Record):
     reported_total_tokens: Tokens | None = None
     cached_tokens: Tokens | None = None
     reasoning_tokens: Tokens | None = None
-    billing: Literal["offline_no_billing"] = "offline_no_billing"
+    billing: Literal["offline_no_billing", "tariff_estimate"] = "offline_no_billing"
+    money: MonetaryEvidence | None = None
 
     @model_validator(mode="after")
     def coverage_matches_status(self) -> Self:
+        if self.money is not None and self.billing != "tariff_estimate":
+            raise ValueError("offline settlement cannot carry monetary evidence")
+        if (
+            self.money is not None
+            and self.money.cache_write_tokens is not None
+            and (
+                self.input_tokens is None
+                or self.money.cache_write_tokens + (self.cached_tokens or 0) > self.input_tokens
+            )
+        ):
+            raise ValueError("cache-write tokens must be included in observed input tokens")
         if self.status in ("unknown", "not_dispatched") and (
             self.input_tokens is not None
             or self.output_tokens is not None
@@ -209,8 +245,18 @@ class ProviderSettlement(V2Record):
             self.status == "partial"
             and self.input_tokens is not None
             and self.output_tokens is not None
+            and (self.money is None or not self.money.unverified_cost_format)
         ):
             raise ValueError("partial provider usage must have missing token coverage")
+        if (
+            self.money is not None
+            and self.money.unverified_cost_format
+            and (
+                self.status not in ("unknown", "partial", "over_budget")
+                or self.money.reported_cost_microusd is not None
+            )
+        ):
+            raise ValueError("unverified provider cost must remain unresolved")
         if self.status == "not_dispatched" and self.provider_request_id is not None:
             raise ValueError("non-dispatch cannot have a provider-side request identity")
         if self.cached_tokens is not None and (

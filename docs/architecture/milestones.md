@@ -34,6 +34,8 @@
 | M29 Offline research validation and reproducibility | VERIFIED | Exact archived and independent installed checks cover the registered studies, native fidelity, 10,000-job offline capacity, and matched local scaling. The publication records the observed null cost result and unresolved live-study gates. [ADR 0043](adr/0043-offline-research-successor.md) · [Acceptance evidence](#m29-offline-research-verification) |
 | M30A Offline alpha preparation | VERIFIED | Windows and Ubuntu reproduced exact package artifacts and detached quickstarts with zero provider calls. [ADR 0044](adr/0044-alpha-maintenance-boundaries.md) · [Alpha gate](release-alpha.md) |
 | M30B Public alpha publication | BLOCKED | Owner license, release scope, metadata, and publication approval are pending. [Decision queue](release-alpha.md#owner-decisions-and-publication-gate) |
+| M31 Prime Hosted offline implementation | IN VERIFICATION | Modeled Prime tool replies, local campaign reservations, and immutable zero-spend research planning are undergoing exact-source verification. [ADR 0045](adr/0045-metered-hosted-inference.md) |
+| M31 Prime Hosted paid canary | BLOCKED | The authenticated catalog marks exact Kimi K3 as Gateway. Both model contracts, inference entitlement, and owner approval are prerequisites for a fresh executable plan. [Canary and exploratory protocol](../research/experiments/live-credit-assignment/protocol.md) |
 
 The initial audit found an empty workspace with no Git metadata, license, dependency lock or prior tests. The source specification is revision 0.1 dated 2026-12-12. Public licensing and publication require owner review.
 

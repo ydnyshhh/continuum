@@ -8,6 +8,7 @@ from contextvars import ContextVar
 from dataclasses import dataclass
 from pathlib import Path
 from threading import Lock
+from time import monotonic_ns
 from typing import Never, Protocol, cast
 from uuid import uuid4
 
@@ -60,13 +61,24 @@ type _ObserveSettlement = Callable[[ProviderReceipt], None]
 
 
 @dataclass(frozen=True, slots=True)
+class MeteredDispatch:
+    start: Callable[[], None]
+    settle: _ObserveSettlement
+    expires_utc_ns: int | None = None
+
+
+@dataclass(frozen=True, slots=True)
 class _DispatchAccounting:
     check: Callable[[], None]
-    admit: Callable[[ProviderReceipt], _ObserveSettlement]
+    admit: Callable[[ProviderReceipt], _ObserveSettlement | MeteredDispatch]
+    transport: ImplementationRef | None = None
 
 
 _accounting: ContextVar[_DispatchAccounting | None] = ContextVar(
     "structured_provider_dispatch_accounting", default=None
+)
+_dispatch_permit: ContextVar[tuple[ImplementationRef, str, str, int | None] | None] = ContextVar(
+    "metered_provider_dispatch_permit", default=None
 )
 
 
@@ -80,6 +92,31 @@ def account_offline_dispatch(
         yield
     finally:
         _accounting.reset(token)
+
+
+@contextmanager
+def account_metered_dispatch(
+    transport: ImplementationRef,
+    check: Callable[[], None],
+    admit: Callable[[ProviderReceipt], MeteredDispatch],
+) -> Iterator[None]:
+    """Install the local campaign admission hook for one exact transport."""
+    token = _accounting.set(_DispatchAccounting(check, admit, transport))
+    try:
+        yield
+    finally:
+        _accounting.reset(token)
+
+
+def require_metered_dispatch(
+    transport: ImplementationRef, request_id: str, wire: bytes
+) -> int | None:
+    """Consume the single-use grant issued after the campaign dispatch marker."""
+    permit = _dispatch_permit.get()
+    if permit is None or permit[:3] != (transport, request_id, bytes_identity(wire)):
+        raise ConfigError("Prime transport requires a matching campaign dispatch permit")
+    _dispatch_permit.set(None)
+    return permit[3]
 
 
 class StructuredTransport(Protocol):
@@ -429,6 +466,8 @@ class StructuredProviderGateway:
         completion: ProviderCompletion | None = None,
         rejected_usage: ProviderReportedUsage | None = None,
         observe: _ObserveSettlement | None = None,
+        transport_elapsed_ns: int | None = None,
+        http_status: int | None = None,
     ) -> ProviderReceipt:
         receipt = admitted.model_copy(
             update={
@@ -436,6 +475,8 @@ class StructuredProviderGateway:
                 "completion": completion,
                 "rejected_usage": rejected_usage,
                 "provider_request_id": provider_request_id,
+                "transport_elapsed_ns": transport_elapsed_ns,
+                "http_status": http_status,
             }
         )
         with self._transaction(write=True) as db:
@@ -460,6 +501,8 @@ class StructuredProviderGateway:
         provider_request_id: str | None = None,
         report: ProviderReportedUsage | None = None,
         observe: _ObserveSettlement | None = None,
+        transport_elapsed_ns: int | None = None,
+        http_status: int | None = None,
     ) -> Never:
         if provider_request_id is None and isinstance(error, UncertainProviderResult):
             provider_request_id = _provider_id(error.provider_request_id)
@@ -472,6 +515,8 @@ class StructuredProviderGateway:
             provider_request_id=provider_request_id,
             rejected_usage=report,
             observe=observe,
+            transport_elapsed_ns=transport_elapsed_ns,
+            http_status=http_status,
         )
         _check_request(deadline, cancelled)
         if overage:
@@ -499,26 +544,64 @@ class StructuredProviderGateway:
         if transport.identity != self._binding:
             raise ConfigError("provider transport identity changed after ledger initialization")
         accounting = _accounting.get()
+        prime = request.wire_profile == "prime-chat-v1"
+        if prime:
+            from .prime_inference import PrimeHostedTransport
+
+            if type(transport) is not PrimeHostedTransport:
+                raise ConfigError("Prime wire requires the registered Prime transport")
+            if accounting is None and not transport.offline:
+                raise ConfigError("live provider dispatch requires local campaign authority")
+            transport.validate_request(request.wire, self.limits.prompt_reserve_per_request)
         if accounting is not None:
-            if type(transport) is not MockToolTransport:
+            if prime and accounting.transport != transport.identity:
+                raise ConfigError("Prime transport does not match the campaign dispatch scope")
+            if not prime and (
+                type(transport) is not MockToolTransport or accounting.transport is not None
+            ):
                 raise ConfigError("campaign provider dispatch requires the shipped offline mock")
             accounting.check()
         _check_request(deadline, cancelled)
         admitted = self._admit(request)
         if admitted.status != "admitted":
+            if prime and accounting is not None:
+                raise UncertainProviderResult(
+                    "metered operation already has a receipt; reconcile it"
+                )
             _check_request(deadline, cancelled)
             return admitted
         observe = None
+        grant = None
         try:
             if accounting is not None:
-                observe = accounting.admit(admitted)
+                registration = accounting.admit(admitted)
+                if isinstance(registration, MeteredDispatch):
+                    grant = registration
+                    observe = grant.settle
+                else:
+                    observe = registration
             _check_request(deadline, cancelled)
             if accounting is not None:
                 accounting.check()
+            if prime and accounting is not None:
+                if grant is None:
+                    raise ConfigError("Prime admission did not produce a metered dispatch grant")
+                grant.start()
         except Exception:
             self._settle(admitted, "not_dispatched", observe=observe)
             raise
 
+        permit = None
+        if grant is not None:
+            permit = _dispatch_permit.set(
+                (
+                    transport.identity,
+                    admitted.client_request_id,
+                    admitted.wire_digest,
+                    grant.expires_utc_ns,
+                )
+            )
+        started = monotonic_ns() if prime else None
         try:
             delivered = transport.send(
                 request.wire,
@@ -526,12 +609,34 @@ class StructuredProviderGateway:
                 deadline,
                 cancelled,
             )
-        except ProviderUnavailable:
+        except ProviderUnavailable as error:
+            if prime:
+                self._unknown(
+                    admitted,
+                    error,
+                    deadline=deadline,
+                    cancelled=cancelled,
+                    observe=observe,
+                    transport_elapsed_ns=_elapsed(started),
+                )
             self._settle(admitted, "not_dispatched", observe=observe)
             _check_request(deadline, cancelled)
             raise
         except Exception as error:
-            self._unknown(admitted, error, deadline=deadline, cancelled=cancelled, observe=observe)
+            status_code = getattr(error, "http_status", None) if prime else None
+            self._unknown(
+                admitted,
+                error,
+                deadline=deadline,
+                cancelled=cancelled,
+                observe=observe,
+                transport_elapsed_ns=_elapsed(started),
+                http_status=status_code if type(status_code) is int else None,
+            )
+        finally:
+            if permit is not None:
+                _dispatch_permit.reset(permit)
+        elapsed = _elapsed(started)
 
         reply: TransportReply | None = None
         try:
@@ -550,6 +655,8 @@ class StructuredProviderGateway:
                 provider_request_id=reply.provider_request_id if reply is not None else None,
                 report=error.report if isinstance(error, ProviderActionRejected) else None,
                 observe=observe,
+                transport_elapsed_ns=elapsed,
+                http_status=200 if prime else None,
             )
 
         status = self._usage_status(admitted, completion)
@@ -559,8 +666,16 @@ class StructuredProviderGateway:
             provider_request_id=reply.provider_request_id,
             completion=completion,
             observe=observe,
+            transport_elapsed_ns=elapsed,
+            http_status=200 if prime else None,
         )
         _check_request(deadline, cancelled)
         if status == "over_budget":
             raise BudgetExceeded("provider exceeded its configured token reservation")
+        if prime and grant is not None and status != "complete":
+            raise UncertainProviderResult("metered provider usage requires reconciliation")
         return settled
+
+
+def _elapsed(started: int | None) -> int | None:
+    return monotonic_ns() - started if started is not None else None
