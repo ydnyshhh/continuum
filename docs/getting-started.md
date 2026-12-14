@@ -15,13 +15,13 @@ The commands also work in PowerShell. Dependency setup can use a package registr
 
 ## From a local wheel outside the checkout
 
-Create a new directory. Copy the locally verified wheel and `examples/quickstart/allocation.toml` into it. The examples assume an offline uv cache populated with the pinned base dependencies.
+Create a new directory. Copy the locally verified wheel, `pyproject.toml`, `uv.lock`, and `examples/quickstart/allocation.toml` into it. Use the lockfile from the wheel's source revision to resolve the offline cache. The locked sync installs the base dependencies, and the following command installs the verified wheel without a second dependency resolution.
 
 ### Bash
 
 ~~~sh
-uv venv --offline --python 3.12.11 .venv
-uv pip install --offline --python .venv/bin/python ./continuum_counterfactual-0.1.0.dev0-py3-none-any.whl
+uv sync --locked --offline --no-dev --no-install-project --python 3.12.11
+uv pip install --offline --no-deps --python .venv/bin/python ./continuum_counterfactual-0.1.0.dev0-py3-none-any.whl
 .venv/bin/continuum experiment plan --config allocation.toml --dry-run
 .venv/bin/continuum experiment run --config allocation.toml --output first-replay
 .venv/bin/continuum experiment checkpoints --run first-replay
@@ -31,8 +31,8 @@ uv pip install --offline --python .venv/bin/python ./continuum_counterfactual-0.
 ### PowerShell
 
 ~~~powershell
-uv venv --offline --python 3.12.11 .venv
-uv pip install --offline --python .venv/Scripts/python.exe ./continuum_counterfactual-0.1.0.dev0-py3-none-any.whl
+uv sync --locked --offline --no-dev --no-install-project --python 3.12.11
+uv pip install --offline --no-deps --python .venv/Scripts/python.exe ./continuum_counterfactual-0.1.0.dev0-py3-none-any.whl
 & .venv/Scripts/continuum.exe experiment plan --config allocation.toml --dry-run
 & .venv/Scripts/continuum.exe experiment run --config allocation.toml --output first-replay
 & .venv/Scripts/continuum.exe experiment checkpoints --run first-replay

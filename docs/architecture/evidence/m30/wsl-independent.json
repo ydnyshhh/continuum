@@ -1,0 +1,27 @@
+{
+  "dependency_components": [
+    "annotated-types",
+    "continuum-counterfactual",
+    "pydantic",
+    "pydantic-core",
+    "typing-extensions",
+    "typing-inspection"
+  ],
+  "notice_files_rehashed": 5,
+  "python": "3.12.11",
+  "quickstart": {
+    "allocation_report_equal_to_audit": true,
+    "checkpoint_output_shape": "dict",
+    "max_action_admissions": 27,
+    "n_invalid": 0,
+    "n_valid": 8,
+    "planned_branches": 8,
+    "provider_calls": 0
+  },
+  "verified_retained_hashes": {
+    "continuum_counterfactual-0.1.0.dev0-py3-none-any.whl": "4ac78daa579b32b8a34f3c20152c27db3596baf01a258ec48a9c987ec239ec3a",
+    "continuum_counterfactual-0.1.0.dev0.tar.gz": "6b63ea5617ef78ff11fde7741a97fc8f95e270d778889e6bc315d54076fe8eaf",
+    "dependency-notice-inventory.json": "84ec078aee0fde6bd02e6fc287fa8f769ab9e0963700007ddef23907bc47c57c",
+    "sbom.cdx.json": "761ef273ffde97e5822624d330c580c2b63ea8297b7a6670b89d04d8e1aae1c0"
+  }
+}

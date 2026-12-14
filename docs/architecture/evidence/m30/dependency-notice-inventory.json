@@ -1,0 +1,91 @@
+[
+  {
+    "license_classifiers": [
+      "License :: OSI Approved :: MIT License"
+    ],
+    "license_expression": "MIT",
+    "license_metadata": null,
+    "name": "annotated-types",
+    "notice_files_sha256": {
+      "annotated_types-0.8.0.dist-info/licenses/LICENSE": "fe1049884b1a0d9342901e88e07f32925d24b3121d9972b6a6805fb9824b095d"
+    },
+    "requirements": [],
+    "version": "0.8.0"
+  },
+  {
+    "license_classifiers": [],
+    "license_expression": null,
+    "license_metadata": null,
+    "name": "continuum-counterfactual",
+    "notice_files_sha256": {},
+    "requirements": [
+      "datasets==5.0.1; extra == 'verifiers'",
+      "httpx==0.29.0; extra == 'verifiers'",
+      "inspect-ai==0.3.167; extra == 'inspect'",
+      "openai==2.54.0; extra == 'verifiers'",
+      "playwright==1.56.0; extra == 'browser'",
+      "pydantic==2.11.7",
+      "verifiers==0.1.4; extra == 'verifiers'"
+    ],
+    "version": "0.1.0.dev0"
+  },
+  {
+    "license_classifiers": [
+      "License :: OSI Approved :: MIT License"
+    ],
+    "license_expression": "MIT",
+    "license_metadata": null,
+    "name": "pydantic",
+    "notice_files_sha256": {
+      "pydantic-2.11.7.dist-info/licenses/LICENSE": "a9e186f3ca16b5eef84318e7a701721351a00cb7b8ae3a4394b67b49e3529ef3"
+    },
+    "requirements": [
+      "annotated-types>=0.6.0",
+      "email-validator>=2.0.0; extra == 'email'",
+      "pydantic-core==2.33.2",
+      "typing-extensions>=4.12.2",
+      "typing-inspection>=0.4.0",
+      "tzdata; (python_version >= '3.9' and platform_system == 'Windows') and extra == 'timezone'"
+    ],
+    "version": "2.11.7"
+  },
+  {
+    "license_classifiers": [
+      "License :: OSI Approved :: MIT License"
+    ],
+    "license_expression": null,
+    "license_metadata": "MIT",
+    "name": "pydantic-core",
+    "notice_files_sha256": {
+      "pydantic_core-2.33.2.dist-info/licenses/LICENSE": "fbe7f615f18d135c07000e5a86325db27f42c7729699ef166ac1f7a3f4586bf4"
+    },
+    "requirements": [
+      "typing-extensions>=4.6.0,!=4.7.0"
+    ],
+    "version": "2.33.2"
+  },
+  {
+    "license_classifiers": [],
+    "license_expression": "PSF-2.0",
+    "license_metadata": null,
+    "name": "typing-extensions",
+    "notice_files_sha256": {
+      "typing_extensions-4.16.0.dist-info/licenses/LICENSE": "3b2f81fe21d181c499c59a256c8e1968455d6689d269aa85373bfb6af41da3bf"
+    },
+    "requirements": [],
+    "version": "4.16.0"
+  },
+  {
+    "license_classifiers": [],
+    "license_expression": "MIT",
+    "license_metadata": null,
+    "name": "typing-inspection",
+    "notice_files_sha256": {
+      "typing_inspection-0.4.5.dist-info/licenses/LICENSE": "804b59b25f2c31bd278f9202a19ae49a3945aa2664387e2d0a128c7cacc61ec3"
+    },
+    "requirements": [
+      "typing-extensions>=4.15.0"
+    ],
+    "version": "0.4.5"
+  }
+]

@@ -1,0 +1,89 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
+  "bomFormat": "CycloneDX",
+  "components": [
+    {
+      "bom-ref": "annotated-types",
+      "name": "annotated-types",
+      "purl": "pkg:pypi/annotated-types@0.8.0",
+      "type": "library",
+      "version": "0.8.0"
+    },
+    {
+      "bom-ref": "pydantic",
+      "name": "pydantic",
+      "purl": "pkg:pypi/pydantic@2.11.7",
+      "type": "library",
+      "version": "2.11.7"
+    },
+    {
+      "bom-ref": "pydantic-core",
+      "name": "pydantic-core",
+      "purl": "pkg:pypi/pydantic-core@2.33.2",
+      "type": "library",
+      "version": "2.33.2"
+    },
+    {
+      "bom-ref": "typing-extensions",
+      "name": "typing-extensions",
+      "purl": "pkg:pypi/typing-extensions@4.16.0",
+      "type": "library",
+      "version": "4.16.0"
+    },
+    {
+      "bom-ref": "typing-inspection",
+      "name": "typing-inspection",
+      "purl": "pkg:pypi/typing-inspection@0.4.5",
+      "type": "library",
+      "version": "0.4.5"
+    }
+  ],
+  "dependencies": [
+    {
+      "dependsOn": [],
+      "ref": "annotated-types"
+    },
+    {
+      "dependsOn": [
+        "pydantic"
+      ],
+      "ref": "continuum-counterfactual"
+    },
+    {
+      "dependsOn": [
+        "annotated-types",
+        "pydantic-core",
+        "typing-extensions",
+        "typing-inspection"
+      ],
+      "ref": "pydantic"
+    },
+    {
+      "dependsOn": [
+        "typing-extensions"
+      ],
+      "ref": "pydantic-core"
+    },
+    {
+      "dependsOn": [],
+      "ref": "typing-extensions"
+    },
+    {
+      "dependsOn": [
+        "typing-extensions"
+      ],
+      "ref": "typing-inspection"
+    }
+  ],
+  "metadata": {
+    "component": {
+      "bom-ref": "continuum-counterfactual",
+      "name": "continuum-counterfactual",
+      "purl": "pkg:pypi/continuum-counterfactual@0.1.0.dev0",
+      "type": "library",
+      "version": "0.1.0.dev0"
+    }
+  },
+  "specVersion": "1.6",
+  "version": 1
+}
