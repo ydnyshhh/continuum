@@ -1,5 +1,10 @@
 # Changelog
 
+## Offline alpha preparation
+
+- Document the existing generic SDK, historical readers, provider and backend boundaries, and release decisions. Add an installed offline example with two source cuts and a nested branch.
+- Verify local documentation navigation and retain a checked wheel, source distribution, base software inventory, and SHA-256 manifest on request.
+
 ## 0.1.0.dev0
 
 - Defined the local execution contract, state boundary, artifact format, and scope of the initial fixture.

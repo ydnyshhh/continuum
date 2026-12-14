@@ -1,5 +1,6 @@
 """Build from source and exercise the installed entry point without network access."""
 
+import argparse
 import csv
 import gzip
 import hashlib
@@ -15,7 +16,7 @@ from base64 import urlsafe_b64encode
 from configparser import ConfigParser
 from email.parser import BytesParser
 from pathlib import Path
-from shutil import copytree, ignore_patterns
+from shutil import copyfile, copytree, ignore_patterns
 from tempfile import TemporaryDirectory
 from textwrap import dedent
 from time import monotonic
@@ -53,6 +54,7 @@ REQUIRED_SOURCE_EVIDENCE = (
     RESEARCH_EVIDENCE / "evidence/run_manifest.json",
     RESEARCH_EVIDENCE / "evidence/publication_manifest.json",
 )
+RELEASE_EXAMPLE = Path("examples/quickstart/nested-scheduling.py")
 NATIVE_SAMPLE_MEMBER_BYTES = 2_000_000
 NATIVE_SAMPLE_TAR_BYTES = 8_100_000
 
@@ -67,6 +69,8 @@ def run(
     environment = os.environ.copy()
     environment.pop("PYTHONPATH", None)
     environment.pop("PYTHONHOME", None)
+    for name in ("PRIME_API_KEY", "OPENAI_API_KEY", "ANTHROPIC_API_KEY", "PRIME_TEAM_ID"):
+        environment.pop(name, None)
     environment["UV_OFFLINE"] = "1"
     environment["UV_PYTHON_DOWNLOADS"] = "never"
     environment["UV_LINK_MODE"] = "copy"
@@ -605,7 +609,67 @@ def verify_installed_downstream(python: str, work: Path, dist: Path) -> None:
     print("Detached package passed runtime and strict typing checks and rejected the wrong type.")
 
 
+def retain_release(output: Path, wheel: Path, sdist: Path, inventory: Path) -> None:
+    """Retain an exact verified build, with a manifest written after all payloads."""
+    rows = json.loads(inventory.read_bytes())
+    components = [
+        {
+            "type": "library",
+            "name": row["name"],
+            "version": row["version"],
+            "purl": f"pkg:pypi/{row['name']}@{row['version']}",
+            "bom-ref": row["name"],
+        }
+        for row in rows
+    ]
+    (project,) = [
+        component for component in components if component["name"] == "continuum-counterfactual"
+    ]
+    by_name = {str(component["name"]): component for component in components}
+    dependencies = []
+    for row in rows:
+        names = set()
+        for raw in row["requirements"]:
+            requirement = Requirement(raw)
+            if requirement.marker is None or requirement.marker.evaluate({"extra": ""}):
+                key = re.sub(r"[-_.]+", "-", requirement.name).lower()
+                if key not in by_name:
+                    raise RuntimeError(f"base installation lacks dependency {key}")
+                names.add(key)
+        dependencies.append({"ref": row["name"], "dependsOn": sorted(names)})
+    sbom = {
+        "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
+        "bomFormat": "CycloneDX",
+        "specVersion": "1.6",
+        "version": 1,
+        "metadata": {"component": project},
+        "components": [component for component in components if component != project],
+        "dependencies": dependencies,
+    }
+    output.mkdir(parents=True, exist_ok=False)
+    for artifact in (wheel, sdist):
+        copyfile(artifact, output / artifact.name)
+    copyfile(inventory, output / "dependency-notice-inventory.json")
+    with (output / "sbom.cdx.json").open("x", encoding="utf-8", newline="\n") as handle:
+        json.dump(sbom, handle, indent=2, sort_keys=True)
+        handle.write("\n")
+    manifest = {
+        "schema_version": 1,
+        "profile": "locked-offline-base-install",
+        "lock_sha256": checksum(ROOT / "uv.lock"),
+        "files": {file.name: checksum(file) for file in sorted(output.iterdir())},
+    }
+    with (output / "build-verification.json").open("x", encoding="utf-8", newline="\n") as handle:
+        json.dump(manifest, handle, indent=2, sort_keys=True)
+        handle.write("\n")
+
+
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--retain-to", type=Path, help="write verified files to a new directory")
+    retain_to = parser.parse_args().retain_to
+    if retain_to is not None and retain_to.exists():
+        parser.error("--retain-to must name a new directory")
     with (
         TemporaryDirectory(prefix=".continuum-install-", dir=ROOT) as scratch,
         TemporaryDirectory(prefix="continuum-smoke-") as external,
@@ -636,6 +700,15 @@ def main() -> None:
         python = str(bin_dir / f"python{suffix}")
         run("uv", "pip", "install", "--no-deps", "--python", python, str(wheel))
         run("uv", "pip", "check", "--python", python)
+        inventory = work / "installed-base.json"
+        if retain_to is not None:
+            run(
+                python,
+                "-I",
+                str(ROOT / "scripts/release_inventory.py"),
+                str(inventory),
+                cwd=run_cwd,
+            )
         run(
             python,
             "-I",
@@ -656,6 +729,14 @@ def main() -> None:
         )
         cli = bin_dir / f"continuum{suffix}"
         verify_installed_downstream(python, run_cwd, work / "m19-dist")
+        example = run_cwd / RELEASE_EXAMPLE.name
+        copyfile(ROOT / RELEASE_EXAMPLE, example)
+        branch = json.loads(
+            run(python, "-I", str(example), "nested-scheduling", cwd=run_cwd, capture=True)
+        )
+        if branch["root_cuts"] != 2 or branch["nested_score"] != 0.5 or branch["events"] < 1:
+            raise RuntimeError("installed multi-cut scheduling example diverged")
+        print("Installed scheduling example audited two source cuts and a nested scored branch.")
         verify_installed_commands(cli, run_cwd)
         verify_installed_experiment(cli, run_cwd)
         verify_installed_queue(cli, run_cwd)
@@ -667,6 +748,8 @@ def main() -> None:
         if native_sample := os.environ.get("CONTINUUM_VM_EVIDENCE_ARCHIVE"):
             verify_installed_native_sample(python, run_cwd, Path(native_sample))
             print("Installed auditor verified the explicitly supplied local native sample.")
+        if retain_to is not None:
+            retain_release(retain_to, wheel, sdist, inventory)
         print(f"Reproducible source distribution {sdist.name} {first_build[sdist.name]}")
         print(f"Reproducible wheel {wheel.name} {first_build[wheel.name]}")
         print("Fresh offline installation reproduced the fixtures.")

@@ -43,12 +43,14 @@ jobs:
         env:
           PYRIGHT_PYTHON_IGNORE_WARNINGS: '1'
       - name: Test
-        run: uv run --offline --no-sync pytest -q
+        run: uv run --offline --no-sync pytest -q -rs --junitxml=offline-conformance.xml
         env:
           CONTINUUM_TEST_BROWSER: ${{ runner.os == 'Windows' && '1' || '0' }}
           HF_DATASETS_OFFLINE: '1'
           HF_HUB_DISABLE_TELEMETRY: '1'
           HF_HUB_OFFLINE: '1'
           INSPECT_DISPLAY: none
+      - name: Verify offline documentation navigation
+        run: uv run --offline --no-sync python scripts/verify_docs.py
       - name: Verify reproducible distributions and clean offline install
         run: uv run --offline --no-sync python scripts/verify_install.py

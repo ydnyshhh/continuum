@@ -473,7 +473,8 @@ def test_gateway_settlement_reconciles_after_campaign_transaction_interruption(
 
 def test_cancel_after_provider_reservation_releases_confirmed_nondispatch(tmp_path, monkeypatch):
     experiment, plan, gateway, transport = _setup(tmp_path, replies=[_reply("run", 3, None)])
-    campaign = _campaign(tmp_path, experiment, plan)
+    # Keep the lease live while this test injects cancellation after admission.
+    campaign = _campaign(tmp_path, experiment, plan, clock_ns=lambda: 0)
     reserve = Attempt.admit_provider
 
     def cancel_after_reserve(attempt, admission):

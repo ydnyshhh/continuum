@@ -1,0 +1,79 @@
+{
+  "source": {
+    "commit": "25467c5b7a290757267c1162db938ffefc6dd2dc",
+    "tree": "c089cd866d8313e1ab57de965074bc6504922980",
+    "archive_sha256": "f569e459dd4b92c2ff292ff7afae8a2556169e0a2f142888bc389a9f8d6fcdfa"
+  },
+  "environment": {
+    "operating_system": "Ubuntu 24.04 WSL2",
+    "kernel": "6.18.58.1-microsoft-standard-WSL2",
+    "filesystem": "ext4",
+    "python": "3.12.11",
+    "uv": "0.11.4",
+    "node": "22.16.0",
+    "dependency_mode": "cached offline"
+  },
+  "package_gate": {
+    "commands": [
+      "uv sync --locked --offline --python 3.12.11",
+      "uv run --offline --no-sync python scripts/verify_docs.py",
+      "uv run --offline --no-sync python scripts/verify_install.py --retain-to <fresh-directory>"
+    ],
+    "passed": true,
+    "local_doc_links": 51,
+    "local_doc_entry_points": 5,
+    "two_builds_agreed": true,
+    "offline_install_passed": true,
+    "detached_scheduling_cuts": 2,
+    "detached_nested_score": 0.5,
+    "audit_quickstart_seconds": 2.58
+  },
+  "detached_readback": {
+    "inputs": [
+      "pyproject.toml",
+      "uv.lock",
+      "allocation.toml",
+      "exact retained wheel"
+    ],
+    "commands": [
+      "uv sync --locked --offline --no-dev --no-install-project --python 3.12.11",
+      "uv pip install --offline --no-deps --python .venv/bin/python ./continuum_counterfactual-0.1.0.dev0-py3-none-any.whl",
+      ".venv/bin/continuum experiment doctor --profile allocation",
+      ".venv/bin/continuum experiment plan --config allocation.toml --dry-run",
+      ".venv/bin/continuum experiment run --config allocation.toml --output first-replay",
+      ".venv/bin/continuum experiment checkpoints --run first-replay",
+      ".venv/bin/continuum experiment audit --run first-replay"
+    ],
+    "passed": true,
+    "plan_and_run": {
+      "allocation_report_equal_to_audit": true,
+      "checkpoint_output_shape": "dict",
+      "max_action_admissions": 27,
+      "n_invalid": 0,
+      "n_valid": 8,
+      "planned_branches": 8,
+      "provider_calls": 0
+    },
+    "historical_score": 0,
+    "alternative_scores": [
+      1,
+      1
+    ],
+    "dependency_components": [
+      "annotated-types",
+      "continuum-counterfactual",
+      "pydantic",
+      "pydantic-core",
+      "typing-extensions",
+      "typing-inspection"
+    ],
+    "notice_files_rehashed": 5,
+    "retained_sha256": {
+      "continuum_counterfactual-0.1.0.dev0-py3-none-any.whl": "4ac78daa579b32b8a34f3c20152c27db3596baf01a258ec48a9c987ec239ec3a",
+      "continuum_counterfactual-0.1.0.dev0.tar.gz": "6b63ea5617ef78ff11fde7741a97fc8f95e270d778889e6bc315d54076fe8eaf",
+      "dependency-notice-inventory.json": "84ec078aee0fde6bd02e6fc287fa8f769ab9e0963700007ddef23907bc47c57c",
+      "sbom.cdx.json": "761ef273ffde97e5822624d330c580c2b63ea8297b7a6670b89d04d8e1aae1c0"
+    },
+    "readback_sha256": "10b0421eb7de785382ede52ce5d749082a2d6464963c24338424f5928e107077"
+  }
+}

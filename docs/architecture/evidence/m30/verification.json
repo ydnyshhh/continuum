@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "historical_main": "07682ab9472c4039f361b78976c0f51a81739d86",
+  "alpha_technical_archive": {
+    "revision": "25467c5b7a290757267c1162db938ffefc6dd2dc",
+    "tree": "c089cd866d8313e1ab57de965074bc6504922980",
+    "archive": "alpha-25467c5b7a29.tar",
+    "sha256": "f569e459dd4b92c2ff292ff7afae8a2556169e0a2f142888bc389a9f8d6fcdfa"
+  },
+  "platforms": {
+    "windows": "Windows 11 build 26300; CPython 3.12.11; uv 0.7.15; NTFS",
+    "ubuntu": "Ubuntu 24.04.4 LTS, WSL2 kernel 6.18.58.1, CPython 3.12.11, uv 0.11.4, ext4"
+  },
+  "exact_commands": [
+    "uv run --offline --no-sync python scripts/verify_docs.py",
+    "uv run --offline --no-sync python scripts/verify_install.py --retain-to FRESH_OUTPUT",
+    "uv sync --locked --offline --no-dev --no-install-project --python 3.12.11",
+    "uv pip install --offline --no-deps --python INSTALLED_PYTHON EXACT_WHEEL",
+    "continuum experiment plan --config allocation.toml --dry-run",
+    "continuum experiment run --config allocation.toml --output first-replay",
+    "continuum experiment checkpoints --run first-replay",
+    "continuum experiment audit --run first-replay"
+  ],
+  "windows_detached_quickstart": {
+    "elapsed_seconds": 14.3643108,
+    "valid": 8,
+    "invalid": 0,
+    "calls": 0,
+    "report_sha256": "9b0d731adfdf04fb183ea523c83dea201dcb2f86bbf8c7bd87683fbdac4fd778"
+  },
+  "ubuntu_detached_quickstart": {
+    "allocation_report_equal_to_audit": true,
+    "checkpoint_output_shape": "dict",
+    "max_action_admissions": 27,
+    "n_invalid": 0,
+    "n_valid": 8,
+    "planned_branches": 8,
+    "provider_calls": 0
+  },
+  "windows_exact_install_log_sha256": "7bdca619f94b699930464bacbbd7baa43596d0c293bc3e431fd1ef5cf1359650",
+  "unix_exact_install_log_sha256": "de8b059fe161e7bd15a1262800787ba94f27e74f65f520b417826b67866e1da4",
+  "links_verified": 51,
+  "matching_distribution_and_sbom_hashes": true,
+  "notice_scope": "The pydantic-core 2.33.2 platform wheels carry different LICENSE bytes; both advertise MIT metadata. Each observed notice checksum is retained by platform.",
+  "wsl_readback_sha256": "10b0421eb7de785382ede52ce5d749082a2d6464963c24338424f5928e107077",
+  "paid_provider_calls": 0
+}

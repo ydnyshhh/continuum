@@ -33,6 +33,8 @@ This matrix covers the M18 pinned baseline at `510972e5979554cb5fd16a939d620c37d
 
 The [pinned baseline report](architecture/m18-baseline.md) records suite and package-gate results. A skipped test gives no evidence of the omitted capability. [Known limitations](architecture/limitations.md) · [Historical compatibility and reader evidence](compatibility.md)
 
+Start with the [offline installed quickstart](getting-started.md) and the [public API and format inventory](reference/public-api.md). The [alpha preparation gate](architecture/release-alpha.md) binds package scope to measured profiles and separates local verification from public release approval.
+
 ## Post-baseline remote campaign conformance
 
 | Capability | Observed configuration | Scope |

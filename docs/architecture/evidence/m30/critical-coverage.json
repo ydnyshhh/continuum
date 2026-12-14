@@ -1,0 +1,316 @@
+{
+  "commands": [
+    "python -m coverage run --branch --source=continuum -m pytest -q -rs --junitxml=pytest.xml",
+    "python -m coverage json -o raw-coverage.json"
+  ],
+  "coverage_version": "7.10.7",
+  "critical_branch_summary": {
+    "campaign": {
+      "covered": 285,
+      "percent": 73.08,
+      "total": 390
+    },
+    "execution": {
+      "covered": 372,
+      "percent": 79.15,
+      "total": 470
+    },
+    "v2": {
+      "covered": 120,
+      "percent": 90.91,
+      "total": 132
+    }
+  },
+  "files": {
+    "campaign/__init__.py": {
+      "covered_branches": 0,
+      "covered_lines": 4,
+      "excluded_lines": 0,
+      "missing_branches": 0,
+      "missing_lines": 0,
+      "num_branches": 0,
+      "num_partial_branches": 0,
+      "num_statements": 4,
+      "percent_covered": 100.0,
+      "percent_covered_display": "100"
+    },
+    "campaign/records.py": {
+      "covered_branches": 14,
+      "covered_lines": 178,
+      "excluded_lines": 0,
+      "missing_branches": 12,
+      "missing_lines": 12,
+      "num_branches": 26,
+      "num_partial_branches": 12,
+      "num_statements": 190,
+      "percent_covered": 88.88888888888889,
+      "percent_covered_display": "89"
+    },
+    "campaign/runner.py": {
+      "covered_branches": 21,
+      "covered_lines": 104,
+      "excluded_lines": 0,
+      "missing_branches": 7,
+      "missing_lines": 21,
+      "num_branches": 28,
+      "num_partial_branches": 7,
+      "num_statements": 125,
+      "percent_covered": 81.69934640522875,
+      "percent_covered_display": "82"
+    },
+    "campaign/runtime.py": {
+      "covered_branches": 35,
+      "covered_lines": 95,
+      "excluded_lines": 13,
+      "missing_branches": 13,
+      "missing_lines": 13,
+      "num_branches": 48,
+      "num_partial_branches": 13,
+      "num_statements": 108,
+      "percent_covered": 83.33333333333333,
+      "percent_covered_display": "83"
+    },
+    "campaign/store.py": {
+      "covered_branches": 215,
+      "covered_lines": 600,
+      "excluded_lines": 2,
+      "missing_branches": 73,
+      "missing_lines": 87,
+      "num_branches": 288,
+      "num_partial_branches": 63,
+      "num_statements": 687,
+      "percent_covered": 83.58974358974359,
+      "percent_covered_display": "84"
+    },
+    "execution/__init__.py": {
+      "covered_branches": 0,
+      "covered_lines": 7,
+      "excluded_lines": 0,
+      "missing_branches": 0,
+      "missing_lines": 0,
+      "num_branches": 0,
+      "num_partial_branches": 0,
+      "num_statements": 7,
+      "percent_covered": 100.0,
+      "percent_covered_display": "100"
+    },
+    "execution/audit.py": {
+      "covered_branches": 58,
+      "covered_lines": 198,
+      "excluded_lines": 0,
+      "missing_branches": 8,
+      "missing_lines": 9,
+      "num_branches": 66,
+      "num_partial_branches": 8,
+      "num_statements": 207,
+      "percent_covered": 93.77289377289377,
+      "percent_covered_display": "94"
+    },
+    "execution/controls.py": {
+      "covered_branches": 0,
+      "covered_lines": 7,
+      "excluded_lines": 0,
+      "missing_branches": 0,
+      "missing_lines": 0,
+      "num_branches": 0,
+      "num_partial_branches": 0,
+      "num_statements": 7,
+      "percent_covered": 100.0,
+      "percent_covered_display": "100"
+    },
+    "execution/protocols.py": {
+      "covered_branches": 3,
+      "covered_lines": 46,
+      "excluded_lines": 69,
+      "missing_branches": 1,
+      "missing_lines": 1,
+      "num_branches": 4,
+      "num_partial_branches": 1,
+      "num_statements": 47,
+      "percent_covered": 96.07843137254902,
+      "percent_covered_display": "96"
+    },
+    "execution/records.py": {
+      "covered_branches": 9,
+      "covered_lines": 130,
+      "excluded_lines": 0,
+      "missing_branches": 9,
+      "missing_lines": 9,
+      "num_branches": 18,
+      "num_partial_branches": 9,
+      "num_statements": 139,
+      "percent_covered": 88.53503184713375,
+      "percent_covered_display": "89"
+    },
+    "execution/runtime.py": {
+      "covered_branches": 134,
+      "covered_lines": 531,
+      "excluded_lines": 0,
+      "missing_branches": 32,
+      "missing_lines": 40,
+      "num_branches": 166,
+      "num_partial_branches": 30,
+      "num_statements": 571,
+      "percent_covered": 90.23066485753053,
+      "percent_covered_display": "90"
+    },
+    "execution/sdk.py": {
+      "covered_branches": 62,
+      "covered_lines": 270,
+      "excluded_lines": 0,
+      "missing_branches": 22,
+      "missing_lines": 24,
+      "num_branches": 84,
+      "num_partial_branches": 22,
+      "num_statements": 294,
+      "percent_covered": 87.83068783068784,
+      "percent_covered_display": "88"
+    },
+    "execution/store.py": {
+      "covered_branches": 106,
+      "covered_lines": 241,
+      "excluded_lines": 0,
+      "missing_branches": 26,
+      "missing_lines": 32,
+      "num_branches": 132,
+      "num_partial_branches": 24,
+      "num_statements": 273,
+      "percent_covered": 85.67901234567901,
+      "percent_covered_display": "86"
+    },
+    "integrations/_structured_gateway.py": {
+      "covered_branches": 65,
+      "covered_lines": 231,
+      "excluded_lines": 12,
+      "missing_branches": 21,
+      "missing_lines": 24,
+      "num_branches": 86,
+      "num_partial_branches": 21,
+      "num_statements": 255,
+      "percent_covered": 86.80351906158357,
+      "percent_covered_display": "87"
+    },
+    "integrations/_structured_records.py": {
+      "covered_branches": 16,
+      "covered_lines": 108,
+      "excluded_lines": 0,
+      "missing_branches": 8,
+      "missing_lines": 8,
+      "num_branches": 24,
+      "num_partial_branches": 8,
+      "num_statements": 116,
+      "percent_covered": 88.57142857142857,
+      "percent_covered_display": "89"
+    },
+    "integrations/structured_provider.py": {
+      "covered_branches": 50,
+      "covered_lines": 242,
+      "excluded_lines": 0,
+      "missing_branches": 16,
+      "missing_lines": 16,
+      "num_branches": 66,
+      "num_partial_branches": 16,
+      "num_statements": 258,
+      "percent_covered": 90.12345679012346,
+      "percent_covered_display": "90"
+    },
+    "v2/__init__.py": {
+      "covered_branches": 0,
+      "covered_lines": 6,
+      "excluded_lines": 0,
+      "missing_branches": 0,
+      "missing_lines": 0,
+      "num_branches": 0,
+      "num_partial_branches": 0,
+      "num_statements": 6,
+      "percent_covered": 100.0,
+      "percent_covered_display": "100"
+    },
+    "v2/_json.py": {
+      "covered_branches": 31,
+      "covered_lines": 60,
+      "excluded_lines": 0,
+      "missing_branches": 1,
+      "missing_lines": 1,
+      "num_branches": 32,
+      "num_partial_branches": 1,
+      "num_statements": 61,
+      "percent_covered": 97.84946236559139,
+      "percent_covered_display": "98"
+    },
+    "v2/canonical.py": {
+      "covered_branches": 8,
+      "covered_lines": 63,
+      "excluded_lines": 0,
+      "missing_branches": 2,
+      "missing_lines": 8,
+      "num_branches": 10,
+      "num_partial_branches": 2,
+      "num_statements": 71,
+      "percent_covered": 87.65432098765432,
+      "percent_covered_display": "88"
+    },
+    "v2/codecs.py": {
+      "covered_branches": 27,
+      "covered_lines": 125,
+      "excluded_lines": 0,
+      "missing_branches": 5,
+      "missing_lines": 15,
+      "num_branches": 32,
+      "num_partial_branches": 5,
+      "num_statements": 140,
+      "percent_covered": 88.37209302325581,
+      "percent_covered_display": "88"
+    },
+    "v2/records.py": {
+      "covered_branches": 54,
+      "covered_lines": 194,
+      "excluded_lines": 0,
+      "missing_branches": 4,
+      "missing_lines": 4,
+      "num_branches": 58,
+      "num_partial_branches": 4,
+      "num_statements": 198,
+      "percent_covered": 96.875,
+      "percent_covered_display": "97"
+    }
+  },
+  "filesystem": "ext4",
+  "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "pytest": {
+    "errors": "0",
+    "failures": "0",
+    "skipped": "1",
+    "tests": "226",
+    "time": "157.297"
+  },
+  "python": "3.12.11",
+  "scope": "Coverage includes the pytest process and its threads. Independently launched subprocesses ran uninstrumented. Native browser profiles were disabled.",
+  "source": {
+    "archive_sha256": "7b2e1627ff8218166044f4dcb4c0e5985dc933797143aaac469016b627713699",
+    "commit": "07682ab9472c4039f361b78976c0f51a81739d86",
+    "tree": "2b3ee83eb69d186987d3f8f9e93668e0bb7a600f"
+  },
+  "sqlite": "3.50.4",
+  "test_selection": [
+    "tests/test_v1_compatibility.py",
+    "tests/test_v2_records.py",
+    "tests/test_v2_codecs.py",
+    "tests/test_v2_domain_conformance.py",
+    "tests/test_execution_conformance.py",
+    "tests/test_execution_store.py",
+    "tests/test_execution_outcome_retry.py",
+    "tests/test_execution_sdk.py",
+    "tests/test_execution_viewer.py",
+    "tests/test_execution_export.py",
+    "tests/test_structured_provider.py",
+    "tests/test_structured_provider_faults.py",
+    "tests/test_campaign_registry.py",
+    "tests/test_campaign_runtime.py",
+    "tests/test_campaign_creation_recovery.py",
+    "tests/test_campaign_process_crashes.py",
+    "tests/test_remote_campaign_runtime.py",
+    "tests/test_remote_campaign_artifacts.py",
+    "tests/test_remote_campaign_transport.py"
+  ]
+}
