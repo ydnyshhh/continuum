@@ -1,0 +1,50 @@
+{
+  "full_test_counts": {
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "tests": 178
+  },
+  "inference_requests": 0,
+  "plan_sha256": "23e93f0f5c442af33cc925b24b35cd0e6958a86382fc2ada325452924090a726",
+  "prior_plan_and_package_receipt_sha256": "93bae95bd285aa9929205c8de1788b70ef663ab9530cd0f931dfe2bd0b3c532d",
+  "source": {
+    "archive_sha256": "f2605db8ab72db0b5164227e3ff787f0e2106715fb1a788b58a6c5837f955476",
+    "commit": "c92504bcca75a76a6bc6d465b538401bd185e33e",
+    "specification_sha256": "sha256:241d4cb0664e4d1fca8aa3c54ed8573782d2f569a6e59edb1d29d4b98a449821",
+    "tree": "913d1098790d66d064718b6ed7f78369dd507403"
+  },
+  "tests_by_file": {
+    "test_campaign_registry": 10,
+    "test_campaign_runtime": 20,
+    "test_prime_inference": 72,
+    "test_prime_live_plan": 24,
+    "test_prime_provider_money": 21,
+    "test_structured_provider": 16,
+    "test_structured_provider_faults": 5,
+    "test_v1_compatibility": 10
+  },
+  "wheel_sha256": "14b33e37de2d5a2ddaadca92c88a8782df90c79bcfa5887b71f85ceec88f0c84",
+  "xml_sha256": "f9c82bdf252e74d41b18530db621a711c75b972108eb60ec2134ec4461799ebc",
+  "argv": [
+    ".venv/bin/python",
+    "-I",
+    "-m",
+    "pytest",
+    "-q",
+    "-rs",
+    "-p",
+    "no:cacheprovider",
+    "--junitxml=<evidence>/installed-complete-focus.xml",
+    "tests/test_prime_inference.py",
+    "tests/test_prime_live_plan.py",
+    "tests/test_prime_provider_money.py",
+    "tests/test_structured_provider.py",
+    "tests/test_structured_provider_faults.py",
+    "tests/test_campaign_runtime.py",
+    "tests/test_campaign_registry.py",
+    "tests/test_v1_compatibility.py"
+  ],
+  "environment": "Ubuntu 24.04.4 on WSL2 ext4, fresh detached wheel installation using CPython 3.12.11",
+  "reported_seconds": 18.2
+}
