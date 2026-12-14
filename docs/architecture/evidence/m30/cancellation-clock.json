@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "first_head": "eb9e8b7c6ba69366b83e978dca79dea981de3a4e",
+  "first_workflow": 49288799919,
+  "first_windows_test": "tests/test_campaign_runtime.py::test_cancel_after_provider_reservation_releases_confirmed_nondispatch",
+  "first_windows_outcome": "cancelled count 0, expected 1; 809 passed, 7 skipped, 6 warnings",
+  "first_windows_failure_log_sha256": "f93411afd85de3ebadc8e9dd5de79971d3f231976ea895e30ebfd67cf2819f98",
+  "fixture_clock_control": {
+    "original_test_revision": "eb9e8b7c6ba69366b83e978dca79dea981de3a4e",
+    "original_test_sha256": "97ae0ce6f2d62f1478e6f91ed0fba3d1c7456b9223742e94dc4f66bab06aafe9",
+    "python": "3.12.11",
+    "platform": "Windows",
+    "source_tree_matched_revision": true,
+    "cases": [
+      {
+        "clock_case": "stable",
+        "clock_advance_ns": 0,
+        "configured_lease_ms": 1000,
+        "original_assertions_passed": true,
+        "admission_callback_entries": 1,
+        "admission_error": null,
+        "status": {
+          "cancelled": 1,
+          "failed": 0,
+          "succeeded": 0,
+          "cancellation_requested": true,
+          "spent_actions": 0,
+          "spent_requests": 0,
+          "unresolved_requests": 0
+        },
+        "gateway_receipt": "not_dispatched",
+        "campaign_provider_rows": 1,
+        "campaign_provider_settlement": "not_dispatched",
+        "mock_transport_count_including_source": 1,
+        "campaign_events": [
+          "queued",
+          "leased",
+          "restoring",
+          "validating",
+          "running",
+          "provider_admitted",
+          "cancellation_requested",
+          "provider_settled",
+          "cancelled"
+        ]
+      },
+      {
+        "clock_case": "before-provider-admission-expiry",
+        "clock_advance_ns": 1000000001,
+        "configured_lease_ms": 1000,
+        "original_assertions_passed": false,
+        "admission_callback_entries": 1,
+        "admission_error": "campaign attempt lease has expired",
+        "status": {
+          "cancelled": 0,
+          "failed": 1,
+          "succeeded": 0,
+          "cancellation_requested": false,
+          "spent_actions": 0,
+          "spent_requests": 0,
+          "unresolved_requests": 0
+        },
+        "gateway_receipt": "not_dispatched",
+        "campaign_provider_rows": 0,
+        "campaign_provider_settlement": null,
+        "mock_transport_count_including_source": 1,
+        "campaign_events": [
+          "queued",
+          "leased",
+          "restoring",
+          "validating",
+          "running",
+          "lease_expired",
+          "failed"
+        ]
+      }
+    ]
+  },
+  "focused_command": "python -m pytest -q -rs -p no:cacheprovider tests/test_campaign_runtime.py tests/test_campaign_registry.py --junitxml=alpha-deterministic-cancellation.xml",
+  "focused_result": "30 passed, 0 skipped, 17.70 seconds on native Windows 11, CPython 3.12.11",
+  "focused_junit_sha256": "579fdf88c6d6101c665dcdf16252e739a628fc163a2730c7ae2c59768c5ef947"
+}
