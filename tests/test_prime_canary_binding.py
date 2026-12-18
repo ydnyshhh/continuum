@@ -20,7 +20,7 @@ from continuum.campaign import (
 )
 from continuum.campaign._canary import CanarySlot, slot_name
 from continuum.campaign.canary import create_canary_campaign
-from continuum.campaign.monetary import MonetaryModelLimit, MonetaryPolicy
+from continuum.campaign.monetary import MonetaryEvidence, MonetaryModelLimit, MonetaryPolicy
 from continuum.campaign.runtime import (
     PRIME_RUNTIME_IMPLEMENTATION,
     PRIME_SOURCE_IMPLEMENTATION,
@@ -33,7 +33,7 @@ from continuum.core.canonical import decode
 from continuum.core.errors import ArtifactIntegrityError, BudgetExceeded, ConfigError
 from continuum.execution import BranchSpec, Experiment, Outcome
 from continuum.research.live_plan import Slot
-from continuum.v2 import Scored, bytes_identity
+from continuum.v2 import Scored, bytes_identity, record_identity
 
 _BUNDLE = (
     Path(__file__).resolve().parents[1]
@@ -313,7 +313,187 @@ def test_terminal_sources_close_frozen_dependents_without_leasing_them(stage):
     assert reopened.next_claim_delay(_BRANCHES) is None
 
 
-def test_recovery_closes_dependents_stranded_by_an_older_source_failure(stage, monkeypatch):
+@pytest.mark.parametrize("uncertain_source", [False, True])
+def test_mixed_canary_completes_without_admitting_failed_source_dependents(stage, uncertain_source):
+    campaign, rows, experiments, scenarios = stage
+    sources = [row for row in rows if row.arm is None]
+    missing = sources[-1] if uncertain_source else sources[0]
+    invalid = AttemptResult(status="invalid", reason="invalid_source")
+    expected_exposure = 0
+    cuts = {}
+
+    def record_cut(session, source):
+        session.step(session.propose())
+        cuts[source] = session.capture(session.propose())
+
+    def claim_missing_source(registry):
+        lease = registry.claim(_SOURCES)
+        assert lease is not None and lease.job.slot == slot_name(missing.sample)
+        return lease
+
+    if not uncertain_source:
+        source_lease = claim_missing_source(campaign)
+        campaign.complete(source_lease, invalid)
+
+    for source in (row for row in sources if row != missing):
+        lease = campaign.claim(_SOURCES)
+        assert lease is not None and lease.job.slot == slot_name(source.sample)
+        _, transport, _, _, alternative = scenarios[source.source]
+        assert transport.offline
+        result = execute_prime_source(
+            Attempt(campaign, lease, campaign.path, 10_000),
+            experiments[source.source],
+            transport,
+            observe=lambda session, source=source: record_cut(session, source.source),
+        )
+        campaign.complete(lease, result)
+        campaign.bind_canary_source(source.sample, cut=cuts[source.source], alternative=alternative)
+
+    reopened = Campaign(campaign.path, clock_ns=lambda: 0)
+
+    def branch(attempt):
+        slot, _ = reopened.canary_execution_plan(attempt.lease)
+        assert slot is not None and slot.source != missing.source
+        _, transport, _, _, _ = scenarios[slot.source]
+        assert transport.offline
+        return execute_runtime_attempt(attempt, experiments[slot.source], prime_transport=transport)
+
+    siblings = reopened.run(_BRANCHES, branch)
+    assert (siblings.succeeded, siblings.queued, siblings.active) == (
+        9,
+        3 if uncertain_source else 0,
+        0,
+    )
+    assert reopened.monetary_status().admissions == 21
+    if uncertain_source:
+        # Record one synthetic failed dispatch on the source ledger without invoking transport.
+        source_lease = claim_missing_source(reopened)
+        reopened.advance(source_lease, *PHASES[:3])
+        money = reopened.policy().money
+        assert money is not None
+        index = next(i for i, model in enumerate(money.models) if model.model == missing.model)
+        admission = _admission(money, "uncertain-source-dispatch", model_index=index)
+        ticket = reopened.admit_provider(source_lease, admission)
+        reopened.mark_provider_dispatch(source_lease, ticket)
+        reopened.settle_provider(
+            ticket,
+            ProviderSettlement(
+                status="unknown",
+                billing="tariff_estimate",
+                provider_request_id="synthetic-failed-request",
+                money=MonetaryEvidence(
+                    http_status=400,
+                    raw_response_digest=bytes_identity(b"synthetic failure response"),
+                ),
+            ),
+        )
+        expected_exposure = money.models[index].tariff.quote(
+            admission.input_tokens, admission.output_tokens
+        )
+        assert expected_exposure > 0
+        reopened.complete(source_lease, invalid)
+
+    final = Campaign(reopened.path, clock_ns=lambda: 0)
+    events = final.audit()
+    status = final.recover()
+    assert (status.planned, status.succeeded, status.invalid) == (12, 9, 3)
+    assert (status.queued, status.active, status.attempts) == (0, 0, 10)
+    assert final.recover() == status
+    assert final.audit() == events
+    dispositions = final.canary_missing_sources()
+    assert {row.sample for row in dispositions} == {
+        row.sample for row in rows if row.source == missing.source and row.arm is not None
+    }
+    assert len(dispositions) == 2
+    assert all(
+        row.source == missing.source
+        and row.source_attempt == source_lease.attempt_id
+        and row.source_status == "invalid"
+        and row.source_reason == "invalid_source"
+        and row.source_result == record_identity(invalid)
+        for row in dispositions
+    )
+    assert len(final.results()) == 10
+    admissions = final.canary_request_bindings()
+    assert len(admissions) == final.monetary_status().admissions == 21 + uncertain_source
+    assert not {row.sample for row in dispositions} & {row.sample for row in admissions}
+    assert len(scenarios[missing.source][3].requests) == 0
+    money = final.monetary_status()
+    assert money.unresolved_microusd == expected_exposure
+    assert money.blocked == uncertain_source
+    assert status.unresolved.model_requests == int(uncertain_source)
+    assert final.claim(_BRANCHES) is None
+    assert final.next_claim_delay(_BRANCHES) is None
+
+
+@pytest.mark.parametrize(
+    ("disposition", "reason"),
+    [
+        ("failed", "source_exhausted"),
+        ("evaluator_failed", "source_evaluation_failed"),
+        ("cancelled", "operation_timeout"),
+        ("expired", "lease_expired"),
+    ],
+)
+def test_terminal_source_cases_explain_their_unleased_dependents(stage, disposition, reason):
+    campaign, _, _, _ = stage
+    now = 0
+    campaign = Campaign(campaign.path, clock_ns=lambda: now)
+    lease = campaign.claim(_SOURCES)
+    assert lease is not None
+    if disposition == "expired":
+        now += campaign.policy().lease_ms * 1_000_000
+        expected_status = "failed"
+    else:
+        if disposition == "evaluator_failed":
+            campaign.advance(lease, *PHASES[:5])
+        campaign.complete(
+            lease,
+            AttemptResult(status=disposition, reason=reason, retryable=disposition == "failed"),
+        )
+        expected_status = disposition
+    status = campaign.recover()
+    assert (status.queued, status.active, status.attempts) == (9, 0, 1)
+    dispositions = campaign.canary_missing_sources()
+    assert len(dispositions) == 2
+    assert all(
+        row.source_attempt == lease.attempt_id
+        and row.source_status == expected_status
+        and row.source_reason == reason
+        for row in dispositions
+    )
+    assert campaign.canary_request_bindings() == ()
+
+
+def test_interrupted_terminal_propagation_rolls_back_as_one_transaction(stage, monkeypatch):
+    campaign, _, _, _ = stage
+    lease = campaign.claim(_SOURCES)
+    assert lease is not None
+    before = campaign.audit()
+    result = AttemptResult(status="invalid", reason="source_invalid")
+    append = campaign._append
+
+    def interrupted(*args, **kwargs):
+        append(*args, **kwargs)
+        if kwargs["kind"] == "canary_missing_source":
+            raise OSError("simulated exit during dependent publication")
+
+    with monkeypatch.context() as fault:
+        fault.setattr(campaign, "_append", interrupted)
+        with pytest.raises(OSError, match="simulated exit"):
+            campaign.complete(lease, result)
+    reopened = Campaign(campaign.path, clock_ns=lambda: 0)
+    assert reopened.audit() == before
+    assert reopened.recover().active == 1
+    assert reopened.canary_missing_sources() == ()
+    reopened.complete(lease, result)
+    reopened.complete(lease, result)
+    assert len(reopened.canary_missing_sources()) == 2
+    assert reopened.canary_request_bindings() == ()
+
+
+@pytest.mark.parametrize("cancel", [False, True])
+def test_recovery_closes_dependents_stranded_by_an_older_source_failure(stage, monkeypatch, cancel):
     campaign, _, _, _ = stage
     source = campaign.claim(_SOURCES)
     assert source is not None
@@ -324,8 +504,13 @@ def test_recovery_closes_dependents_stranded_by_an_older_source_failure(stage, m
     assert "canary_missing_source" not in {event.kind for event in campaign.audit()}
 
     reopened = Campaign(campaign.path, clock_ns=lambda: 0)
-    status = reopened.recover()
-    assert (status.invalid, status.queued, status.attempts) == (3, 9, 1)
+    if cancel:
+        reopened.cancel()
+        status = reopened.status()
+        assert (status.invalid, status.queued, status.cancelled, status.attempts) == (3, 0, 9, 1)
+    else:
+        status = reopened.recover()
+        assert (status.invalid, status.queued, status.cancelled, status.attempts) == (3, 9, 0, 1)
     events = reopened.audit()
     assert sum(event.kind == "canary_missing_source" for event in events) == 2
     assert reopened.recover() == status

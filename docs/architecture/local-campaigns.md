@@ -70,6 +70,8 @@ Low-level `claim(worker)` reserves one compatible slot, verifies its exact plan 
 
 `cancel()` stops new admission, marks queued slots cancelled and signals active workers through their fence checks. `recover()` expires lost leases, keeps recorded usage and removes only settled scratch whose local process owner has exited. An expired or superseded lease cannot authorize effects or a new result. An observed backwards lease clock durably fences the old grants. The chronological source for the audit is the journal sequence.
 
+For the frozen offline canary, a terminal source result closes its unleased dependents in the same transaction. `recover()` backfills older campaigns whose failed sources left dependents queued. Cancellation reconciles those already-determined failures before cancelling the remaining queue. Use `canary_missing_sources()` to read the planned sample, exact source attempt, terminal reason and evidence digest from the audited journal. These dispositions create neither child attempts nor provider admissions. [Decision and compatibility](adr/0050-explain-terminal-canary-dependents.md)
+
 ## Provider accounting
 
 The shipped provider binding supports the synthetic offline transport. Its admission binds the campaign, attempt, client request, model and input and output reservations before dispatch. A complete report settles measured usage. A response with missing counts establishes one dispatched request and retains the missing token exposure. An uncertain dispatch also retains the request exposure. A verified non-dispatch releases its campaign request and token reservation. An overage preserves the measured usage, including aggregate tokens without an input or output attribution, and closes new admission.

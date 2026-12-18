@@ -1,6 +1,7 @@
 """Records and independent checks for deferred offline canary cut bindings."""
 
 from base64 import b32encode
+from dataclasses import dataclass
 from typing import TYPE_CHECKING, Annotated, Literal, Self
 
 from pydantic import Field, StringConstraints, model_validator
@@ -9,7 +10,7 @@ from ..core.errors import ArtifactIntegrityError, ConfigError
 from ..execution import BranchSpec, Intervention, LocalStore, Outcome
 from ..execution.records import AttemptId, CheckpointManifest, Turn
 from ..v2 import ActionEnvelope, BlobRef, Payload, Scored, decode_record, record_identity
-from ..v2.records import Digest, V2Record
+from ..v2.records import Digest, Name, V2Record
 
 if TYPE_CHECKING:
     from ..research.live_plan import Slot
@@ -94,6 +95,28 @@ class CanaryRequestBinding(V2Record):
     client_request_id: Annotated[str, StringConstraints(min_length=1, max_length=200)]
     event_sequence: Annotated[int, Field(ge=1)]
     frozen_request_admission: Digest
+
+
+class CanaryMissingSource(V2Record):
+    """Audited terminal source that made a planned continuation unavailable."""
+
+    record_kind: Literal["campaign-offline-canary-missing-source"] = (
+        "campaign-offline-canary-missing-source"
+    )
+    campaign_id: Digest
+    sample: Digest
+    source: Digest
+    source_attempt: AttemptId
+    source_status: Literal["invalid", "failed", "evaluator_failed", "cancelled"]
+    source_reason: Name
+    source_result: Digest
+    event_sequence: Annotated[int, Field(ge=1)]
+
+
+@dataclass(frozen=True, slots=True)
+class CanaryAudit:
+    requests: tuple[CanaryRequestBinding, ...] = ()
+    missing_sources: tuple[CanaryMissingSource, ...] = ()
 
 
 def slot_name(sample: str) -> str:
@@ -367,17 +390,18 @@ def audit(
     events: list["CampaignEvent"],
     results: dict[str, "AttemptResult"],
     admissions: dict[tuple[str, str], "ProviderAdmission"],
-) -> tuple[CanaryRequestBinding, ...]:
+) -> CanaryAudit:
     by_sequence = {
         sequence: decode_record(CanaryBinding, raw) for _, sequence, raw in encoded_bindings
     }
     if any(by_sequence[sequence].source != source for source, sequence, _ in encoded_bindings):
         raise ArtifactIntegrityError("canary binding table index disagrees with its receipt")
     source_results: dict[str, tuple[str, BlobRef]] = {}
-    failed_sources: dict[str, str] = {}
+    failed_sources: dict[str, tuple[str, AttemptResult]] = {}
     bound: dict[str, CanaryBinding] = {}
     requests_per_attempt: dict[str, int] = {}
     request_bindings: list[CanaryRequestBinding] = []
+    missing_sources: list[CanaryMissingSource] = []
     observed: set[int] = set()
     for event in events:
         if event.slot is None:
@@ -401,19 +425,35 @@ def audit(
             observed.add(event.sequence)
             bound[slot.source] = recorded
         elif event.kind == "canary_missing_source":
+            failure = failed_sources.get(slot.source)
+            if slot.arm is None or binding is not None or failure is None:
+                raise ArtifactIntegrityError("canary missing-source disposition lacks its failure")
+            source_attempt, result = failure
+            result_digest = record_identity(result)
             if (
-                slot.arm is None
-                or binding is not None
-                or slot.source not in failed_sources
-                or event.subject != failed_sources[slot.source]
+                result.status == "succeeded"
+                or result.reason is None
+                or event.subject != result_digest
             ):
                 raise ArtifactIntegrityError("canary missing-source disposition lacks its failure")
+            missing_sources.append(
+                CanaryMissingSource(
+                    campaign_id=event.campaign_id,
+                    sample=slot.sample,
+                    source=slot.source,
+                    source_attempt=source_attempt,
+                    source_status=result.status,
+                    source_reason=result.reason,
+                    source_result=result_digest,
+                    event_sequence=event.sequence,
+                )
+            )
         elif (
             slot.arm is None
             and attempt is not None
             and event.kind in ("failed", "invalid", "evaluator_failed", "cancelled")
         ):
-            failed_sources[slot.source] = record_identity(results[attempt])
+            failed_sources[slot.source] = (attempt, results[attempt])
         elif event.kind == "leased" and slot.arm is not None and binding is None:
             raise ArtifactIntegrityError("canary branch was leased before source binding")
         elif event.kind == "provider_admitted" and attempt is not None and event.provider_request:
@@ -450,4 +490,4 @@ def audit(
         request_bindings
     ):
         raise ArtifactIntegrityError("canary request admission was reused")
-    return tuple(request_bindings)
+    return CanaryAudit(tuple(request_bindings), tuple(missing_sources))

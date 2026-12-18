@@ -33,7 +33,13 @@ from ..v2 import (
     record_identity,
 )
 from . import _canary, _money
-from ._canary import CanaryBinding, CanaryRequestBinding, CanarySlot
+from ._canary import (
+    CanaryAudit,
+    CanaryBinding,
+    CanaryMissingSource,
+    CanaryRequestBinding,
+    CanarySlot,
+)
 from .monetary import MonetaryPolicy, MonetaryStatus
 from .records import (
     PHASES,
@@ -1436,6 +1442,7 @@ class Campaign:
         """Stop new admissions and request cooperative cancellation of active jobs."""
         with self._transaction() as db:
             if not self._settings(db).cancelled:
+                self._resolve_missing_canary_sources(db)
                 db.execute("UPDATE campaign SET cancelled=1")
                 db.execute(
                     "UPDATE jobs SET state='cancelled',ready=0 WHERE state IN ('queued','retry')"
@@ -1525,10 +1532,15 @@ class Campaign:
 
     def canary_request_bindings(self) -> tuple[CanaryRequestBinding, ...]:
         """Audit and map admitted provider requests to the frozen review roster."""
-        _, requests = self._audit()
-        return requests
+        _, canary = self._audit()
+        return canary.requests
 
-    def _audit(self) -> tuple[tuple[CampaignEvent, ...], tuple[CanaryRequestBinding, ...]]:
+    def canary_missing_sources(self) -> tuple[CanaryMissingSource, ...]:
+        """Audit planned dependents and return their exact terminal source evidence."""
+        _, canary = self._audit()
+        return canary.missing_sources
+
+    def _audit(self) -> tuple[tuple[CampaignEvent, ...], CanaryAudit]:
         with self._transaction(write=False) as db:
             settings = self._settings(db)
             raw_events = cast(
@@ -1735,9 +1747,9 @@ class Campaign:
             raise ArtifactIntegrityError("campaign budget does not reconcile with attempts")
         if monetary is not None and projections is not None:
             _money.audit(monetary, events, requests, projections)
-        stage_requests: tuple[CanaryRequestBinding, ...] = ()
+        canary = CanaryAudit()
         if canary_bindings is not None:
-            stage_requests = _canary.audit(
+            canary = _canary.audit(
                 self.store,
                 _canary.check_roster(self.store, settings.policy, tuple(plans.values())),
                 canary_bindings,
@@ -1749,7 +1761,7 @@ class Campaign:
                 },
                 {key: request[0] for key, request in requests.items()},
             )
-        return tuple(events), stage_requests
+        return tuple(events), canary
 
     @staticmethod
     def _audit_event(
