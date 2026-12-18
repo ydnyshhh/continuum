@@ -18,4 +18,4 @@ uv run --offline --no-sync python -m pytest -q tests/test_canary_preflight.py te
 uv run --offline --no-sync python -m continuum.research.canary_preflight --plan docs/research/experiments/live-credit-assignment/deepseek-canary/frozen-plan
 ```
 
-The final command emits a canonical denial report and exits with status 1. Status 2 means the bundle could not be verified. The report retains the proposed $5 ceiling, zero authorized spend and zero effective live concurrency. This test evidence leaves the canary dispatch and pilot on hold. [Decision and compatibility](../../../../architecture/adr/0053-audit-the-offline-canary-controller.md)
+The final command emits a canonical denial report and exits with status 1. Status 2 means the bundle could not be verified. The report retains the proposed $5 ceiling, zero authorized spend and zero effective live concurrency. Use the [verified build binding](build-binding.md) to include offline controller, lock and task evidence in that denial report. This test evidence leaves the canary dispatch and pilot on hold. [Decision and compatibility](../../../../architecture/adr/0053-audit-the-offline-canary-controller.md)
