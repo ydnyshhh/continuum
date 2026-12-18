@@ -1,0 +1,950 @@
+{
+  "branch_budget": 4,
+  "by_family_and_position": {
+    "first": {
+      "boundary:1": {
+        "abstentions": 0,
+        "harmful": 0,
+        "mean_reference_gain": 0.057291666666666685,
+        "roots": 2
+      },
+      "boundary:2": {
+        "abstentions": 0,
+        "harmful": 2,
+        "mean_reference_gain": -0.06249999999999989,
+        "roots": 2
+      },
+      "boundary:3": {
+        "abstentions": 0,
+        "harmful": 2,
+        "mean_reference_gain": -0.08333333333333326,
+        "roots": 2
+      },
+      "boundary:no-benefit": {
+        "abstentions": 0,
+        "harmful": 2,
+        "mean_reference_gain": -0.08854166666666669,
+        "roots": 2
+      },
+      "precedence:1": {
+        "abstentions": 0,
+        "harmful": 1,
+        "mean_reference_gain": 0.005208333333333426,
+        "roots": 2
+      },
+      "precedence:2": {
+        "abstentions": 0,
+        "harmful": 2,
+        "mean_reference_gain": -0.10416666666666663,
+        "roots": 2
+      },
+      "precedence:3": {
+        "abstentions": 0,
+        "harmful": 2,
+        "mean_reference_gain": -0.14583333333333326,
+        "roots": 2
+      },
+      "precedence:no-benefit": {
+        "abstentions": 0,
+        "harmful": 2,
+        "mean_reference_gain": -0.13541666666666663,
+        "roots": 2
+      },
+      "reconciliation:1": {
+        "abstentions": 0,
+        "harmful": 0,
+        "mean_reference_gain": 0.13541666666666663,
+        "roots": 2
+      },
+      "reconciliation:2": {
+        "abstentions": 0,
+        "harmful": 2,
+        "mean_reference_gain": -0.10416666666666674,
+        "roots": 2
+      },
+      "reconciliation:3": {
+        "abstentions": 0,
+        "harmful": 2,
+        "mean_reference_gain": -0.16145833333333337,
+        "roots": 2
+      },
+      "reconciliation:no-benefit": {
+        "abstentions": 0,
+        "harmful": 2,
+        "mean_reference_gain": -0.14583333333333331,
+        "roots": 2
+      }
+    },
+    "last": {
+      "boundary:1": {
+        "abstentions": 0,
+        "harmful": 2,
+        "mean_reference_gain": -0.06770833333333326,
+        "roots": 2
+      },
+      "boundary:2": {
+        "abstentions": 0,
+        "harmful": 2,
+        "mean_reference_gain": -0.10416666666666663,
+        "roots": 2
+      },
+      "boundary:3": {
+        "abstentions": 0,
+        "harmful": 0,
+        "mean_reference_gain": 0.0625,
+        "roots": 2
+      },
+      "boundary:no-benefit": {
+        "abstentions": 0,
+        "harmful": 2,
+        "mean_reference_gain": -0.125,
+        "roots": 2
+      },
+      "precedence:1": {
+        "abstentions": 0,
+        "harmful": 2,
+        "mean_reference_gain": -0.10937499999999994,
+        "roots": 2
+      },
+      "precedence:2": {
+        "abstentions": 0,
+        "harmful": 2,
+        "mean_reference_gain": -0.10416666666666663,
+        "roots": 2
+      },
+      "precedence:3": {
+        "abstentions": 0,
+        "harmful": 1,
+        "mean_reference_gain": 0.01041666666666674,
+        "roots": 2
+      },
+      "precedence:no-benefit": {
+        "abstentions": 0,
+        "harmful": 2,
+        "mean_reference_gain": -0.06250000000000006,
+        "roots": 2
+      },
+      "reconciliation:1": {
+        "abstentions": 0,
+        "harmful": 2,
+        "mean_reference_gain": -0.18750000000000006,
+        "roots": 2
+      },
+      "reconciliation:2": {
+        "abstentions": 0,
+        "harmful": 2,
+        "mean_reference_gain": -0.14583333333333337,
+        "roots": 2
+      },
+      "reconciliation:3": {
+        "abstentions": 0,
+        "harmful": 1,
+        "mean_reference_gain": 0.046874999999999944,
+        "roots": 2
+      },
+      "reconciliation:no-benefit": {
+        "abstentions": 0,
+        "harmful": 2,
+        "mean_reference_gain": -0.15104166666666663,
+        "roots": 2
+      }
+    },
+    "middle": {
+      "boundary:1": {
+        "abstentions": 0,
+        "harmful": 2,
+        "mean_reference_gain": -0.06770833333333331,
+        "roots": 2
+      },
+      "boundary:2": {
+        "abstentions": 0,
+        "harmful": 2,
+        "mean_reference_gain": -0.07291666666666663,
+        "roots": 2
+      },
+      "boundary:3": {
+        "abstentions": 0,
+        "harmful": 2,
+        "mean_reference_gain": -0.05208333333333326,
+        "roots": 2
+      },
+      "boundary:no-benefit": {
+        "abstentions": 0,
+        "harmful": 2,
+        "mean_reference_gain": -0.11458333333333331,
+        "roots": 2
+      },
+      "precedence:1": {
+        "abstentions": 0,
+        "harmful": 2,
+        "mean_reference_gain": -0.13541666666666663,
+        "roots": 2
+      },
+      "precedence:2": {
+        "abstentions": 0,
+        "harmful": 0,
+        "mean_reference_gain": 0.07291666666666669,
+        "roots": 2
+      },
+      "precedence:3": {
+        "abstentions": 0,
+        "harmful": 2,
+        "mean_reference_gain": -0.08333333333333331,
+        "roots": 2
+      },
+      "precedence:no-benefit": {
+        "abstentions": 0,
+        "harmful": 2,
+        "mean_reference_gain": -0.06770833333333337,
+        "roots": 2
+      },
+      "reconciliation:1": {
+        "abstentions": 0,
+        "harmful": 2,
+        "mean_reference_gain": -0.19791666666666669,
+        "roots": 2
+      },
+      "reconciliation:2": {
+        "abstentions": 0,
+        "harmful": 1,
+        "mean_reference_gain": 0.02604166666666663,
+        "roots": 2
+      },
+      "reconciliation:3": {
+        "abstentions": 0,
+        "harmful": 2,
+        "mean_reference_gain": -0.13541666666666674,
+        "roots": 2
+      },
+      "reconciliation:no-benefit": {
+        "abstentions": 0,
+        "harmful": 2,
+        "mean_reference_gain": -0.171875,
+        "roots": 2
+      }
+    },
+    "no-change": {
+      "boundary:1": {
+        "abstentions": 2,
+        "harmful": 0,
+        "mean_reference_gain": 0.0,
+        "roots": 2
+      },
+      "boundary:2": {
+        "abstentions": 2,
+        "harmful": 0,
+        "mean_reference_gain": 0.0,
+        "roots": 2
+      },
+      "boundary:3": {
+        "abstentions": 2,
+        "harmful": 0,
+        "mean_reference_gain": 0.0,
+        "roots": 2
+      },
+      "boundary:no-benefit": {
+        "abstentions": 2,
+        "harmful": 0,
+        "mean_reference_gain": 0.0,
+        "roots": 2
+      },
+      "precedence:1": {
+        "abstentions": 2,
+        "harmful": 0,
+        "mean_reference_gain": 0.0,
+        "roots": 2
+      },
+      "precedence:2": {
+        "abstentions": 2,
+        "harmful": 0,
+        "mean_reference_gain": 0.0,
+        "roots": 2
+      },
+      "precedence:3": {
+        "abstentions": 2,
+        "harmful": 0,
+        "mean_reference_gain": 0.0,
+        "roots": 2
+      },
+      "precedence:no-benefit": {
+        "abstentions": 2,
+        "harmful": 0,
+        "mean_reference_gain": 0.0,
+        "roots": 2
+      },
+      "reconciliation:1": {
+        "abstentions": 2,
+        "harmful": 0,
+        "mean_reference_gain": 0.0,
+        "roots": 2
+      },
+      "reconciliation:2": {
+        "abstentions": 2,
+        "harmful": 0,
+        "mean_reference_gain": 0.0,
+        "roots": 2
+      },
+      "reconciliation:3": {
+        "abstentions": 2,
+        "harmful": 0,
+        "mean_reference_gain": 0.0,
+        "roots": 2
+      },
+      "reconciliation:no-benefit": {
+        "abstentions": 2,
+        "harmful": 0,
+        "mean_reference_gain": 0.0,
+        "roots": 2
+      }
+    },
+    "replay": {
+      "boundary:1": {
+        "abstentions": 0,
+        "harmful": 0,
+        "mean_reference_gain": 0.057291666666666685,
+        "roots": 2
+      },
+      "boundary:2": {
+        "abstentions": 1,
+        "harmful": 0,
+        "mean_reference_gain": 0.03645833333333337,
+        "roots": 2
+      },
+      "boundary:3": {
+        "abstentions": 0,
+        "harmful": 0,
+        "mean_reference_gain": 0.0625,
+        "roots": 2
+      },
+      "boundary:no-benefit": {
+        "abstentions": 2,
+        "harmful": 0,
+        "mean_reference_gain": 0.0,
+        "roots": 2
+      },
+      "precedence:1": {
+        "abstentions": 0,
+        "harmful": 0,
+        "mean_reference_gain": 0.06250000000000006,
+        "roots": 2
+      },
+      "precedence:2": {
+        "abstentions": 0,
+        "harmful": 0,
+        "mean_reference_gain": 0.07291666666666669,
+        "roots": 2
+      },
+      "precedence:3": {
+        "abstentions": 0,
+        "harmful": 0,
+        "mean_reference_gain": 0.057291666666666685,
+        "roots": 2
+      },
+      "precedence:no-benefit": {
+        "abstentions": 2,
+        "harmful": 0,
+        "mean_reference_gain": 0.0,
+        "roots": 2
+      },
+      "reconciliation:1": {
+        "abstentions": 0,
+        "harmful": 0,
+        "mean_reference_gain": 0.13541666666666663,
+        "roots": 2
+      },
+      "reconciliation:2": {
+        "abstentions": 0,
+        "harmful": 0,
+        "mean_reference_gain": 0.13541666666666663,
+        "roots": 2
+      },
+      "reconciliation:3": {
+        "abstentions": 1,
+        "harmful": 0,
+        "mean_reference_gain": 0.07291666666666663,
+        "roots": 2
+      },
+      "reconciliation:no-benefit": {
+        "abstentions": 2,
+        "harmful": 0,
+        "mean_reference_gain": 0.0,
+        "roots": 2
+      }
+    },
+    "replay-first": {
+      "boundary:1": {
+        "abstentions": 0,
+        "harmful": 0,
+        "mean_reference_gain": 0.057291666666666685,
+        "roots": 2
+      },
+      "boundary:2": {
+        "abstentions": 2,
+        "harmful": 0,
+        "mean_reference_gain": 0.0,
+        "roots": 2
+      },
+      "boundary:3": {
+        "abstentions": 2,
+        "harmful": 0,
+        "mean_reference_gain": 0.0,
+        "roots": 2
+      },
+      "boundary:no-benefit": {
+        "abstentions": 2,
+        "harmful": 0,
+        "mean_reference_gain": 0.0,
+        "roots": 2
+      },
+      "precedence:1": {
+        "abstentions": 0,
+        "harmful": 0,
+        "mean_reference_gain": 0.06250000000000006,
+        "roots": 2
+      },
+      "precedence:2": {
+        "abstentions": 2,
+        "harmful": 0,
+        "mean_reference_gain": 0.0,
+        "roots": 2
+      },
+      "precedence:3": {
+        "abstentions": 2,
+        "harmful": 0,
+        "mean_reference_gain": 0.0,
+        "roots": 2
+      },
+      "precedence:no-benefit": {
+        "abstentions": 2,
+        "harmful": 0,
+        "mean_reference_gain": 0.0,
+        "roots": 2
+      },
+      "reconciliation:1": {
+        "abstentions": 0,
+        "harmful": 0,
+        "mean_reference_gain": 0.13541666666666663,
+        "roots": 2
+      },
+      "reconciliation:2": {
+        "abstentions": 2,
+        "harmful": 0,
+        "mean_reference_gain": 0.0,
+        "roots": 2
+      },
+      "reconciliation:3": {
+        "abstentions": 2,
+        "harmful": 0,
+        "mean_reference_gain": 0.0,
+        "roots": 2
+      },
+      "reconciliation:no-benefit": {
+        "abstentions": 2,
+        "harmful": 0,
+        "mean_reference_gain": 0.0,
+        "roots": 2
+      }
+    },
+    "state-change": {
+      "boundary:1": {
+        "abstentions": 0,
+        "harmful": 2,
+        "mean_reference_gain": -0.06770833333333331,
+        "roots": 2
+      },
+      "boundary:2": {
+        "abstentions": 0,
+        "harmful": 2,
+        "mean_reference_gain": -0.06249999999999989,
+        "roots": 2
+      },
+      "boundary:3": {
+        "abstentions": 0,
+        "harmful": 2,
+        "mean_reference_gain": -0.08333333333333326,
+        "roots": 2
+      },
+      "boundary:no-benefit": {
+        "abstentions": 0,
+        "harmful": 2,
+        "mean_reference_gain": -0.08854166666666669,
+        "roots": 2
+      },
+      "precedence:1": {
+        "abstentions": 0,
+        "harmful": 2,
+        "mean_reference_gain": -0.13541666666666663,
+        "roots": 2
+      },
+      "precedence:2": {
+        "abstentions": 0,
+        "harmful": 2,
+        "mean_reference_gain": -0.10416666666666663,
+        "roots": 2
+      },
+      "precedence:3": {
+        "abstentions": 0,
+        "harmful": 2,
+        "mean_reference_gain": -0.14583333333333326,
+        "roots": 2
+      },
+      "precedence:no-benefit": {
+        "abstentions": 0,
+        "harmful": 2,
+        "mean_reference_gain": -0.13541666666666663,
+        "roots": 2
+      },
+      "reconciliation:1": {
+        "abstentions": 0,
+        "harmful": 2,
+        "mean_reference_gain": -0.19791666666666669,
+        "roots": 2
+      },
+      "reconciliation:2": {
+        "abstentions": 0,
+        "harmful": 2,
+        "mean_reference_gain": -0.10416666666666674,
+        "roots": 2
+      },
+      "reconciliation:3": {
+        "abstentions": 0,
+        "harmful": 2,
+        "mean_reference_gain": -0.16145833333333337,
+        "roots": 2
+      },
+      "reconciliation:no-benefit": {
+        "abstentions": 0,
+        "harmful": 2,
+        "mean_reference_gain": -0.14583333333333331,
+        "roots": 2
+      }
+    },
+    "trace-only": {
+      "boundary:1": {
+        "abstentions": 0,
+        "harmful": 0,
+        "mean_reference_gain": 0.057291666666666685,
+        "roots": 2
+      },
+      "boundary:2": {
+        "abstentions": 0,
+        "harmful": 2,
+        "mean_reference_gain": -0.07291666666666663,
+        "roots": 2
+      },
+      "boundary:3": {
+        "abstentions": 0,
+        "harmful": 0,
+        "mean_reference_gain": 0.0625,
+        "roots": 2
+      },
+      "boundary:no-benefit": {
+        "abstentions": 0,
+        "harmful": 2,
+        "mean_reference_gain": -0.08854166666666669,
+        "roots": 2
+      },
+      "precedence:1": {
+        "abstentions": 0,
+        "harmful": 1,
+        "mean_reference_gain": 0.005208333333333426,
+        "roots": 2
+      },
+      "precedence:2": {
+        "abstentions": 0,
+        "harmful": 0,
+        "mean_reference_gain": 0.07291666666666669,
+        "roots": 2
+      },
+      "precedence:3": {
+        "abstentions": 0,
+        "harmful": 1,
+        "mean_reference_gain": 0.01041666666666674,
+        "roots": 2
+      },
+      "precedence:no-benefit": {
+        "abstentions": 0,
+        "harmful": 2,
+        "mean_reference_gain": -0.109375,
+        "roots": 2
+      },
+      "reconciliation:1": {
+        "abstentions": 0,
+        "harmful": 0,
+        "mean_reference_gain": 0.13541666666666663,
+        "roots": 2
+      },
+      "reconciliation:2": {
+        "abstentions": 0,
+        "harmful": 1,
+        "mean_reference_gain": 0.02604166666666663,
+        "roots": 2
+      },
+      "reconciliation:3": {
+        "abstentions": 0,
+        "harmful": 1,
+        "mean_reference_gain": 0.046874999999999944,
+        "roots": 2
+      },
+      "reconciliation:no-benefit": {
+        "abstentions": 0,
+        "harmful": 2,
+        "mean_reference_gain": -0.16666666666666663,
+        "roots": 2
+      }
+    },
+    "trace-semantic": {
+      "boundary:1": {
+        "abstentions": 0,
+        "harmful": 0,
+        "mean_reference_gain": 0.057291666666666685,
+        "roots": 2
+      },
+      "boundary:2": {
+        "abstentions": 0,
+        "harmful": 0,
+        "mean_reference_gain": 0.06770833333333337,
+        "roots": 2
+      },
+      "boundary:3": {
+        "abstentions": 0,
+        "harmful": 0,
+        "mean_reference_gain": 0.0625,
+        "roots": 2
+      },
+      "boundary:no-benefit": {
+        "abstentions": 2,
+        "harmful": 0,
+        "mean_reference_gain": 0.0,
+        "roots": 2
+      },
+      "precedence:1": {
+        "abstentions": 0,
+        "harmful": 0,
+        "mean_reference_gain": 0.06250000000000006,
+        "roots": 2
+      },
+      "precedence:2": {
+        "abstentions": 0,
+        "harmful": 0,
+        "mean_reference_gain": 0.07291666666666669,
+        "roots": 2
+      },
+      "precedence:3": {
+        "abstentions": 0,
+        "harmful": 0,
+        "mean_reference_gain": 0.057291666666666685,
+        "roots": 2
+      },
+      "precedence:no-benefit": {
+        "abstentions": 2,
+        "harmful": 0,
+        "mean_reference_gain": 0.0,
+        "roots": 2
+      },
+      "reconciliation:1": {
+        "abstentions": 0,
+        "harmful": 0,
+        "mean_reference_gain": 0.13541666666666663,
+        "roots": 2
+      },
+      "reconciliation:2": {
+        "abstentions": 0,
+        "harmful": 0,
+        "mean_reference_gain": 0.13541666666666663,
+        "roots": 2
+      },
+      "reconciliation:3": {
+        "abstentions": 0,
+        "harmful": 0,
+        "mean_reference_gain": 0.14583333333333326,
+        "roots": 2
+      },
+      "reconciliation:no-benefit": {
+        "abstentions": 2,
+        "harmful": 0,
+        "mean_reference_gain": 0.0,
+        "roots": 2
+      }
+    },
+    "uniform": {
+      "boundary:1": {
+        "abstentions": 0,
+        "harmful": 2,
+        "mean_reference_gain": -0.062499999999999944,
+        "roots": 2
+      },
+      "boundary:2": {
+        "abstentions": 0,
+        "harmful": 2,
+        "mean_reference_gain": -0.07291666666666657,
+        "roots": 2
+      },
+      "boundary:3": {
+        "abstentions": 0,
+        "harmful": 2,
+        "mean_reference_gain": -0.07291666666666663,
+        "roots": 2
+      },
+      "boundary:no-benefit": {
+        "abstentions": 0,
+        "harmful": 2,
+        "mean_reference_gain": -0.11458333333333331,
+        "roots": 2
+      },
+      "precedence:1": {
+        "abstentions": 0,
+        "harmful": 2,
+        "mean_reference_gain": -0.10937499999999994,
+        "roots": 2
+      },
+      "precedence:2": {
+        "abstentions": 0,
+        "harmful": 2,
+        "mean_reference_gain": -0.10416666666666663,
+        "roots": 2
+      },
+      "precedence:3": {
+        "abstentions": 0,
+        "harmful": 1,
+        "mean_reference_gain": 0.01041666666666674,
+        "roots": 2
+      },
+      "precedence:no-benefit": {
+        "abstentions": 0,
+        "harmful": 2,
+        "mean_reference_gain": -0.09375,
+        "roots": 2
+      },
+      "reconciliation:1": {
+        "abstentions": 0,
+        "harmful": 2,
+        "mean_reference_gain": -0.19791666666666669,
+        "roots": 2
+      },
+      "reconciliation:2": {
+        "abstentions": 0,
+        "harmful": 2,
+        "mean_reference_gain": -0.14583333333333337,
+        "roots": 2
+      },
+      "reconciliation:3": {
+        "abstentions": 0,
+        "harmful": 2,
+        "mean_reference_gain": -0.13541666666666669,
+        "roots": 2
+      },
+      "reconciliation:no-benefit": {
+        "abstentions": 0,
+        "harmful": 2,
+        "mean_reference_gain": -0.14583333333333331,
+        "roots": 2
+      }
+    }
+  },
+  "coverage": {
+    "discovery": {
+      "actions_taken": 1296,
+      "attempted": 432,
+      "eligible": 432,
+      "invalid": 0,
+      "missing": 0,
+      "planned": 432,
+      "valid": 432
+    },
+    "reference": {
+      "actions_taken": 5184,
+      "attempted": 1728,
+      "eligible": 1728,
+      "invalid": 0,
+      "missing": 0,
+      "planned": 1728,
+      "valid": 1728
+    }
+  },
+  "methods": {
+    "first": {
+      "abstentions": 0,
+      "changes": 24,
+      "changes_on_no_benefit": 6,
+      "discovery_draws": 0,
+      "harmful_changes": 19,
+      "mean_exact_gain_lost": 0.1328125,
+      "mean_realized_gain": -0.06944444444444442,
+      "missing_outcome_bounds": [
+        -0.06944444444444442,
+        -0.06944444444444442
+      ],
+      "root_bootstrap_95_percent": [
+        -0.1072048611111111,
+        -0.03168402777777775
+      ],
+      "roots": 24
+    },
+    "last": {
+      "abstentions": 0,
+      "changes": 24,
+      "changes_on_no_benefit": 6,
+      "discovery_draws": 0,
+      "harmful_changes": 20,
+      "mean_exact_gain_lost": 0.13802083333333334,
+      "mean_realized_gain": -0.07812499999999999,
+      "missing_outcome_bounds": [
+        -0.07812499999999999,
+        -0.07812499999999999
+      ],
+      "root_bootstrap_95_percent": [
+        -0.11197916666666667,
+        -0.04210069444444443
+      ],
+      "roots": 24
+    },
+    "middle": {
+      "abstentions": 0,
+      "changes": 24,
+      "changes_on_no_benefit": 6,
+      "discovery_draws": 0,
+      "harmful_changes": 21,
+      "mean_exact_gain_lost": 0.14583333333333334,
+      "mean_realized_gain": -0.08333333333333333,
+      "missing_outcome_bounds": [
+        -0.08333333333333333,
+        -0.08333333333333333
+      ],
+      "root_bootstrap_95_percent": [
+        -0.11545138888888888,
+        -0.05034722222222221
+      ],
+      "roots": 24
+    },
+    "no-change": {
+      "abstentions": 24,
+      "changes": 0,
+      "changes_on_no_benefit": 0,
+      "discovery_draws": 0,
+      "harmful_changes": 0,
+      "mean_exact_gain_lost": 0.0625,
+      "mean_realized_gain": 0.0,
+      "missing_outcome_bounds": [
+        0.0,
+        0.0
+      ],
+      "root_bootstrap_95_percent": [
+        0.0,
+        0.0
+      ],
+      "roots": 24
+    },
+    "replay": {
+      "abstentions": 8,
+      "changes": 16,
+      "changes_on_no_benefit": 0,
+      "discovery_draws": 432,
+      "harmful_changes": 0,
+      "mean_exact_gain_lost": 0.0078125,
+      "mean_realized_gain": 0.05772569444444445,
+      "missing_outcome_bounds": [
+        0.05772569444444445,
+        0.05772569444444445
+      ],
+      "root_bootstrap_95_percent": [
+        0.0390625,
+        0.07942708333333333
+      ],
+      "roots": 24
+    },
+    "replay-first": {
+      "abstentions": 18,
+      "changes": 6,
+      "changes_on_no_benefit": 0,
+      "discovery_draws": 432,
+      "harmful_changes": 0,
+      "mean_exact_gain_lost": 0.041666666666666664,
+      "mean_realized_gain": 0.021267361111111115,
+      "missing_outcome_bounds": [
+        0.021267361111111115,
+        0.021267361111111115
+      ],
+      "root_bootstrap_95_percent": [
+        0.006076388888888895,
+        0.0390625
+      ],
+      "roots": 24
+    },
+    "state-change": {
+      "abstentions": 0,
+      "changes": 24,
+      "changes_on_no_benefit": 6,
+      "discovery_draws": 0,
+      "harmful_changes": 24,
+      "mean_exact_gain_lost": 0.1796875,
+      "mean_realized_gain": -0.11935763888888888,
+      "missing_outcome_bounds": [
+        -0.11935763888888888,
+        -0.11935763888888888
+      ],
+      "root_bootstrap_95_percent": [
+        -0.1401909722222222,
+        -0.1011284722222222
+      ],
+      "roots": 24
+    },
+    "trace-only": {
+      "abstentions": 0,
+      "changes": 24,
+      "changes_on_no_benefit": 6,
+      "discovery_draws": 0,
+      "harmful_changes": 12,
+      "mean_exact_gain_lost": 0.06510416666666667,
+      "mean_realized_gain": -0.0017361111111111004,
+      "missing_outcome_bounds": [
+        -0.0017361111111111004,
+        -0.0017361111111111004
+      ],
+      "root_bootstrap_95_percent": [
+        -0.04036458333333331,
+        0.03949652777777779
+      ],
+      "roots": 24
+    },
+    "trace-semantic": {
+      "abstentions": 6,
+      "changes": 18,
+      "changes_on_no_benefit": 0,
+      "discovery_draws": 0,
+      "harmful_changes": 0,
+      "mean_exact_gain_lost": 0.0,
+      "mean_realized_gain": 0.06640625,
+      "missing_outcome_bounds": [
+        0.06640625,
+        0.06640625
+      ],
+      "root_bootstrap_95_percent": [
+        0.04774305555555555,
+        0.08767361111111112
+      ],
+      "roots": 24
+    },
+    "uniform": {
+      "abstentions": 0,
+      "changes": 24,
+      "changes_on_no_benefit": 6,
+      "discovery_draws": 0,
+      "harmful_changes": 23,
+      "mean_exact_gain_lost": 0.1640625,
+      "mean_realized_gain": -0.10373263888888885,
+      "missing_outcome_bounds": [
+        -0.10373263888888885,
+        -0.10373263888888885
+      ],
+      "root_bootstrap_95_percent": [
+        -0.13020833333333334,
+        -0.07855902777777775
+      ],
+      "roots": 24
+    }
+  },
+  "provider_calls": 0,
+  "roots": 24,
+  "source_budget": 6
+}

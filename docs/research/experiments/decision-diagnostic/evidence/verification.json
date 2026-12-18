@@ -1,0 +1,33 @@
+{
+  "producer_source_commit": "8ad8d575f67d40060f06ec9f3148c0be57f7750a",
+  "hardened_auditor_source_commit": "005eb18e8dbf74657e17945da2076187a5aab111",
+  "environment": "Ubuntu 24.04 WSL2 ext4, CPython 3.12.11, Pydantic 2.11.7, eight workers, cached locked environment",
+  "commands": [
+    "uv sync --offline --locked --python 3.12.11",
+    "uv run --offline --no-sync python -m pytest -q tests/test_decision_diagnostic.py",
+    "uv run --offline --no-sync python -m continuum.research.decision_diagnostic development --out development",
+    "uv run --offline --no-sync python -m continuum.research.decision_diagnostic audit-development --out development",
+    "uv run --offline --no-sync python -m continuum.research.decision_diagnostic run --out diagnostic --workers 8",
+    "uv run --offline --no-sync python -m continuum.research.decision_diagnostic audit --out diagnostic"
+  ],
+  "phase_journal_order_verified": true,
+  "prediction_exact_bytes_verified": true,
+  "development_seconds": 14.455236403970048,
+  "execution": {
+    "execution_and_analysis_seconds": 328.3911051719915,
+    "readback_seconds": 35.388527892995626,
+    "workers": 8
+  },
+  "hardened_readback_seconds": 34.646,
+  "artifact_sha256": {
+    "plan.json": "314f1da3e997c126704f77dcad52f1aae88bc9eb711d4ff8ce0cabb4b8cf5381",
+    "sources.json": "50181516f3bdcf445ce49d0f9218c2c5cbfc4d3a27fbe39db97c3bfca4b17540",
+    "discovery.json": "ad04d087c479997d22d9b39de721501f43f0e8fdf22e6afdc7fd9ffbe5b1c9a6",
+    "predictions.json": "964a2e0c25ecd477c1c277e1a1fdad00746d1417e1b2030ad9efbef9318057b4",
+    "reference.json": "a4382d606c9337d77610766084253aa189714bfed942d0c72e367203e1a3beab",
+    "root-results.json": "37ae05e29cde8854fd667ed0b5440c5f69f832570a2d6aaffefc46463f9366ca",
+    "summary.json": "e117debffee96e1f375ab16a21daad599e8afd21608b7f3ecc7b06382804bc7e",
+    "timing.json": "c7c7c50255c73a6bdc54df438e93e1b8ff0990e898d6c6c9fabbb650c86e7a0b",
+    "development-examples.json": "27af04843999bb5bd6a25f84834f17c8f3862253959c9ec91b54446e5e9d6c63"
+  }
+}

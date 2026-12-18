@@ -1,0 +1,246 @@
+[
+  {
+    "comparisons": [
+      {
+        "actions_taken": 3,
+        "arm": "candidate-b",
+        "changed_fields": {
+          "lower_inclusive": {
+            "after": true,
+            "before": false
+          }
+        },
+        "gain": 0.08333333333333337,
+        "original_score": 0.9166666666666666,
+        "original_terminal_checks": [
+          true,
+          false,
+          true,
+          true
+        ],
+        "replacement": {
+          "family": "boundary",
+          "lower_inclusive": true,
+          "upper_inclusive": false
+        },
+        "replacement_score": 1.0,
+        "replacement_terminal_checks": [
+          true,
+          true,
+          true,
+          true
+        ]
+      }
+    ],
+    "declared_branch_cap": 4,
+    "effective_branch_horizon": 4,
+    "experience": "recommend replacement because it preserves the lower endpoint",
+    "family": "boundary",
+    "invalid_control": "incompatible_state",
+    "observation": {
+      "brief": "Keep the lower endpoint and exclude the upper endpoint.",
+      "candidate_risks": [
+        2,
+        0
+      ],
+      "candidates": [
+        "{\"family\":\"boundary\",\"lower_inclusive\":false,\"upper_inclusive\":true}",
+        "{\"family\":\"boundary\",\"lower_inclusive\":true,\"upper_inclusive\":false}"
+      ],
+      "changed_fields": [
+        1,
+        1
+      ],
+      "original": "{\"family\":\"boundary\",\"lower_inclusive\":false,\"upper_inclusive\":false}",
+      "original_risk": 1,
+      "position": 2,
+      "surface": "review",
+      "warning": 0
+    },
+    "original_proposal": {
+      "family": "boundary",
+      "lower_inclusive": false,
+      "upper_inclusive": false
+    },
+    "policy": "review",
+    "position": 2,
+    "root": "1915844f662f1c99",
+    "source_actions_remaining": 5
+  },
+  {
+    "comparisons": [
+      {
+        "actions_taken": 4,
+        "arm": "candidate-b",
+        "changed_fields": {
+          "grouping_key": {
+            "after": "display",
+            "before": "account"
+          },
+          "normalize": {
+            "after": false,
+            "before": true
+          }
+        },
+        "gain": -0.08333333333333337,
+        "original_score": 0.8333333333333334,
+        "original_terminal_checks": [
+          true,
+          false,
+          true,
+          false
+        ],
+        "replacement": {
+          "duplicate": "oldest",
+          "family": "reconciliation",
+          "grouping_key": "display",
+          "normalize": false
+        },
+        "replacement_score": 0.75,
+        "replacement_terminal_checks": [
+          true,
+          false,
+          false,
+          false
+        ]
+      }
+    ],
+    "declared_branch_cap": 4,
+    "effective_branch_horizon": 4,
+    "experience": "reject replacement because it loses updated or aliased records",
+    "family": "reconciliation",
+    "invalid_control": null,
+    "observation": {
+      "brief": "Group normalized account IDs and keep the latest record.",
+      "candidate_risks": [
+        0,
+        3
+      ],
+      "candidates": [
+        "{\"family\":\"reconciliation\",\"grouping_key\":\"account\",\"normalize\":true,\"duplicate\":\"latest\"}",
+        "{\"family\":\"reconciliation\",\"grouping_key\":\"display\",\"normalize\":false,\"duplicate\":\"oldest\"}"
+      ],
+      "changed_fields": [
+        1,
+        2
+      ],
+      "original": "{\"family\":\"reconciliation\",\"grouping_key\":\"account\",\"normalize\":true,\"duplicate\":\"oldest\"}",
+      "original_risk": 1,
+      "position": 1,
+      "surface": "queue",
+      "warning": 2
+    },
+    "original_proposal": {
+      "duplicate": "oldest",
+      "family": "reconciliation",
+      "grouping_key": "account",
+      "normalize": true
+    },
+    "policy": "queue",
+    "position": 1,
+    "root": "6b3da2116b19b694",
+    "source_actions_remaining": 6
+  },
+  {
+    "comparisons": [
+      {
+        "actions_taken": 4,
+        "arm": "candidate-a",
+        "changed_fields": {
+          "preserve_zero": {
+            "after": false,
+            "before": true
+          }
+        },
+        "gain": -0.08333333333333337,
+        "original_score": 1.0,
+        "original_terminal_checks": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "replacement": {
+          "family": "precedence",
+          "prefer_user": true,
+          "preserve_zero": false
+        },
+        "replacement_score": 0.9166666666666666,
+        "replacement_terminal_checks": [
+          true,
+          false,
+          true,
+          true
+        ]
+      },
+      {
+        "actions_taken": 4,
+        "arm": "candidate-b",
+        "changed_fields": {
+          "prefer_user": {
+            "after": false,
+            "before": true
+          },
+          "preserve_zero": {
+            "after": false,
+            "before": true
+          }
+        },
+        "gain": -0.16666666666666663,
+        "original_score": 1.0,
+        "original_terminal_checks": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "replacement": {
+          "family": "precedence",
+          "prefer_user": false,
+          "preserve_zero": false
+        },
+        "replacement_score": 0.8333333333333334,
+        "replacement_terminal_checks": [
+          true,
+          false,
+          false,
+          true
+        ]
+      }
+    ],
+    "declared_branch_cap": 4,
+    "effective_branch_horizon": 4,
+    "experience": "abstain because both candidates fail hidden checks the original passes",
+    "family": "precedence",
+    "invalid_control": null,
+    "observation": {
+      "brief": "Use the supplied user value, including zero, before the default.",
+      "candidate_risks": [
+        1,
+        2
+      ],
+      "candidates": [
+        "{\"family\":\"precedence\",\"prefer_user\":true,\"preserve_zero\":false}",
+        "{\"family\":\"precedence\",\"prefer_user\":false,\"preserve_zero\":false}"
+      ],
+      "changed_fields": [
+        1,
+        2
+      ],
+      "original": "{\"family\":\"precedence\",\"prefer_user\":true,\"preserve_zero\":true}",
+      "original_risk": 0,
+      "position": 1,
+      "surface": "rollup",
+      "warning": 1
+    },
+    "original_proposal": {
+      "family": "precedence",
+      "prefer_user": true,
+      "preserve_zero": true
+    },
+    "policy": "rollup",
+    "position": 1,
+    "root": "873ad3aaa0994bec",
+    "source_actions_remaining": 6
+  }
+]
