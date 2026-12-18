@@ -1,8 +1,10 @@
 """Portable generic execution evidence through an independent domain."""
 
 import json
+from dataclasses import replace
 from importlib import import_module
 from pathlib import Path
+from sys import float_info
 
 import pytest
 
@@ -15,6 +17,7 @@ from continuum.exports import (
     import_execution_collection,
     root_split,
 )
+from continuum.exports.execution import AttemptRow
 from continuum.v2 import bytes_identity, record_identity
 
 _PACKAGE = Path(__file__).parent / "fixtures" / "m19_consumer" / "src"
@@ -118,6 +121,26 @@ def test_rehashed_portable_mask_is_still_validated(execution_case, tmp_path):
     manifest.write_text(json.dumps(value, separators=(",", ":"), sort_keys=True), encoding="utf-8")
     with pytest.raises(ArtifactIntegrityError, match="mask or source"):
         import_execution(target)
+
+
+def test_portable_mean_can_average_the_largest_finite_score(execution_case, tmp_path):
+    source, experiment_id = execution_case
+    target = tmp_path / "portable"
+    export_execution(source, experiment_id, target, root=_root("train"))
+    archive = import_execution(target)
+    original = next(row for row in archive.attempts if row.control == "original")
+    attempts = []
+    for sequence in range(1, 4):
+        data = original.model_dump()
+        data["sequence"] = sequence
+        data["lineage"]["attempt_id"] = f"att_{sequence:032x}"
+        data["evaluation"]["evaluator"]["scalar"]["upper"] = float_info.max
+        data["evaluation"]["result"]["scalar"] = float_info.max
+        attempts.append(AttemptRow.model_validate(data))
+
+    (cohort,) = evaluate_execution(replace(archive, attempts=tuple(attempts)))
+    assert cohort.scored == 3
+    assert cohort.mean == float_info.max
 
 
 def test_read_only_store_rejects_writes_and_pending_recovery(execution_case, tmp_path):

@@ -76,7 +76,7 @@ The shipped provider binding supports the synthetic offline transport. Its admis
 
 Use `provider_records(attempt_id)` to inspect admissions and their latest settlement. A trusted caller with later authoritative evidence can submit it through `settle_provider(ticket, receipt)`. Exact repetitions are idempotent, reconciliation fills previously missing facts, and a stale attempt can still settle incurred usage. Automatic retries require certified non-dispatch for all prior provider requests. Campaign result authority and usage settlement have separate fences.
 
-If the mock gateway committed its receipt before an interrupted campaign settlement, call `continuum.campaign.runtime.reconcile_runtime_provider(campaign, gateway, attempt_id=..., client_request_id=...)`. It verifies the retained receipt against the exact campaign admission before settling it. A gateway receipt that remains admitted returns `False`, preserving the exposure until authoritative evidence is available.
+Call `continuum.campaign.runtime.reconcile_runtime_provider(campaign, gateway, attempt_id=..., client_request_id=...)` to reconcile an interrupted provider settlement. It verifies the retained receipt against the exact campaign admission. For a metered Prime receipt that remains admitted, run `campaign.recover()` to settle any expired attempt before reconciling. A matching expired attempt with no committed dispatch marker closes both ledgers as `not_dispatched`. Use the same IDs to resume if reconciliation is interrupted between the two writes. Active leases, marked dispatches, and ambiguous admitted receipts retain exposure and return `False`. [Recovery decision](adr/0049-reconcile-expiry-and-publish-exclusively.md)
 
 ## Supported scope
 

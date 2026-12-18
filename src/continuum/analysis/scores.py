@@ -48,12 +48,12 @@ def _options(confidence: float, seed: int, draws: int) -> None:
 
 
 def _mean(values: Sequence[float]) -> float:
-    n = len(values)
     try:
-        return fsum(value / n for value in values)
+        estimate = fsum(values) / len(values)
     except OverflowError:
-        # The exact-rational mean also covers rounded extremes of the float range.
+        # A finite average can have an unrepresentable intermediate sum.
         return mean(values)
+    return min(max(estimate, min(values)), max(values))
 
 
 def _se(values: Sequence[float]) -> float | None:

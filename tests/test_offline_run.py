@@ -1,15 +1,25 @@
+import ctypes
+import errno
 import json
+import sys
 from concurrent.futures import ThreadPoolExecutor
+from types import SimpleNamespace
 
 import pytest
 
+import continuum.artifacts as artifacts
 import continuum.comparison as comparison
 from continuum.checkpoints import CheckpointStore, EnvironmentSnapshot
 from continuum.cli import main
 from continuum.comparison import ComparisonPlan, Outcome
 from continuum.config import RunConfig
 from continuum.core.canonical import decode, identity
-from continuum.core.errors import ArtifactIntegrityError, ConfigError, EvaluationError
+from continuum.core.errors import (
+    ArtifactIntegrityError,
+    CapabilityError,
+    ConfigError,
+    EvaluationError,
+)
 from continuum.core.models import Budget, Decision, FrozenTerminalState, Transcript
 from continuum.run import Experiment, HistoricalResult, run_demo, verify_run
 
@@ -168,6 +178,42 @@ def test_concurrent_publish_preserves_the_winner(tmp_path):
     assert len(completed) == 1
     assert verify_run(root, completed[0].experiment_id) == completed[0]
     assert list(tmp_path.iterdir()) == [root]
+
+
+def test_publication_preserves_empty_destination_created_at_the_move(tmp_path, monkeypatch):
+    root = tmp_path / "run"
+    relocate = artifacts._rename_directory_no_replace
+
+    def race(stage, output):
+        root.mkdir()
+        relocate(stage, output)
+
+    monkeypatch.setattr(artifacts, "_rename_directory_no_replace", race)
+    with pytest.raises(ConfigError):
+        with artifacts.staged_output(root) as stage:
+            (stage / "result").write_bytes(b"staged result")
+
+    assert root.is_dir()
+    assert list(root.iterdir()) == []
+    assert list(tmp_path.iterdir()) == [root]
+
+
+@pytest.mark.skipif(sys.platform != "linux", reason="Linux publication support")
+def test_linux_publication_fails_closed_when_the_filesystem_lacks_no_replace(tmp_path, monkeypatch):
+    root = tmp_path / "run"
+
+    def unsupported(*args):
+        ctypes.set_errno(errno.EOPNOTSUPP)
+        return -1
+
+    monkeypatch.setattr(
+        ctypes, "CDLL", lambda *args, **kwargs: SimpleNamespace(renameat2=unsupported)
+    )
+    with pytest.raises(CapabilityError):
+        with artifacts.staged_output(root) as stage:
+            (stage / "result").write_bytes(b"staged result")
+
+    assert list(tmp_path.iterdir()) == []
 
 
 def test_shortened_budget_is_preserved_in_every_arm(tmp_path):

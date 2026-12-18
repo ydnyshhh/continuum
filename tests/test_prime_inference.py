@@ -3,9 +3,10 @@
 import http.client
 import json
 from collections import deque
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from threading import Event
+from threading import Barrier, Event
 from time import time_ns
 from types import SimpleNamespace
 from uuid import uuid4
@@ -13,7 +14,7 @@ from uuid import uuid4
 import pytest
 from pydantic import SecretStr
 
-from continuum.campaign import Campaign, CampaignJob, CampaignPolicy, Usage, WorkerProfile
+from continuum.campaign import Attempt, Campaign, CampaignJob, CampaignPolicy, Usage, WorkerProfile
 from continuum.campaign.monetary import MonetaryModelLimit, MonetaryPolicy
 from continuum.campaign.runtime import (
     PRIME_RUNTIME_IMPLEMENTATION,
@@ -22,6 +23,7 @@ from continuum.campaign.runtime import (
     execute_prime_source,
     execute_runtime_attempt,
     prime_tariff,
+    reconcile_runtime_provider,
 )
 from continuum.core.errors import BudgetExceeded, CapabilityError, ConfigError
 from continuum.execution import (
@@ -662,9 +664,18 @@ def test_prime_dialects_restore_a_fresh_fork_and_reach_frozen_scores(
     assert b"source-pending" not in http.requests[4][2]
 
 
-@pytest.mark.parametrize("model, expected_settled", [(_GLM_54, 212), (_DEEPSEEK_1017, 20)])
+@pytest.mark.parametrize(
+    ("model", "expected_settled", "error_status", "crash_at"),
+    [
+        (_GLM_54, 212, None, None),
+        (_DEEPSEEK_1017, 20, None, None),
+        (_GLM_54, 0, 429, None),
+        (_GLM_54, 0, None, "before_marker"),
+        (_GLM_54, 0, None, "after_marker"),
+    ],
+)
 def test_one_campaign_meters_a_source_and_a_separately_leased_fork(
-    tmp_path, fixed_execution_clock, monkeypatch, model, expected_settled
+    tmp_path, fixed_execution_clock, monkeypatch, model, expected_settled, error_status, crash_at
 ):
     # Keep the fixture authority inside its approval and lease windows.
     utc_ns = 1_800_000_000_000_000_000
@@ -687,6 +698,8 @@ def test_one_campaign_meters_a_source_and_a_separately_leased_fork(
     with experiment.record(3) as seed:
         seed.step(seed.propose())
         seed_cut = seed.capture(seed.propose())
+    if error_status is not None:
+        http._queue[0] = _Response({"error": {"code": "rate_limit_exceeded"}}, status=error_status)
     policy = experiment.policy_spec.identity
     evaluator = experiment.evaluator_descriptor.identity
     source = PrimeSourcePlan(
@@ -741,6 +754,7 @@ def test_one_campaign_meters_a_source_and_a_separately_leased_fork(
         implementation=PRIME_RUNTIME_IMPLEMENTATION,
         allowance=branch_allowance,
     )
+    clock = SimpleNamespace(ns=0)
     campaign = Campaign.create(
         tmp_path / "execution",
         CampaignPolicy(
@@ -751,11 +765,25 @@ def test_one_campaign_meters_a_source_and_a_separately_leased_fork(
             money=economic,
         ),
         (source_job, branch_job),
-        clock_ns=lambda: 0,
+        clock_ns=lambda: clock.ns,
     )
     worker = WorkerProfile(
         implementations=(PRIME_SOURCE_IMPLEMENTATION, PRIME_RUNTIME_IMPLEMENTATION)
     )
+    if crash_at is not None:
+        assert_expired_admission_reconciliation(
+            campaign,
+            worker,
+            experiment,
+            transport,
+            gateway,
+            http,
+            clock,
+            quote,
+            crash_at,
+            monkeypatch,
+        )
+        return
     captures = []
 
     def capture_source(session):
@@ -769,6 +797,24 @@ def test_one_campaign_meters_a_source_and_a_separately_leased_fork(
         return execute_runtime_attempt(attempt, experiment, prime_transport=transport)
 
     status = campaign.run(worker, execute)
+    if error_status is not None:
+        assert status.succeeded == 0 and status.queued == 1
+        totals = campaign.monetary_status()
+        assert totals.blocked and totals.admissions == 1
+        assert totals.reserved_microusd == totals.settled_microusd == 0
+        assert totals.unresolved_microusd == quote
+        (source_result,) = campaign.results()
+        ((admission, settlement),) = campaign.provider_records(source_result.attempt_id)
+        assert settlement.status == "unknown" and settlement.money.http_status == error_status
+        receipt = next(
+            item
+            for item in gateway.records()
+            if item.client_request_id == admission.client_request_id
+        )
+        assert receipt.http_error.code == "rate_limit_exceeded"
+        assert len(http.requests) == 3
+        assert sum(event.kind == "provider_dispatch_attempted" for event in campaign.audit()) == 1
+        return
     assert status.succeeded == 2
     assert status.spent == Usage(actions=5, model_requests=4, input_tokens=140, output_tokens=20)
     assert len(captures) == 1 and captures[0] != seed_cut
@@ -809,6 +855,87 @@ def test_one_campaign_meters_a_source_and_a_separately_leased_fork(
             assert settlement.money.http_status == 200
             assert "protected synthetic context" not in settlement.model_dump_json()
     assert sum(event.kind == "provider_dispatch_attempted" for event in campaign.audit()) == 4
+
+
+def assert_expired_admission_reconciliation(
+    campaign, worker, experiment, transport, gateway, http, clock, quote, crash_at, monkeypatch
+):
+    class Interrupted(BaseException):
+        pass
+
+    def interrupt(attempt, ticket):
+        if crash_at == "after_marker":
+            campaign.mark_provider_dispatch(attempt.lease, ticket)
+        raise Interrupted()
+
+    lease = campaign.claim(worker)
+    assert lease is not None and lease.job.slot == "source"
+    with monkeypatch.context() as fault:
+        fault.setattr(Attempt, "mark_provider_dispatch", interrupt)
+        with pytest.raises(Interrupted):
+            execute_prime_source(
+                Attempt(campaign, lease, campaign.path, 5000), experiment, transport
+            )
+    admitted = gateway.records()[-1]
+    assert admitted.status == "admitted" and len(http.requests) == 2
+    key = {"attempt_id": lease.attempt_id, "client_request_id": admitted.client_request_id}
+    assert not reconcile_runtime_provider(campaign, gateway, **key)
+
+    clock.ns = 5_001_000_000
+    campaign = Campaign(campaign.path, clock_ns=lambda: clock.ns)
+    campaign.recover()
+    assert campaign.monetary_status().unresolved_microusd == quote
+    with pytest.raises(ArtifactIntegrityError, match="requires both the admission"):
+        reconcile_runtime_provider(campaign, gateway, **dict(key, client_request_id="seed-request"))
+
+    if crash_at == "before_marker":
+
+        def interrupt_gateway(*args, **kwargs):
+            ((_, settlement),) = campaign.provider_records(lease.attempt_id)
+            assert settlement.status == "not_dispatched"
+            raise Interrupted()
+
+        with monkeypatch.context() as fault:
+            fault.setattr(gateway, "_settle", interrupt_gateway)
+            with pytest.raises(Interrupted):
+                reconcile_runtime_provider(campaign, gateway, **key)
+        assert gateway.records()[-1] == admitted
+        assert campaign.monetary_status().unresolved_microusd == 0
+
+    campaign = Campaign(campaign.path, clock_ns=lambda: clock.ns)
+    gateway = StructuredProviderGateway(gateway.path, transport, gateway.limits)
+    resolved = crash_at == "before_marker"
+    if resolved:
+        reopen = gateway.reconcile_metered_nondispatch
+        readers = Barrier(2, timeout=10)
+
+        def close_after_both_read(admitted, certify):
+            readers.wait()
+            return reopen(admitted, certify)
+
+        with monkeypatch.context() as fault:
+            fault.setattr(gateway, "reconcile_metered_nondispatch", close_after_both_read)
+            with ThreadPoolExecutor(max_workers=2) as reconcilers:
+                results = [
+                    reconcilers.submit(reconcile_runtime_provider, campaign, gateway, **key)
+                    for _ in range(2)
+                ]
+                assert all(result.result(timeout=15) for result in results)
+        gateway._settle(
+            admitted,
+            "not_dispatched",
+            observe=lambda _: pytest.fail("stale worker repeated settlement"),
+        )
+    for _ in range(2):
+        campaign.recover()
+        assert reconcile_runtime_provider(campaign, gateway, **key) is resolved
+    assert len(http.requests) == 2
+    assert gateway.records()[-1].status == ("not_dispatched" if resolved else "admitted")
+    assert campaign.monetary_status().admissions == 1
+    assert campaign.monetary_status().unresolved_microusd == (0 if resolved else quote)
+    events = campaign.audit()
+    assert sum(event.kind == "provider_settled" for event in events) == int(resolved)
+    assert sum(event.kind == "provider_dispatch_attempted" for event in events) == int(not resolved)
 
 
 @pytest.mark.parametrize(
@@ -964,6 +1091,65 @@ def test_http_boundary_classifies_dispatch_without_retry(fault):
     finally:
         if block is not None:
             block.set()
+
+
+@pytest.mark.parametrize(
+    ("status", "body", "expected"),
+    [
+        (
+            400,
+            {
+                "error": {
+                    "code": "unsupported_parameter",
+                    "param": "reasoning_effort",
+                    "message": "reflected-fixture-secret",
+                }
+            },
+            ("unsupported_parameter", "reasoning_effort", False),
+        ),
+        (429, {"error": {"code": "rate_limit_exceeded"}}, ("rate_limit_exceeded", None, False)),
+        (503, {"error": {"param": "reflected-fixture-secret"}}, None),
+        (400, b'{"error":', None),
+        (400, b"x" * (8 * 1024 + 1), (None, None, True)),
+    ],
+)
+def test_http_error_persists_only_bounded_allowlisted_diagnostics(tmp_path, status, body, expected):
+    model = _DEEPSEEK_1017
+    http, gateway, factory = _policy(tmp_path, model, [_Response(body, status=status)])
+    with pytest.raises(UncertainProviderResult):
+        factory.create(None, Deadline.after(5)).propose(_view(_lineage()))
+
+    (receipt,) = gateway.records()
+    assert len(http.requests) == 1
+    assert receipt.status == "unknown" and receipt.token_exposure == receipt.token_reservation
+    assert receipt.http_status == status and receipt.provider_request_id == "prime-request"
+    observed = receipt.http_error
+    assert (
+        (observed.code, observed.parameter, observed.body_limit_exceeded) if observed else None
+    ) == expected
+    assert "reflected-fixture-secret" not in receipt.model_dump_json()
+
+
+def test_http_error_retains_observed_headers_when_body_is_interrupted():
+    reading = Event()
+    unblock = Event()
+
+    class StalledError(_Response):
+        def read1(self, count):
+            reading.set()
+            return super().read1(count)
+
+    http = _HTTP([StalledError({"error": {}}, status=429, block=unblock)])
+    transport = PrimeHostedTransport(profile(_GLM_54), connection_factory=http.open)
+    try:
+        with pytest.raises(PrimeTransportError) as raised:
+            transport.send(b"{}", "client", Deadline.after(5), reading.is_set)
+        assert raised.value.http_status == 429
+        assert raised.value.provider_request_id == "prime-request"
+        assert raised.value.http_error is None
+        assert len(http.requests) == 1
+    finally:
+        unblock.set()
 
 
 def test_connect_is_never_opened_for_cancelled_or_unscoped_credentials():

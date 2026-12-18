@@ -72,6 +72,9 @@ _STATES = (
 )
 _MAX_JOBS = 10_000
 _MAX_REQUESTS_PER_ATTEMPT = 512
+_MONETARY_DEFERRED = AttemptResult(
+    status="failed", reason="monetary_admission_paused", retryable=True
+)
 _WORKER_LEASES = """
 CREATE TABLE IF NOT EXISTS worker_leases (
     attempt TEXT PRIMARY KEY REFERENCES attempts(id),
@@ -513,6 +516,7 @@ class Campaign:
             committed = settings.spent + settings.unresolved + settings.reserved
             if not committed.fits(settings.policy.budget):
                 return None
+            monetary_blocked = self._monetary_blocked(db, settings)
             per_worker = Resources()
             if scope is not None:
                 count, per_worker = self._worker_occupied(db, scope.owner)
@@ -530,6 +534,7 @@ class Campaign:
                 job = decode_record(CampaignJob, spec)
                 if (
                     job.implementation in worker.implementations
+                    and not (monetary_blocked and job.allowance.model_requests)
                     and self._canary_ready(db, settings, job)
                     and job.resources.fits(worker.resources)
                     and (
@@ -546,11 +551,53 @@ class Campaign:
                     return self._claim(db, settings, job, generation, scope)
             return None
 
+    @staticmethod
+    def _monetary_blocked(db: sqlite3.Connection, settings: _Settings) -> bool:
+        policy = settings.policy.money
+        return policy is not None and (
+            not _money.window_open(policy) or _money.status(db, policy, blocked=False).blocked
+        )
+
     def _canary_ready(self, db: sqlite3.Connection, settings: _Settings, job: CampaignJob) -> bool:
         if settings.policy.canary is None:
             return True
         slot = self.store.get(CanarySlot, job.plan)
         return slot.arm is None or self._read_canary_binding(db, settings, slot.source) is not None
+
+    def _resolve_missing_canary_sources(self, db: sqlite3.Connection) -> None:
+        settings = self._settings(db)
+        if settings.policy.canary is None or settings.cancelled:
+            return
+        missing: dict[str, str] = {}
+        dependents: list[tuple[CampaignJob, str, int]] = []
+        for encoded, state, ordinal, result in cast(
+            list[tuple[bytes, str, int, bytes | None]],
+            db.execute(
+                """SELECT j.spec,j.state,j.ordinal,a.result FROM jobs j
+                   LEFT JOIN attempts a ON j.slot=a.slot AND a.active=2
+                   WHERE j.state='queued' OR a.active=2 ORDER BY j.ordinal"""
+            ).fetchall(),
+        ):
+            job = decode_record(CampaignJob, encoded)
+            slot = self.store.get(CanarySlot, job.plan)
+            if state == "queued" and slot.arm is not None:
+                dependents.append((job, slot.source, ordinal))
+            elif slot.arm is None and result is not None:
+                terminal = decode_record(AttemptResult, result)
+                if terminal.status != "succeeded":
+                    missing[slot.source] = record_identity(terminal)
+        for job, source, ordinal in dependents:
+            if source not in missing:
+                continue
+            self._verify_queued(db, settings.campaign_id, job, ordinal)
+            changed = db.execute(
+                """UPDATE jobs SET state='invalid',ready=0
+                   WHERE slot=? AND state='queued' AND generation=0 AND attempt IS NULL""",
+                (job.slot,),
+            )
+            if changed.rowcount != 1:
+                raise ArtifactIntegrityError("canary missing-source slot was already leased")
+            self._append(db, kind="canary_missing_source", job=job, subject=missing[source])
 
     @staticmethod
     def _read_canary_binding(
@@ -1057,9 +1104,13 @@ class Campaign:
                 raise ArtifactIntegrityError(
                     "provider dispatch ticket differs from its reservation"
                 )
-            _money.check_window(policy)
-            if _money.status(db, policy, blocked=settings.overage).blocked:
-                raise BudgetExceeded("monetary dispatch is blocked pending reconciliation")
+            _money.check_window(policy, lease.attempt_id)
+            if settings.overage:
+                raise BudgetExceeded("monetary dispatch is closed after an overage")
+            if _money.status(db, policy, blocked=False).blocked:
+                raise _money.MonetaryAdmissionPaused(
+                    "monetary dispatch is blocked pending reconciliation", lease.attempt_id
+                )
             projection = _money.entry(db, ticket.attempt_id, ticket.client_request_id)
             _money.update(db, _money.dispatched(projection))
             self._append(
@@ -1077,13 +1128,36 @@ class Campaign:
             policy = settings.policy.money
             if policy is None:
                 raise ConfigError("campaign has no monetary policy")
-            now = time.time_ns()
-            blocked = (
-                settings.cancelled
-                or settings.overage
-                or not policy.not_before_utc_ns <= now < policy.expires_utc_ns
-            )
+            blocked = settings.cancelled or settings.overage or not _money.window_open(policy)
             return _money.status(db, policy, blocked=blocked)
+
+    def reconcile_expired_nondispatch(self, ticket: ProviderTicket) -> bool:
+        """Release an expired metered admission whose dispatch permit was never committed."""
+        ticket = ProviderTicket.model_validate(ticket)
+        if self.policy().money is None:
+            return False
+        events = tuple(event for event in self.audit() if event.attempt_id == ticket.attempt_id)
+        request = tuple(
+            event for event in events if event.provider_request == ticket.client_request_id
+        )
+        if (
+            not any(
+                event.kind == "provider_admitted"
+                and event.campaign_id == ticket.campaign_id
+                and event.subject == ticket.admission_digest
+                for event in request
+            )
+            or any(event.kind == "provider_dispatch_attempted" for event in request)
+            or not any(event.kind == "lease_expired" for event in events)
+            or not any(event.kind in ("failed", "cancelled", "retried") for event in events)
+        ):
+            return False
+        # The committed expiry and terminal result fence subsequent markers. Settlement
+        # also checks the current monetary projection and never replaces observed facts.
+        self.settle_provider(
+            ticket, ProviderSettlement(status="not_dispatched", billing="tariff_estimate")
+        )
+        return True
 
     def settle_provider(self, ticket: ProviderTicket, settlement: ProviderSettlement) -> None:
         """Account observed usage independently of eligibility to accept a result."""
@@ -1187,6 +1261,26 @@ class Campaign:
             if result.status == "succeeded" and deadline is not None:
                 deadline.check()
 
+    def defer_monetary_attempt(self, lease: Lease, pause: _money.MonetaryAdmissionPaused) -> bool:
+        """Requeue a paused attempt only when its ledger proves it had no effects."""
+        if pause.attempt_id != lease.attempt_id:
+            return False
+        with self._transaction() as db:
+            self._require(db, lease)
+            settings = self._settings(db)
+            if (
+                settings.policy.money is None
+                or settings.overage
+                or (
+                    settings.policy.canary is not None and self._provider_rows(db, lease.attempt_id)
+                )
+                or self._local_usage(db, lease.attempt_id) != Usage()
+                or self._provider_usage(db, lease.attempt_id) != _Exposure()
+            ):
+                return False
+            self._finish(db, lease, _MONETARY_DEFERRED, deferred=True)
+            return True
+
     @staticmethod
     def _accepted(db: sqlite3.Connection, lease: Lease, result: AttemptResult) -> bool:
         prior = db.execute(
@@ -1217,6 +1311,7 @@ class Campaign:
         result: AttemptResult,
         *,
         expired: bool = False,
+        deferred: bool = False,
     ) -> None:
         settings = self._settings(db)
         local = self._local_usage(db, lease.attempt_id)
@@ -1240,11 +1335,11 @@ class Campaign:
                 lease.job.allowance
             ):
                 raise BudgetExceeded("over-budget usage cannot publish a successful result")
-        retry = (
+        retry = deferred or (
             result.retryable
             and not settings.cancelled
             and not settings.overage
-            and lease.generation < settings.policy.max_attempts
+            and self._attempts_toward_retry_limit(db, lease.job.slot) < settings.policy.max_attempts
             and provider.spent.model_requests == provider.unresolved.model_requests == 0
         )
         updated = db.execute(
@@ -1257,7 +1352,9 @@ class Campaign:
             "UPDATE jobs SET state=?,expires=0,ready=? WHERE slot=? AND attempt=? AND generation=?",
             (
                 "retry" if retry else result.status,
-                self._clock() + settings.policy.retry_ms * 1_000_000 if retry else 0,
+                self._clock() + settings.policy.retry_ms * 1_000_000
+                if retry and not deferred
+                else 0,
                 lease.job.slot,
                 lease.attempt_id,
                 lease.generation,
@@ -1276,10 +1373,29 @@ class Campaign:
             self._append(db, kind="lease_expired", lease=lease)
         self._append(
             db,
-            kind="retried" if retry else result.status,
+            kind="monetary_deferred" if deferred else ("retried" if retry else result.status),
             lease=lease,
             subject=record_identity(result),
         )
+        if settings.policy.canary is not None and not retry and result.status != "succeeded":
+            slot = self.store.get(CanarySlot, lease.job.plan)
+            if slot.arm is None:
+                self._resolve_missing_canary_sources(db)
+
+    @staticmethod
+    def _attempts_toward_retry_limit(db: sqlite3.Connection, slot: str) -> int:
+        row = db.execute(
+            """SELECT COUNT(*) FROM attempts WHERE slot=? AND (
+                   result IS NULL OR result<>? OR NOT EXISTS (
+                       SELECT 1 FROM events
+                       WHERE json_extract(CAST(body AS TEXT), '$.kind')='monetary_deferred'
+                       AND json_extract(CAST(body AS TEXT), '$.attempt_id')=attempts.id
+                   )
+               )""",
+            (slot, encode_record(_MONETARY_DEFERRED)),
+        ).fetchone()
+        assert row is not None
+        return cast(int, row[0])
 
     def _expire(self, db: sqlite3.Connection, *, force: bool = False) -> None:
         settings = self._settings(db)
@@ -1331,6 +1447,7 @@ class Campaign:
         """Expire lost leases and reclaim only settled, unowned scratch."""
         with self._transaction() as db:
             self._expire(db)
+            self._resolve_missing_canary_sources(db)
             names = frozenset(
                 attempt
                 for (attempt,) in cast(
@@ -1470,6 +1587,7 @@ class Campaign:
         phases: dict[str, str] = {}
         terminals: dict[str, CampaignEvent] = {}
         queued: set[str] = set()
+        missing_sources: set[str] = set()
         events: list[CampaignEvent] = []
         previous = None
         for sequence, observed_hash, raw in raw_events:
@@ -1482,7 +1600,10 @@ class Campaign:
                 or bytes_identity(raw) != observed_hash
             ):
                 raise ArtifactIntegrityError("campaign event chain diverged")
-            if event.kind == "canary_source_bound" and canary_bindings is not None:
+            if (
+                event.kind in ("canary_source_bound", "canary_missing_source")
+                and canary_bindings is not None
+            ):
                 if (
                     event.slot not in plans
                     or event.attempt_id is not None
@@ -1492,7 +1613,11 @@ class Campaign:
                     or event.provider_request is not None
                     or event.settlement is not None
                 ):
-                    raise ArtifactIntegrityError("invalid canary source binding event scope")
+                    raise ArtifactIntegrityError("invalid canary source event scope")
+                if event.kind == "canary_missing_source":
+                    if event.slot not in queued or event.slot in missing_sources:
+                        raise ArtifactIntegrityError("duplicate or unknown missing-source slot")
+                    missing_sources.add(event.slot)
             else:
                 self._audit_event(
                     event,
@@ -1530,6 +1655,7 @@ class Campaign:
         charged = _Exposure()
         latest: dict[str, tuple[int, str, str, bool]] = {}
         generations: dict[str, set[int]] = {}
+        deferrals: dict[str, int] = {}
         for attempt, slot, generation, active, usage, result in raw_attempts:
             local_usage = local.get(attempt, Usage())
             if local_usage != Usage.model_validate_json(usage):
@@ -1550,10 +1676,24 @@ class Campaign:
                 self.store.get_blob(record.artifact)
                 verified_refs.add(record.artifact)
             receipt = terminals.get(attempt)
+            if receipt is not None and receipt.kind == "monetary_deferred":
+                if (
+                    record != _MONETARY_DEFERRED
+                    or active != 0
+                    or monetary is None
+                    or (settings.policy.canary is not None and attempt in provider)
+                    or local_usage != Usage()
+                    or provider.get(attempt, _Exposure()) != _Exposure()
+                ):
+                    raise ArtifactIntegrityError("monetary deferral disagrees with attempt usage")
+                kind = "monetary_deferred"
+                deferrals[slot] = deferrals.get(slot, 0) + 1
+            else:
+                kind = "retried" if active == 0 else record.status
             if (
                 receipt is None
                 or receipt.subject != record_identity(record)
-                or receipt.kind != ("retried" if active == 0 else record.status)
+                or receipt.kind != kind
             ):
                 raise ArtifactIntegrityError("settled attempt differs from its terminal event")
             if record.status == "succeeded" and phases.get(attempt) != "committing":
@@ -1569,12 +1709,18 @@ class Campaign:
         for slot, _, state, generation, attempt, expires in raw_jobs:
             projected = latest.get(slot)
             if projected is None:
-                expected = "cancelled" if settings.cancelled else "queued"
+                expected = (
+                    "invalid"
+                    if slot in missing_sources
+                    else ("cancelled" if settings.cancelled else "queued")
+                )
                 if (state, generation, attempt, expires) != (expected, 0, None, 0):
                     raise ArtifactIntegrityError("unstarted job diverges from its campaign state")
             elif (
-                projected != (generation, attempt, state, expires > 0)
-                or not 1 <= generation <= settings.policy.max_attempts
+                slot in missing_sources
+                or projected != (generation, attempt, state, expires > 0)
+                or not 0 <= generation - deferrals.get(slot, 0) <= settings.policy.max_attempts
+                or (expires > 0 and generation == deferrals.get(slot, 0))
                 or generations[slot] != set(range(1, generation + 1))
             ):
                 raise ArtifactIntegrityError("job index diverges from its attempt history")
@@ -1700,6 +1846,7 @@ class Campaign:
             "evaluator_failed",
             "cancelled",
             "retried",
+            "monetary_deferred",
         ):
             terminals[attempt] = event
         elif event.kind != "lease_expired":
@@ -1712,6 +1859,7 @@ class Campaign:
             if settings.cancelled or settings.overage:
                 return None
             availability = settings.spent + settings.unresolved + settings.reserved
+            monetary_blocked = self._monetary_blocked(db, settings)
             now = self._clock()
             for spec, ready in cast(
                 list[tuple[bytes, int]],
@@ -1723,6 +1871,7 @@ class Campaign:
                 job = decode_record(CampaignJob, spec)
                 if (
                     job.implementation in worker.implementations
+                    and not (monetary_blocked and job.allowance.model_requests)
                     and self._canary_ready(db, settings, job)
                     and job.resources.fits(worker.resources)
                     and (availability + job.allowance).fits(settings.policy.budget)

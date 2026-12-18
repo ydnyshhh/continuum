@@ -64,6 +64,13 @@ class AttemptAlreadyStarted(ArtifactIntegrityError):
     """A definite conflict with an existing execution start."""
 
 
+def reference_blob(data: bytes) -> BlobRef:
+    """Identify exactly the bytes the local execution store can retain."""
+    if type(data) is not bytes or len(data) > MAX_ARTIFACT_BYTES:
+        raise ArtifactIntegrityError("execution blob must be immutable bytes within the limit")
+    return BlobRef(digest=bytes_identity(data), size=len(data))
+
+
 class LocalStore:
     """Retain bounded blobs and committed roots on one trusted local filesystem.
 
@@ -86,9 +93,7 @@ class LocalStore:
         """Stage one exact, immutable blob within the local byte limit."""
         if self._read_only:
             raise ArtifactWriteError("execution store is read-only")
-        if type(data) is not bytes or len(data) > MAX_ARTIFACT_BYTES:
-            raise ArtifactIntegrityError("execution blob must be immutable bytes within the limit")
-        reference = BlobRef(digest=bytes_identity(data), size=len(data))
+        reference = reference_blob(data)
         leaf = digest_leaf(reference.digest)
         self._artifacts.write_named("objects", "sha256", leaf[:2], leaf, data=data)
         return reference

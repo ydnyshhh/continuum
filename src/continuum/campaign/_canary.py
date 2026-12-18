@@ -374,6 +374,7 @@ def audit(
     if any(by_sequence[sequence].source != source for source, sequence, _ in encoded_bindings):
         raise ArtifactIntegrityError("canary binding table index disagrees with its receipt")
     source_results: dict[str, tuple[str, BlobRef]] = {}
+    failed_sources: dict[str, str] = {}
     bound: dict[str, CanaryBinding] = {}
     requests_per_attempt: dict[str, int] = {}
     request_bindings: list[CanaryRequestBinding] = []
@@ -399,6 +400,20 @@ def audit(
             verify_binding(store, slot, recorded)
             observed.add(event.sequence)
             bound[slot.source] = recorded
+        elif event.kind == "canary_missing_source":
+            if (
+                slot.arm is None
+                or binding is not None
+                or slot.source not in failed_sources
+                or event.subject != failed_sources[slot.source]
+            ):
+                raise ArtifactIntegrityError("canary missing-source disposition lacks its failure")
+        elif (
+            slot.arm is None
+            and attempt is not None
+            and event.kind in ("failed", "invalid", "evaluator_failed", "cancelled")
+        ):
+            failed_sources[slot.source] = record_identity(results[attempt])
         elif event.kind == "leased" and slot.arm is not None and binding is None:
             raise ArtifactIntegrityError("canary branch was leased before source binding")
         elif event.kind == "provider_admitted" and attempt is not None and event.provider_request:

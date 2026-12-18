@@ -52,6 +52,8 @@ def main(argv: list[str] | None = None) -> int:
                 return 0
             if args.experiment_id is not None:
                 raise ConfigError("experiment ID requires a generic execution source")
+            if not (args.serial or args.scheduled):
+                raise ConfigError("viewer build requires a serial, scheduled, or execution source")
             if (args.root_id or args.validated_execution) and len(args.serial) + len(
                 args.scheduled
             ) != 1:

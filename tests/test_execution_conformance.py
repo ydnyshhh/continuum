@@ -7,6 +7,7 @@ from time import monotonic, sleep
 
 import pytest
 
+from continuum.core.errors import LeaseLost
 from continuum.execution import (
     ArtifactIntegrityError,
     BranchSpec,
@@ -26,14 +27,33 @@ from continuum.execution import (
 )
 from continuum.v2 import (
     ActionEnvelope,
+    BlobRef,
     Invalid,
     InvalidReason,
     ObservationEnvelope,
     PolicyCapability,
+    bytes_identity,
     record_identity,
 )
 
 _PACKAGE = Path(__file__).parent / "fixtures" / "m19_consumer" / "src"
+
+
+class _CaptureControl:
+    def __init__(self) -> None:
+        self.deadline = Deadline.after(60)
+        self.failure: Exception | None = None
+
+    def check(self) -> None:
+        self.deadline.check()
+        if self.failure is not None:
+            raise self.failure
+
+    def phase(self, name: str) -> None:
+        self.check()
+
+    def admit_action(self) -> None:
+        self.check()
 
 
 @pytest.fixture
@@ -423,11 +443,14 @@ def test_probe_that_writes_to_the_workspace_cannot_publish_a_cut(domains, tmp_pa
     store = LocalStore(tmp_path / "store")
     workspace = tmp_path / "workspaces"
     domain = domains.report_domain(workspace)
+    changed = []
 
     def mutating_projection(parts):
         readings = domain.projection(parts)
         (state,) = workspace.glob("branch-*/report-state.dat")
-        state.write_bytes(state.read_bytes() + b"write outside the fixture barrier")
+        mutated = state.read_bytes() + b"write outside the fixture barrier"
+        state.write_bytes(mutated)
+        changed.append(BlobRef(digest=bytes_identity(mutated), size=len(mutated)))
         return readings
 
     fault = replace(domain, projection=mutating_projection)
@@ -437,6 +460,9 @@ def test_probe_that_writes_to_the_workspace_cannot_publish_a_cut(domains, tmp_pa
             session.capture(session.propose())
     assert not list(workspace.iterdir())
     assert all(event.kind != "checkpoint" for event in experiment.audit())
+    (mutated_ref,) = changed
+    with pytest.raises(ArtifactIntegrityError, match="could not read local artifact"):
+        store.get_blob(mutated_ref)
 
 
 def test_failed_frozen_evaluation_is_invalid_without_losing_terminal_evidence(domains, tmp_path):
@@ -513,6 +539,57 @@ def test_second_component_capture_failure_aborts_publication_and_resumes_in_reve
     ]
     assert not list(workspace.iterdir())
     assert all(event.kind != "checkpoint" for event in experiment.audit())
+
+
+@pytest.mark.parametrize("error", [JobCancelled, LeaseLost])
+@pytest.mark.parametrize("when", ["before", "during"])
+def test_capture_respects_attempt_fence_and_deadline(domains, tmp_path, error, when):
+    control = _CaptureControl()
+    domain = domains.schedule_domain()
+    (factory,) = domain.participants
+    captures: list[Deadline] = []
+
+    class Monitored(domains.FixtureParticipant):
+        def capture(self, deadline: Deadline) -> bytes:
+            captures.append(deadline)
+            if when == "during":
+                control.failure = error("attempt fence closed")
+            return super().capture(deadline)
+
+    def allocate(data):
+        participant = factory.allocate(data)
+        return Monitored(participant.read, participant.write, participant.close)
+
+    domain = replace(domain, participants=(replace(factory, allocate=allocate),))
+    experiment = Experiment(
+        LocalStore(tmp_path), domain, domains.schedule_policy(domain), domains.SCHEDULE_EVALUATOR
+    )
+    with experiment.record(2, attempt_id="att_" + "a" * 32, control=control) as session:
+        proposal = session.propose()
+        if when == "before":
+            control.failure = error("attempt fence closed")
+        with pytest.raises(error, match="attempt fence closed"):
+            session.capture(proposal, timeout=120)
+        assert session.remaining_actions == 2
+
+    assert bool(captures) == (when == "during")
+    assert all(deadline == control.deadline for deadline in captures)
+    assert all(event.kind != "checkpoint" for event in experiment.audit())
+
+
+def test_capture_repeats_published_cut_after_attempt_fence_closes(domains, tmp_path):
+    control = _CaptureControl()
+    domain = domains.schedule_domain()
+    experiment = Experiment(
+        LocalStore(tmp_path), domain, domains.schedule_policy(domain), domains.SCHEDULE_EVALUATOR
+    )
+    with experiment.record(2, attempt_id="att_" + "a" * 32, control=control) as session:
+        proposal = session.propose()
+        cut = session.capture(proposal)
+        control.failure = JobCancelled("attempt fence closed")
+        assert session.capture(proposal) == cut
+
+    assert [event.subject for event in experiment.audit() if event.kind == "checkpoint"] == [cut]
 
 
 def test_cooperative_deadline_during_second_quiesce_releases_both_participants(domains, tmp_path):
