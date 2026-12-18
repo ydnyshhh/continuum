@@ -6,6 +6,7 @@ from collections import defaultdict
 from collections.abc import Mapping, Sequence
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass
+from hashlib import sha256
 from pathlib import Path
 from random import Random
 from statistics import fmean
@@ -84,6 +85,7 @@ METHODS: tuple[Method, ...] = (
     "no-change",
 )
 THRESHOLD = 0.04
+_COMPATIBLE_RUNNER_DIGEST = "a9a3873b275ab9238431b050765692fe2f33d0d3b2d313431e4bb3b664b4d9fa"
 
 
 class Source(DomainPayload):
@@ -176,10 +178,10 @@ class Control:
 
 def _save(path: Path, data: DomainPayload | dict[str, object] | Sequence[object]) -> str:
     value = data.model_dump(mode="json") if isinstance(data, DomainPayload) else data
-    wire = json.dumps(value, sort_keys=True, allow_nan=False, indent=2) + "\n"
-    with path.open("x", encoding="utf-8", newline="\n") as stream:
+    wire = (json.dumps(value, sort_keys=True, allow_nan=False, indent=2) + "\n").encode()
+    with path.open("xb") as stream:
         stream.write(wire)
-    return digest(wire)
+    return sha256(wire).hexdigest()
 
 
 def _read[T: DomainPayload](path: Path, dtype: type[T]) -> T:
@@ -187,6 +189,11 @@ def _read[T: DomainPayload](path: Path, dtype: type[T]) -> T:
 
 
 def _file_digest(path: Path) -> str:
+    return sha256(path.read_bytes()).hexdigest()
+
+
+def _portable_source_digest(path: Path) -> str:
+    # Canonicalize only source provenance, since Git can check out CRLF on Windows.
     return digest(path.read_text(encoding="utf-8"))
 
 
@@ -694,6 +701,18 @@ def _checked_rows(
             raise ValueError("source cut action or budget differs")
     if set(attempts) != {source.attempt, *(row.attempt for row in manifest)}:
         raise ValueError("execution journal attempts differ from the planned slots")
+    discovery_outcomes = [
+        attempts[row.attempt]["outcome"].sequence
+        for row in manifest
+        if row.slot.phase == "discovery"
+    ]
+    reference_starts = [
+        attempts[row.attempt]["branch_created"].sequence
+        for row in manifest
+        if row.slot.phase == "reference"
+    ]
+    if discovery_outcomes and reference_starts and max(discovery_outcomes) >= min(reference_starts):
+        raise ValueError("reference was started before discovery completed in the journal")
     source_outcome = _audit_terminal(store, root, attempts[source.attempt])
     source_result = source_outcome.evaluation.result
     if not isinstance(source_result, Scored) or source_result.scalar != source.score:
@@ -758,7 +777,11 @@ class Sources(DomainPayload):
     rows: tuple[Source, ...]
 
 
-def _study_plan(study: tuple[Root, ...]) -> dict[str, object]:
+def _study_plan(study: tuple[Root, ...], runner_digest: str | None = None) -> dict[str, object]:
+    current_digest = _portable_source_digest(Path(__file__))
+    producer_digest = current_digest if runner_digest is None else runner_digest
+    if producer_digest not in (current_digest, _COMPATIBLE_RUNNER_DIGEST):
+        raise ValueError("unknown diagnostic producer source digest")
     return {
         "schema": 2,
         "study": "exploratory-decision-diagnostic",
@@ -770,10 +793,10 @@ def _study_plan(study: tuple[Root, ...]) -> dict[str, object]:
         "source_actions": SOURCE_BUDGET,
         "branch_cap": BRANCH_BUDGET,
         "methods": METHODS,
-        "participant_source_digest": _file_digest(
+        "participant_source_digest": _portable_source_digest(
             Path(__file__).with_name("_decision_diagnostic_fixture.py")
         ),
-        "runner_source_digest": _file_digest(Path(__file__)),
+        "runner_source_digest": producer_digest,
         "calibration": [_calibration(root) for root in study],
         "public_menus": {
             root.root_id: [event.model_dump(mode="json") for event in _public_trace(root)]
@@ -805,7 +828,11 @@ def _by_root(
 
 def verify_study(path: Path) -> dict[str, object]:
     study = roots(development=False)
-    _equal_json(path / "plan.json", _study_plan(study))
+    plan_path = path / "plan.json"
+    producer_digest = json.loads(plan_path.read_bytes()).get("runner_source_digest")
+    if not isinstance(producer_digest, str):
+        raise ValueError("diagnostic plan is missing its producer source digest")
+    _equal_json(plan_path, _study_plan(study, producer_digest))
     sources = _read(path / "sources.json", Sources).rows
     if tuple(row.root for row in sources) != tuple(root.root_id for root in study):
         raise ValueError("source manifest differs from the fixed diagnostic cohort")

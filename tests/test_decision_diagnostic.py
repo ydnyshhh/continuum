@@ -14,8 +14,10 @@ from continuum.research.decision_diagnostic import (
     _calibration,
     _checked_rows,
     _experiment,
+    _file_digest,
     _predictions,
     _record_source,
+    _save,
     slots,
 )
 
@@ -55,3 +57,22 @@ def test_runtime_joins_and_reference_cannot_enter_selection(tmp_path: Path) -> N
     assert semantic.chosen is not None and semantic.chosen.position == root.useful
     with pytest.raises(ValueError, match="reference observations cannot be used for selection"):
         _predictions(tmp_path, (root,), (source,), PhaseRows(rows=(reference,)), "local")
+
+
+def test_audit_rejects_authentic_reference_executed_before_discovery(tmp_path: Path) -> None:
+    root = roots(development=True)[0]
+    source = _record_source(tmp_path, root)
+    experiment, domain = _experiment(tmp_path, root, source.experiment)
+    reference = _branch(experiment, domain, source, slots(root, "reference")[0])
+    discovery = _branch(experiment, domain, source, slots(root, "discovery")[0])
+    with pytest.raises(ValueError, match="reference was started before discovery completed"):
+        _checked_rows(tmp_path, root, source, (discovery, reference))
+
+
+def test_prediction_commitment_covers_exact_bytes(tmp_path: Path) -> None:
+    prediction_file = tmp_path / "predictions.json"
+    committed = _save(prediction_file, {"selection": "original"})
+    original = prediction_file.read_bytes()
+    assert _file_digest(prediction_file) == committed
+    prediction_file.write_bytes(original.replace(b"\n", b"\r\n"))
+    assert _file_digest(prediction_file) != committed
