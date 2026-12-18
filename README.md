@@ -8,11 +8,11 @@ Start with the generic Python SDK in `continuum.execution` or its installed `con
 
 ~~~sh
 uv sync --locked --python 3.12.11 --no-dev
-uv run --offline --no-sync continuum experiment run --profile allocation --output runs/first-replay
+uv run --offline --no-sync continuum experiment run --config examples/quickstart/allocation.toml --output runs/first-replay
 uv run --offline --no-sync continuum experiment audit --run runs/first-replay
 ~~~
 
-The historical policy reserves one unit of a three-unit request. The comparison independently restores the same cut for the original action, a three-unit alternative, an open policy, and a no-op. The frozen evaluator scores exact allocation. The audit verifies the existing run and reconstructs its report.
+Run from the checkout root and choose a fresh output directory. The recorded action reserves one unit of a three-unit request and scores 0. The configured `fulfill_request` alternative reserves all three units and scores 1 in both repeats. The comparison restores the same cut independently for each arm, including an open policy and a no-op. The audit reconstructs the report from the stored evidence.
 
 ~~~mermaid
 flowchart LR

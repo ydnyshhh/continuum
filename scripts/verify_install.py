@@ -8,6 +8,7 @@ import io
 import json
 import os
 import re
+import shlex
 import subprocess
 import sys
 import tarfile
@@ -396,12 +397,17 @@ def verify_installed_experiment(cli: Path, work: Path, source_root: Path) -> Non
         or preview["max_action_admissions"] != 27
     ):
         raise RuntimeError("the installed SDK CLI did not produce the offline quickstart plan")
-    run_report = json.loads(
-        run(
-            *entry, "run", "--config", str(config), "--output", "allocation", cwd=work, capture=True
-        )
+    run_report = run(
+        *entry, "run", "--config", str(config), "--output", "allocation", cwd=work, capture=True
     )
-    audited = json.loads(run(*entry, "audit", "--run", "allocation", cwd=work, capture=True))
+    audited = run(*entry, "audit", "--run", "allocation", cwd=work, capture=True)
+    verify_allocation_report(run_report, audited)
+    print(f"Installed SDK CLI quickstart reached an audited score in {monotonic() - started:.2f}s.")
+
+
+def verify_allocation_report(run_output: str, audit_output: str) -> None:
+    run_report = json.loads(run_output)
+    audited = json.loads(audit_output)
     if (
         audited != run_report
         or audited["historical"]["scalar"] != 0
@@ -413,7 +419,50 @@ def verify_installed_experiment(cli: Path, work: Path, source_root: Path) -> Non
         raise RuntimeError(
             "the installed SDK CLI did not reproduce the audited allocation experiment"
         )
-    print(f"Installed SDK CLI quickstart reached an audited score in {monotonic() - started:.2f}s.")
+
+
+def verify_readme_quickstart(sdist: Path, work: Path) -> None:
+    """Exercise the documented commands in a fresh offline no-dev source install."""
+    checkout = work / "doc"
+    checkout.mkdir()
+    with tarfile.open(sdist, "r:gz") as archive:
+        archive.extractall(checkout, filter="data")
+    (project,) = checkout.iterdir()
+    readme = (project / "README.md").read_text(encoding="utf-8")
+    _, start, quickstart = readme.partition("## Quickstart\n\n~~~sh\n")
+    snippet, end, _ = quickstart.partition("\n~~~")
+    commands = tuple(tuple(shlex.split(line)) for line in snippet.splitlines())
+    prefix = ("uv", "run", "--offline", "--no-sync", "continuum", "experiment")
+    if (
+        not start
+        or not end
+        or commands
+        != (
+            ("uv", "sync", "--locked", "--python", "3.12.11", "--no-dev"),
+            (
+                *prefix,
+                "run",
+                "--config",
+                "examples/quickstart/allocation.toml",
+                "--output",
+                "runs/first-replay",
+            ),
+            (*prefix, "audit", "--run", "runs/first-replay"),
+        )
+    ):
+        raise RuntimeError(
+            "README quickstart commands diverged from the offline allocation example"
+        )
+    started = monotonic()
+    setup, execute, audit = commands
+    environment = work / "doc-env"
+    run(*setup, cwd=project, project_env=environment)
+    run_report = run(*execute, cwd=project, project_env=environment, capture=True)
+    audited = run(*audit, cwd=project, project_env=environment, capture=True)
+    verify_allocation_report(run_report, audited)
+    print(
+        f"README quickstart commands reproduced the audited score in {monotonic() - started:.2f}s."
+    )
 
 
 def verify_installed_queue(cli: Path, work: Path) -> None:
@@ -744,6 +793,7 @@ def main() -> None:
         (sdist,) = dist.glob("*.tar.gz")
         verify_source_evidence(sdist, source_root)
         verify_wheel_payload(wheel, source_root)
+        verify_readme_quickstart(sdist, work)
         venv = work / "venv"
         run(
             "uv",
