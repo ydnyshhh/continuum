@@ -9,7 +9,7 @@ from sys import float_info
 import pytest
 
 from continuum.core.errors import ArtifactIntegrityError, ArtifactWriteError, ConfigError
-from continuum.execution import Experiment, Intervention, LocalStore
+from continuum.execution import Experiment, Intervention, Lineage, LocalStore
 from continuum.exports import (
     evaluate_execution,
     export_execution,
@@ -18,7 +18,7 @@ from continuum.exports import (
     root_split,
 )
 from continuum.exports.execution import AttemptRow
-from continuum.v2 import bytes_identity, record_identity
+from continuum.v2 import BlobRef, bytes_identity, decode_record, encode_record, record_identity
 
 _PACKAGE = Path(__file__).parent / "fixtures" / "m19_consumer" / "src"
 
@@ -121,6 +121,58 @@ def test_rehashed_portable_mask_is_still_validated(execution_case, tmp_path):
     manifest.write_text(json.dumps(value, separators=(",", ":"), sort_keys=True), encoding="utf-8")
     with pytest.raises(ArtifactIntegrityError, match="mask or source"):
         import_execution(target)
+
+
+def test_rehashed_portable_horizon_preserves_the_action_stream_count(execution_case, tmp_path):
+    source, experiment_id = execution_case
+    target = tmp_path / "portable"
+    export_execution(source, experiment_id, target, root=_root("train"))
+    path = target / "attempts.jsonl"
+    rows = [json.loads(line) for line in path.read_bytes().splitlines()]
+    branch = next(row for row in rows if row["control"] == "original")
+    assert branch["action_horizon"] == {
+        "declared_limit": None,
+        "source_remaining_actions": 3,
+        "effective_actions": 3,
+    }
+    assert branch["admitted_actions"] == 2
+    branch["admitted_actions"] = 1
+    encoded = b"".join(
+        json.dumps(row, separators=(",", ":"), ensure_ascii=False, sort_keys=True).encode() + b"\n"
+        for row in rows
+    )
+    path.write_bytes(encoded)
+    manifest = target / "manifest.json"
+    value = json.loads(manifest.read_bytes())
+    value["attempts"] = {"digest": bytes_identity(encoded), "size": len(encoded)}
+    manifest.write_text(json.dumps(value, separators=(",", ":"), sort_keys=True), encoding="utf-8")
+    with pytest.raises(ArtifactIntegrityError, match="count differs"):
+        import_execution(target)
+
+
+def test_legacy_uncapped_portable_attempt_wire_digest():
+    branch = "sha256:f57e11dbb680030c595164995b251c1990ea135fb0fce385165a75aa0744d065"
+    suffix = branch[7:39]
+    row = AttemptRow(
+        sequence=1,
+        lineage=Lineage(
+            experiment_id="exp_" + "a" * 32,
+            trajectory_id="trj_" + suffix,
+            branch_id=branch,
+            attempt_id="att_" + suffix,
+        ),
+        control="original",
+        parent_cut=BlobRef(digest=bytes_identity(b"rootstate"), size=3),
+        outcome=None,
+        evaluation=None,
+    )
+    encoded = encode_record(row)
+    assert bytes_identity(encoded) == (
+        "sha256:8ef612e5c7078238fe377d1f633c446ff309f817c441b8dc46dacdd28ea3e6ed"
+    )
+    decoded = decode_record(AttemptRow, encoded)
+    assert decoded.action_horizon is None and decoded.admitted_actions is None
+    assert encode_record(decoded) == encoded
 
 
 def test_portable_mean_can_average_the_largest_finite_score(execution_case, tmp_path):

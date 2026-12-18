@@ -9,7 +9,7 @@ from typing import Literal
 
 from ..core.canonical import json_bytes
 from ..core.errors import ArtifactIntegrityError
-from ..execution import BranchSpec, CheckpointManifest, LocalStore, Outcome
+from ..execution import ActionHorizon, BranchSpec, CheckpointManifest, LocalStore, Outcome
 from ..execution.audit import audit
 from ..v2 import Invalid, bytes_identity, record_identity
 from ._binary import binomial_bounds, difference_interval, require_confidence
@@ -465,6 +465,7 @@ def _holdout_design(design: ScoreDesign, selection: ScoreSelection) -> ScoreDesi
         first_repeat=design.repeat_indices.stop,
         cohort="confirmation",
         selection_id=record_identity(selection),
+        action_horizon=design.action_horizon,
     )
 
 
@@ -490,6 +491,8 @@ def confirm_scores(
     holdout = ScoreSample.model_validate(holdout)
     if holdout.design != score_confirmation_design(discovery, selection):
         raise ValueError("holdout does not match the preregistered score design")
+    if holdout.action_horizon != discovery.action_horizon:
+        raise ValueError("holdout action horizon differs from discovery")
     if _lineage_ids(discovery) & _lineage_ids(holdout):
         raise ValueError("confirmation must contain independently identified outcomes")
     report = analyze_scores(
@@ -517,6 +520,7 @@ def _cluster_panel(
     if not source:
         raise ValueError("root aggregation requires score samples")
     first = source[0].design
+    horizon = source[0].action_horizon
     target = next(
         (arm for arm in first.arms if arm.name == alternative and arm.kind == "alternative"), None
     )
@@ -542,6 +546,8 @@ def _cluster_panel(
             raise ValueError(
                 "root aggregation requires a common estimand and intervention contrast"
             )
+        if sample.action_horizon != horizon:
+            raise ValueError("root aggregation requires a common action horizon")
         if (
             state in states
             or design.cut.digest in checkpoints
@@ -660,6 +666,11 @@ def load_audited_scores(store: LocalStore, design: ScoreDesign) -> ScoreSample:
         raise ArtifactIntegrityError("score estimand differs from the published checkpoint binding")
     if design.estimand.domain != cut.domain:
         raise ArtifactIntegrityError("score domain differs from the published checkpoint domain")
+    if (
+        design.action_horizon is not None
+        and design.action_horizon.source_remaining_actions != cut.remaining_actions
+    ):
+        raise ArtifactIntegrityError("score action horizon differs from the published checkpoint")
     events = audit(store, cut.lineage.experiment_id)
     if not any(event.kind == "checkpoint" and event.subject == design.cut for event in events):
         raise ArtifactIntegrityError("score cut is absent from the authoritative execution journal")
@@ -711,4 +722,13 @@ def load_audited_scores(store: LocalStore, design: ScoreDesign) -> ScoreSample:
         observations=tuple(sorted(rows, key=lambda row: (row.arm, row.repeat))),
         pending=tuple(sorted(pending, key=lambda row: (row.arm, row.repeat))),
         historical=historical,
+        uncapped_source_horizon=(
+            ActionHorizon(
+                declared_limit=None,
+                source_remaining_actions=cut.remaining_actions,
+                effective_actions=cut.remaining_actions,
+            )
+            if design.action_horizon is None
+            else None
+        ),
     )

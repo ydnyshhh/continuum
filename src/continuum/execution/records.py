@@ -51,6 +51,7 @@ EventKind = Literal[
 TreatmentVisibility = Literal["controller_visible", "audit_only"]
 TurnVisibility = Literal["policy_selected", "controller_visible", "audit_only"]
 RemainingActions = Annotated[int, Field(ge=0, le=MAX_SESSION_ACTIONS)]
+PositiveActions = Annotated[int, Field(ge=1, le=MAX_SESSION_ACTIONS)]
 EventSequence = Annotated[int, Field(ge=1, le=100_000)]
 ComponentSet = Annotated[tuple[ComponentRef, ...], Field(min_length=1, max_length=32)]
 
@@ -152,6 +153,23 @@ class Intervention(_Value):
         return self
 
 
+class ActionHorizon(_Value):
+    """The action budget declared for a branch at a particular source cut."""
+
+    declared_limit: PositiveActions | None
+    source_remaining_actions: PositiveActions
+    effective_actions: PositiveActions
+
+    @model_validator(mode="after")
+    def consistent_budget(self) -> Self:
+        available = self.source_remaining_actions
+        if self.declared_limit is not None:
+            available = min(available, self.declared_limit)
+        if self.effective_actions != available:
+            raise ValueError("effective action horizon differs from the declared limit and cut")
+        return self
+
+
 class BranchSpec(V2Record):
     """The immutable plan whose content identity is the branch ID."""
 
@@ -162,7 +180,7 @@ class BranchSpec(V2Record):
     policy: ImplementationRef
     evaluator: ImplementationRef
     replicate: Annotated[int, Field(ge=0, le=(2**31 - 1))] = 0
-    action_limit: Annotated[int, Field(ge=1, le=MAX_SESSION_ACTIONS)] | None = None
+    action_limit: PositiveActions | None = None
 
     @model_serializer(mode="wrap")
     def _serialize_limit(self, serializer: SerializerFunctionWrapHandler) -> dict[str, object]:
@@ -173,6 +191,14 @@ class BranchSpec(V2Record):
 
     def action_budget(self, available: int) -> int:
         return available if self.action_limit is None else min(available, self.action_limit)
+
+    def action_horizon(self, source_remaining_actions: int) -> ActionHorizon:
+        """Resolve this plan's declared limit against its source checkpoint."""
+        return ActionHorizon(
+            declared_limit=self.action_limit,
+            source_remaining_actions=source_remaining_actions,
+            effective_actions=self.action_budget(source_remaining_actions),
+        )
 
 
 class AttemptStart(V2Record):

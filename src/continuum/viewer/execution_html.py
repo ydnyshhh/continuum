@@ -39,6 +39,12 @@ def _treatment(treatment: Treatment) -> str:
         label += f" {_fingerprint(treatment.alternative)}"
     if treatment.visibility is not None:
         label += f" · {escape(treatment.visibility.replace('_', ' '))}"
+    if (horizon := treatment.action_horizon) is not None:
+        limit = horizon.declared_limit if horizon.declared_limit is not None else "uncapped"
+        label += (
+            f" · limit {limit}, {horizon.effective_actions} of "
+            f"{horizon.source_remaining_actions} actions available"
+        )
     return label
 
 

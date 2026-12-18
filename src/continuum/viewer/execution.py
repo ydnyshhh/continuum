@@ -4,9 +4,9 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
 from statistics import mean
-from typing import Annotated, Literal, Self
+from typing import Annotated, Literal, Self, cast
 
-from pydantic import Field, model_validator
+from pydantic import Field, SerializerFunctionWrapHandler, model_serializer, model_validator
 
 from ..artifacts import ArtifactRef, ArtifactStore, staged_output
 from ..core.canonical import decode, digest, encode, json_bytes
@@ -16,6 +16,7 @@ from ..execution.audit import audit
 from ..execution.records import (
     MAX_PROBES,
     MAX_SESSION_ACTIONS,
+    ActionHorizon,
     AttemptId,
     BranchSpec,
     CheckpointManifest,
@@ -48,6 +49,14 @@ class Treatment(VersionedRecord):
     kind: TreatmentKind
     visibility: TreatmentVisibility | None
     alternative: Digest | None
+    action_horizon: ActionHorizon | None = None
+
+    @model_serializer(mode="wrap")
+    def _serialize_horizon(self, serialize: SerializerFunctionWrapHandler) -> dict[str, object]:
+        value = cast(dict[str, object], serialize(self))
+        if self.action_horizon is None:
+            value.pop("action_horizon", None)
+        return value
 
     @model_validator(mode="after")
     def expected_fields(self) -> Self:
@@ -55,6 +64,8 @@ class Treatment(VersionedRecord):
             (self.alternative is not None) != (self.kind == "alternative")
         ):
             raise ValueError("treatment metadata does not match its kind")
+        if self.kind == "recorded" and self.action_horizon is not None:
+            raise ValueError("a root recording cannot declare a branch horizon")
         return self
 
 
@@ -83,6 +94,9 @@ class ExecutionAttempt(VersionedRecord):
     def explicit_state(self) -> Self:
         if sum(self.origins.values()) != self.admitted_actions:
             raise ValueError("action origins differ from the admitted total")
+        horizon = self.treatment.action_horizon
+        if horizon is not None and self.admitted_actions > horizon.effective_actions:
+            raise ValueError("attempt admitted more actions than its effective horizon")
         recorded = self.treatment.kind == "recorded"
         if recorded != (self.branch_id is None) or recorded != (self.replicate is None):
             raise ValueError("attempt branch and replicate must match its treatment")
@@ -120,6 +134,9 @@ class TreatmentSummary(VersionedRecord):
             or self.attrition_lower > self.attrition_upper
         ):
             raise ValueError("treatment summary does not reconcile")
+        horizon = self.treatment.action_horizon
+        if horizon is not None and self.admitted_actions > total * horizon.effective_actions:
+            raise ValueError("treatment summary exceeds its effective horizon")
         return self
 
 
@@ -168,6 +185,7 @@ class _Attempt:
     trajectory_id: str
     branch_id: str | None
     branch: BranchSpec | None
+    action_horizon: ActionHorizon | None
     origins: dict[ActionOrigin, int] = field(default_factory=dict[ActionOrigin, int])
     restore: str | None = None
     result: Outcome | None = None
@@ -186,6 +204,7 @@ class _Attempt:
                 alternative=digest(json_bytes(payload.model_dump(mode="json")))
                 if payload
                 else None,
+                action_horizon=self.action_horizon,
             )
         evaluation = self.result.evaluation if self.result else None
         result = evaluation.result if evaluation else None
@@ -309,7 +328,14 @@ def build_execution_archive(output: Path, source: Path, experiment_id: str) -> E
                 if event.kind == "branch_created" and ref
                 else None
             )
-            attempt = _Attempt(lineage.attempt_id, lineage.trajectory_id, lineage.branch_id, branch)
+            horizon = (
+                branch.action_horizon(cuts[branch.parent_cut.digest][0].remaining_actions)
+                if branch is not None
+                else None
+            )
+            attempt = _Attempt(
+                lineage.attempt_id, lineage.trajectory_id, lineage.branch_id, branch, horizon
+            )
             attempts[lineage.attempt_id] = attempt
             if branch is not None:
                 related = children[branch.parent_cut.digest]
@@ -399,6 +425,7 @@ class ExecutionArchive:
             "valid": ref.n_scored,
             "invalid": ref.n_invalid,
         }
+        treatments = set(row.treatment for row in cut.treatments)
         if (
             (cut.cut_id, cut.parent) != (ref.cut_id, ref.parent)
             or cut.pages.keys() != totals.keys()
@@ -410,6 +437,12 @@ class ExecutionArchive:
             or sum(row.invalid_count for row in cut.treatments) != ref.n_invalid
             or sum(row.pending_count for row in cut.treatments)
             != ref.n_attempts - ref.n_scored - ref.n_invalid
+            or len(treatments) != len(cut.treatments)
+            or any(
+                treatment.action_horizon is not None
+                and treatment.action_horizon.source_remaining_actions != cut.remaining_actions
+                for treatment in treatments
+            )
         ):
             raise ArtifactIntegrityError("viewer checkpoint differs from its index")
         return cut
@@ -426,6 +459,9 @@ class ExecutionArchive:
             if status == "valid"
             else ref.n_invalid
         )
+        treatments = set(summary.treatment for summary in cut.treatments)
+        if any(row.treatment not in treatments for row in loaded.rows):
+            raise ArtifactIntegrityError("execution page treatment differs from its checkpoint")
         if (
             (loaded.cut_id, loaded.status, loaded.offset) != (cut.cut_id, status, PAGE_SIZE * page)
             or len(loaded.rows) != min(PAGE_SIZE, count - loaded.offset)

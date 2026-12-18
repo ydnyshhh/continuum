@@ -6,6 +6,8 @@ The generic APIs accept v2 execution records. Start with a quiescent local run d
 
 Create a `ScoreEstimand` from the registered domain, policy, evaluator, and measure. Bind the harness, visible context, and resource budget identities that define this continuation. Declare deterministic, independent, or paired sampling. A paired design carries the identity of the protocol that matches the randomness across arms. For each state, use `ScoreDesign` to freeze the root, cut, sample namespace, treatment identities, and repeat range. Build treatments with `ScoreTreatment.from_intervention` so their identities include both the intervention payload and visibility.
 
+Set `ScoreDesign.action_horizon` to an `ActionHorizon` with the declared limit, actions remaining at the source cut, and effective actions. The effective budget is the smaller of the declared limit and the source balance. An explicit uncapped design uses a null declared limit and the entire source balance. The same horizon applies to every arm and repeat, including pending attempts. A design written before horizon binding can still load uncapped branches. Its original digest stays valid.
+
 ```python
 from pathlib import Path
 
@@ -35,7 +37,7 @@ Observed means use the valid selected values. Paired effects use complete matche
 
 Exact binary margins use Clopper-Pearson bounds. Binary contrasts combine exact bounds for independent arm marginals or paired wins and losses. Sampled numeric contrasts use seeded percentile intervals and resample complete differences or separate arm observations as declared. Simultaneous contrast intervals use a Bonferroni adjustment. Numeric bootstrap intervals require at least eight units in each resampled group, variation, and support in the requested tail. Coverage depends on the declared sampling, design, and observed data. A sensitivity range over attrition and a confidence interval describe different uncertainties. [Estimator implementation](../../src/continuum/analysis/scores.py)
 
-For root clusters, pass comparable designs to `cluster_score_effect`. It weights included states equally within their roots and weights included roots equally. Point estimates and bootstrap intervals use complete state contrasts. Planned-panel attrition bounds cover all supplied states and roots. Keep repeated states from one ancestry under the same operator-assigned root.
+For root clusters, pass comparable designs to `cluster_score_effect`. The designs must agree on the horizon contract. It weights included states equally within their roots and weights included roots equally. Point estimates and bootstrap intervals use complete state contrasts. Planned-panel attrition bounds cover all supplied states and roots. Keep repeated states from one ancestry under the same operator-assigned root.
 
 Use `freeze_score_selection` for complete measured discovery decision arms and `score_confirmation_design` to obtain the separately named holdout design. Run that design with independent sampling, populate the designated nonoverlapping repeats, then call `confirm_scores`. Improvement requires a direction-appropriate interval excluding zero and full valid-measure coverage on both confirmation arms. Discovery ranks and tested regret describe the observed selection.
 
@@ -46,7 +48,7 @@ python -m continuum.viewer build --execution "$RUN" --experiment-id "$EXPERIMENT
 python -m continuum.viewer serve --archive runs/study-view
 ```
 
-Open the printed loopback URL. Browse roots, a cut's parent and children, and pages of attempts. Each cut shows declared components and probes, capturing trajectory outcome, controls, and the source action budget. Attempts show outcome state, restore proof, action admission counts and origins, and immutable evidence IDs. The comparison page summarizes the observed scored attempts by treatment. Its descriptive attrition range covers the invalid and outcome-free attempts in the projection. Retries remain visible as their own attempts. Use a separately declared analysis design for inference and planned-but-unattempted slots.
+Open the printed loopback URL. Browse roots, a cut's parent and children, and pages of attempts. Each cut shows declared components and probes, capturing trajectory outcome, controls, and the source action budget. Attempts show outcome state, restore proof, action admission counts and origins, and immutable evidence IDs. The comparison page groups observations by treatment and action horizon. The admission count records actions actually admitted, including cases that completed before reaching the limit. The descriptive attrition range covers the invalid and outcome-free attempts in the projection. Retries remain visible as their own attempts. Use a separately declared analysis design for inference and planned-but-unattempted slots.
 
 The projection supports up to 512 cuts, up to 256 branch attempts per cut, content-addressed pages of up to 16 rows, and bounded metadata and responses. It publishes evidence metadata without raw payloads, observations, or invalidity diagnostics. The detached server reads the projection only. The execution journal has local action admissions. Provider charges and usage need a separate ledger.
 
@@ -57,7 +59,7 @@ python -m continuum.exports execution --source "$RUN" --experiment-id "$EXPERIME
 python -m continuum.exports evaluate-execution --source runs/study-execution --manifest-id "$MANIFEST_DIGEST"
 ```
 
-The export prints its manifest digest for the importing operator. Keep that digest in a trusted channel if the recipient must verify the exact published bundle. The manifest binds versioned `attempts.jsonl` and `actions.jsonl`, lengths, checksums, counts, experiment identity, journal head, root, and split. The importer checks metadata provenance and action eligibility before the installed consumer summarizes observed scalars by evaluator and control. It retains invalid attempts and attempts without outcomes as separate counts.
+The export prints its manifest digest for the importing operator. Keep that digest in a trusted channel if the recipient must verify the exact published bundle. The manifest binds versioned `attempts.jsonl` and `actions.jsonl`, lengths, checksums, counts, experiment identity, journal head, root, and split. The importer checks metadata provenance, action eligibility, and the recorded branch admission count against the action stream. The installed consumer summarizes observed scalars by evaluator, control, and action horizon. It retains invalid attempts and attempts without outcomes as separate counts. Older exports retain their original digests and summarize their earlier rows under an unspecified horizon.
 
 The operator derives a stable root ancestry digest outside the export and reuses it for all related sources. A fixed hash assignment keeps the same root in the same split across exports. Use `import_execution_collection` for combined inputs. It rejects duplicate source experiments even when copies carry different declared roots. The tool cannot discover shared ancestry among separately named experiments.
 

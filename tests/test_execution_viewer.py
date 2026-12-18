@@ -11,12 +11,18 @@ from threading import Thread
 import pytest
 
 from continuum.artifacts import ArtifactStore, digest_leaf
+from continuum.core.canonical import decode, digest, encode
 from continuum.core.errors import ArtifactIntegrityError
 from continuum.execution import Experiment, Intervention, LocalStore
 from continuum.v2 import Invalid, InvalidReason
 from continuum.viewer.__main__ import main
 from continuum.viewer.archive import PAGE_SIZE
-from continuum.viewer.execution import EXECUTION_MANIFEST, ExecutionArchive, build_execution_archive
+from continuum.viewer.execution import (
+    EXECUTION_MANIFEST,
+    ExecutionArchive,
+    Treatment,
+    build_execution_archive,
+)
 from continuum.viewer.server import ViewerServer, render
 
 
@@ -73,6 +79,17 @@ def _capture(root):
         for path in root.rglob("*")
         if path.is_file()
     }
+
+
+def test_legacy_treatment_wire_digest():
+    treatment = Treatment(kind="original", visibility="controller_visible", alternative=None)
+    encoded = encode(treatment)
+    assert digest(encoded) == (
+        "sha256:6f7e8f6ed55b7c4b65c14424c939688b1e91800c13863df947fbc957bc684e20"
+    )
+    decoded = decode(Treatment, encoded)
+    assert decoded.action_horizon is None
+    assert encode(decoded) == encoded
 
 
 @pytest.fixture
@@ -138,6 +155,7 @@ def test_nested_navigation_compares_restored_attempts_scores_and_invalidity(deta
     assert all(b"PRIVATE" not in data for _, data in _capture(output).values())
     comparison = render(archive, f"/?cut={nested}&view=comparison")
     assert "Attrition range" in comparison and "Original control" in comparison
+    assert "limit uncapped, 2 of 2 actions available" in comparison
     assert "0.5" in comparison
 
     reads = []
