@@ -18,6 +18,7 @@ from ..core.errors import (
     IsolationError,
     JobCancelled,
     LeaseLost,
+    ProposalDeadlineExceeded,
     RestoreMismatchError,
 )
 from ..v2 import (
@@ -807,41 +808,44 @@ class Session:
         """Stage a complete quiescent cut before publishing its single durable marker."""
         deadline = Deadline.after(timeout)
         with self._operation():
-            pending = self._matching_pending(proposal)
-            if self._last_capture is not None and self._last_capture[0] == proposal.invocation_id:
-                return self._last_capture[1]
-            if self._experiment.policy_spec.capabilities.checkpoint == "unsupported":
-                raise CapabilityError("policy declares checkpointing unsupported")
-            if self._control is not None:
-                deadline = Deadline(min(deadline.expires_at, self._control.deadline.expires_at))
+            return self._capture(proposal, deadline)
+
+    def _capture(self, proposal: ActionEnvelope, deadline: Deadline) -> BlobRef:
+        pending = self._matching_pending(proposal)
+        if self._last_capture is not None and self._last_capture[0] == proposal.invocation_id:
+            return self._last_capture[1]
+        if self._experiment.policy_spec.capabilities.checkpoint == "unsupported":
+            raise CapabilityError("policy declares checkpointing unsupported")
+        if self._control is not None:
+            deadline = Deadline(min(deadline.expires_at, self._control.deadline.expires_at))
+        self._check(deadline)
+        try:
+            components, probes = _snapshot(
+                self._experiment, self._parts, self._policy, deadline, checkpoint=True
+            )
+            manifest = CheckpointManifest(
+                lineage=self.lineage,
+                parent_cut=self._latest_cut,
+                proposal_event=record_identity(pending.event),
+                proposal_sequence=pending.event.sequence,
+                proposal=pending.ref,
+                history_head=self._history_head,
+                components=components,
+                policy=self._experiment.policy_spec,
+                evaluator=self._experiment.evaluator_descriptor,
+                domain=self._experiment.domain_identity,
+                remaining_actions=self._remaining,
+                probes=probes,
+            )
+            ref = self._experiment.store.put(manifest)
             self._check(deadline)
-            try:
-                components, probes = _snapshot(
-                    self._experiment, self._parts, self._policy, deadline, checkpoint=True
-                )
-                manifest = CheckpointManifest(
-                    lineage=self.lineage,
-                    parent_cut=self._latest_cut,
-                    proposal_event=record_identity(pending.event),
-                    proposal_sequence=pending.event.sequence,
-                    proposal=pending.ref,
-                    history_head=self._history_head,
-                    components=components,
-                    policy=self._experiment.policy_spec,
-                    evaluator=self._experiment.evaluator_descriptor,
-                    domain=self._experiment.domain_identity,
-                    remaining_actions=self._remaining,
-                    probes=probes,
-                )
-                ref = self._experiment.store.put(manifest)
-                self._check(deadline)
-                _publish_exact(self._experiment.store, "checkpoint", self.lineage, ref)
-            except Exception as error:
-                self._failed(_reason(error))
-                raise
-            self._latest_cut = ref
-            self._last_capture = (proposal.invocation_id, ref)
-            return ref
+            _publish_exact(self._experiment.store, "checkpoint", self.lineage, ref)
+        except Exception as error:
+            self._failed(_reason(error))
+            raise
+        self._latest_cut = ref
+        self._last_capture = (proposal.invocation_id, ref)
+        return ref
 
     def _step(self, pending: _Pending, deadline: Deadline) -> ObservationEnvelope:
         proposal = pending.action
@@ -954,8 +958,29 @@ class Session:
             self._check(deadline)
         return evaluation
 
-    def rollout(self, *, timeout: float | None = None) -> Outcome:
-        """Run or continue to a frozen terminal result or typed invalidity."""
+    def _rollout_proposal(self, deadline: Deadline, timeout: float | None) -> ActionEnvelope:
+        if timeout is None:
+            return self._public_propose(deadline)
+        operation = Deadline.after(timeout)
+        if deadline.expires_at <= operation.expires_at:
+            return self._public_propose(deadline)
+        try:
+            return self._public_propose(operation)
+        except JobCancelled as error:
+            if operation.remaining() == 0 and deadline.remaining() > 0:
+                raise ProposalDeadlineExceeded("local proposal deadline expired") from error
+            raise
+
+    def rollout(
+        self,
+        *,
+        timeout: float | None = None,
+        proposal_timeout: float | None = None,
+        capture_before: Callable[[ActionEnvelope, int, Deadline], bool] | None = None,
+    ) -> Outcome:
+        """Run to a terminal result with optional bounded proposal and capture policies."""
+        if proposal_timeout is not None and self._control is None:
+            raise ValueError("per-proposal deadlines require a controlled execution")
         deadline = (
             self._control.deadline
             if timeout is None and self._control is not None
@@ -972,7 +997,13 @@ class Session:
             if self._failure is None:
                 try:
                     while self._can_act(deadline):
-                        proposal = self._public_propose(deadline)
+                        proposal = self._rollout_proposal(deadline, proposal_timeout)
+                        if capture_before is not None:
+                            capture_deadline = Deadline(
+                                min(deadline.expires_at, Deadline.after(5).expires_at)
+                            )
+                            if capture_before(proposal, self._remaining, capture_deadline):
+                                self._capture(proposal, capture_deadline)
                         self._public_step(proposal, deadline)
                     if self._first is not None:
                         raise RestoreMismatchError("restored branch did not execute its treatment")

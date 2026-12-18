@@ -35,6 +35,7 @@ from ..integrations.structured_provider import (
     StructuredProviderGateway,
 )
 from ..v2 import (
+    ActionEnvelope,
     BlobRef,
     ImplementationRef,
     InvalidReason,
@@ -393,6 +394,7 @@ def execute_runtime_attempt(
     experiment: Experiment,
     *,
     prime_transport: PrimeHostedTransport | None = None,
+    proposal_timeout: float | None = None,
 ) -> AttemptResult:
     """Restore, execute and verify one leased branch in its local attempt store.
 
@@ -449,7 +451,7 @@ def execute_runtime_attempt(
         except (ArtifactIntegrityError, CapabilityError, RestoreMismatchError):
             return AttemptResult(status="invalid", reason="restore_invalid")
         with session:
-            outcome = session.rollout()
+            outcome = session.rollout(proposal_timeout=proposal_timeout)
             if outcome.evaluation.terminal is not None:
                 attempt.phase("cleanup")
 
@@ -494,6 +496,8 @@ def execute_prime_source(
     transport: PrimeHostedTransport,
     *,
     observe: Callable[[Session], None] | None = None,
+    proposal_timeout: float | None = None,
+    capture_before: Callable[[ActionEnvelope, int, Deadline], bool] | None = None,
 ) -> AttemptResult:
     """Record a leased source with the same session and campaign budget as branch execution."""
     lease = attempt.lease
@@ -529,7 +533,9 @@ def execute_prime_source(
         ) as session:
             if observe is not None:
                 observe(session)
-            outcome = session.rollout()
+            outcome = session.rollout(
+                proposal_timeout=proposal_timeout, capture_before=capture_before
+            )
             if outcome.evaluation.terminal is not None:
                 attempt.phase("cleanup")
     attempt.check()
