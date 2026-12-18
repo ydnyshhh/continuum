@@ -1,0 +1,17 @@
+{
+  "files": {
+    "continuum_counterfactual-0.1.0.dev0-py3-none-any.whl": "7bba4eda3899855241cf57d990ff6fd74cfea347ab9e3314e0d281a850530311",
+    "continuum_counterfactual-0.1.0.dev0.tar.gz": "e568b24a0f5931f168fc576e7c752da155fbef7e400be42cea026a8d9650be10",
+    "dependency-notice-inventory.json": "90cbc9a7125792f4bdb661014cad72c6a85a828de5ee6062105b7da33ea7d4a2",
+    "sbom.cdx.json": "761ef273ffde97e5822624d330c580c2b63ea8297b7a6670b89d04d8e1aae1c0"
+  },
+  "lock_sha256": "e89f3b6293b7f9fbde7f72a23dd20a35ce436dec521c624ba44b1983fff349df",
+  "profile": "locked-offline-base-install",
+  "schema_version": 2,
+  "source": {
+    "archive_sha256": "d2f87f17a5e3b2ece190c202b29b4bf487437688871c96843a5ad07d2dc1e188",
+    "commit": "2ffc86800f0f78b47a4294220c44557508fdf902",
+    "kind": "git_archive",
+    "tree": "c78f45dd157998c79a003d3e2850423505d2224c"
+  }
+}
