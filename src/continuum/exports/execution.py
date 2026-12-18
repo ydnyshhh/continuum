@@ -1,19 +1,39 @@
 """Portable metadata exports from a verified, completed execution journal."""
 
-from collections import defaultdict
+from collections import Counter, defaultdict
 from dataclasses import dataclass
 from pathlib import Path
 from statistics import mean
-from typing import Annotated, Literal, Self
+from typing import Annotated, Literal, Self, cast
 
-from pydantic import Field, TypeAdapter, model_validator
+from pydantic import (
+    Field,
+    SerializerFunctionWrapHandler,
+    TypeAdapter,
+    model_serializer,
+    model_validator,
+)
 
 from ..artifacts import MAX_ARTIFACT_BYTES, ArtifactStore, check_directory, staged_output
 from ..core.canonical import json_bytes
 from ..core.errors import ArtifactIntegrityError, ConfigError
-from ..execution import BranchSpec, LocalStore, Outcome, RuntimeEvent, Turn
+from ..execution import (
+    ActionHorizon,
+    BranchSpec,
+    CheckpointManifest,
+    LocalStore,
+    Outcome,
+    RuntimeEvent,
+    Turn,
+)
 from ..execution.audit import audit
-from ..execution.records import EventSequence, ExperimentId, Lineage, TurnVisibility
+from ..execution.records import (
+    EventSequence,
+    ExperimentId,
+    Lineage,
+    RemainingActions,
+    TurnVisibility,
+)
 from ..v2 import (
     MAX_RECORD_BYTES,
     ActionEnvelope,
@@ -84,6 +104,16 @@ class AttemptRow(V2Record):
     parent_cut: BlobRef | None
     outcome: BlobRef | None
     evaluation: Evaluation | None
+    action_horizon: ActionHorizon | None = None
+    admitted_actions: RemainingActions | None = None
+
+    @model_serializer(mode="wrap")
+    def _serialize_horizon(self, serialize: SerializerFunctionWrapHandler) -> dict[str, object]:
+        value = cast(dict[str, object], serialize(self))
+        if self.action_horizon is None:
+            value.pop("action_horizon", None)
+            value.pop("admitted_actions", None)
+        return value
 
     @model_validator(mode="after")
     def consistent_evidence(self) -> Self:
@@ -94,6 +124,14 @@ class AttemptRow(V2Record):
             raise ValueError("portable attempt control differs from its lineage")
         if (self.outcome is None) != (self.evaluation is None):
             raise ValueError("portable attempt outcome and evaluation must be paired")
+        if (self.action_horizon is None) != (self.admitted_actions is None):
+            raise ValueError("portable action horizon and admitted count must be paired")
+        if self.action_horizon is not None and (
+            historical
+            or self.admitted_actions is None
+            or self.admitted_actions > self.action_horizon.effective_actions
+        ):
+            raise ValueError("portable attempt contradicts its effective action horizon")
         if (
             self.evaluation is not None
             and isinstance(self.evaluation.result, Invalid)
@@ -147,6 +185,14 @@ class PortableMean(V2Record):
     invalid: Count
     without_outcome: Count
     mean: float | None
+    action_horizon: ActionHorizon | None = None
+
+    @model_serializer(mode="wrap")
+    def _serialize_horizon(self, serialize: SerializerFunctionWrapHandler) -> dict[str, object]:
+        value = cast(dict[str, object], serialize(self))
+        if self.action_horizon is None:
+            value.pop("action_horizon", None)
+        return value
 
 
 def _read_stream[T: V2Record](
@@ -189,6 +235,7 @@ def import_execution(root: Path, *, expected_id: str | None = None) -> ImportedE
     actions = _read_stream(reader, _ACTIONS, manifest.actions, manifest.action_count, ActionRow)
 
     indexed: dict[str, AttemptRow] = {}
+    available_by_cut: dict[BlobRef, int] = {}
     sequences: set[int] = set()
     last = 0
     for attempt in attempts:
@@ -199,11 +246,16 @@ def import_execution(root: Path, *, expected_id: str | None = None) -> ImportedE
             or not last < attempt.sequence <= manifest.events
         ):
             raise ArtifactIntegrityError("portable attempts differ from source scope or ordering")
+        if attempt.action_horizon is not None and attempt.parent_cut is not None:
+            available = attempt.action_horizon.source_remaining_actions
+            if available_by_cut.setdefault(attempt.parent_cut, available) != available:
+                raise ArtifactIntegrityError("portable attempts disagree on their source horizon")
         indexed[identity] = attempt
         sequences.add(attempt.sequence)
         last = attempt.sequence
 
     invocations: set[tuple[str, str]] = set()
+    admitted: Counter[str] = Counter()
     last = 0
     for row in actions:
         attempt = indexed.get(row.lineage.attempt_id)
@@ -221,8 +273,15 @@ def import_execution(root: Path, *, expected_id: str | None = None) -> ImportedE
                 "portable action mask or source provenance is inconsistent"
             )
         invocations.add(invocation)
+        admitted[row.lineage.attempt_id] += 1
         last = row.sequence
 
+    if any(
+        row.admitted_actions is not None
+        and row.admitted_actions != admitted[row.lineage.attempt_id]
+        for row in attempts
+    ):
+        raise ArtifactIntegrityError("portable admitted-action count differs from its stream")
     return ImportedExecution(manifest, attempts, actions)
 
 
@@ -246,15 +305,25 @@ def import_execution_collection(roots: tuple[Path, ...]) -> tuple[ImportedExecut
 def evaluate_execution(archive: ImportedExecution) -> tuple[PortableMean, ...]:
     """Consume a verified export and summarize its scored attempts by cohort."""
 
-    cohorts: dict[tuple[str, Control], list[AttemptRow]] = defaultdict(list)
+    cohorts: dict[tuple[str, Control, tuple[int, ...]], list[AttemptRow]] = defaultdict(list)
     for row in archive.attempts:
         evaluator = row.evaluation.evaluator if row.evaluation is not None else None
         descriptor = (
             bytes_identity(json_bytes(evaluator.model_dump(mode="json"))) if evaluator else ""
         )
-        cohorts[(descriptor, row.control)].append(row)
+        horizon = row.action_horizon
+        budget = (
+            ()
+            if horizon is None
+            else (
+                horizon.source_remaining_actions,
+                horizon.effective_actions,
+                horizon.declared_limit or 0,
+            )
+        )
+        cohorts[(descriptor, row.control, budget)].append(row)
     summaries: list[PortableMean] = []
-    for (_, control), rows in sorted(cohorts.items()):
+    for (_, control, _), rows in sorted(cohorts.items()):
         values = [
             row.evaluation.result.scalar
             for row in rows
@@ -270,6 +339,7 @@ def evaluate_execution(archive: ImportedExecution) -> tuple[PortableMean, ...]:
                 invalid=len(evaluations) - len(values),
                 without_outcome=len(rows) - len(evaluations),
                 mean=mean(values) if values else None,
+                action_horizon=rows[0].action_horizon,
             )
         )
     return tuple(summaries)
@@ -293,6 +363,14 @@ def _attempts(store: LocalStore, events: tuple[RuntimeEvent, ...]) -> dict[str, 
     outcomes = {
         event.lineage.attempt_id: _subject(event) for event in events if event.kind == "outcome"
     }
+    cuts = {
+        _subject(event): store.get(CheckpointManifest, _subject(event)).remaining_actions
+        for event in events
+        if event.kind == "checkpoint"
+    }
+    admitted = Counter(
+        event.lineage.attempt_id for event in events if event.kind == "action_admitted"
+    )
     result: dict[str, AttemptRow] = {}
     for identity, start in starts.items():
         branch = store.get(BranchSpec, _subject(start)) if start.kind == "branch_created" else None
@@ -311,6 +389,8 @@ def _attempts(store: LocalStore, events: tuple[RuntimeEvent, ...]) -> dict[str, 
             parent_cut=branch.parent_cut if branch else None,
             outcome=outcome,
             evaluation=evaluation,
+            action_horizon=branch.action_horizon(cuts[branch.parent_cut]) if branch else None,
+            admitted_actions=admitted[identity] if branch else None,
         )
     return result
 

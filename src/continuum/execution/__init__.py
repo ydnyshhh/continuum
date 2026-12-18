@@ -27,6 +27,7 @@ from .protocols import (
 )
 from .records import (
     MAX_SESSION_ACTIONS,
+    ActionHorizon,
     BranchSpec,
     CheckpointManifest,
     Failure,
@@ -58,6 +59,7 @@ from .store import LocalStore
 
 __all__ = [
     "MAX_SESSION_ACTIONS",
+    "ActionHorizon",
     "ArtifactIntegrityError",
     "ArtifactWriteError",
     "AttemptControl",

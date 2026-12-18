@@ -1,11 +1,11 @@
 """Typed designs, observations and results for bounded-score experiments."""
 
 from math import isfinite
-from typing import Annotated, Literal, Self
+from typing import Annotated, Literal, Self, cast
 
-from pydantic import Field, model_validator
+from pydantic import Field, SerializerFunctionWrapHandler, model_serializer, model_validator
 
-from ..execution import BranchSpec, Intervention, Lineage, Outcome
+from ..execution import ActionHorizon, BranchSpec, Intervention, Lineage, Outcome
 from ..v2 import (
     MAX_RECORD_BYTES,
     BlobRef,
@@ -105,6 +105,14 @@ class ScoreDesign(V2Record):
     first_repeat: Replicate = 0
     cohort: Cohort = "fixed"
     selection_id: Digest | None = None
+    action_horizon: ActionHorizon | None = None
+
+    @model_serializer(mode="wrap")
+    def _serialize_horizon(self, serialize: SerializerFunctionWrapHandler) -> dict[str, object]:
+        value = cast(dict[str, object], serialize(self))
+        if self.action_horizon is None:
+            value.pop("action_horizon", None)
+        return value
 
     @property
     def repeat_indices(self) -> range:
@@ -183,10 +191,28 @@ class ScoreSample(V2Record):
     observations: tuple[ScoreObservation, ...]
     pending: tuple[ScorePendingAttempt, ...] = ()
     historical: Evaluation | None = None
+    uncapped_source_horizon: ActionHorizon | None = None
+
+    @property
+    def action_horizon(self) -> ActionHorizon | None:
+        return self.design.action_horizon or self.uncapped_source_horizon
+
+    @model_serializer(mode="wrap")
+    def _serialize_horizon(self, serialize: SerializerFunctionWrapHandler) -> dict[str, object]:
+        value = cast(dict[str, object], serialize(self))
+        if self.uncapped_source_horizon is None:
+            value.pop("uncapped_source_horizon", None)
+        return value
 
     @model_validator(mode="after")
     def validate_observations(self) -> Self:
         design = self.design
+        horizon = self.action_horizon
+        if self.uncapped_source_horizon is not None and (
+            design.action_horizon is not None
+            or self.uncapped_source_horizon.declared_limit is not None
+        ):
+            raise ValueError("a source-inferred horizon requires a legacy uncapped design")
         design_id = record_identity(design)
         arms = {arm.name: arm for arm in design.arms}
         slots: set[tuple[str, int]] = set()
@@ -214,6 +240,8 @@ class ScoreSample(V2Record):
                 or (experiment_id is not None and branch.experiment_id != experiment_id)
             ):
                 raise ValueError("branch outcome does not match its frozen design slot")
+            if branch.action_limit != (horizon.declared_limit if horizon else None):
+                raise ValueError("branch action limit differs from the frozen score horizon")
             if (
                 slot in slots
                 or branch_id in branches
@@ -224,6 +252,8 @@ class ScoreSample(V2Record):
             if outcome is not None:
                 if outcome.parent_cut != design.cut:
                     raise ValueError("branch outcome does not match its frozen design cut")
+                if horizon is not None and outcome.remaining_actions > horizon.effective_actions:
+                    raise ValueError("branch outcome exceeds its frozen score horizon")
                 if (
                     isinstance(outcome.evaluation.result, Scored)
                     and outcome.restore_receipt is None
