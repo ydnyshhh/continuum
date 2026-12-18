@@ -14,6 +14,8 @@ Project the branch horizon into the viewer treatment key and portable attempt re
 
 The existing branch, checkpoint, outcome, and journal bytes stay unchanged. Earlier designs continue to address uncapped attempts, and their audited samples can recover the uncapped horizon from the source checkpoint. The previously absent fields are omitted on round-trip of legacy score, viewer, and portable bytes. New detached projections include the explicit horizon even for uncapped branches.
 
+Confirmation can validate an older uncapped sample against the other cohort's inferred horizon after the frozen design binds both to the same cut. Two known horizons must match. Root aggregation still requires a common horizon across its distinct cuts.
+
 Legacy detached tables with no horizon field retain that unspecified grouping. A portable export carries metadata and immutable references. Verifying its complete source lineage or recomputing its checkpoint budget independently still requires the journal.
 
 [Audited score projections](0042-audited-research-projections.md) · [Generic score analysis](../../research/generic-score-analysis.md)

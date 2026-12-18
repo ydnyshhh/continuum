@@ -491,8 +491,18 @@ def confirm_scores(
     holdout = ScoreSample.model_validate(holdout)
     if holdout.design != score_confirmation_design(discovery, selection):
         raise ValueError("holdout does not match the preregistered score design")
-    if holdout.action_horizon != discovery.action_horizon:
-        raise ValueError("holdout action horizon differs from discovery")
+    discovery_horizon, holdout_horizon = discovery.action_horizon, holdout.action_horizon
+    if holdout_horizon != discovery_horizon:
+        if discovery_horizon is not None and holdout_horizon is not None:
+            raise ValueError("holdout action horizon differs from discovery")
+        # The frozen design binds both cohorts to the same immutable cut. Recheck
+        # a legacy sample against the inferred uncapped horizon of that cut.
+        legacy = discovery if discovery_horizon is None else holdout
+        ScoreSample.model_validate(
+            legacy.model_copy(
+                update={"uncapped_source_horizon": discovery_horizon or holdout_horizon}
+            )
+        )
     if _lineage_ids(discovery) & _lineage_ids(holdout):
         raise ValueError("confirmation must contain independently identified outcomes")
     report = analyze_scores(

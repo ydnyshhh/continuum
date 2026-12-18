@@ -400,7 +400,8 @@ def test_seeded_approximate_sampling_coverage_and_zero_effect(method, cases, tar
     assert 0.85 <= covered / repetitions <= 0.95
 
 
-def test_audited_local_sample_checks_cut_policy_treatment_and_repeat(tmp_path, monkeypatch):
+@pytest.fixture
+def audited_score_case(tmp_path, monkeypatch):
     fixture = Path(__file__).parent / "fixtures" / "m19_consumer" / "src"
     monkeypatch.syspath_prepend(str(fixture))
     managed = import_module("m19_consumer.managed")
@@ -411,10 +412,6 @@ def test_audited_local_sample_checks_cut_policy_treatment_and_repeat(tmp_path, m
         cut = session.capture(session.propose())
         session.rollout()
     alternative = Intervention(kind="alternative", payload=binding.alternatives["place_late"])
-    for treatment in (_ORIGINAL, alternative):
-        with experiment.fork(cut, treatment, replicate=3) as branch:
-            branch.rollout()
-
     design = ScoreDesign(
         estimand=ScoreEstimand(
             domain=binding.domain.identity,
@@ -434,6 +431,16 @@ def test_audited_local_sample_checks_cut_policy_treatment_and_repeat(tmp_path, m
         repeats=2,
         first_repeat=3,
     )
+    return store, experiment, design, alternative
+
+
+def test_audited_local_sample_checks_cut_policy_treatment_and_repeat(audited_score_case):
+    store, experiment, design, alternative = audited_score_case
+    cut = design.cut
+    for treatment in (_ORIGINAL, alternative):
+        with experiment.fork(cut, treatment, replicate=3) as branch:
+            branch.rollout()
+
     sample = load_audited_scores(store, design)
     assert sample.action_horizon == ActionHorizon(
         declared_limit=None, source_remaining_actions=2, effective_actions=2
@@ -461,6 +468,58 @@ def test_audited_local_sample_checks_cut_policy_treatment_and_repeat(tmp_path, m
         ScoreSample(design=design, observations=(relabeled,))
     with pytest.raises(ValueError, match="unique"):
         ScoreSample(design=design, observations=(first, first))
+
+
+def test_confirmation_reads_legacy_uncapped_samples_with_fresh_audit(audited_score_case):
+    store, experiment, design, alternative = audited_score_case
+    for repeat in (3, 4):
+        for treatment in (_ORIGINAL, alternative):
+            with experiment.fork(design.cut, treatment, replicate=repeat) as branch:
+                branch.rollout()
+    design = design.model_copy(
+        update={
+            "estimand": design.estimand.model_copy(update={"sampling": "independent"}),
+            "cohort": "discovery",
+            "repeats": 1,
+        }
+    )
+    discovery = load_audited_scores(store, design)
+
+    def legacy_readback(sample):
+        wire = encode_record(sample.model_copy(update={"uncapped_source_horizon": None}))
+        assert b"uncapped_source_horizon" not in wire and b"action_horizon" not in wire
+        restored = decode_record(ScoreSample, wire)
+        assert restored.action_horizon is None and encode_record(restored) == wire
+        return restored
+
+    legacy_discovery = legacy_readback(discovery)
+    selection = freeze_score_selection(
+        legacy_discovery, confirmation_namespace=digest("holdout"), confirmation_repeats=1
+    )
+    holdout = load_audited_scores(store, score_confirmation_design(legacy_discovery, selection))
+    assert discovery.action_horizon == holdout.action_horizon
+    assert holdout.action_horizon.effective_actions == 2
+    expected = confirm_scores(discovery, selection, holdout)
+    assert expected.effect.effect == -0.5
+    assert confirm_scores(legacy_discovery, selection, holdout) == expected
+    legacy_holdout = legacy_readback(holdout)
+    assert confirm_scores(discovery, selection, legacy_holdout) == expected
+    first, *others = legacy_holdout.observations
+    excessive = first.model_copy(
+        update={"outcome": first.outcome.model_copy(update={"remaining_actions": 3})}
+    )
+    tampered_holdout = legacy_holdout.model_copy(update={"observations": (excessive, *others)})
+    with pytest.raises(ValueError, match="exceeds its frozen score horizon"):
+        confirm_scores(discovery, selection, tampered_holdout)
+    wrong_horizon = discovery.model_copy(
+        update={
+            "uncapped_source_horizon": ActionHorizon(
+                declared_limit=None, source_remaining_actions=3, effective_actions=3
+            )
+        }
+    )
+    with pytest.raises(ValueError, match="horizon differs"):
+        confirm_scores(wrong_horizon, selection, holdout)
 
 
 class _OfflineActionControl:
