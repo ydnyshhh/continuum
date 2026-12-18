@@ -8,8 +8,17 @@ import pytest
 from test_prime_inference import _runtime_fixture
 from test_prime_provider_money import _admission
 
-from continuum.campaign import PHASES, Attempt, Campaign, CampaignPolicy, Usage, WorkerProfile
-from continuum.campaign._canary import CanarySlot
+from continuum.campaign import (
+    PHASES,
+    Attempt,
+    AttemptResult,
+    Campaign,
+    CampaignPolicy,
+    ProviderSettlement,
+    Usage,
+    WorkerProfile,
+)
+from continuum.campaign._canary import CanarySlot, slot_name
 from continuum.campaign.canary import create_canary_campaign
 from continuum.campaign.monetary import MonetaryModelLimit, MonetaryPolicy
 from continuum.campaign.runtime import (
@@ -21,7 +30,7 @@ from continuum.campaign.runtime import (
     prime_tariff,
 )
 from continuum.core.canonical import decode
-from continuum.core.errors import ArtifactIntegrityError, ConfigError
+from continuum.core.errors import ArtifactIntegrityError, BudgetExceeded, ConfigError
 from continuum.execution import BranchSpec, Experiment, Outcome
 from continuum.research.live_plan import Slot
 from continuum.v2 import Scored, bytes_identity
@@ -276,3 +285,84 @@ def test_missing_cut_invalidates_its_two_declared_siblings_without_dispatch(stag
     assert (
         sum(result.result.reason == "canary_missing_branch" for result in campaign.results()) == 2
     )
+
+
+def test_terminal_sources_close_frozen_dependents_without_leasing_them(stage):
+    campaign, rows, _, _ = stage
+    sources = [row for row in rows if row.arm is None]
+    for count in range(1, len(sources) + 1):
+        lease = campaign.claim(_SOURCES)
+        assert lease is not None
+        campaign.complete(lease, AttemptResult(status="invalid", reason="source_invalid"))
+        status = campaign.status()
+        assert (status.invalid, status.queued, status.attempts) == (
+            count * 3,
+            12 - count * 3,
+            count,
+        )
+
+    reopened = Campaign(campaign.path, clock_ns=lambda: 0)
+    assert reopened.recover() == reopened.recover()
+    dispositions = [event for event in reopened.audit() if event.kind == "canary_missing_source"]
+    assert {event.slot for event in dispositions} == {
+        slot_name(row.sample) for row in rows if row.arm is not None
+    }
+    assert all(event.attempt_id is None for event in dispositions)
+    assert reopened.canary_request_bindings() == ()
+    assert reopened.claim(_BRANCHES) is None
+    assert reopened.next_claim_delay(_BRANCHES) is None
+
+
+def test_recovery_closes_dependents_stranded_by_an_older_source_failure(stage, monkeypatch):
+    campaign, _, _, _ = stage
+    source = campaign.claim(_SOURCES)
+    assert source is not None
+    with monkeypatch.context() as older:
+        older.setattr(campaign, "_resolve_missing_canary_sources", lambda db: None)
+        campaign.complete(source, AttemptResult(status="invalid", reason="source_invalid"))
+    assert campaign.status().queued == 11
+    assert "canary_missing_source" not in {event.kind for event in campaign.audit()}
+
+    reopened = Campaign(campaign.path, clock_ns=lambda: 0)
+    status = reopened.recover()
+    assert (status.invalid, status.queued, status.attempts) == (3, 9, 1)
+    events = reopened.audit()
+    assert sum(event.kind == "canary_missing_source" for event in events) == 2
+    assert reopened.recover() == status
+    assert reopened.audit() == events
+
+
+def test_frozen_admission_cannot_be_reused_after_release(stage, monkeypatch):
+    campaign, rows, _, _ = stage
+    money = campaign.policy().money
+    assert money is not None
+    first = next(row for row in rows if row.arm is None)
+
+    def execute(attempt):
+        slot, _ = campaign.canary_execution_plan(attempt.lease)
+        assert slot is not None and slot.sample == first.sample
+        for phase in PHASES[:3]:
+            attempt.phase(phase)
+        index = next(i for i, model in enumerate(money.models) if model.model == slot.model)
+        admission = _admission(money, "released-canary-admission", model_index=index)
+        ticket = attempt.admit_provider(admission)
+        monkeypatch.setattr(
+            "continuum.campaign._money.time", SimpleNamespace(time_ns=lambda: money.expires_utc_ns)
+        )
+        try:
+            attempt.mark_provider_dispatch(ticket)
+        except BudgetExceeded:
+            attempt.settle_provider(
+                ticket, ProviderSettlement(status="not_dispatched", billing="tariff_estimate")
+            )
+            raise
+        pytest.fail("expired approval unexpectedly marked dispatch")
+
+    stopped = campaign.run(_SOURCES, execute)
+    assert (stopped.failed, stopped.invalid, stopped.queued, stopped.attempts) == (1, 2, 9, 1)
+    events = campaign.audit()
+    assert {"monetary_deferred", "provider_dispatch_attempted"}.isdisjoint(
+        event.kind for event in events
+    )
+    (binding,) = campaign.canary_request_bindings()
+    assert binding.frozen_request_admission == first.request_admissions[0]

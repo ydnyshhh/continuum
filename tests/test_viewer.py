@@ -20,6 +20,7 @@ from continuum.orchestration import QueueOptions, resume, schedule
 from continuum.run import run_demo
 from continuum.validation.history import fixture_probe_plan, load_fixture_history
 from continuum.validation.probes import execute_validated_plan
+from continuum.viewer.__main__ import main as viewer_cli
 from continuum.viewer.archive import (
     PAGE_SIZE,
     Archive,
@@ -29,6 +30,13 @@ from continuum.viewer.archive import (
     build_archive,
 )
 from continuum.viewer.server import ViewerServer, render
+
+
+def test_build_command_requires_source(tmp_path, capsys):
+    output = tmp_path / "empty"
+    assert viewer_cli(["build", "--output", str(output)]) == 2
+    assert "requires a serial, scheduled, or execution source" in capsys.readouterr().err
+    assert not output.exists()
 
 
 def _artifact(root, reference):

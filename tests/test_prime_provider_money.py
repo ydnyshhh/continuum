@@ -114,7 +114,7 @@ def _policy(
     )
 
 
-def _campaign(root, *, monetary_policy=None):
+def _campaign(root, *, monetary_policy=None, max_attempts=2):
     clock = _Clock()
     local = Campaign(root, clock_ns=clock.now)
     plan = local.store.put_blob(b"immutable synthetic job plan")
@@ -130,6 +130,7 @@ def _campaign(root, *, monetary_policy=None):
             budget=allowance + allowance,
             workers=2,
             lease_ms=50,
+            max_attempts=max_attempts,
             money=monetary_policy,
         ),
         jobs,
@@ -182,6 +183,116 @@ def _complete(*, cache=10, cache_write=None, reported_cost=None):
             reported_cost_microusd=reported_cost,
         ),
     )
+
+
+@pytest.mark.parametrize("hold_at", ["before_claim", "before_admission", "before_dispatch"])
+def test_monetary_hold_preserves_queued_job_until_reconciled(tmp_path, hold_at):
+    policy = _policy()
+    campaign, worker, _, artifact = _campaign(tmp_path, monetary_policy=policy, max_attempts=1)
+    first = _claim(campaign, worker)
+    ticket = campaign.admit_provider(first, _admission(policy, "req-first"))
+    campaign.mark_provider_dispatch(first, ticket)
+
+    def create_hold():
+        campaign.settle_provider(
+            ticket,
+            ProviderSettlement(
+                status="unknown", billing="tariff_estimate", money=MonetaryEvidence(http_status=503)
+            ),
+        )
+        campaign.complete(first, AttemptResult(status="failed", reason="uncertain_dispatch"))
+
+    calls = []
+
+    def execute(attempt):
+        calls.append(attempt.lease.job.slot)
+        for phase in PHASES[:3]:
+            attempt.phase(phase)
+        if hold_at == "before_admission" and len(calls) == 1:
+            create_hold()
+        second = attempt.admit_provider(_admission(policy, f"req-second-{len(calls)}"))
+        if hold_at == "before_dispatch" and len(calls) == 1:
+            create_hold()
+        try:
+            attempt.mark_provider_dispatch(second)
+        except BudgetExceeded:
+            attempt.settle_provider(
+                second, ProviderSettlement(status="not_dispatched", billing="tariff_estimate")
+            )
+            raise
+        attempt.settle_provider(second, _complete())
+        for phase in PHASES[3:]:
+            attempt.phase(phase)
+        return AttemptResult(status="succeeded", artifact=artifact)
+
+    if hold_at == "before_claim":
+        create_hold()
+    held = campaign.run(worker, execute)
+    hold_after_claim = hold_at != "before_claim"
+    assert (held.failed, held.queued, held.active) == (1, 1, 0)
+    assert calls == (["second"] if hold_after_claim else [])
+    assert campaign.monetary_status().admissions == 1 + int(hold_at == "before_dispatch")
+    assert _event_count(campaign, "monetary_deferred") == int(hold_after_claim)
+    campaign.recover()
+    campaign.audit()
+
+    campaign.settle_provider(ticket, _complete(reported_cost=51))
+    resumed = campaign.run(worker, execute)
+    assert (resumed.failed, resumed.succeeded, resumed.queued) == (1, 1, 0)
+    assert campaign.results()[1].generation == 1 + int(hold_after_claim)
+    assert _event_count(campaign, "provider_dispatch_attempted") == 2
+    campaign.audit()
+
+
+def test_in_flight_model_reservation_defers_unstarted_work(tmp_path):
+    policy = _policy(in_flight=1)
+    campaign, worker, _, artifact = _campaign(tmp_path, monetary_policy=policy, max_attempts=1)
+    first = _claim(campaign, worker)
+    reserved = campaign.admit_provider(first, _admission(policy, "req-in-flight"))
+    calls = 0
+
+    def execute(attempt):
+        nonlocal calls
+        calls += 1
+        for phase in PHASES[:3]:
+            attempt.phase(phase)
+        ticket = attempt.admit_provider(_admission(policy, "req-after-in-flight"))
+        attempt.mark_provider_dispatch(ticket)
+        attempt.settle_provider(ticket, _complete())
+        for phase in PHASES[3:]:
+            attempt.phase(phase)
+        return AttemptResult(status="succeeded", artifact=artifact)
+
+    paused = campaign.run(worker, execute)
+    assert calls == 1 and (paused.active, paused.queued, paused.failed) == (1, 1, 0)
+    campaign.audit()
+    campaign.mark_provider_dispatch(first, reserved)
+    campaign.settle_provider(reserved, _complete())
+    campaign.advance(first, *PHASES[3:])
+    campaign.complete(first, AttemptResult(status="succeeded", artifact=artifact))
+    assert campaign.run(worker, execute).succeeded == 2
+    assert calls == 2
+    campaign.audit()
+
+
+def test_legacy_pause_reason_counts_as_ordinary_retry(tmp_path):
+    campaign, worker, _, _ = _campaign(tmp_path, max_attempts=2)
+    legacy = AttemptResult(status="failed", reason="monetary_admission_paused", retryable=True)
+    first = _claim(campaign, worker)
+    campaign.complete(first, legacy)
+    assert _event_count(campaign, "retried") == 1
+    campaign.audit()
+
+    other = _claim(campaign, worker)
+    assert other.job.slot != first.job.slot
+    campaign.complete(other, AttemptResult(status="invalid", reason="fixture_invalid"))
+    retry = _claim(campaign, worker)
+    assert retry.job.slot == first.job.slot and retry.generation == 2
+    campaign.complete(retry, legacy)
+    assert campaign.results()[0].result == legacy
+    assert campaign.status().failed == 1
+    assert _event_count(campaign, "monetary_deferred") == 0
+    campaign.audit()
 
 
 def _event_count(campaign, kind):

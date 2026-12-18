@@ -28,6 +28,14 @@ INDEX = """CREATE UNIQUE INDEX one_funded_operation ON provider_money(operation)
            WHERE state != 'released'"""
 
 
+class MonetaryAdmissionPaused(BudgetExceeded):
+    """Admission is paused before dispatch pending reconciliation or an open window."""
+
+    def __init__(self, message: str, attempt_id: str):
+        super().__init__(message)
+        self.attempt_id = attempt_id
+
+
 class Entry(NamedTuple):
     attempt: str
     request: str
@@ -67,9 +75,13 @@ def limit_for(policy: MonetaryPolicy, model: str) -> MonetaryModelLimit:
     raise ConfigError("provider model is outside the approved monetary policy")
 
 
-def check_window(policy: MonetaryPolicy) -> None:
-    if not policy.not_before_utc_ns <= time.time_ns() < policy.expires_utc_ns:
-        raise BudgetExceeded("monetary approval is outside its time window")
+def check_window(policy: MonetaryPolicy, attempt_id: str) -> None:
+    if not window_open(policy):
+        raise MonetaryAdmissionPaused("monetary approval is outside its time window", attempt_id)
+
+
+def window_open(policy: MonetaryPolicy) -> bool:
+    return policy.not_before_utc_ns <= time.time_ns() < policy.expires_utc_ns
 
 
 def reserved_entry(policy: MonetaryPolicy, attempt: str, admission: ProviderAdmission) -> Entry:
@@ -159,19 +171,27 @@ def status(db: sqlite3.Connection, policy: MonetaryPolicy, *, blocked: bool) -> 
 def check_budget(policy: MonetaryPolicy, totals: MonetaryStatus, request: Entry) -> None:
     model_limit = limit_for(policy, request.model)
     model = totals.models[request.model]
+    if totals.blocked:
+        raise MonetaryAdmissionPaused(
+            "monetary admission is blocked pending reconciliation", request.attempt
+        )
     if (
-        totals.blocked
-        or totals.admissions >= policy.max_requests
+        totals.admissions >= policy.max_requests
         or model.admissions >= model_limit.max_requests
-        or model.in_flight >= model_limit.max_in_flight
+        or totals.settled_microusd + request.quote > policy.cap_microusd
+        or model.settled_microusd + request.quote > model_limit.cap_microusd
+    ):
+        raise BudgetExceeded("monetary admission is blocked or exceeds an approved limit")
+    if (
+        model.in_flight >= model_limit.max_in_flight
         or totals.exposed_microusd + request.quote > policy.cap_microusd
         or model.exposed_microusd + request.quote > model_limit.cap_microusd
     ):
-        raise BudgetExceeded("monetary admission is blocked or exceeds an approved limit")
+        raise MonetaryAdmissionPaused("model monetary capacity is reserved", request.attempt)
 
 
 def admit(db: sqlite3.Connection, policy: MonetaryPolicy, request: Entry) -> None:
-    check_window(policy)
+    check_window(policy, request.attempt)
     check_budget(policy, status(db, policy, blocked=False), request)
     if (
         db.execute(
@@ -297,6 +317,7 @@ def audit(
             "evaluator_failed",
             "cancelled",
             "retried",
+            "monetary_deferred",
         ):
             if event.kind == "succeeded" and any(
                 item.attempt == attempt and item.state in ("reserved", "unresolved")

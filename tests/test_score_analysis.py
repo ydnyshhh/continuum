@@ -1,6 +1,7 @@
 """Goldens and calibration for domain-independent bounded-score inference."""
 
 from importlib import import_module
+from math import nextafter
 from pathlib import Path
 from random import Random
 
@@ -173,6 +174,20 @@ def _sample(design, originals, alternatives):
         for index, value in enumerate(values)
     )
     return ScoreSample(design=design, observations=rows)
+
+
+@pytest.mark.parametrize(
+    ("value", "repeats", "lower", "upper"),
+    [(5e-324, 2, 5e-324, nextafter(5e-324, 1.0)), (0.1, 3, 0.0, 0.1)],
+)
+def test_finite_means_and_bounds_stay_in_measured_range(value, repeats, lower, upper):
+    design = _design(repeats=repeats, sampling="deterministic", measure="reward").model_dump()
+    design["estimand"]["evaluator"]["scalar"].update(lower=lower, upper=upper)
+    sample = _sample(ScoreDesign.model_validate(design), (value,) * repeats, (value,) * repeats)
+    report = analyze_scores(sample)
+
+    for arm in report.arms:
+        assert arm.mean == arm.attrition_bounds.lower == arm.attrition_bounds.upper == value
 
 
 def test_paired_bounded_metric_retains_all_missingness_and_matches_goldens():

@@ -44,6 +44,20 @@ def _payloads(root):
     return sorted(path for path in (root / "objects" / "sha256").glob("*/*") if path.is_file())
 
 
+@pytest.mark.parametrize("flags", [[], ["--apply"]])
+def test_gc_command_rejects_absent_run_and_accepts_logical_run(tmp_path, capsys, flags):
+    run = tmp_path / "run"
+    args = ["artifacts", "gc", "--run", str(run), *flags]
+    assert main(args) == 2
+    assert "existing run directory" in capsys.readouterr().err
+    assert not run.exists()
+
+    run_demo(run, RunConfig(backend="logical", repeats=2))
+    assert main(args) == 0
+    report = json.loads(capsys.readouterr().out)
+    assert report["dry_run"] is (not flags)
+
+
 def _physical_blob(root, ref):
     leaf = digest_leaf(ref.digest)
     return root / "objects" / "sha256" / leaf[:2] / leaf

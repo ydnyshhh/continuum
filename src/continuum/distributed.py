@@ -6,12 +6,13 @@ import math
 import platform
 import re
 import ssl
+from contextlib import suppress
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from socket import IPPROTO_TCP, TCP_NODELAY, socket
 from tempfile import TemporaryDirectory
 from threading import BoundedSemaphore, Event, Thread
-from time import perf_counter
+from time import monotonic, perf_counter
 from typing import Literal, cast
 
 from . import __version__
@@ -51,6 +52,7 @@ from .remote_protocol import (
     WorkerScopeError,
     WorkerSettings,
     WorkerTransportError,
+    request_body_limit,
 )
 from .run import verify_fixture_outcome
 
@@ -59,6 +61,7 @@ RequestSocket = socket | tuple[bytes, socket]
 _RESULT_TYPES: dict[str, type[VersionedRecord]] = {
     record.__name__: record for record in (Outcome, RestoreEvidence, FrozenTerminalState)
 }
+_REJECTION_DRAIN_SECONDS = 1.0
 
 
 class DispatchReceipt(VersionedRecord):
@@ -290,16 +293,21 @@ class FixtureRequest(BaseHTTPRequestHandler):
             raise ArtifactIntegrityError("fixture request requires one value per header")
         return values[0]
 
-    def _body(self, limit: int) -> bytes:
+    def _body_length(self) -> int:
         length = self._header("Content-Length")
         if (
             self.headers.get_all("Transfer-Encoding")
             or re.fullmatch(r"[0-9]{1,7}", length) is None
-            or int(length) > limit
+            or int(length) > request_body_limit(self.command)
         ):
             raise ArtifactIntegrityError("invalid fixture request length")
-        data = self.rfile.read(int(length))
-        if len(data) != int(length):
+        return int(length)
+
+    def _body(self) -> bytes:
+        length = self._body_length()
+        self._body_started = True
+        data = self.rfile.read(length)
+        if len(data) != length:
             raise ArtifactIntegrityError("incomplete fixture request")
         return data
 
@@ -315,8 +323,26 @@ class FixtureRequest(BaseHTTPRequestHandler):
         if data:
             self.wfile.write(data)
 
+    def _reject(self, status: int) -> None:
+        self._reply(status)
+        if self._body_started:
+            return
+        # Drain only a valid, bounded frame so connection close can deliver the reply.
+        with suppress(ArtifactIntegrityError, OSError):
+            remaining = self._body_length()
+            deadline = monotonic() + _REJECTION_DRAIN_SECONDS
+            while remaining:
+                left = deadline - monotonic()
+                if left <= 0:
+                    return
+                self.connection.settimeout(left)
+                chunk = self.rfile.read1(remaining)
+                if not chunk:
+                    return
+                remaining -= len(chunk)
+
     def _control(self, fixture: FixtureService, worker: str) -> bytes:
-        data = self._body(MAX_MESSAGE)
+        data = self._body()
         registry = fixture.campaign.registry
         match self.path:
             case "/v1/claim":
@@ -356,24 +382,25 @@ class FixtureRequest(BaseHTTPRequestHandler):
             raise ArtifactIntegrityError("oversized fixture grant")
         lease = fixture.authorize(worker, decode(SignedGrant, header))
         if self.command == "GET" and self.path.startswith("/v1/object/"):
-            self._body(0)
+            self._body()
             return fixture.read_object(lease, "sha256:" + self.path.removeprefix("/v1/object/"))
         if self.command == "PUT" and self.path.startswith("/v1/result/"):
             fixture.write_result(
                 lease,
                 self.path.removeprefix("/v1/result/"),
                 self._header("X-Continuum-Digest"),
-                self._body(MAX_OBJECT),
+                self._body(),
             )
             return encode(Ack())
         raise WorkerScopeError("operation is outside the artifact endpoint")
 
     def _route(self) -> None:
+        self._body_started = False
         fixture = cast(FixtureHTTPServer, self.server).fixture
         try:
             worker = fixture.authenticate(self._header("Authorization"))
         except (WorkerScopeError, ArtifactIntegrityError):
-            self._reply(401)
+            self._reject(401)
             return
         try:
             if fixture.service == "coordinator" and self.command == "POST":
@@ -383,15 +410,15 @@ class FixtureRequest(BaseHTTPRequestHandler):
             else:
                 raise WorkerScopeError("operation is outside the endpoint")
         except WorkerScopeError:
-            self._reply(403)
+            self._reject(403)
         except LeaseLost:
-            self._reply(409)
+            self._reject(409)
         except JobCancelled:
-            self._reply(410)
+            self._reject(410)
         except (ArtifactIntegrityError, ConfigError):
-            self._reply(400)
+            self._reject(400)
         except ArtifactWriteError:
-            self._reply(503)
+            self._reject(503)
         else:
             self._reply(200, data)
 

@@ -5,7 +5,11 @@ import shutil
 import ssl
 import sys
 from concurrent.futures import ThreadPoolExecutor
+from email.message import Message
+from http.client import HTTPSConnection
+from io import BytesIO
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -13,7 +17,7 @@ from continuum.artifacts import ArtifactRef, digest_leaf
 from continuum.config import RunConfig
 from continuum.core.canonical import decode, digest, encode
 from continuum.core.errors import ArtifactIntegrityError, JobCancelled, LeaseLost
-from continuum.distributed import DispatchReceipt, profile
+from continuum.distributed import DispatchReceipt, FixtureRequest, profile
 from continuum.distributed_fixture import (
     FixtureProcesses,
     await_file,
@@ -26,6 +30,7 @@ from continuum.distributed_fixture import (
 from continuum.jobs import JobRegistry
 from continuum.orchestration import QueueOptions, audit, schedule
 from continuum.remote_protocol import (
+    MAX_OBJECT,
     Ack,
     ClaimReply,
     Completion,
@@ -38,6 +43,38 @@ from continuum.remote_protocol import (
 )
 
 pytestmark = pytest.mark.skipif(shutil.which("openssl") is None, reason="fixture requires openssl")
+
+
+@pytest.mark.parametrize(
+    ("declared_length", "body_started", "discarded"),
+    [(3, False, 3), (0, False, 0), (3, True, 0), (MAX_OBJECT + 1, False, 0)],
+)
+def test_rejection_acknowledges_before_discarding_only_a_bounded_frame(
+    declared_length, body_started, discarded
+):
+    events = []
+
+    class Body(BytesIO):
+        def read1(self, size):
+            events.append(("read", size))
+            return super().read1(size)
+
+    def validate_timeout(timeout):
+        assert 0 < timeout <= 1.0
+
+    handler = FixtureRequest.__new__(FixtureRequest)
+    handler.command = "PUT"
+    handler.headers = Message()
+    handler.headers["Content-Length"] = str(declared_length)
+    handler.rfile = Body(b"xyznext")
+    handler.connection = SimpleNamespace(settimeout=validate_timeout)
+    handler._body_started = body_started
+    handler._reply = lambda status: events.append(("reply", status))
+
+    handler._reject(400)
+
+    assert events == [("reply", 400)] + ([("read", discarded)] if discarded else [])
+    assert handler.rfile.tell() == discarded
 
 
 def test_launcher_tracks_the_interpreter_process_in_the_same_environment(tmp_path):
@@ -104,7 +141,7 @@ def test_real_secure_process_fixture_reuses_verified_checkpoint(tmp_path):
         assert receipt.grant.job == entry.job and receipt.profile.backend == "logical"
 
 
-def test_scope_tls_and_input_integrity_fail_closed(tmp_path):
+def test_scope_tls_and_input_integrity_fail_closed(tmp_path, monkeypatch):
     run = tmp_path / "comparison"
     schedule(run, RunConfig(backend="logical"), QueueOptions(workers=2, lease_ms=15_000))
     with fixture_processes(run, 2) as fixture:
@@ -170,14 +207,37 @@ def test_scope_tls_and_input_integrity_fail_closed(tmp_path):
                     body=b"z",
                     object_ref=ref,
                 )
-            with pytest.raises(ArtifactIntegrityError):
-                good_artifacts.request(
-                    "/v1/result/Outcome",
-                    lease=assigned.grant,
-                    method="PUT",
-                    body=b"z" * (64 * 1024 + 1),
-                    object_ref=ref,
-                )
+            with monkeypatch.context() as rejected:
+
+                def unexpected_request(*args, **kwargs):
+                    pytest.fail("a locally oversized body was sent")
+
+                rejected.setattr(HTTPSConnection, "request", unexpected_request)
+                with pytest.raises(ArtifactIntegrityError, match="body exceeds the method limit"):
+                    good_artifacts.request(
+                        "/v1/result/Outcome",
+                        lease=assigned.grant,
+                        method="PUT",
+                        body=b"z" * (MAX_OBJECT + 1),
+                        object_ref=ref,
+                    )
+            connections = []
+            connect = HTTPSConnection.connect
+
+            def observe_connect(connection):
+                connect(connection)
+                connections.append(connection)
+
+            with monkeypatch.context() as accepted:
+                accepted.setattr(HTTPSConnection, "connect", observe_connect)
+                for _ in range(2):
+                    assert (
+                        good_artifacts.request(
+                            path, lease=assigned.grant, method="GET", limit=ref.size
+                        )
+                        == data
+                    )
+            assert len(connections) == 1
             stored = run / "artifacts" / "sha256" / leaf[:2] / leaf
             stored.write_bytes(b"X" + data[1:])
             with pytest.raises(ArtifactIntegrityError):

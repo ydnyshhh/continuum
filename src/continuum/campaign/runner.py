@@ -5,6 +5,7 @@ from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from typing import Literal
 
 from ..artifacts import check_directory
 from ..attempt_storage import ownership
@@ -19,6 +20,7 @@ from ..core.errors import (
     RestoreMismatchError,
 )
 from ..execution import Deadline, LocalStore
+from ._money import MonetaryAdmissionPaused
 from .records import (
     AttemptResult,
     CampaignStatus,
@@ -128,7 +130,7 @@ def _execute(
     executor: Execute,
     attempts: Path,
     lease_ms: int,
-) -> None:
+) -> Literal["deferred"] | None:
     deadline = None
     try:
         with ownership(attempts, lease.attempt_id) as held:
@@ -143,6 +145,16 @@ def _execute(
                     attempt.check()
     except LeaseLost:
         return
+    except MonetaryAdmissionPaused as error:
+        try:
+            if campaign.defer_monetary_attempt(lease, error):
+                return "deferred"
+        except LeaseLost:
+            return
+        except JobCancelled as cancellation:
+            result = classify_execution_error(cancellation)
+        else:
+            result = classify_execution_error(error)
     except Exception as error:
         result = classify_execution_error(error)
     try:
@@ -185,7 +197,8 @@ def run(
     def drain() -> None:
         while True:
             if (lease := campaign.claim(worker)) is not None:
-                _execute(campaign, lease, execute, attempts, policy.lease_ms)
+                if _execute(campaign, lease, execute, attempts, policy.lease_ms) == "deferred":
+                    return
                 continue
             if (delay := campaign.next_claim_delay(worker)) is None:
                 return

@@ -40,6 +40,7 @@ from ..v2 import (
     require_observation_for,
 )
 from ._structured_records import (
+    PrimeHTTPErrorEvidence,
     ProviderAcceptance,
     ProviderActionRejected,
     ProviderCompletion,
@@ -468,6 +469,7 @@ class StructuredProviderGateway:
         observe: _ObserveSettlement | None = None,
         transport_elapsed_ns: int | None = None,
         http_status: int | None = None,
+        http_error: PrimeHTTPErrorEvidence | None = None,
     ) -> ProviderReceipt:
         receipt = admitted.model_copy(
             update={
@@ -477,6 +479,7 @@ class StructuredProviderGateway:
                 "provider_request_id": provider_request_id,
                 "transport_elapsed_ns": transport_elapsed_ns,
                 "http_status": http_status,
+                "http_error": http_error,
             }
         )
         with self._transaction(write=True) as db:
@@ -486,10 +489,30 @@ class StructuredProviderGateway:
                 (encode_record(receipt), receipt.token_exposure, status, receipt.client_request_id),
             )
             if written.rowcount != 1:
-                raise ArtifactIntegrityError("provider request was already settled")
+                stored = db.execute(
+                    _SELECT + " WHERE client_id=?", (receipt.client_request_id,)
+                ).fetchone()
+                if (
+                    status != "not_dispatched"
+                    or stored is None
+                    or self._decode(cast(_Row, stored)) != receipt
+                ):
+                    raise ArtifactIntegrityError("provider request was already settled")
+                return receipt
         if observe is not None:
             observe(receipt)
         return receipt
+
+    def reconcile_metered_nondispatch(
+        self, admitted: ProviderReceipt, certify: Callable[[], bool]
+    ) -> bool:
+        """Close an admitted receipt after its campaign certifies nondispatch."""
+        if admitted.status != "admitted" or admitted.request.wire_profile != "prime-chat-v1":
+            raise ArtifactIntegrityError("nondispatch reconciliation requires a metered admission")
+        if not certify():
+            return False
+        self._settle(admitted, "not_dispatched")
+        return True
 
     def _unknown(
         self,
@@ -503,6 +526,7 @@ class StructuredProviderGateway:
         observe: _ObserveSettlement | None = None,
         transport_elapsed_ns: int | None = None,
         http_status: int | None = None,
+        http_error: PrimeHTTPErrorEvidence | None = None,
     ) -> Never:
         if provider_request_id is None and isinstance(error, UncertainProviderResult):
             provider_request_id = _provider_id(error.provider_request_id)
@@ -517,6 +541,7 @@ class StructuredProviderGateway:
             observe=observe,
             transport_elapsed_ns=transport_elapsed_ns,
             http_status=http_status,
+            http_error=http_error,
         )
         _check_request(deadline, cancelled)
         if overage:
@@ -624,6 +649,7 @@ class StructuredProviderGateway:
             raise
         except Exception as error:
             status_code = getattr(error, "http_status", None) if prime else None
+            diagnostics = getattr(error, "http_error", None) if prime else None
             self._unknown(
                 admitted,
                 error,
@@ -632,6 +658,7 @@ class StructuredProviderGateway:
                 observe=observe,
                 transport_elapsed_ns=_elapsed(started),
                 http_status=status_code if type(status_code) is int else None,
+                http_error=diagnostics if isinstance(diagnostics, PrimeHTTPErrorEvidence) else None,
             )
         finally:
             if permit is not None:

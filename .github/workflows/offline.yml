@@ -88,4 +88,13 @@ jobs:
         run: uv run --offline --no-sync python scripts/verify_docs.py
       - name: Verify reproducible distributions and clean offline install
         if: matrix.shard != 'second'
-        run: uv run --offline --no-sync python scripts/verify_install.py
+        run: uv run --offline --no-sync python scripts/verify_install.py --retain-to offline-release
+      - name: Retain verification evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: offline-verification-${{ matrix.os }}-${{ matrix.shard }}
+          path: |
+            offline-conformance.xml
+            offline-release/build-verification.json
+          if-no-files-found: ignore

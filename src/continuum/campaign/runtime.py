@@ -243,6 +243,7 @@ def _match_receipt(admitted: ProviderReceipt, settled: ProviderReceipt) -> None:
                 "rejected_usage": None,
                 "transport_elapsed_ns": None,
                 "http_status": None,
+                "http_error": None,
             }
         )
         != admitted
@@ -316,10 +317,10 @@ def reconcile_runtime_provider(
     attempt_id: str,
     client_request_id: str,
 ) -> bool:
-    """Replay exact settled provider evidence after an interrupted campaign settlement.
+    """Replay a matched settlement or close a proven expired nondispatch.
 
-    Return False when the matched gateway receipt is still admitted. Its
-    dispatch or usage remains uncertain and its campaign exposure stays reserved.
+    Recover the campaign before reconciling an expired admission. Return False while
+    an admitted receipt still lacks definitive evidence of its dispatch disposition.
     """
     transport = gateway.transport
     monetary = campaign.policy().money
@@ -342,14 +343,18 @@ def reconcile_runtime_provider(
         raise ConfigError("provider reconciliation requires the matching campaign billing policy")
     if receipt.request.lineage.attempt_id != attempt_id or expected != admission:
         raise ArtifactIntegrityError("gateway receipt differs from its campaign admission")
-    if receipt.status == "admitted":
-        return False
     ticket = ProviderTicket(
         campaign_id=campaign.status().campaign_id,
         attempt_id=attempt_id,
         client_request_id=client_request_id,
         admission_digest=record_identity(admission),
     )
+    if receipt.status == "admitted":
+        if monetary is None:
+            return False
+        return gateway.reconcile_metered_nondispatch(
+            receipt, lambda: campaign.reconcile_expired_nondispatch(ticket)
+        )
     observed = (
         _metered_settlement(receipt, monetary, admission)
         if monetary is not None

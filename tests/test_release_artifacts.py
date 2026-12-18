@@ -5,9 +5,11 @@ import gzip
 import hashlib
 import io
 import runpy
+import subprocess
 import tarfile
 from base64 import urlsafe_b64encode
 from pathlib import Path
+from shutil import which
 from zipfile import ZipFile
 
 import pytest
@@ -16,11 +18,59 @@ ROOT = Path(__file__).resolve().parents[1]
 VERIFIER = runpy.run_path(str(ROOT / "scripts/verify_install.py"))
 
 
-def test_wheel_matches_source_record_and_exact_inventory(tmp_path: Path) -> None:
+@pytest.mark.skipif(which("git") is None, reason="Git is required for checkout provenance")
+def test_package_source_uses_git_bytes_when_clean_checkout_has_crlf(tmp_path: Path) -> None:
+    checkout = tmp_path / "checkout"
+    checkout.mkdir()
+
+    def git(*args: str) -> str:
+        return subprocess.check_output(("git", *args), cwd=checkout, encoding="utf-8").strip()
+
+    git("init", "--template=")
+    git("config", "core.autocrlf", "true")
+    file = checkout / "source.py"
+    canonical = b"value = 1\n"
+    file.write_bytes(b"value = 1\r\n")
+    git("add", "source.py")
+    (checkout / ".gitattributes").write_bytes(b"*.py text eol=lf\n")
+    git("add", ".gitattributes")
+    git(
+        "-c",
+        "user.email=test@example.invalid",
+        "-c",
+        "user.name=Fixture",
+        "commit",
+        "-m",
+        "fixture",
+    )
+    assert file.read_bytes() == b"value = 1\r\n"
+    assert git("status", "--porcelain") == ""
+
+    work = tmp_path / "work"
+    work.mkdir()
+    select = VERIFIER["build_source"]
+    source, provenance = select(checkout, work)
+    assert (source / "source.py").read_bytes() == canonical
+    assert provenance == {
+        "kind": "git_archive",
+        "commit": git("rev-parse", "HEAD"),
+        "tree": git("rev-parse", "HEAD^{tree}"),
+        "archive_sha256": hashlib.sha256((work / "source.tar").read_bytes()).hexdigest(),
+    }
+    assert select(checkout, work, working_tree=True) == (checkout, {"kind": "working_tree"})
+    assert select(source, work) == (source, {"kind": "source_directory"})
+
+
+@pytest.mark.parametrize("with_license", [False, True])
+def test_wheel_matches_source_record_and_exact_inventory(
+    tmp_path: Path, with_license: bool
+) -> None:
     project = tmp_path / "pyproject.toml"
+    license_declaration = 'license-files = ["licenses/LICENSE.txt"]\n' if with_license else ""
     project.write_text(
         '[project]\nname = "continuum-counterfactual"\nversion = "0.1.0.dev0"\n'
         'requires-python = ">=3.12,<3.13"\ndependencies = ["pydantic==2.11.7"]\n'
+        f"{license_declaration}"
         '[project.optional-dependencies]\nbrowser = ["playwright==1.56.0"]\n'
         '[project.scripts]\ncontinuum = "continuum.cli:main"\n',
         encoding="utf-8",
@@ -52,6 +102,13 @@ def test_wheel_matches_source_record_and_exact_inventory(tmp_path: Path) -> None
         f"{metadata}/WHEEL": b"Wheel-Version: 1.0\nTag: py3-none-any\n",
         f"{metadata}/entry_points.txt": b"[console_scripts]\ncontinuum = continuum.cli:main\n",
     }
+    license_member = f"{metadata}/licenses/licenses/LICENSE.txt"
+    if with_license:
+        license_path = tmp_path / "licenses/LICENSE.txt"
+        license_path.parent.mkdir()
+        license_path.write_bytes(b"reviewed notice\n")
+        payload[license_member] = license_path.read_bytes()
+        payload[f"{metadata}/METADATA"] += b"License-File: licenses/LICENSE.txt\n"
     wheel = tmp_path / f"{stem}-py3-none-any.whl"
     record = f"{metadata}/RECORD"
 
@@ -73,6 +130,13 @@ def test_wheel_matches_source_record_and_exact_inventory(tmp_path: Path) -> None
     verify = VERIFIER["verify_wheel_payload"]
     build(payload)
     verify(wheel, tmp_path)
+    if with_license:
+        build({**payload, license_member: b"different license with valid RECORD"})
+        with pytest.raises(RuntimeError, match="wheel content differs from source"):
+            verify(wheel, tmp_path)
+        build({name: data for name, data in payload.items() if name != license_member})
+        with pytest.raises(RuntimeError, match="wheel payload differs"):
+            verify(wheel, tmp_path)
     for marker in (
         "continuum/campaign/py.typed",
         "continuum/execution/py.typed",
@@ -92,7 +156,14 @@ def test_wheel_matches_source_record_and_exact_inventory(tmp_path: Path) -> None
     with pytest.raises(RuntimeError, match="wheel payload differs"):
         verify(wheel, tmp_path)
     declared_metadata = payload[f"{metadata}/METADATA"]
-    build({**payload, f"{metadata}/METADATA": declared_metadata.split(b"Requires-Dist:", 1)[0]})
+    build(
+        {
+            **payload,
+            f"{metadata}/METADATA": declared_metadata.replace(
+                b"Requires-Dist: pydantic==2.11.7\n", b""
+            ),
+        }
+    )
     with pytest.raises(RuntimeError, match="wheel dependency metadata differs"):
         verify(wheel, tmp_path)
     build(

@@ -1,8 +1,11 @@
 """Bounded, content-addressed records for the trusted local run directory."""
 
+import ctypes
+import errno
 import os
 import re
 import stat
+import sys
 import tempfile
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -12,7 +15,7 @@ from typing import Annotated, Literal
 from pydantic import Field, StringConstraints
 
 from .core.canonical import decode, digest, encode
-from .core.errors import ArtifactIntegrityError, ArtifactWriteError, ConfigError
+from .core.errors import ArtifactIntegrityError, ArtifactWriteError, CapabilityError, ConfigError
 from .core.models import Digest, Record, VersionedRecord
 
 MAX_ARTIFACT_BYTES = 8 * 1024 * 1024
@@ -20,6 +23,8 @@ _DIGEST = re.compile(r"sha256:([0-9a-f]{64})")
 _SAFE_NAME = re.compile(r"[a-z0-9][a-z0-9_.-]{0,127}")
 _DOS_DEVICE = re.compile(r"(?:con|prn|aux|nul|(?:com|lpt)[0-9])(?:\.|$)")
 _WINDOWS_REPARSE_POINT = 0x0400  # Win32 FILE_ATTRIBUTE_REPARSE_POINT.
+_AT_FDCWD = -100
+_RENAME_NOREPLACE = 1
 
 
 class ArtifactRef(Record):
@@ -169,9 +174,30 @@ def write_immutable_file(root: Path, relative: Path, data: bytes) -> None:
     ArtifactStore(root).write_named(*relative.parts, data=data)
 
 
+def _rename_directory_no_replace(stage: Path, output: Path) -> None:
+    if os.name == "nt":
+        stage.rename(output)
+        return
+    if sys.platform != "linux":
+        raise CapabilityError("atomic directory publication is unavailable on this platform")
+
+    library = ctypes.CDLL(None, use_errno=True)
+    try:
+        rename = library.renameat2
+    except AttributeError as error:
+        raise CapabilityError("atomic directory publication requires Linux renameat2") from error
+    rename.argtypes = [ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_uint]
+    rename.restype = ctypes.c_int
+    if rename(_AT_FDCWD, os.fsencode(stage), _AT_FDCWD, os.fsencode(output), _RENAME_NOREPLACE):
+        code = ctypes.get_errno()
+        if code in (errno.ENOSYS, errno.EINVAL, errno.EOPNOTSUPP):
+            raise CapabilityError("the kernel or filesystem cannot publish a directory exclusively")
+        raise OSError(code, os.strerror(code), stage, None, output)
+
+
 @contextmanager
 def staged_output(output: Path) -> Iterator[Path]:
-    """Expose a validated local directory only after its staged build completes."""
+    """Publish a complete staged directory with an atomic no-replace move."""
     output = Path(os.path.abspath(output))
     if os.path.lexists(output):
         raise ConfigError("output already exists; choose a fresh run directory")
@@ -179,11 +205,11 @@ def staged_output(output: Path) -> Iterator[Path]:
     with tempfile.TemporaryDirectory(prefix=".continuum-stage-", dir=output.parent) as temporary:
         stage = Path(temporary)
         yield stage
-        if os.path.lexists(output):
-            raise ConfigError("output appeared during execution")
         try:
-            stage.rename(output)
+            _rename_directory_no_replace(stage, output)
         except OSError as error:
-            if os.path.lexists(output):
+            if error.errno in (errno.EEXIST, errno.ENOTEMPTY) or (
+                os.name == "nt" and os.path.lexists(output)
+            ):
                 raise ConfigError("output appeared during execution") from error
             raise

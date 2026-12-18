@@ -141,6 +141,19 @@ class WorkerTransportError(ArtifactWriteError):
     """The peer did not acknowledge a request, so its effect is uncertain."""
 
 
+def request_body_limit(method: str) -> int:
+    """Return the fixture wire bound for one supported request method."""
+    match method:
+        case "GET":
+            return 0
+        case "POST":
+            return MAX_MESSAGE
+        case "PUT":
+            return MAX_OBJECT
+        case _:
+            raise ArtifactIntegrityError("unsupported fixture request method")
+
+
 class WorkerRPC:
     """One bounded direct connection to a fixture endpoint; owned by one thread."""
 
@@ -163,6 +176,8 @@ class WorkerRPC:
         method: Literal["GET", "POST", "PUT"] = "POST",
         limit: int = MAX_MESSAGE,
     ) -> bytes:
+        if len(body) > request_body_limit(method):
+            raise ArtifactIntegrityError("fixture request body exceeds the method limit")
         headers = {"Authorization": self._auth, "Content-Length": str(len(body))}
         if lease is not None:
             headers["X-Continuum-Lease"] = encode(lease).decode("ascii")
@@ -183,6 +198,8 @@ class WorkerRPC:
             raise WorkerTransportError(
                 "the fixture endpoint did not acknowledge the request"
             ) from error
+        if status != 200:
+            self.close()
         match status:
             case 200:
                 return received

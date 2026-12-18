@@ -11,6 +11,7 @@ from typing import Literal, cast
 from pydantic import ValidationError
 
 from . import __version__
+from .artifacts import check_directory
 from .backends.logical import LogicalBackend
 from .backends.workspace import WorkspaceBackend
 from .checkpoints import CheckpointStore
@@ -132,6 +133,12 @@ def _error(exit_code: int, category: str, message: str) -> int:
 def _artifact_command(args: argparse.Namespace) -> VersionedRecord:
     match args.artifact_command:
         case "gc":
+            try:
+                check_directory(args.run.absolute(), create=False)
+            except FileNotFoundError as error:
+                raise ConfigError(
+                    "artifact collection requires an existing run directory"
+                ) from error
             try:
                 return CheckpointStore(args.run).cas.collect(
                     apply=args.apply, grace_seconds=args.grace_seconds

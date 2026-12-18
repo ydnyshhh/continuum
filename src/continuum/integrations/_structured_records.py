@@ -32,6 +32,38 @@ ProviderWireProfile = Literal["prime-chat-v1"]
 ProviderStatus = Literal[
     "admitted", "complete", "missing", "unknown", "not_dispatched", "over_budget"
 ]
+PrimeErrorCode = Literal[
+    "invalid_request_error",
+    "invalid_request",
+    "unsupported_parameter",
+    "invalid_value",
+    "insufficient_funds",
+    "rate_limit_exceeded",
+    "server_error",
+    "service_unavailable",
+]
+PrimeErrorParameter = Literal[
+    "model",
+    "messages",
+    "tools",
+    "tool_choice",
+    "max_tokens",
+    "max_completion_tokens",
+    "reasoning_effort",
+    "reasoning_content",
+    "stream",
+    "usage",
+    "temperature",
+    "top_p",
+]
+
+
+class PrimeHTTPErrorEvidence(DomainPayload):
+    """Bounded diagnostics from a non-success response with uncertain usage."""
+
+    code: PrimeErrorCode | None = None
+    parameter: PrimeErrorParameter | None = None
+    body_limit_exceeded: bool = False
 
 
 def _omit_absent(
@@ -213,11 +245,16 @@ class ProviderReceipt(V2Record):
     monetary_coverage: Literal["not_observed"] = "not_observed"
     transport_elapsed_ns: Annotated[int, Field(ge=0, le=2**63 - 1)] | None = None
     http_status: Annotated[int, Field(ge=100, le=599)] | None = None
+    http_error: PrimeHTTPErrorEvidence | None = None
 
     @model_validator(mode="after")
     def check_evidence(self) -> Self:
         if self.http_status is not None and self.transport_elapsed_ns is None:
             raise ValueError("provider HTTP status lacks transport timing evidence")
+        if self.http_error is not None and (
+            self.status != "unknown" or self.http_status in (None, 200)
+        ):
+            raise ValueError("provider HTTP error lacks a non-success status and unknown usage")
         if self.transport_elapsed_ns is not None and (
             self.request.wire_profile is None or self.status == "admitted"
         ):
@@ -256,7 +293,7 @@ class ProviderReceipt(V2Record):
 
     @model_serializer(mode="wrap")
     def preserve_legacy_wire(self, handler: SerializerFunctionWrapHandler) -> dict[str, object]:
-        return _omit_absent(self, handler, "transport_elapsed_ns", "http_status")
+        return _omit_absent(self, handler, "transport_elapsed_ns", "http_status", "http_error")
 
     @property
     def token_exposure(self) -> int:

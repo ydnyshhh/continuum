@@ -1,6 +1,6 @@
 """Local execution over typed v2 envelopes and coordinated component cuts."""
 
-from collections.abc import Iterator, Mapping
+from collections.abc import Callable, Iterator, Mapping
 from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass
 from threading import Lock
@@ -74,7 +74,7 @@ from .records import (
 from .records import (
     TurnVisibility as Visibility,
 )
-from .store import AttemptAlreadyStarted, LocalStore
+from .store import AttemptAlreadyStarted, LocalStore, reference_blob
 
 _MAX_NONWEAK_INSTANCES = 512
 _MAX_HISTORY = MAX_SESSION_ACTIONS
@@ -557,11 +557,11 @@ def _context(experiment: Experiment, policy: Policy, deadline: Deadline) -> byte
     return data
 
 
-def _take(store: LocalStore, slot: ComponentSlot, data: bytes) -> ComponentRef:
+def _component(slot: ComponentSlot, artifact: BlobRef) -> ComponentRef:
     return ComponentRef(
         component_id=slot.component_id,
         schema_ref=slot.schema_ref,
-        artifact=store.put_blob(data),
+        artifact=artifact,
         backend_fingerprint=slot.backend_fingerprint,
     )
 
@@ -571,13 +571,14 @@ def _read_components(
     parts: Mapping[str, Participant],
     policy: Policy,
     deadline: Deadline,
+    reference: Callable[[bytes], BlobRef],
     *,
     checkpoint: bool,
 ) -> tuple[ComponentRef, ...]:
     components: list[ComponentRef] = []
     for slot in experiment.component_slots:
         deadline.check()
-        components.append(_take(experiment.store, slot, parts[slot.component_id].capture(deadline)))
+        components.append(_component(slot, reference(parts[slot.component_id].capture(deadline))))
     if checkpoint:
         policy_spec = experiment.policy_spec
         context = _context(experiment, policy, deadline)
@@ -589,14 +590,13 @@ def _read_components(
             backend = capability.context_backend_fingerprint
             if identifier is None or schema is None or backend is None:
                 raise CapabilityError("policy context slot is incomplete")
-            context_ref = _take(
-                experiment.store,
+            context_ref = _component(
                 ComponentSlot(
                     component_id=identifier,
                     schema_ref=schema,
                     backend_fingerprint=backend,
                 ),
-                context,
+                reference(context),
             )
             components.append(context_ref)
         require_policy_checkpoint(policy_spec, context=context_ref)
@@ -617,7 +617,9 @@ def _snapshot(
             deadline.check()
             paused.callback(part.resume)
             part.quiesce(deadline)
-        components = _read_components(experiment, parts, policy, deadline, checkpoint=checkpoint)
+        components = _read_components(
+            experiment, parts, policy, deadline, experiment.store.put_blob, checkpoint=checkpoint
+        )
         if not checkpoint:
             return components, ()
         observed = experiment.domain.probe(parts, deadline)
@@ -629,7 +631,9 @@ def _snapshot(
             if type(data) is not bytes or len(data) > _MAX_PROBE_BYTES:
                 raise ArtifactIntegrityError("a probe returned invalid or oversized bytes")
             probes.append(ProbeReading(name=name, digest=bytes_identity(data)))
-        if components != _read_components(experiment, parts, policy, deadline, checkpoint=True):
+        if components != _read_components(
+            experiment, parts, policy, deadline, reference_blob, checkpoint=True
+        ):
             raise RestoreMismatchError("a probe changed declared checkpoint state")
         return components, tuple(probes)
 
@@ -808,6 +812,9 @@ class Session:
                 return self._last_capture[1]
             if self._experiment.policy_spec.capabilities.checkpoint == "unsupported":
                 raise CapabilityError("policy declares checkpointing unsupported")
+            if self._control is not None:
+                deadline = Deadline(min(deadline.expires_at, self._control.deadline.expires_at))
+            self._check(deadline)
             try:
                 components, probes = _snapshot(
                     self._experiment, self._parts, self._policy, deadline, checkpoint=True
@@ -827,7 +834,7 @@ class Session:
                     probes=probes,
                 )
                 ref = self._experiment.store.put(manifest)
-                deadline.check()
+                self._check(deadline)
                 _publish_exact(self._experiment.store, "checkpoint", self.lineage, ref)
             except Exception as error:
                 self._failed(_reason(error))

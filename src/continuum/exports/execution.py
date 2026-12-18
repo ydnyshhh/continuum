@@ -2,8 +2,8 @@
 
 from collections import defaultdict
 from dataclasses import dataclass
-from math import fsum
 from pathlib import Path
+from statistics import mean
 from typing import Annotated, Literal, Self
 
 from pydantic import Field, TypeAdapter, model_validator
@@ -269,7 +269,7 @@ def evaluate_execution(archive: ImportedExecution) -> tuple[PortableMean, ...]:
                 scored=len(values),
                 invalid=len(evaluations) - len(values),
                 without_outcome=len(rows) - len(evaluations),
-                mean=fsum(value / len(values) for value in values) if values else None,
+                mean=mean(values) if values else None,
             )
         )
     return tuple(summaries)

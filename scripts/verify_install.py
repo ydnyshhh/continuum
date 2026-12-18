@@ -22,6 +22,7 @@ from textwrap import dedent
 from time import monotonic
 from zipfile import ZipFile
 
+from hatchling.metadata.core import ProjectMetadata
 from packaging.requirements import Requirement
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -97,8 +98,43 @@ def checksum(path: Path) -> str:
         return hashlib.file_digest(source, "sha256").hexdigest()
 
 
-def build(output: Path) -> dict[str, str]:
-    run("uv", "build", "--no-build-isolation", "--python", sys.executable, "--out-dir", str(output))
+def build_source(
+    checkout: Path, work: Path, *, working_tree: bool = False
+) -> tuple[Path, dict[str, str]]:
+    """Select one source directory and describe the provenance the verifier can prove."""
+    if working_tree:
+        return checkout, {"kind": "working_tree"}
+    if not (checkout / ".git").exists():
+        return checkout, {"kind": "source_directory"}
+
+    commit, tree = run(
+        "git", "log", "-1", "--format=%H %T", "HEAD", cwd=checkout, capture=True
+    ).split()
+    archive = work / "source.tar"
+    run("git", "archive", "--format=tar", f"--output={archive}", commit, cwd=checkout)
+    source = work / "source"
+    source.mkdir()
+    with tarfile.open(archive, "r:") as contents:
+        contents.extractall(source, filter="data")
+    return source, {
+        "kind": "git_archive",
+        "commit": commit,
+        "tree": tree,
+        "archive_sha256": checksum(archive),
+    }
+
+
+def build(output: Path, source_root: Path) -> dict[str, str]:
+    run(
+        "uv",
+        "build",
+        "--no-build-isolation",
+        "--python",
+        sys.executable,
+        "--out-dir",
+        str(output),
+        cwd=source_root,
+    )
     return {file.name: checksum(file) for file in output.iterdir()}
 
 
@@ -153,6 +189,12 @@ def verify_wheel_payload(wheel: Path, source_root: Path = ROOT) -> None:
         required[marker.as_posix()] = source / marker
     required["continuum/_uv.lock"] = source_root / "uv.lock"
     metadata = f"{distribution}.dist-info"
+    licenses = ProjectMetadata(str(source_root), None).core.license_files
+    for name in licenses:
+        path = source_root / name
+        if not path.resolve().is_relative_to(source_root.resolve()):
+            raise RuntimeError(f"wheel license source is outside the approved source: {name}")
+        required[f"{metadata}/licenses/{name}"] = path
     record = f"{metadata}/RECORD"
     expected = set(required) | {
         f"{metadata}/{name}" for name in ("METADATA", "WHEEL", "entry_points.txt", "RECORD")
@@ -185,6 +227,7 @@ def verify_wheel_payload(wheel: Path, source_root: Path = ROOT) -> None:
             or details["Version"] != project["version"]
             or set(details.get("Requires-Python", "").split(","))
             != set(project["requires-python"].split(","))
+            or sorted(details.get_all("License-File", ())) != licenses
         ):
             raise RuntimeError("wheel metadata does not match pyproject.toml")
         extras = project.get("optional-dependencies", {})
@@ -244,10 +287,12 @@ def prepare_native_sample(archive_path: Path, destination: Path) -> None:
                 output.write(source.read())
 
 
-def verify_installed_native_sample(python: str, work: Path, archive: Path) -> None:
+def verify_installed_native_sample(
+    python: str, work: Path, archive: Path, source_root: Path = ROOT
+) -> None:
     if not archive.is_file() or archive.stat().st_size > NATIVE_SAMPLE_MEMBER_BYTES:
         raise RuntimeError("local native sample must be a regular file within the size limit")
-    evidence = ROOT / LOCAL_VM_EVIDENCE.parent
+    evidence = source_root / LOCAL_VM_EVIDENCE.parent
     source = evidence / "ubuntu-wsl-qemu-report.json"
     summary = json.loads((evidence / "ubuntu-wsl-qemu-summary.json").read_bytes())
     if (f"sha256:{checksum(archive)}", f"sha256:{checksum(source)}") != (
@@ -334,9 +379,9 @@ def verify_installed_commands(cli: Path, work: Path) -> None:
     verify_fixture_report(report)
 
 
-def verify_installed_experiment(cli: Path, work: Path) -> None:
+def verify_installed_experiment(cli: Path, work: Path, source_root: Path) -> None:
     config = work / "allocation-quickstart.toml"
-    config.write_bytes((ROOT / "examples/quickstart/allocation.toml").read_bytes())
+    config.write_bytes((source_root / "examples/quickstart/allocation.toml").read_bytes())
     entry = (str(cli), "experiment")
     started = monotonic()
     capability = json.loads(run(*entry, "doctor", cwd=work, capture=True))
@@ -570,10 +615,10 @@ def verify_installed_research(python: str, work: Path) -> None:
         raise RuntimeError("the installed exact-value analysis fixture failed")
 
 
-def verify_installed_downstream(python: str, work: Path, dist: Path) -> None:
+def verify_installed_downstream(python: str, work: Path, dist: Path, source_root: Path) -> None:
     """Build, install and type-check a downstream consumer apart from the source checkout."""
     consumer = work / "m19-consumer"
-    copytree(ROOT / DOWNSTREAM_CONSUMER, consumer, ignore=ignore_patterns("__pycache__"))
+    copytree(source_root / DOWNSTREAM_CONSUMER, consumer, ignore=ignore_patterns("__pycache__"))
     run(
         "uv",
         "build",
@@ -609,7 +654,14 @@ def verify_installed_downstream(python: str, work: Path, dist: Path) -> None:
     print("Detached package passed runtime and strict typing checks and rejected the wrong type.")
 
 
-def retain_release(output: Path, wheel: Path, sdist: Path, inventory: Path) -> None:
+def retain_release(
+    output: Path,
+    wheel: Path,
+    sdist: Path,
+    inventory: Path,
+    lock_hash: str,
+    source_identity: dict[str, str],
+) -> None:
     """Retain an exact verified build, with a manifest written after all payloads."""
     rows = json.loads(inventory.read_bytes())
     components = [
@@ -654,9 +706,10 @@ def retain_release(output: Path, wheel: Path, sdist: Path, inventory: Path) -> N
         json.dump(sbom, handle, indent=2, sort_keys=True)
         handle.write("\n")
     manifest = {
-        "schema_version": 1,
+        "schema_version": 2,
         "profile": "locked-offline-base-install",
-        "lock_sha256": checksum(ROOT / "uv.lock"),
+        "source": source_identity,
+        "lock_sha256": lock_hash,
         "files": {file.name: checksum(file) for file in sorted(output.iterdir())},
     }
     with (output / "build-verification.json").open("x", encoding="utf-8", newline="\n") as handle:
@@ -667,7 +720,11 @@ def retain_release(output: Path, wheel: Path, sdist: Path, inventory: Path) -> N
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--retain-to", type=Path, help="write verified files to a new directory")
-    retain_to = parser.parse_args().retain_to
+    parser.add_argument(
+        "--working-tree", action="store_true", help="verify local edits without Git provenance"
+    )
+    args = parser.parse_args()
+    retain_to = args.retain_to
     if retain_to is not None and retain_to.exists():
         parser.error("--retain-to must name a new directory")
     with (
@@ -676,14 +733,17 @@ def main() -> None:
     ):
         work = Path(scratch)
         run_cwd = Path(external)
+        source_root, source_identity = build_source(ROOT, work, working_tree=args.working_tree)
+        print(f"Verifying source {json.dumps(source_identity, sort_keys=True)}", flush=True)
+        lock_hash = checksum(source_root / "uv.lock")
         dist = work / "dist"
-        first_build = build(dist)
-        if first_build != build(work / "rebuilt"):
+        first_build = build(dist, source_root)
+        if first_build != build(work / "rebuilt", source_root):
             raise RuntimeError("two builds from the same source produced different bytes")
         (wheel,) = dist.glob("*.whl")
         (sdist,) = dist.glob("*.tar.gz")
-        verify_source_evidence(sdist)
-        verify_wheel_payload(wheel)
+        verify_source_evidence(sdist, source_root)
+        verify_wheel_payload(wheel, source_root)
         venv = work / "venv"
         run(
             "uv",
@@ -693,6 +753,7 @@ def main() -> None:
             "--no-install-project",
             "--python",
             sys.executable,
+            cwd=source_root,
             project_env=venv,
         )
         bin_dir = venv / ("Scripts" if os.name == "nt" else "bin")
@@ -705,7 +766,7 @@ def main() -> None:
             run(
                 python,
                 "-I",
-                str(ROOT / "scripts/release_inventory.py"),
+                str(source_root / "scripts/release_inventory.py"),
                 str(inventory),
                 cwd=run_cwd,
             )
@@ -724,13 +785,13 @@ def main() -> None:
                 "lock = files(continuum).joinpath('_uv.lock').read_bytes();"
                 "assert hashlib.sha256(lock).hexdigest() == sys.argv[1]"
             ),
-            checksum(ROOT / "uv.lock"),
+            lock_hash,
             cwd=run_cwd,
         )
         cli = bin_dir / f"continuum{suffix}"
-        verify_installed_downstream(python, run_cwd, work / "m19-dist")
+        verify_installed_downstream(python, run_cwd, work / "m19-dist", source_root)
         example = run_cwd / RELEASE_EXAMPLE.name
-        copyfile(ROOT / RELEASE_EXAMPLE, example)
+        copyfile(source_root / RELEASE_EXAMPLE, example)
         branch = json.loads(
             run(python, "-I", str(example), "nested-scheduling", cwd=run_cwd, capture=True)
         )
@@ -738,7 +799,7 @@ def main() -> None:
             raise RuntimeError("installed multi-cut scheduling example diverged")
         print("Installed scheduling example audited two source cuts and a nested scored branch.")
         verify_installed_commands(cli, run_cwd)
-        verify_installed_experiment(cli, run_cwd)
+        verify_installed_experiment(cli, run_cwd, source_root)
         verify_installed_queue(cli, run_cwd)
         verify_installed_campaign(python, run_cwd)
         verify_installed_remote_campaign(python, run_cwd)
@@ -746,10 +807,10 @@ def main() -> None:
         run(python, "-I", "-m", "continuum.research", "audit-r0", "--help", cwd=run_cwd)
         run(python, "-I", "-m", "continuum.vm_fixture", "audit", "--help", cwd=run_cwd)
         if native_sample := os.environ.get("CONTINUUM_VM_EVIDENCE_ARCHIVE"):
-            verify_installed_native_sample(python, run_cwd, Path(native_sample))
+            verify_installed_native_sample(python, run_cwd, Path(native_sample), source_root)
             print("Installed auditor verified the explicitly supplied local native sample.")
         if retain_to is not None:
-            retain_release(retain_to, wheel, sdist, inventory)
+            retain_release(retain_to, wheel, sdist, inventory, lock_hash, source_identity)
         print(f"Reproducible source distribution {sdist.name} {first_build[sdist.name]}")
         print(f"Reproducible wheel {wheel.name} {first_build[wheel.name]}")
         print("Fresh offline installation reproduced the fixtures.")

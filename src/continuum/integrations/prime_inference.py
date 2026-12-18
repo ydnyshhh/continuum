@@ -9,7 +9,7 @@ from datetime import UTC, datetime, timedelta
 from socket import SHUT_RDWR
 from threading import Event, Lock, Thread
 from time import time_ns
-from typing import Annotated, cast
+from typing import Annotated, cast, get_args
 
 from pydantic import Field, SecretStr
 
@@ -27,7 +27,12 @@ from ._prime_protocol import (
     ProviderProfile,
     profile_from_catalog,
 )
-from ._structured_records import MAX_ARGUMENT_BYTES
+from ._structured_records import (
+    MAX_ARGUMENT_BYTES,
+    PrimeErrorCode,
+    PrimeErrorParameter,
+    PrimeHTTPErrorEvidence,
+)
 
 __all__ = [
     "CATALOG_URL",
@@ -46,7 +51,14 @@ _PATH = "/api/v1/chat/completions"
 _REQUEST_ID = re.compile(r"[A-Za-z0-9_.:-]{1,200}\Z")
 _HEADER_SECRET = re.compile(r"[\x21-\x7e]{1,4096}\Z")
 _CATALOG_MAX_AGE = timedelta(minutes=5)
+_MAX_ERROR_BYTES = 8 * 1024
+_ERROR_CODES = frozenset(get_args(PrimeErrorCode))
+_ERROR_PARAMETERS = frozenset(get_args(PrimeErrorParameter))
 type _Connect = Callable[[float], http.client.HTTPConnection]
+
+
+class _ResponseLimitError(ValueError):
+    pass
 
 
 class PrimeTimeouts(DomainPayload):
@@ -64,9 +76,11 @@ class PrimeTransportError(UncertainProviderResult):
         *,
         http_status: int | None = None,
         provider_request_id: str | None = None,
+        http_error: PrimeHTTPErrorEvidence | None = None,
     ) -> None:
         super().__init__(message, provider_request_id=provider_request_id)
         self.http_status = http_status
+        self.http_error = http_error
 
 
 @dataclass(slots=True)
@@ -75,6 +89,7 @@ class _Dispatch:
     done: Event = field(default_factory=Event)
     connection: http.client.HTTPConnection | None = None
     outcome: TransportReply | Exception | None = None
+    error_headers: tuple[int, str | None] | None = None
 
     def interrupt(self) -> None:
         self.stop.set()
@@ -237,8 +252,13 @@ class PrimeHostedTransport:
             raise ProviderUnavailable("Prime request could not start its HTTP dispatch") from None
         while not dispatch.done.wait(min(0.05, total.remaining())):
             if total.remaining() <= 0 or (cancelled is not None and cancelled()):
+                status, request_id = dispatch.error_headers or (None, None)
                 dispatch.interrupt()
-                raise PrimeTransportError("Prime request interrupted before a complete reply")
+                raise PrimeTransportError(
+                    "Prime request interrupted before a complete reply",
+                    http_status=status,
+                    provider_request_id=request_id,
+                )
         if isinstance(dispatch.outcome, Exception):
             raise dispatch.outcome
         if dispatch.outcome is None:
@@ -293,10 +313,13 @@ class PrimeHostedTransport:
                 ):
                     request_id = header
                 if status != 200:
+                    dispatch.error_headers = (status, request_id)
+                    diagnostics = self._response_error(response, connection, total, dispatch)
                     raise PrimeTransportError(
                         "Prime HTTP response did not confirm a completion",
                         http_status=status,
                         provider_request_id=request_id,
+                        http_error=diagnostics,
                     )
                 body = self._read_body(response, connection, total, dispatch)
                 if self._response_contains_secret(body):
@@ -324,6 +347,8 @@ class PrimeHostedTransport:
         connection: http.client.HTTPConnection,
         total: Deadline,
         dispatch: _Dispatch,
+        *,
+        limit: int = MAX_WIRE_BYTES,
     ) -> bytes:
         if response.getheader("content-type", "").partition(";")[0].strip() != "application/json":
             raise ValueError("Prime response is not JSON")
@@ -331,20 +356,58 @@ class PrimeHostedTransport:
             raise ValueError("Prime response does not use identity encoding")
         length = response.getheader("content-length")
         expected = int(length) if length is not None else None
-        if expected is not None and not 0 <= expected <= MAX_WIRE_BYTES:
-            raise ValueError("Prime response length exceeds its bound")
+        if expected is not None and expected > limit:
+            raise _ResponseLimitError("Prime response length exceeds its bound")
+        if expected is not None and expected < 0:
+            raise ValueError("Prime response length is negative")
         body = bytearray()
-        while len(body) <= MAX_WIRE_BYTES:
+        while len(body) <= limit:
             if dispatch.stop.is_set():
                 raise TimeoutError("Prime response read interrupted")
             self._read_timeout(connection, total)
-            chunk = response.read1(min(MAX_WIRE_BYTES + 1 - len(body), 64 * 1024))
+            chunk = response.read1(min(limit + 1 - len(body), 64 * 1024))
             if not chunk:
                 break
             body.extend(chunk)
-        if len(body) > MAX_WIRE_BYTES or (expected is not None and len(body) != expected):
+        if len(body) > limit:
+            raise _ResponseLimitError("Prime response length exceeds its bound")
+        if expected is not None and len(body) != expected:
             raise ValueError("Prime response length differs from its verified boundary")
         return bytes(body)
+
+    def _response_error(
+        self,
+        response: http.client.HTTPResponse,
+        connection: http.client.HTTPConnection,
+        total: Deadline,
+        dispatch: _Dispatch,
+    ) -> PrimeHTTPErrorEvidence | None:
+        try:
+            body = self._read_body(response, connection, total, dispatch, limit=_MAX_ERROR_BYTES)
+            error = read_json_object(body, max_bytes=_MAX_ERROR_BYTES).get("error")
+        except _ResponseLimitError:
+            return PrimeHTTPErrorEvidence(body_limit_exceeded=True)
+        except (OSError, http.client.HTTPException, ValueError):
+            return None
+        if not isinstance(error, dict):
+            return None
+        fields = cast(dict[str, object], error)
+        code, parameter = fields.get("code"), fields.get("param")
+        safe_code = (
+            cast(PrimeErrorCode, code)
+            if isinstance(code, str) and code in _ERROR_CODES and not self._secret(code)
+            else None
+        )
+        safe_parameter = (
+            cast(PrimeErrorParameter, parameter)
+            if isinstance(parameter, str)
+            and parameter in _ERROR_PARAMETERS
+            and not self._secret(parameter)
+            else None
+        )
+        if safe_code is None and safe_parameter is None:
+            return None
+        return PrimeHTTPErrorEvidence(code=safe_code, parameter=safe_parameter)
 
     def _secret(self, value: str | bytes) -> bool:
         data = value.encode() if isinstance(value, str) else value
