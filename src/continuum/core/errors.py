@@ -59,3 +59,7 @@ class LeaseLost(ContinuumError):
 
 class JobCancelled(ContinuumError):
     pass
+
+
+class ProposalDeadlineExceeded(JobCancelled):
+    """A proposal exhausted its own budget before the attempt deadline."""

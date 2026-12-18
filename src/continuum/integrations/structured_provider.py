@@ -422,6 +422,11 @@ class StructuredProviderFactory:
             self._dialect,
         )
 
+    @property
+    def gateway(self) -> StructuredProviderGateway:
+        """Expose this registered policy's ledger for local reconciliation."""
+        return self._gateway
+
     def _require_history(self, context: _Context, deadline: Deadline) -> None:
         calls: set[str] = set()
         invocations: set[str] = set()

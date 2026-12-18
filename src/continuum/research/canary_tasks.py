@@ -49,6 +49,11 @@ _CALCULATOR_INSTRUCTION = (
     "and submit to record the final integer. Choose one tool per reply."
 )
 _SWG_MANIFEST = "sha256:5f1012ddf485d657dfbb8795c4505926307c0814572b3b3de19775b16024c566"
+_SWG_ASSET_ORDER = (
+    "data/inventory.csv",
+    "data/restocks.csv",
+    "data/warehouse_aliases.json",
+)
 _SWG_INSTRUCTION = (
     "Reconcile the supplier restock summary. Use read_visible_asset to read data/inventory.csv, "
     "data/restocks.csv, and data/warehouse_aliases.json. Normalize warehouse "
@@ -266,6 +271,52 @@ class CanaryTask:
         if candidate is not None:
             self.domain.validate_action(candidate)
         return candidate
+
+    def reviewed_alternative(
+        self, original: Payload, deadline: Deadline
+    ) -> tuple[Literal["terminal_submission", "no_alternative", "eligible"], Payload | None]:
+        """Interpret a visible proposal using the fixed intervention menu."""
+        deadline.check()
+        terminal, candidates = self.reviewed_menu()
+        self.domain.validate_action(original)
+        if original.schema_ref == terminal:
+            return "terminal_submission", None
+        candidate = next((action for action in candidates if action != original), None)
+        if candidate is None:
+            return "no_alternative", None
+        self.domain.validate_action(candidate)
+        deadline.check()
+        return "eligible", candidate
+
+    def reviewed_menu(self) -> tuple[SchemaRef, tuple[Payload, ...]]:
+        """Return the final action schema and ordered public replacements."""
+        domain = self.domain
+        if (
+            self.root == "development-calculator"
+            and type(domain) is _CalculatorDomain
+            and type(self.evaluator) is _CalculatorEvaluator
+            and self.instruction == _CALCULATOR_INSTRUCTION
+        ):
+            terminal = domain.submit.schema
+            candidates = tuple(
+                domain.codecs.pack(domain.lookup, _Lookup(register=register))
+                for register in _REGISTER_ORDER
+            )
+        elif (
+            self.root == "development-record-lookup"
+            and type(domain) is VisibleTaskDomain
+            and domain.identity.configuration_digest == _SWG_MANIFEST
+            and type(self.evaluator) is VisibleTaskEvaluator
+            and self.instruction == _SWG_INSTRUCTION
+        ):
+            terminal = domain.restock.schema
+            candidates = tuple(
+                domain.codecs.pack(domain.read, ReadVisibleAsset(path=path))
+                for path in _SWG_ASSET_ORDER
+            )
+        else:
+            raise ArtifactIntegrityError("unexpected domain in reviewed canary selection")
+        return terminal, candidates
 
 
 def load_canary_task(root: str, *, swg_directory: Path | None = None) -> CanaryTask:

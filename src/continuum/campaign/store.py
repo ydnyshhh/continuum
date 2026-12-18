@@ -730,6 +730,22 @@ class Campaign:
                 bindings.append(binding)
             return tuple(bindings)
 
+    def canary_sources(self) -> tuple[CanarySlot, ...]:
+        """Read the immutable recording jobs in the reviewed roster."""
+        with self._transaction(write=False) as db:
+            settings = self._settings(db)
+            if settings.policy.canary is None:
+                raise ConfigError("campaign does not have a reviewed canary roster")
+            rows = cast(
+                list[tuple[int, bytes]],
+                db.execute("SELECT ordinal,spec FROM jobs ORDER BY ordinal").fetchall(),
+            )
+            jobs = tuple(decode_record(CampaignJob, body) for _, body in rows)
+            for (ordinal, _), job in zip(rows, jobs, strict=True):
+                self._verify_queued(db, settings.campaign_id, job, ordinal)
+            slots = _canary.check_roster(self.store, settings.policy, jobs)
+            return tuple(slot for slot in slots.values() if slot.arm is None)
+
     @staticmethod
     def _verify_queued(
         db: sqlite3.Connection,

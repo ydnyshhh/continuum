@@ -22,6 +22,8 @@ The conditional estimate covers the declared token categories. A final upper bou
 
 ## Reproduce offline
 
+The [offline controller guide](offline-controller.md) runs the reviewed roster with injected HTTP and audits selection, restart and deadlines. Its separate live preflight verifies the frozen bundle and reports a denial before any transport setup.
+
 Use CPython 3.12.11, the exact technical revision and its installed wheel, and the matching dependency lock. The attached research specification SHA-256 remains `241d4cb0664e4d1fca8aa3c54ed8573782d2f569a6e59edb1d29d4b98a449821`. The path `DESIGN_DIRECTORY` refers to this directory from the exact source archive.
 
 ```sh
