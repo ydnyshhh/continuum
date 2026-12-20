@@ -13,7 +13,6 @@ from continuum.campaign.offline_reconciliation import (
     OfflineAdmissionCopy,
     RetainedAdmission,
     VerifiedDisposition,
-    read_offline_reconciliation,
 )
 from continuum.core.canonical import digest, encode, json_bytes
 from continuum.core.errors import ArtifactIntegrityError, ConfigError
@@ -29,6 +28,8 @@ from continuum.execution import (
 from continuum.execution.audit import audit
 from continuum.execution.records import AttemptId, ExperimentId
 from continuum.v2 import BlobRef, Scored, record_identity
+
+from .retained_replay import RetainedDecision, RetainedDecisionReplay
 
 _MAX_BALLOT_BYTES = 16_384
 MINIMUM_GAIN = 50
@@ -105,6 +106,9 @@ class JudgePlan(Record):
         left, right = self.sources
         if left.actor == right.actor or left.experiment == right.experiment:
             raise ValueError("each actor must have a separate retained source trajectory")
+        keys = [slot.key for slot in (*self.slots(), *self.slots(replay=True))]
+        if len(keys) != len(set(keys)):
+            raise ValueError("frozen judge slot keys must be unambiguous")
         return self
 
     def slots(self, *, replay: bool = False) -> tuple[JudgeSlot, ...]:
@@ -425,36 +429,36 @@ def _blocked(slot: JudgeSlot, requires: tuple[str, ...]) -> Ballot:
 
 def _replay_prefix(
     prefix: RetainedPrefix,
-    copy: OfflineAdmissionCopy,
-    completion: bytes | None,
+    replay: RetainedDecisionReplay,
 ) -> dict[str, Ballot]:
     plan = prefix.plan
     sources = {source.actor: source for source in plan.sources}
     ballots: dict[str, Ballot] = {}
-    remaining = iter(prefix.prior)
-    archived = next(remaining, None)
+    archived = iter(prefix.prior)
     for slot in plan.slots():
         packet, requires = judge_packet(plan, sources[slot.actor], slot, ballots)
         if packet is None:
             ballots[slot.key] = _blocked(slot, requires)
             continue
-        wire = judge_wire(slot, packet)
-        if archived is None:
-            if prefix.held.slot != slot.key or prefix.held.model != slot.judge:
+        earlier = next(archived, None)
+        if earlier is not None and earlier.slot != slot:
+            raise ArtifactIntegrityError("archived judge slot differs from the frozen schedule")
+        retained = replay.consume(slot=slot.key, wire=judge_wire(slot, packet))
+        if retained is None:
+            raise ArtifactIntegrityError(
+                "retained prefix does not contain an eligible held trace ballot"
+            )
+        ballots[slot.key] = classify_ballot(slot, packet, retained.response, origin=retained.origin)
+        if retained.origin == "reconciliation":
+            if prefix.held.model != slot.judge:
                 raise ArtifactIntegrityError("held judge admission is outside the retained prefix")
-            copy.require_wire(wire)
-            ballots[slot.key] = classify_ballot(slot, packet, completion, origin="reconciliation")
+            replay.require_complete()
             return ballots
-        if archived.slot != slot or archived.wire_digest != digest(wire):
-            raise ArtifactIntegrityError("archived judge ballot differs from the rebuilt wire")
-        response = None if archived.response is None else archived.response.encode()
-        ballots[slot.key] = classify_ballot(slot, packet, response, origin="archive")
-        archived = next(remaining, None)
     raise ArtifactIntegrityError("retained prefix does not contain an eligible held trace ballot")
 
 
 def _successor(
-    copy: OfflineAdmissionCopy,
+    replay: RetainedDecisionReplay,
     transport: FixtureJudgeTransport,
     slot: JudgeSlot,
     packet: JudgePacket | None,
@@ -463,7 +467,7 @@ def _successor(
     if packet is None:
         return _blocked(slot, requires)
     wire_digest = digest(judge_wire(slot, packet))
-    copy.require_unused(slot=slot.key, client_request_id=f"req_{wire_digest[7:39]}")
+    replay.admit_successor(slot=slot.key, client_request_id=f"req_{wire_digest[7:39]}")
     return classify_ballot(slot, packet, transport.reply(slot, packet), origin="injected")
 
 
@@ -501,12 +505,24 @@ def resume_judge_panel(
     prefix = _read_prefix(retained / "prefix.json", expected_prefix)
     if prefix.held != admission_copy.admission:
         raise ArtifactIntegrityError("copied admission differs from the pinned judge prefix")
-    reconciled = read_offline_reconciliation(admission_copy, verify=verify)
+    replay = RetainedDecisionReplay(
+        admission_copy,
+        verify=verify,
+        prior=tuple(
+            RetainedDecision(
+                row.slot.key,
+                row.wire_digest,
+                None if row.response is None else row.response.encode(),
+            )
+            for row in prefix.prior
+        ),
+    )
+    reconciled = replay.reconciliation
     source_root = retained / "runtime"
     source_journals = _validate_sources(LocalStore(source_root, read_only=True), prefix.plan)
     if any(is_linklike(path.lstat()) for path in (source_root, *source_root.rglob("*"))):
         raise ArtifactIntegrityError("retained judge runtime contains a linked path")
-    ballots = _replay_prefix(prefix, admission_copy, reconciled.completion)
+    ballots = _replay_prefix(prefix, replay)
     plan = prefix.plan
     sources = {source.actor: source for source in plan.sources}
     with staged_output(output) as stage:
@@ -517,7 +533,7 @@ def resume_judge_panel(
         for slot in plan.slots():
             if slot.key not in ballots:
                 packet, requires = judge_packet(plan, sources[slot.actor], slot, ballots)
-                ballots[slot.key] = _successor(admission_copy, transport, slot, packet, requires)
+                ballots[slot.key] = _successor(replay, transport, slot, packet, requires)
         trace = _seal(
             stage / "trace-seal.json",
             {
@@ -534,7 +550,7 @@ def resume_judge_panel(
             packet, requires = judge_packet(
                 plan, sources[slot.actor], slot, ballots, public.get(slot.actor)
             )
-            ballots[slot.key] = _successor(admission_copy, transport, slot, packet, requires)
+            ballots[slot.key] = _successor(replay, transport, slot, packet, requires)
         reference_seal = _seal(
             stage / "reference-seal.json",
             {
