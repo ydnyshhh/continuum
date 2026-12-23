@@ -22,6 +22,8 @@ Reserve the restored branch's full action allowance in the same transaction as c
 
 Schedule uses the artifact store’s lexical absolute path for both publication and reopening the registry.
 
+The scheduled report checks a committed terminal’s retention pin in the same catalog transaction that loads the terminal.
+
 Lease expiry and retry readiness use the host's monotonic clock. Attempt and event timestamps use the wall clock for audit. The registry records the boot identity alongside deadlines so processes sharing that clock can reopen a campaign during the same boot. Linux uses the kernel boot UUID and Windows uses the kernel boot sequence. [Windows boot sequence](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/ntddk/ns-ntddk-kuser_shared_data)
 
 On the first claim or cancellation in a new boot, a registry writer retires prior-boot leases inside the same SQLite transaction as recovery. It records each abandoned reservation as unresolved once. Eligible attempts can retry immediately under existing generation and action-cap limits. Pending retries from the old boot are also eligible immediately. An old lease is fenced before recovery, and completed outcomes and events remain available for audit. The supported execution scope is a trusted host with one shared monotonic clock namespace and an available boot identity.

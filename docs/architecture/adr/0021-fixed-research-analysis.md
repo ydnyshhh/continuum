@@ -20,6 +20,8 @@ Aggregate complete state contrasts equally within each root, then weight include
 
 Reusing the execution report as an inferential record would leave pairing and confirmation assumptions implicit. Pooling branch samples across roots would overweight roots with more siblings. Computing regret after substituting zero for invalid or absent rewards would confuse system failures with task reward.
 
+Serial analysis takes its parsed inputs and rebuilt report from the verified execution. It rereads the experiment header to detect changes during the audit.
+
 ## Consequences
 
 The implementation is dependency-free beyond the existing runtime. Its reward domain is binary and the plan is fixed. Uncertainty for continuous rewards, adaptive stopping, cross-checkpoint multiplicity and population inference needs a separate registered design. A supplied sampling declaration determines the target for inference. Namespace and lineage disjointness check the declared split, while the producer remains responsible for independent random stream generation.

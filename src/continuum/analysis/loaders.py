@@ -12,7 +12,7 @@ from ..core.errors import ArtifactIntegrityError
 from ..jobs import JobRegistry
 from ..orchestration import PreparedComparison, audit
 from ..report import Report, summarize
-from ..run import Experiment, ResolvedConfig, verify_run
+from ..run import ResolvedConfig, verify_serial_run
 from .models import FixedDesign, FixedSample, RawOutcome, Treatment
 
 
@@ -29,31 +29,18 @@ class AuditedExecution:
 
 
 def _read_serial(store: CheckpointStore, experiment_id: str | None) -> AuditedExecution:
-    header_bytes = store.read_named("experiment.json")
-    header = decode(Experiment, header_bytes)
-    plan_bytes = store.read_named("plans", "comparison.json")
-    outcome_bytes = store.read_named("outcomes.jsonl")
-    config_bytes = store.read_named("resolved_config.json")
-    if (
-        digest(plan_bytes) != header.plan_id
-        or digest(outcome_bytes) != header.outcomes_digest
-        or digest(config_bytes) != header.config_digest
-        or not outcome_bytes.endswith(b"\n")
-    ):
-        raise ArtifactIntegrityError("serial report inputs do not match the experiment inventory")
-    report = verify_run(store.root, experiment_id or header.experiment_id)
-    if header_bytes != store.read_named("experiment.json"):
+    verified = verify_serial_run(store, experiment_id or None)
+    if verified.header_bytes != store.read_named("experiment.json"):
         raise ArtifactIntegrityError("experiment inventory changed during analysis audit")
-    rows = tuple(decode(Outcome, line) for line in outcome_bytes[:-1].split(b"\n"))
     return AuditedExecution(
-        store,
-        store.read_checkpoint(header.checkpoint_id),
-        decode(ComparisonPlan, plan_bytes),
-        rows,
-        report,
-        decode(ResolvedConfig, config_bytes),
-        header.historical,
-        digest(header_bytes),
+        store=store,
+        checkpoint=verified.checkpoint,
+        plan=verified.plan,
+        outcomes=verified.outcomes,
+        report=verified.report,
+        config=verified.config,
+        historical=verified.experiment.historical,
+        source_id=digest(verified.header_bytes),
     )
 
 
@@ -91,12 +78,11 @@ def load_audited_execution(
     store = CheckpointStore(root)
     match source:
         case "serial":
-            reader = _read_serial
+            return _read_serial(store, experiment_id)
         case "scheduled":
-            reader = _read_scheduled
+            execution = _read_scheduled(store, experiment_id)
         case _:
             raise ValueError("unsupported analysis source")
-    execution = reader(store, experiment_id)
     if (
         summarize(execution.plan, execution.outcomes, execution.report.historical_original_score)
         != execution.report

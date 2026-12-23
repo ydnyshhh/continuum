@@ -1,6 +1,7 @@
 """Build and audit the committed report-repair experiment."""
 
 import platform
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
 from uuid import uuid4
@@ -254,6 +255,8 @@ def verify_fixture_outcome(
     prefix: Transcript,
     budget: Budget,
     evaluator: ReportEvaluator,
+    *,
+    terminal_pin: str | None = None,
 ) -> None:
     if outcome.restore_evidence is not None:
         evidence = store.get(RestoreEvidence, outcome.restore_evidence)
@@ -285,7 +288,11 @@ def verify_fixture_outcome(
     elif outcome.reward is not None:
         raise ArtifactIntegrityError("scored attempt is missing its treatment action")
     if outcome.terminal is not None:
-        terminal = store.get(FrozenTerminalState, outcome.terminal)
+        terminal = (
+            store.get(FrozenTerminalState, outcome.terminal)
+            if terminal_pin is None
+            else store.cas.get_terminal(outcome.terminal, pin_id=terminal_pin)
+        )
         verify_fixture_terminal(terminal, manifest, prefix, budget)
         if terminal.transcript.receipts[
             len(prefix.receipts) :
@@ -337,11 +344,29 @@ def verify_fixture_history(
     return decision, prefix, budget, historical, suffix
 
 
+@dataclass(frozen=True, slots=True)
+class VerifiedSerialRun:
+    experiment: Experiment
+    header_bytes: bytes
+    checkpoint: CheckpointManifest
+    plan: ComparisonPlan
+    config: ResolvedConfig
+    outcomes: tuple[Outcome, ...]
+    report: Report
+
+
 def verify_run(root: Path, experiment_id: str) -> Report:
     """Read a complete v1 fixture run and rebuild its report from verified raw artifacts."""
-    store = CheckpointStore(root)
-    experiment = decode(Experiment, store.read_named("experiment.json"))
-    if experiment.experiment_id != experiment_id:
+    return verify_serial_run(CheckpointStore(root), experiment_id).report
+
+
+def verify_serial_run(
+    store: CheckpointStore, experiment_id: str | None = None
+) -> VerifiedSerialRun:
+    """Return the verified inputs together with the report rebuilt from them."""
+    header_bytes = store.read_named("experiment.json")
+    experiment = decode(Experiment, header_bytes)
+    if experiment_id is not None and experiment.experiment_id != experiment_id:
         raise ConfigError("requested experiment ID does not match the run directory")
     config = decode(
         ResolvedConfig, _read_digest(store, experiment.config_digest, "resolved_config.json")
@@ -350,7 +375,7 @@ def verify_run(root: Path, experiment_id: str) -> Report:
     plan = decode(
         ComparisonPlan, _read_digest(store, experiment.plan_id, "plans", "comparison.json")
     )
-    if plan.experiment_id != experiment_id:
+    if plan.experiment_id != experiment.experiment_id:
         raise ArtifactIntegrityError("experiment and plan identities differ")
     decision, prefix, budget, historical, suffix = verify_fixture_history(
         store, config, manifest, plan, experiment.historical
@@ -376,7 +401,15 @@ def verify_run(root: Path, experiment_id: str) -> Report:
     report_bytes = _read_digest(store, experiment.report_digest, "report.json")
     if encode(report) != report_bytes:
         raise ArtifactIntegrityError("stored report cannot be reproduced from verified outcomes")
-    return report
+    return VerifiedSerialRun(
+        experiment=experiment,
+        header_bytes=header_bytes,
+        checkpoint=manifest,
+        plan=plan,
+        config=config,
+        outcomes=outcomes,
+        report=report,
+    )
 
 
 def _verify_run_events(
