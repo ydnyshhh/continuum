@@ -635,6 +635,9 @@ def work(settings: WorkerSettings, cert: Path, scratch: Path) -> WorkerSummary:
             except (LeaseLost, JobCancelled, ArtifactIntegrityError, WorkerTransportError, OSError):
                 interrupted += 1
                 continue
+            finally:
+                # A waiting worker can outlive the artifact server's idle socket timeout.
+                artifacts.close()
             locality_hits += assignment.locality_hit
             job_seconds.append(perf_counter() - started)
     finally:

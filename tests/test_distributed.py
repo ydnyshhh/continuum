@@ -9,6 +9,7 @@ from email.message import Message
 from http.client import HTTPSConnection
 from io import BytesIO
 from pathlib import Path
+from time import monotonic, sleep
 from types import SimpleNamespace
 
 import pytest
@@ -339,6 +340,60 @@ def test_process_loss_expires_and_retries_without_losing_budget_or_fence(tmp_pat
     assert [event.generation for event in history if event.kind == "leased"] == [1, 2]
     assert sum(event.kind == "lease_expired" and event.unresolved == 2 for event in history) == 1
     assert replacement.attempt_id != first.grant.grant.attempt_id
+
+
+def test_warm_worker_recovers_after_artifact_connection_idles(tmp_path):
+    run = tmp_path / "comparison"
+    registry = JobRegistry(run)
+    # The default 30-second lease outlasts the fixture's 20-second idle socket timeout.
+    schedule(run, RunConfig(backend="logical"), QueueOptions(workers=2))
+    with fixture_processes(run, 2) as fixture:
+        ready = fixture.directory / "held.json"
+        crashed = fixture.launch(
+            ("-c", _HOLD, str(fixture.settings(0)), str(fixture.cert), str(ready))
+        )
+        first = decode(ClaimReply, await_file(ready, crashed))
+        assert first.grant is not None
+        healthy = fixture.launch_worker(1)
+        deadline = monotonic() + 30
+        while registry.status().completed < 7:
+            assert healthy.poll() is None and crashed.poll() is None
+            assert monotonic() < deadline, "worker did not complete the seven available rollouts"
+            sleep(0.05)
+
+        # The holder has been renewing its lease while the warm worker finishes other work.
+        crashed.kill()
+        assert crashed.wait(timeout=10) != 0
+        summary = worker_summary(healthy, 60)
+        assert (summary.completed, summary.interrupted, summary.locality_hits) == (8, 0, 7)
+        update = Update(grant=first.grant)
+        old_control = _connect(fixture, 0)
+        try:
+            with pytest.raises(LeaseLost):
+                old_control.call("heartbeat", update, Ack)
+        finally:
+            old_control.close()
+
+    _report(run)
+    state = registry.status()
+    assert (
+        state.attempts,
+        state.spent_actions,
+        state.reserved_actions,
+        state.unresolved_actions,
+    ) == (9, 16, 0, 2)
+    events = registry.verify_events()
+    held_rollout = first.grant.grant.job.rollout_id
+    history = [event for event in events if event.rollout_id == held_rollout]
+    assert [event.generation for event in history if event.kind == "leased"] == [1, 2]
+    (expired,) = [event for event in history if event.kind == "lease_expired"]
+    assert expired.unresolved == 2
+    last_warm_commit = max(
+        event.at_ns
+        for event in events
+        if event.kind == "completed" and event.rollout_id != held_rollout
+    )
+    assert expired.at_ns - last_warm_commit > 20_000_000_000
 
 
 def test_remote_claims_race_for_last_budget_and_cancel(tmp_path):
