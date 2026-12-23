@@ -20,6 +20,8 @@ Uploads use three immutable, size-limited typed slots per attempt. The artifact 
 
 Expired work can be retried from the verified checkpoint under a fresh attempt ID and higher generation. M4 conservatively moves the dead worker's full action reservation to unresolved exposure. The scope enforces zero provider calls and zero monetary exposure. A receipt published before claim delivery records worker and capability information for the granted attempt. If the coordinator dies before delivery, the undelivered attempt can expire under the same rule.
 
+An attempt interrupted by a local artifact write failure uses the existing operational failure settlement and keeps its full reservation as unresolved exposure. The same worker can claim eligible retries under the ordinary generation and action-cap rules.
+
 The worker closes its artifact TLS connection when each attempt ends and opens a fresh connection on the next artifact transfer. A worker can wait longer for an expired lease than the artifact service keeps an idle connection open. Closing at the attempt boundary prevents that idle socket from consuming a replacement attempt. The verified checkpoint cache is reused across connections.
 
 ## Consequences

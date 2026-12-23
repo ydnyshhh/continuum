@@ -615,7 +615,7 @@ def _attempt(
         except LeaseLost:
             pass
         raise
-    except (ArtifactIntegrityError, WorkerTransportError, OSError):
+    except (ArtifactIntegrityError, ArtifactWriteError, OSError):
         # An unacknowledged operation cannot be assumed to have consumed no actions.
         try:
             control.call("fail", Settlement(grant=grant), Ack)
@@ -647,7 +647,7 @@ def work(settings: WorkerSettings, cert: Path, scratch: Path) -> WorkerSummary:
                 continue
             try:
                 uploaded += _attempt(assignment, control, artifacts, pulse, cache, scratch)
-            except (LeaseLost, JobCancelled, ArtifactIntegrityError, WorkerTransportError, OSError):
+            except (LeaseLost, JobCancelled, ArtifactIntegrityError, ArtifactWriteError, OSError):
                 interrupted += 1
                 continue
             finally:
