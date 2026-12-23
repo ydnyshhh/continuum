@@ -37,6 +37,21 @@ class R0Protocol(VersionedRecord):
     seed: int = 8279
     primary_max_q_mae: Annotated[float, Field(ge=0.10, le=0.10)] = 0.10
 
+    def passes_gate(
+        self,
+        *,
+        q_mae: float,
+        negative_control_effect: float,
+        invalid_outcomes: int,
+        zero_effect_confirmations: int,
+    ) -> bool:
+        return (
+            q_mae <= self.primary_max_q_mae
+            and negative_control_effect == 0.0
+            and invalid_outcomes == 0
+            and zero_effect_confirmations == 0
+        )
+
 
 class Cut(VersionedRecord):
     root_id: Digest
@@ -288,11 +303,11 @@ def run_r0(output: Path, protocol: R0Protocol) -> R0Report:
             confirmed_positive=n_confirmed,
             zero_effect_confirmations=n_false_positive,
             aggregate_effect=cluster_effect(tuple(samples), "alternative", seed=protocol.seed),
-            gate_passed=(
-                q_mae <= protocol.primary_max_q_mae
-                and control == 0.0
-                and n_invalid == 0
-                and n_false_positive == 0
+            gate_passed=protocol.passes_gate(
+                q_mae=q_mae,
+                negative_control_effect=control,
+                invalid_outcomes=n_invalid,
+                zero_effect_confirmations=n_false_positive,
             ),
         )
         (stage / "report.json").write_bytes(encode(result))

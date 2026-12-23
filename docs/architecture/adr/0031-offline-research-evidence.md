@@ -14,6 +14,8 @@ Record only human summaries, retain every source artifact in the repository, or 
 
 Freeze the synthetic protocol, fixture roots, comparisons, control rules and accounting before new execution. Use auditable full source runs to produce the baseline. R0 replays every registered raw simulator slot and confirms its independent exact values. R1 runs a real pre-action workspace study and checks its typed restore, terminal and usage records. The two deterministic cohorts use disjoint comparison plan IDs. Retained fidelity and systems studies keep their native source reports and distinct timing boundaries. R3 keeps modeled budget charge separate from synthetic branch action units.
 
+R0 replay applies the writer's gate rule to replayed Q error, verified negative controls, invalid outcomes, and null confirmations. The audit requires both the replayed decision and the stored decision to pass.
+
 Synthesis requires the complete named evidence roots and writes its canonical plans, source digests, measurements and usage to a fresh staged directory. The repository keeps a compact reproducible subset, complete workspace sweep raw rows, exemplary invalid arms, and immutable manifests for both the full source streams and the published file set.
 
 ## Rejected alternatives
