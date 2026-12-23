@@ -36,8 +36,8 @@ from continuum.orchestration import (
 
 
 class Clock:
-    def __init__(self):
-        self.now = 1_000_000_000
+    def __init__(self, now=1_000_000_000):
+        self.now = now
 
     def __call__(self):
         return self.now
@@ -46,15 +46,15 @@ class Clock:
         self.now += duration * 1_000_000
 
 
-def registry(path, *, jobs=1, cap=3, attempts=2, workers=2):
+def registry(path, *, jobs=1, cap=3, attempts=2, workers=2, retry_ms=0, wall=None, boot_id=None):
     clock = Clock()
-    queue = JobRegistry(path, clock_ns=clock)
+    queue = JobRegistry(path, clock_ns=clock, wall_clock_ns=wall or clock, boot_id=boot_id)
     queue.initialize(
         digest(b"test campaign"),
         QueuePolicy(
             action_cap=cap,
             lease_ms=200,
-            retry_ms=0,
+            retry_ms=retry_ms,
             max_attempts=attempts,
             workers=workers,
         ),
@@ -112,6 +112,136 @@ def test_renewal_fencing_and_duplicate_commit_settle_once(tmp_path):
     assert (current.reserved_actions, current.unresolved_actions) == (0, 1)
     assert queue.committed()[0].result == ref
     assert sum(event.kind == "completed" for event in queue.verify_events()) == 1
+
+
+@pytest.mark.parametrize("jump_ms", (86_400_000, -86_400_000), ids=("forward", "backward"))
+def test_wall_clock_jump_does_not_change_lease_deadlines(tmp_path, jump_ms):
+    wall = Clock(1_700_000_000_000_000_000)
+    queue, clock = registry(tmp_path, retry_ms=100, wall=wall, boot_id="boot-a")
+    lease = queue.claim()
+    assert lease is not None
+    clock.add_ms(150)
+    wall.add_ms(jump_ms)
+
+    queue.check(lease)
+    assert queue.pending_delay() == pytest.approx(0.05)
+    queue.heartbeat(lease)
+    assert queue.verify_events()[-1].at_ns == wall.now
+    clock.add_ms(199)
+    queue.check(lease)
+    assert queue.pending_delay() == pytest.approx(0.001)
+    clock.add_ms(1)
+    with pytest.raises(LeaseLost):
+        queue.check(lease)
+    assert queue.claim() is None
+    assert queue.status().unresolved_actions == 1
+    assert queue.pending_delay() == pytest.approx(0.1)
+    clock.add_ms(100)
+    replacement = queue.claim()
+    assert replacement is not None and replacement.generation == 2
+    assert queue.status().unresolved_actions == 1
+
+
+@pytest.mark.parametrize("jump_ms", (86_400_000, -86_400_000), ids=("forward", "backward"))
+def test_wall_clock_jump_does_not_change_retry_deadlines(tmp_path, jump_ms):
+    wall = Clock(1_700_000_000_000_000_000)
+    queue, clock = registry(tmp_path, retry_ms=100, wall=wall, boot_id="boot-a")
+    lease = queue.claim()
+    assert lease is not None
+    queue.fail(lease, charged=0)
+    wall.add_ms(jump_ms)
+
+    assert queue.pending_delay() == pytest.approx(0.1)
+    assert queue.claim() is None
+    clock.add_ms(99)
+    assert queue.claim() is None
+    clock.add_ms(1)
+    replacement = queue.claim()
+    assert replacement is not None and replacement.generation == 2
+    assert queue.verify_events()[-1].at_ns == wall.now
+
+
+@pytest.mark.parametrize("elapsed_ms", (-900, 2000), ids=("lower", "higher"))
+def test_reboot_fences_abandoned_leases_and_clears_old_retry_waits(tmp_path, elapsed_ms):
+    queue, old_clock = registry(tmp_path, jobs=3, cap=6, retry_ms=100, boot_id="boot-a")
+    completed = queue.claim()
+    assert completed is not None
+    evaluate(queue, completed)
+    ref = ArtifactStore(tmp_path).put(Budget(remaining_actions=0))
+    queue.commit(completed, charged=1, invalid=False, promote=lambda: ref)
+    waiting = queue.claim()
+    assert waiting is not None
+    queue.fail(waiting, charged=1)
+    abandoned = queue.claim()
+    assert abandoned is not None
+    original_events = queue.verify_events()
+
+    new_clock = Clock()
+    new_clock.add_ms(elapsed_ms)
+    assert new_clock.now != old_clock.now
+    reopened = JobRegistry(tmp_path, clock_ns=new_clock, boot_id="boot-b")
+    with pytest.raises(LeaseLost, match="previous registry clock"):
+        reopened.check(abandoned)
+    assert reopened.pending_delay() == 0
+    assert reopened.status().reserved_actions == 1
+    assert reopened.verify_events() == original_events
+
+    replacements = (reopened.claim(), reopened.claim())
+    assert all(lease is not None and lease.generation == 2 for lease in replacements)
+    assert {lease.job for lease in replacements if lease is not None} == {
+        waiting.job,
+        abandoned.job,
+    }
+    same_boot = JobRegistry(tmp_path, clock_ns=new_clock, boot_id="boot-b")
+    assert same_boot.claim() is None
+    assert same_boot.committed() == queue.committed()
+    assert same_boot.committed()[0].result == ref
+    status = same_boot.status()
+    assert (status.spent_actions, status.reserved_actions, status.unresolved_actions) == (2, 2, 1)
+    events = same_boot.verify_events()
+    assert events[: len(original_events)] == original_events
+    (expiry,) = [event for event in events if event.kind == "lease_expired"]
+    assert (expiry.attempt_id, expiry.unresolved) == (abandoned.attempt_id, 1)
+
+
+def test_legacy_wall_clock_registry_audits_before_migrating_on_claim(tmp_path):
+    wall = Clock(1_700_000_000_000_000_000)
+    queue, clock = registry(tmp_path, jobs=2, cap=4, wall=wall, boot_id="boot-a")
+    clock.now = wall.now
+    completed = queue.claim()
+    assert completed is not None
+    evaluate(queue, completed)
+    ref = ArtifactStore(tmp_path).put(Budget(remaining_actions=0))
+    queue.commit(completed, charged=1, invalid=False, promote=lambda: ref)
+    abandoned = queue.claim()
+    assert abandoned is not None
+    original_events = queue.verify_events()
+    original_results = queue.committed()
+
+    # Recreate the version 1 layout with wall-clock deadlines and existing evidence.
+    with closing(sqlite3.connect(queue.path)) as db, db:
+        db.execute("BEGIN IMMEDIATE")
+        db.execute("DROP TABLE deadline_clock")
+        db.execute("PRAGMA user_version = 1")
+
+    reopened = JobRegistry(tmp_path, clock_ns=Clock(), boot_id="boot-a")
+    assert reopened.status().reserved_actions == 1
+    assert reopened.committed() == original_results
+    assert reopened.verify_events() == original_events
+    assert reopened.pending_delay() == 0
+    with pytest.raises(LeaseLost, match="previous registry clock"):
+        reopened.check(abandoned)
+    with closing(sqlite3.connect(queue.path)) as db:
+        assert db.execute("PRAGMA user_version").fetchone() == (1,)
+
+    replacement = reopened.claim()
+    assert replacement is not None and replacement.generation == 2
+    assert replacement.job == abandoned.job
+    assert reopened.status().unresolved_actions == 1
+    assert reopened.committed() == original_results
+    assert reopened.verify_events()[: len(original_events)] == original_events
+    with closing(sqlite3.connect(queue.path)) as db:
+        assert db.execute("PRAGMA user_version").fetchone() == (2,)
 
 
 def test_expiration_during_promotion_prevents_result_and_usage_commit(tmp_path):
@@ -288,8 +418,7 @@ def test_process_death_recovers_fenced_result_and_scratch(tmp_path, monkeypatch,
     lease_ms = 1500
     schedule(run, RunConfig(), QueueOptions(workers=1, lease_ms=lease_ms, retry_ms=0))
     queue = JobRegistry(run)
-    clock = Clock()
-    clock.now = queue.verify_events()[-1].at_ns + 1
+    clock = Clock(1_000_000_000)
     # Freeze the child's lease clock until the real process-death injection.
     child = subprocess.run(
         [sys.executable, "-c", _KILL_WORKER, str(run), when, str(clock.now)],

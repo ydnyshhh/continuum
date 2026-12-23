@@ -12,6 +12,7 @@ from uuid import uuid4
 from pydantic import Field
 
 from .artifacts import ArtifactRef, check_directory
+from .boot_identity import current_boot_id
 from .core.canonical import decode, digest, encode
 from .core.errors import (
     ArtifactIntegrityError,
@@ -75,7 +76,12 @@ CREATE TABLE events (
     data BLOB NOT NULL,
     digest TEXT NOT NULL
 ) STRICT;
-PRAGMA user_version = 1;
+"""
+_CLOCK_SCHEMA = """
+CREATE TABLE deadline_clock (
+    singleton INTEGER PRIMARY KEY CHECK (singleton = 1),
+    boot_id TEXT NOT NULL CHECK (length(boot_id) > 0)
+) STRICT
 """
 
 
@@ -150,9 +156,39 @@ class CommittedJob(Record):
 
 
 class JobRegistry:
-    def __init__(self, directory: Path, *, clock_ns: Callable[[], int] = time.time_ns) -> None:
+    def __init__(
+        self,
+        directory: Path,
+        *,
+        clock_ns: Callable[[], int] = time.monotonic_ns,
+        wall_clock_ns: Callable[[], int] = time.time_ns,
+        boot_id: str | None = None,
+    ) -> None:
         self.path = directory.absolute() / "jobs.sqlite3"
         self._clock = clock_ns
+        self._wall_clock = wall_clock_ns
+        self._boot_id = boot_id
+
+    def _local_boot_id(self) -> str:
+        return current_boot_id() if self._boot_id is None else self._boot_id
+
+    @staticmethod
+    def _schema_version(db: sqlite3.Connection) -> int:
+        (version,) = cast(tuple[int], db.execute("PRAGMA user_version").fetchone())
+        if version not in (1, 2):
+            raise ArtifactIntegrityError("unsupported job registry schema version")
+        return version
+
+    def _stored_boot_id(self, db: sqlite3.Connection) -> str | None:
+        if self._schema_version(db) == 1:
+            return None
+        row = cast(
+            tuple[str] | None,
+            db.execute("SELECT boot_id FROM deadline_clock WHERE singleton=1").fetchone(),
+        )
+        if row is None or not row[0]:
+            raise ArtifactIntegrityError("job registry deadline clock is missing")
+        return row[0]
 
     @contextmanager
     def _transaction(
@@ -179,11 +215,7 @@ class JobRegistry:
                     raise ArtifactIntegrityError("job registry must use SQLite WAL")
                 connection.execute("BEGIN IMMEDIATE" if write else "BEGIN")
                 if not create:
-                    (version,) = cast(
-                        tuple[int], connection.execute("PRAGMA user_version").fetchone()
-                    )
-                    if version != 1:
-                        raise ArtifactIntegrityError("unsupported job registry schema version")
+                    self._schema_version(connection)
                 yield connection
                 connection.commit()
             finally:
@@ -203,10 +235,14 @@ class JobRegistry:
             or sum(job.action_allowance for job in jobs) > policy.action_cap
         ):
             raise ConfigError("job plan violates cardinality, identity, or minimum action budget")
+        boot_id = self._local_boot_id()
         with self._transaction(create=True) as db:
             for statement in _SCHEMA.split(";"):
                 if statement.strip():
                     db.execute(statement)
+            db.execute(_CLOCK_SCHEMA)
+            db.execute("INSERT INTO deadline_clock VALUES (1, ?)", (boot_id,))
+            db.execute("PRAGMA user_version = 2")
             db.execute(
                 "INSERT INTO settings(singleton, policy, campaign) VALUES (1, ?, ?)",
                 (encode(policy), campaign),
@@ -263,7 +299,7 @@ class JobRegistry:
             sequence=previous[0] + 1 if previous else 0,
             previous=previous[1] if previous else None,
             kind=kind,
-            at_ns=self._clock(),
+            at_ns=self._wall_clock(),
             rollout_id=lease.job.rollout_id if lease else job.rollout_id if job else None,
             attempt_id=lease.attempt_id if lease else None,
             generation=lease.generation if lease else None,
@@ -336,14 +372,22 @@ class JobRegistry:
             self._event(db, campaign, state.casefold(), lease=lease)
 
     def _expire(
-        self, db: sqlite3.Connection, campaign: str, policy: QueuePolicy, cancelled: int, now: int
+        self,
+        db: sqlite3.Connection,
+        campaign: str,
+        policy: QueuePolicy,
+        cancelled: int,
+        now: int,
+        *,
+        old_clock: bool = False,
     ) -> None:
+        deadline_filter = "" if old_clock else " AND expires_ns > 0 AND expires_ns <= ?"
         rows = cast(
             list[tuple[bytes, str, int]],
             db.execute(
-                f"""SELECT spec, attempt_id, generation FROM jobs WHERE expires_ns > 0
-                AND expires_ns <= ? AND {_LEASED_FILTER} ORDER BY ordinal""",
-                (now,),
+                f"""SELECT spec, attempt_id, generation FROM jobs
+                WHERE {_LEASED_FILTER}{deadline_filter} ORDER BY ordinal""",
+                () if old_clock else (now,),
             ).fetchall(),
         )
         for encoded, attempt, generation in rows:
@@ -361,14 +405,32 @@ class JobRegistry:
                 lease,
                 state,
                 unresolved=lease.job.action_allowance,
-                ready=now + policy.retry_ms * 1_000_000,
+                ready=0 if old_clock else now + policy.retry_ms * 1_000_000,
                 event="lease_expired",
             )
+
+    def _recover_clock(
+        self, db: sqlite3.Connection, campaign: str, policy: QueuePolicy, cancelled: int, now: int
+    ) -> None:
+        boot_id = self._local_boot_id()
+        previous = self._stored_boot_id(db)
+        if previous == boot_id:
+            return
+        # An older clock cannot tell us when its leases or retry waits are due.
+        self._expire(db, campaign, policy, cancelled, now, old_clock=True)
+        db.execute("UPDATE jobs SET ready_ns=0 WHERE state='RETRY_WAIT'")
+        if previous is None:
+            db.execute(_CLOCK_SCHEMA)
+            db.execute("INSERT INTO deadline_clock VALUES (1, ?)", (boot_id,))
+            db.execute("PRAGMA user_version = 2")
+        else:
+            db.execute("UPDATE deadline_clock SET boot_id=? WHERE singleton=1", (boot_id,))
 
     def claim(self) -> Lease | None:
         with self._transaction() as db:
             now = self._clock()
             campaign, policy, cancelled, committed = self._settings(db)
+            self._recover_clock(db, campaign, policy, cancelled, now)
             self._expire(db, campaign, policy, cancelled, now)
             if cancelled:
                 return None
@@ -405,13 +467,15 @@ class JobRegistry:
             )
             db.execute(
                 "INSERT INTO attempts(id, ordinal, generation, started_ns) VALUES (?, ?, ?, ?)",
-                (lease.attempt_id, job.ordinal, lease.generation, now),
+                (lease.attempt_id, job.ordinal, lease.generation, self._wall_clock()),
             )
             db.execute("UPDATE settings SET reserved=reserved+?", (job.action_allowance,))
             self._event(db, campaign, "leased", lease=lease)
             return lease
 
     def _require(self, db: sqlite3.Connection, lease: Lease, *, allow_cancel: bool = False) -> str:
+        if self._stored_boot_id(db) != self._local_boot_id():
+            raise LeaseLost("attempt belongs to a previous registry clock")
         row = cast(
             tuple[str, int, bytes, int] | None,
             db.execute(
@@ -525,12 +589,14 @@ class JobRegistry:
     def cancel(self) -> None:
         with self._transaction() as db:
             campaign, policy, cancelled, _ = self._settings(db)
+            if not cancelled:
+                db.execute("UPDATE settings SET cancelled=1")
+                self._event(db, campaign, "cancellation_requested")
+            now = self._clock()
+            self._recover_clock(db, campaign, policy, 1, now)
+            self._expire(db, campaign, policy, 1, now)
             if cancelled:
-                self._expire(db, campaign, policy, cancelled, self._clock())
                 return
-            db.execute("UPDATE settings SET cancelled=1")
-            self._event(db, campaign, "cancellation_requested")
-            self._expire(db, campaign, policy, 1, self._clock())
             rows = cast(
                 list[tuple[bytes]],
                 db.execute(
@@ -590,7 +656,11 @@ class JobRegistry:
                 ).fetchone(),
             )
             deadlines = [value for value in (expiry, ready) if value is not None]
-            return max(0, min(deadlines) - self._clock()) / 1_000_000_000 if deadlines else None
+            if not deadlines:
+                return None
+            if self._stored_boot_id(db) != self._local_boot_id():
+                return 0.0
+            return max(0, min(deadlines) - self._clock()) / 1_000_000_000
 
     def failed_pins(self) -> Iterator[str]:
         """Snapshot settled attempts whose artifact-promotion pins may be reclaimed."""
