@@ -534,13 +534,13 @@ class ProviderGateway:
                     )
                 if len(previous) >= self.limits.max_attempts_per_operation:
                     raise BudgetExceeded("provider attempt limit reached")
-            calls, exposure, exceeded = cast(
-                tuple[int, int, int],
-                db.execute(
-                    """SELECT count(*), coalesce(sum(exposure), 0),
-                       coalesce(sum(status='over_budget'), 0) FROM provider_requests"""
-                ).fetchone(),
-            )
+            calls = exposure = 0
+            exceeded = False
+            for row in db.execute("SELECT record, exposure, status FROM provider_requests"):
+                recorded = self._decode_row(cast(tuple[bytes, int, str], row))
+                calls += 1
+                exposure += recorded.token_exposure
+                exceeded = exceeded or recorded.status == "over_budget"
             reservation = self.limits.prompt_reserve_per_request + request.max_completion_tokens
             if (
                 exceeded

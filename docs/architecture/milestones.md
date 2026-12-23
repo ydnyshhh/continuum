@@ -137,6 +137,10 @@ Provider-context checkpointing, hosted-provider certification and monetary billi
 
 A partially reported total below a known prompt or completion count now leaves the request uncertain with its full reservation. Existing ledger rows remain unchanged when read. On Windows with CPython 3.12.11, the focused offline gate passed six cases using `python -IB -m pytest -p no:cacheprovider -q tests/test_m5.py -k 'partial_usage or malformed_result'`. [ADR 0020](adr/0020-provider-and-swg-interfaces.md)
 
+### M5 verified historical admission accounting
+
+Admission checks prior stored records while summing exposure in the existing transaction. The parameterized synthetic regression covers inconsistent exposure and status and asserts no second mock dispatch. The focused Windows gate used CPython 3.12.11 and `python -IB -m pytest -p no:cacheprovider -q tests/test_m5.py::test_provider_usage_index_mismatch_blocks_audit_and_admission`. Large-ledger performance remains unmeasured. [ADR 0020](adr/0020-provider-and-swg-interfaces.md)
+
 ## M6 verification on 2026-12-12
 
 - Windows 11 AMD64 with CPython 3.12.11. The isolated `inspect` and `verifiers` extras used Inspect AI **0.3.167**, Verifiers **0.1.4**, and the unchanged base Pydantic **2.11.7**. Locked dependency verification reported 125 compatible installed packages with the development group and both extras.
