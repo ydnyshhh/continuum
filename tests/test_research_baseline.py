@@ -37,6 +37,31 @@ def test_r0_prefix_audit_reproduces_raw_and_refuses_changed_reward(tmp_path: Pat
         r0.audit(output, settings)
 
 
+def test_r0_audit_rejects_stale_pass_flag_for_failed_gate(tmp_path: Path) -> None:
+    output = tmp_path / "r0"
+    protocol = R0Protocol(roots=1, repeats=16, seed=1)
+    settings = r0.Settings(
+        roots=protocol.roots,
+        prefixes=(protocol.repeats,),
+        seed=protocol.seed,
+        bootstrap_repeats=100,
+        max_q_mae=protocol.primary_max_q_mae,
+    )
+    report = run_r0(output, protocol)
+    assert report.exact_q_mae == 0.1142578125
+    assert report.exact_q_mae > protocol.primary_max_q_mae
+    assert not report.gate_passed
+    assert report.maximum_negative_control_effect == 0
+    assert report.invalid_outcomes == report.zero_effect_confirmations == 0
+    with pytest.raises(ArtifactIntegrityError, match="did not reproduce the gate"):
+        r0.audit(output, settings)
+
+    (output / "report.json").write_bytes(encode(report.model_copy(update={"gate_passed": True})))
+
+    with pytest.raises(ArtifactIntegrityError, match="did not reproduce the gate"):
+        r0.audit(output, settings)
+
+
 def test_r1_real_workspace_cuts_and_usage_are_auditable(tmp_path: Path) -> None:
     fixtures = tmp_path / "fixtures.json"
     fixtures.write_bytes(

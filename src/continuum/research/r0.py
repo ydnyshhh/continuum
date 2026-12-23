@@ -93,7 +93,7 @@ def audit(source: Path, settings: Settings) -> dict[str, object]:
     grouped: dict[str, list[tuple[Cut, FixedSample]]] = defaultdict(list)
     confirmations = source / "confirmations.jsonl"
     exact_results = source / "exact.jsonl"
-    n_confirmed = n_false_confirmed = n_outcomes = 0
+    n_confirmed = n_false_confirmed = n_outcomes = n_invalid = 0
     with confirmations.open("rb") as reported, exact_results.open("rb") as oracle:
         expected_cuts = (
             cut
@@ -134,7 +134,9 @@ def audit(source: Path, settings: Settings) -> dict[str, object]:
             exact_effect = exact_q(cut, ARMS[1]) - exact_q(cut, ARMS[0])
             n_confirmed += held.positive_effect and exact_effect > 0
             n_false_confirmed += held.positive_effect and exact_effect == 0
-            n_outcomes += len(discovery.outcomes) + len(holdout.outcomes)
+            for sample in (discovery, holdout):
+                n_outcomes += len(sample.outcomes)
+                n_invalid += sum(row.invalid_reason is not None for row in sample.outcomes)
             grouped[cut.root_id].append((cut, discovery))
         if designs or observed or reported.read(1) or oracle.read(1):
             raise ArtifactIntegrityError(
@@ -144,14 +146,25 @@ def audit(source: Path, settings: Settings) -> dict[str, object]:
     for prefix in settings.prefixes:
         root_stats = [_score_root(samples, prefix) for samples in grouped.values()]
         curves.append(_aggregate(prefix, root_stats, settings))
+    q_mae = curves[-1]["mean_q_mae"]
+    # Prefix scoring verifies that both controls match every original reward.
+    negative_control_effect = 0.0
     if (
         len(grouped) != report.roots
         or report.states != sum(len(samples) for samples in grouped.values())
         or n_outcomes != report.observed_outcomes
         or n_confirmed != report.confirmed_positive
         or n_false_confirmed != report.zero_effect_confirmations
-        or report.invalid_outcomes
-        or curves[-1]["mean_q_mae"] != report.exact_q_mae
+        or n_invalid != report.invalid_outcomes
+        or negative_control_effect != report.maximum_negative_control_effect
+        or q_mae != report.exact_q_mae
+        or not isinstance(q_mae, float)
+        or not protocol.passes_gate(
+            q_mae=q_mae,
+            negative_control_effect=negative_control_effect,
+            invalid_outcomes=n_invalid,
+            zero_effect_confirmations=n_false_confirmed,
+        )
         or not report.gate_passed
     ):
         raise ArtifactIntegrityError("R0 analytical replay did not reproduce the gate")
@@ -162,7 +175,7 @@ def audit(source: Path, settings: Settings) -> dict[str, object]:
         "roots": report.roots,
         "states": report.states,
         "observed_outcomes": n_outcomes,
-        "invalid_outcomes": report.invalid_outcomes,
+        "invalid_outcomes": n_invalid,
         "confirmation_positives": n_confirmed,
         "zero_effect_confirmations": n_false_confirmed,
         "provider_calls": 0,
