@@ -6,20 +6,36 @@ import ssl
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from email.message import Message
 from http.client import HTTPSConnection
 from io import BytesIO
 from pathlib import Path
+from threading import Thread
 from time import monotonic, sleep
 from types import SimpleNamespace
 
 import pytest
 
 from continuum.artifacts import ArtifactRef, digest_leaf
+from continuum.checkpoints import CheckpointStore
 from continuum.config import RunConfig
 from continuum.core.canonical import decode, digest, encode, json_bytes
-from continuum.core.errors import ArtifactIntegrityError, JobCancelled, LeaseLost
-from continuum.distributed import DispatchReceipt, FixtureRequest, profile
+from continuum.core.errors import (
+    ArtifactIntegrityError,
+    ArtifactWriteError,
+    JobCancelled,
+    LeaseLost,
+)
+from continuum.core.models import FrozenTerminalState
+from continuum.distributed import (
+    DispatchReceipt,
+    FixtureHTTPServer,
+    FixtureRequest,
+    FixtureService,
+    profile,
+    work,
+)
 from continuum.distributed_fixture import (
     FixtureProcesses,
     await_file,
@@ -37,10 +53,12 @@ from continuum.remote_protocol import (
     ClaimReply,
     Completion,
     Principal,
+    ServerSecrets,
     Settlement,
     Update,
     WorkerRPC,
     WorkerScopeError,
+    WorkerSettings,
     WorkerTransportError,
 )
 
@@ -112,6 +130,38 @@ def _report(run: Path):
     assert report.historical_original_score == 0 and report.tested_regret == 1
     assert [arm.mean_reward for arm in report.arms] == [0, 1, 0, 0]
     return report
+
+
+@contextmanager
+def _loopback_worker_settings(run: Path, directory: Path):
+    cert, key, _ = generate_certificate(directory)
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    context.minimum_version = ssl.TLSVersion.TLSv1_2
+    context.load_cert_chain(cert, key)
+    principal = Principal(worker="worker-0", token="1" * 64)
+    secrets = ServerSecrets(signing_key="2" * 64, principals=(principal,))
+    with (
+        FixtureHTTPServer(FixtureService("coordinator", run, secrets), context, 0) as coordinator,
+        FixtureHTTPServer(FixtureService("artifacts", run, secrets), context, 0) as artifacts,
+    ):
+        servers = (coordinator, artifacts)
+        threads = [Thread(target=server.serve_forever) for server in servers]
+        for thread in threads:
+            thread.start()
+        try:
+            yield (
+                WorkerSettings(
+                    principal=principal,
+                    coordinator_port=coordinator.server_port,
+                    artifact_port=artifacts.server_port,
+                ),
+                cert,
+            )
+        finally:
+            for server in servers:
+                server.shutdown()
+            for thread in threads:
+                thread.join()
 
 
 @pytest.mark.parametrize("role", ("coordinator", "artifacts", "worker"))
@@ -463,6 +513,44 @@ def test_warm_worker_recovers_after_artifact_connection_idles(tmp_path):
         if event.kind == "completed" and event.rollout_id != held_rollout
     )
     assert expired.at_ns - last_warm_commit > 20_000_000_000
+
+
+def test_single_worker_retries_after_transient_scratch_write_failure(tmp_path, monkeypatch):
+    run = tmp_path / "comparison"
+    scratch = tmp_path / "scratch"
+    scratch.mkdir()
+    schedule(run, RunConfig(backend="logical"), QueueOptions(workers=1, retry_ms=0))
+    put = CheckpointStore.put
+    failed = False
+
+    def fail_first_terminal(store, record):
+        nonlocal failed
+        if not failed and store.root.parent == scratch and isinstance(record, FrozenTerminalState):
+            failed = True
+            raise ArtifactWriteError("synthetic transient worker scratch write failure")
+        return put(store, record)
+
+    monkeypatch.setattr(CheckpointStore, "put", fail_first_terminal)
+    with _loopback_worker_settings(run, tmp_path) as (settings, cert):
+        summary = work(settings, cert, scratch)
+
+    assert failed and (summary.completed, summary.interrupted) == (8, 1)
+    _report(run)
+    registry = JobRegistry(run)
+    state = registry.status()
+    assert (
+        state.attempts,
+        state.spent_actions,
+        state.reserved_actions,
+        state.unresolved_actions,
+    ) == (9, 16, 0, 2)
+    events = registry.verify_events()
+    (failure,) = [event for event in events if event.kind == "infrastructure_failure"]
+    assert (failure.charged, failure.unresolved) == (0, 2)
+    history = [event for event in events if event.rollout_id == failure.rollout_id]
+    assert [event.generation for event in history if event.kind == "leased"] == [1, 2]
+    (completed,) = [event for event in history if event.kind == "completed"]
+    assert completed.attempt_id != failure.attempt_id
 
 
 def test_remote_claims_race_for_last_budget_and_cancel(tmp_path):
