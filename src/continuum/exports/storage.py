@@ -1,6 +1,6 @@
 """Write and verify digest-inventoried local JSONL exports."""
 
-from collections.abc import Iterable, Iterator
+from collections.abc import Container, Iterable, Iterator
 from itertools import batched
 from pathlib import Path
 from typing import Literal
@@ -15,9 +15,11 @@ from .models import (
     CriticRecord,
     Dataset,
     ExportManifest,
+    ExportSource,
     PreferenceRecord,
     R0Context,
     RawRecord,
+    RootAssignment,
     Shard,
     Split,
     StateLineage,
@@ -57,9 +59,19 @@ def read_manifest(path: Path, expected_id: str | None = None) -> ExportManifest:
 
 def verify_lineage(manifest: ExportManifest, lineage: StateLineage, split: Split) -> None:
     source = manifest.source
+    _verify_lineage(source, identity(source), source.roots, lineage, split)
+
+
+def _verify_lineage(
+    source: ExportSource,
+    source_id: str,
+    roots: Container[RootAssignment],
+    lineage: StateLineage,
+    split: Split,
+) -> None:
     if (
-        lineage.source_id != identity(source)
-        or lineage.root not in source.roots
+        lineage.source_id != source_id
+        or lineage.root not in roots
         or lineage.root.split != split
         or lineage.policy != source.policy
         or lineage.evaluator != source.evaluator
@@ -87,8 +99,7 @@ def _key(row: ExportRow) -> tuple[str, ...]:
             return row.lineage.checkpoint_id, row.action.action
 
 
-def _verify_row(manifest: ExportManifest, dataset: Dataset, row: ExportRow) -> None:
-    verify_lineage(manifest, row.lineage, dataset.partition)
+def _verify_row_content(manifest: ExportManifest, row: ExportRow) -> None:
     if isinstance(row, RawRecord):
         if manifest.source.protocol == "r0_paired_v1":
             if (
@@ -130,6 +141,9 @@ def read_rows(
     dataset = next((item for item in manifest.datasets if item.format == format), None)
     if dataset is None:
         raise CapabilityError(f"this export has no {format} JSONL dataset")
+    source = manifest.source
+    source_id = identity(source)
+    roots = frozenset(source.roots)
     store = ArtifactStore(path)
     schema = _schema(format)
     seen: set[tuple[str, ...]] = set()
@@ -142,7 +156,8 @@ def read_rows(
             raise ArtifactIntegrityError("JSONL payload row count differs from its inventory")
         for line in lines:
             row = decode(schema, line)
-            _verify_row(manifest, dataset, row)
+            _verify_lineage(source, source_id, roots, row.lineage, dataset.partition)
+            _verify_row_content(manifest, row)
             key = _key(row)
             if key in seen:
                 raise ArtifactIntegrityError("duplicate dataset record lineage")
