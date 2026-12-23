@@ -371,15 +371,26 @@ ProviderGateway(Path(sys.argv[1]), Abandoned([]), limits).infer(
     assert transport.requests == []
 
 
-def test_provider_usage_index_tampering_fails_audit(tmp_path):
+@pytest.mark.parametrize(("exposure", "status"), [(0, "complete"), (50, "missing")])
+def test_provider_usage_index_mismatch_blocks_audit_and_admission(tmp_path, exposure, status):
     path = tmp_path / "meter.sqlite"
-    transport = MockChatTransport([mock_completion(Action(kind="inspect"), 1, usage=USAGE)])
+    transport = MockChatTransport(
+        [
+            mock_completion(Action(kind="inspect"), 1, usage=USAGE),
+            mock_completion(Action(kind="submit"), 2, usage=USAGE),
+        ]
+    )
     gateway = ProviderGateway(path, transport, limits())
     gateway.infer(operation("complete"), REQUEST)
-    with sqlite3.connect(path) as db:
-        db.execute("UPDATE provider_requests SET exposure=0")
-    with pytest.raises(ArtifactIntegrityError, match="disagrees"):
-        gateway.records()
+    with closing(sqlite3.connect(path)) as db:
+        with db:
+            db.execute("UPDATE provider_requests SET exposure=?, status=?", (exposure, status))
+        with pytest.raises(ArtifactIntegrityError, match="disagrees"):
+            gateway.records()
+        with pytest.raises(ArtifactIntegrityError, match="disagrees"):
+            gateway.infer(operation("different"), REQUEST)
+        assert db.execute("SELECT count(*) FROM provider_requests").fetchone() == (1,)
+    assert len(transport.requests) == 1
 
 
 @pytest.mark.parametrize("status, truncated", [(200, False), (429, False), (200, True)])
