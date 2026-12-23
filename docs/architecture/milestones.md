@@ -112,6 +112,10 @@ M5 and M8 have independent implementation owners and started after M4 passed its
 
 The added M8 integration test surfaced an intermittent Windows failure while the registry inspected SQLite sidecar metadata under concurrent access. Native probing confirmed that a sidecar filename can disappear while an original Windows file handle remains live. Missing authoritative link counts are a probable trigger of the original error. The M3 and M4 registries now recheck ambiguous metadata within a bounded interval and require a verified private file or confirmed absence. The native Windows combined gate passed **57 tests in 28.48 s with zero skips**, including 14 new sidecar tests, using `pytest -q tests/test_sqlite_sidecars.py tests/test_jobs.py tests/test_cas.py tests/test_analysis.py`. Hardlinks, nonregular files and reparse points remain rejected. Ruff and strict Pyright passed.
 
+### Scheduled path normalization
+
+Windows CPython 3.12.11 passed `python -B -m pytest -p no:cacheprovider -q tests/test_jobs.py::test_schedule_reopens_normalized_run_path` with `UV_OFFLINE=1`, `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1`, and the checkout's `src` on `PYTHONPATH` (1 passed in 4.31 s). The CLI publishes under the normalized directory and returns the status of its actual registry.
+
 ## M5 verification on 2026-12-12
 
 - Windows 11 AMD64, CPython 3.12.11 and uv 0.7.15. The focused `pytest -q tests/test_m5.py tests/test_checkpoints.py tests/test_offline_run.py` gate passed **43 tests in 15.24 s**, including 23 new adapter cases. Native full `pytest -q` passed **251 tests in 44.82 s with zero skips**. Ruff lint and format checks and strict Pyright passed.

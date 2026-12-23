@@ -20,6 +20,8 @@ Store result bytes outside the job database. Workspace promotions write an attem
 
 Reserve the restored branch's full action allowance in the same transaction as claim. Settle observed usage with the result or graceful stop. Charge unresolved exposure against capacity after a hard interruption. The fixture has zero model calls and no billing.
 
+Schedule uses the artifact store’s lexical absolute path for both publication and reopening the registry.
+
 ## Consequences
 
 Short-lived SQLite connections disable automatic WAL checkpoints. SQLite's exclusive last-close checkpoint compacts the log after overlapping readers and writers quiesce. Scope is one local filesystem and one host. The registry and CAS need a quiescent, complete backup to preserve cross-store references. A crash before a registry commit may leave unreferenced immutable record metadata. Recovery reclaims private scratch for settled attempts only after the operating system releases their advisory ownership locks. The replacement attempt uses an independent path.

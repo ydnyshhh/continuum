@@ -1,5 +1,6 @@
 """Durable local fixture scheduling, execution, and artifact-backed audit."""
 
+import os
 from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
@@ -89,6 +90,7 @@ def _jobs(plan: ComparisonPlan, budget: Budget) -> tuple[JobSpec, ...]:
 
 def schedule(output: Path, settings: RunConfig, options: QueueOptions) -> QueueStatus:
     """Prepare one immutable offline fixture plan and publish its durable job registry."""
+    output = Path(os.path.abspath(output))
     with staged_output(output) as stage:
         store = CheckpointStore(stage)
         with TemporaryDirectory(prefix="continuum-admission-", dir=stage) as scratch:
