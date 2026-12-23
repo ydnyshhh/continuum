@@ -1,13 +1,23 @@
 """Audit retained fidelity, allocation, and systems studies before synthesis."""
 
-from collections import Counter
+from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from ..analysis.allocation import POLICIES, Candidate
-from ..analysis.r3 import R3Protocol, R3Report, TrialCost, TrialPair
+from ..analysis.allocation import POLICIES, Candidate, PolicyName
+from ..analysis.r3 import (
+    Phase,
+    PolicyResult,
+    R3Protocol,
+    R3Report,
+    Reference,
+    RootResult,
+    TrialCost,
+    TrialPair,
+    summarize_policy,
+)
 from ..artifacts import ArtifactStore
 from ..container_fixture import audit_container_fixture
 from ..core.canonical import decode, encode, identity
@@ -171,6 +181,43 @@ def _audit_browser(root: Path, minimum: int) -> dict[str, object]:
     }
 
 
+def _rebuild_policy_summaries(
+    root: Path,
+    protocol: R3Protocol,
+    costs: tuple[TrialCost, ...],
+    root_state_counts: Counter[str],
+) -> tuple[PolicyResult, ...]:
+    expected = {
+        (cost.phase, cost.policy, cost.seed, root_id)
+        for cost in costs
+        for root_id in root_state_counts
+    }
+    root_groups: dict[tuple[Phase, PolicyName], list[RootResult]] = defaultdict(list)
+    for record in rows(root / "roots.jsonl", RootResult):
+        key = (record.phase, record.policy, record.seed, record.root_id)
+        if key not in expected or record.states != root_state_counts[record.root_id]:
+            raise ArtifactIntegrityError("R3 root result differs from the registered root roster")
+        expected.remove(key)
+        root_groups[(record.phase, record.policy)].append(record)
+    if expected:
+        raise ArtifactIntegrityError("R3 root result roster is incomplete")
+
+    cost_groups: dict[tuple[Phase, PolicyName], list[TrialCost]] = defaultdict(list)
+    for cost in costs:
+        cost_groups[(cost.phase, cost.policy)].append(cost)
+    phases: tuple[Phase, ...] = ("offline", "fresh")
+    return tuple(
+        summarize_policy(
+            root_groups[(phase, policy)],
+            cost_groups[(phase, policy)],
+            root_groups[(phase, "uniform")],
+            protocol,
+        )
+        for phase in phases
+        for policy in POLICIES
+    )
+
+
 def audit_allocation(root: Path, protocol_id: str, reference_id: str) -> dict[str, object]:
     report = decode(R3Report, (root / "report.json").read_bytes())
     protocol = decode(R3Protocol, (root / "protocol.json").read_bytes())
@@ -196,11 +243,26 @@ def audit_allocation(root: Path, protocol_id: str, reference_id: str) -> dict[st
         or any(report.evidence[name] != file_sha(root / name) for name in names)
     ):
         raise ArtifactIntegrityError("R3 protocol, frozen reference or evidence digest changed")
-    candidate_cost = {
-        row.state_id: row.pair_cost for row in rows(root / "candidates.jsonl", Candidate)
-    }
-    if len(candidate_cost) != report.states:
-        raise ArtifactIntegrityError("R3 candidate census differs from the report")
+    reference = tuple(rows(root / "reference.jsonl", Reference))
+    reference_roots = {row.state_id: row.root_id for row in reference}
+    root_state_counts = Counter(reference_roots.values())
+    if (
+        len(reference_roots) != len(reference)
+        or len(reference_roots) != report.states
+        or len(root_state_counts) != report.roots
+        or report.roots != protocol.roots
+    ):
+        raise ArtifactIntegrityError("R3 reference census differs from the report or protocol")
+    candidate_cost: dict[str, int] = {}
+    for candidate in rows(root / "candidates.jsonl", Candidate):
+        if (
+            candidate.state_id in candidate_cost
+            or reference_roots.get(candidate.state_id) != candidate.root_id
+        ):
+            raise ArtifactIntegrityError("R3 candidate differs from the frozen reference roster")
+        candidate_cost[candidate.state_id] = candidate.pair_cost
+    if candidate_cost.keys() != reference_roots.keys():
+        raise ArtifactIntegrityError("R3 candidate roster is incomplete")
     observed: Counter[tuple[str, str, int, str, str]] = Counter()
     for pair in rows(root / "pairs.jsonl", TrialPair):
         cohort = "reference" if pair.decision.reason == "fixed_confirmation" else "discovery"
@@ -267,6 +329,9 @@ def audit_allocation(root: Path, protocol_id: str, reference_id: str) -> dict[st
             raise ArtifactIntegrityError("R3 trial did not meet its fixed budget or cap")
     if observed:
         raise ArtifactIntegrityError("R3 unregistered raw trial slots")
+    summaries = _rebuild_policy_summaries(root, protocol, costs, root_state_counts)
+    if summaries != report.report:
+        raise ArtifactIntegrityError("R3 policy summaries differ from verified evidence")
     return {
         "source_report": file_sha(root / "report.json"),
         "protocol": protocol.model_dump(mode="json"),
@@ -279,7 +344,7 @@ def audit_allocation(root: Path, protocol_id: str, reference_id: str) -> dict[st
         "discovery_rollout_units": sum(row.discovery_rollout_units for row in costs),
         "confirmation_rollout_units": sum(row.confirmation_rollout_units for row in costs),
         "provider_calls": report.provider_calls,
-        "comparisons": [item.model_dump(mode="json") for item in report.report],
+        "comparisons": [item.model_dump(mode="json") for item in summaries],
     }
 
 
