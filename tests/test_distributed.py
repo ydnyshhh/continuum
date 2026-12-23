@@ -3,6 +3,7 @@
 import json
 import shutil
 import ssl
+import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from email.message import Message
@@ -16,7 +17,7 @@ import pytest
 
 from continuum.artifacts import ArtifactRef, digest_leaf
 from continuum.config import RunConfig
-from continuum.core.canonical import decode, digest, encode
+from continuum.core.canonical import decode, digest, encode, json_bytes
 from continuum.core.errors import ArtifactIntegrityError, JobCancelled, LeaseLost
 from continuum.distributed import DispatchReceipt, FixtureRequest, profile
 from continuum.distributed_fixture import (
@@ -111,6 +112,74 @@ def _report(run: Path):
     assert report.historical_original_score == 0 and report.tested_regret == 1
     assert [arm.mean_reward for arm in report.arms] == [0, 1, 0, 0]
     return report
+
+
+@pytest.mark.parametrize("role", ("coordinator", "artifacts", "worker"))
+def test_startup_credential_errors_hide_secrets_in_stderr(tmp_path, role):
+    # Repeating canaries also detect values truncated by the validation error renderer.
+    key_marker = "6eadcafe"
+    token_marker = "b37aa023"
+    principal = {"schema_version": 1, "worker": "worker-0", "token": token_marker * 8}
+    credentials = tmp_path / "invalid-credentials.json"
+    ready = tmp_path / "ready.port"
+    if role == "worker":
+        payload = {
+            "schema_version": 1,
+            "coordinator_port": 1,
+            "artifact_port": 2,
+            "principal": {**principal, "token": "invalid-" + token_marker * 8},
+        }
+        arguments = (
+            "--settings",
+            str(credentials),
+            "--cert",
+            str(tmp_path / "unused-cert.pem"),
+            "--scratch-parent",
+            str(tmp_path),
+        )
+        message = "could not load fixture worker settings"
+    else:
+        if role == "coordinator":
+            # Duplicate tokens fail the model-level uniqueness check.
+            principals = [principal, {**principal, "worker": "worker-1"}]
+        else:
+            # A validation location can expose an unexpected field name as well as its value.
+            principals = [{**principal, token_marker * 8: "unexpected"}]
+        payload = {
+            "schema_version": 1,
+            "signing_key": key_marker * 8,
+            "principals": principals,
+        }
+        cert, key, _ = generate_certificate(tmp_path)
+        arguments = (
+            "--run",
+            str(tmp_path / "unused-run"),
+            "--cert",
+            str(cert),
+            "--key",
+            str(key),
+            "--credentials",
+            str(credentials),
+            "--ready",
+            str(ready),
+        )
+        message = "could not load fixture server credentials"
+    credentials.write_bytes(json_bytes(payload))
+
+    result = subprocess.run(
+        (sys.executable, "-IB", "-m", "continuum.distributed", role, *arguments),
+        cwd=tmp_path,
+        capture_output=True,
+        encoding="utf-8",
+        timeout=15,
+        check=False,
+    )
+    assert result.returncode == 1
+    assert result.stdout == ""
+    assert key_marker not in result.stderr
+    assert token_marker not in result.stderr
+    assert result.stderr == message + "\n"
+    assert not ready.exists()
 
 
 def test_real_secure_process_fixture_reuses_verified_checkpoint(tmp_path):

@@ -425,6 +425,19 @@ class FixtureRequest(BaseHTTPRequestHandler):
     do_POST = do_GET = do_PUT = _route
 
 
+class _StartupCredentialError(ConfigError):
+    """A credential load failure safe to print during startup."""
+
+
+def _load_credential_record[T: VersionedRecord](schema: type[T], path: Path, message: str) -> T:
+    try:
+        return decode(schema, read_bounded_file(path, limit=MAX_MESSAGE))
+    except ArtifactIntegrityError:
+        # Validation details may expose credential values and unexpected field names.
+        pass
+    raise _StartupCredentialError(message)
+
+
 def serve(
     service: Service, root: Path, cert: Path, key: Path, credentials: Path, ready: Path, port: int
 ) -> None:
@@ -432,7 +445,9 @@ def serve(
     context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     context.minimum_version = ssl.TLSVersion.TLSv1_2
     context.load_cert_chain(cert, key)
-    secrets = decode(ServerSecrets, read_bounded_file(credentials, limit=MAX_MESSAGE))
+    secrets = _load_credential_record(
+        ServerSecrets, credentials, "could not load fixture server credentials"
+    )
     with FixtureHTTPServer(FixtureService(service, root, secrets), context, port) as server:
         write_immutable_bytes(ready.absolute(), str(server.server_port).encode("ascii"))
         server.serve_forever()
@@ -668,14 +683,21 @@ def main() -> None:
     worker.add_argument("--cert", type=Path, required=True)
     worker.add_argument("--scratch-parent", type=Path, required=True)
     args = parser.parse_args()
-    if args.role == "worker":
-        settings = decode(WorkerSettings, read_bounded_file(args.settings, limit=MAX_MESSAGE))
-        with TemporaryDirectory(prefix="continuum-worker-", dir=args.scratch_parent) as temporary:
-            print(encode(work(settings, args.cert, Path(temporary))).decode("utf-8"))
-    else:
-        if not 0 <= args.port <= PORT_MAX:
-            parser.error("fixture port must be between 0 and 65535")
-        serve(args.role, args.run, args.cert, args.key, args.credentials, args.ready, args.port)
+    try:
+        if args.role == "worker":
+            settings = _load_credential_record(
+                WorkerSettings, args.settings, "could not load fixture worker settings"
+            )
+            with TemporaryDirectory(
+                prefix="continuum-worker-", dir=args.scratch_parent
+            ) as temporary:
+                print(encode(work(settings, args.cert, Path(temporary))).decode("utf-8"))
+        else:
+            if not 0 <= args.port <= PORT_MAX:
+                parser.error("fixture port must be between 0 and 65535")
+            serve(args.role, args.run, args.cert, args.key, args.credentials, args.ready, args.port)
+    except _StartupCredentialError as error:
+        raise SystemExit(str(error)) from None
 
 
 if __name__ == "__main__":
