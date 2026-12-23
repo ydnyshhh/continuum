@@ -11,12 +11,13 @@ from email.message import Message
 from http.client import HTTPSConnection
 from io import BytesIO
 from pathlib import Path
-from threading import Thread
+from threading import Event, Thread
 from time import monotonic, sleep
 from types import SimpleNamespace
 
 import pytest
 
+from continuum import distributed
 from continuum.artifacts import ArtifactRef, digest_leaf
 from continuum.checkpoints import CheckpointStore
 from continuum.config import RunConfig
@@ -551,6 +552,71 @@ def test_single_worker_retries_after_transient_scratch_write_failure(tmp_path, m
     assert [event.generation for event in history if event.kind == "leased"] == [1, 2]
     (completed,) = [event for event in history if event.kind == "completed"]
     assert completed.attempt_id != failure.attempt_id
+
+
+def test_warm_worker_reconnects_heartbeat_after_idle_between_attempts(tmp_path, monkeypatch):
+    run = tmp_path / "comparison"
+    scratch = tmp_path / "scratch"
+    scratch.mkdir()
+    schedule(run, RunConfig(backend="logical"), QueueOptions(workers=1))
+    pulse_seen: dict[str, Event] = {}
+    acknowledged: set[str] = set()
+    idle_elapsed = False
+
+    class IdleHeartbeatRPC(WorkerRPC):
+        opened_before_idle = False
+
+        def call(self, name, request, reply):
+            nonlocal idle_elapsed
+            if name == "claim":
+                if len(pulse_seen) == 1 and not idle_elapsed:
+                    # Model a polling wait that outlasts the heartbeat socket's timeout.
+                    idle_elapsed = True
+                    return ClaimReply(delay_ms=0)
+                assignment = super().call(name, request, reply)
+                if assignment.grant is not None and len(pulse_seen) < 2:
+                    pulse_seen[assignment.grant.grant.attempt_id] = Event()
+                    # Speed up the worker's test heartbeat without shortening the real lease.
+                    return assignment.model_copy(update={"lease_ms": 200})
+                return assignment
+            if name != "heartbeat":
+                return super().call(name, request, reply)
+
+            attempt_id = request.grant.grant.attempt_id
+            try:
+                if self.opened_before_idle and idle_elapsed:
+                    self.close()
+                    raise WorkerTransportError("synthetic heartbeat connection expired")
+                response = super().call(name, request, reply)
+                self.opened_before_idle = not idle_elapsed
+                acknowledged.add(attempt_id)
+                return response
+            finally:
+                if attempt_id in pulse_seen:
+                    pulse_seen[attempt_id].set()
+
+        def close(self):
+            self.opened_before_idle = False
+            super().close()
+
+    run_branch = distributed.run_branch
+
+    def wait_for_heartbeat(*args, attempt_id, **kwargs):
+        if attempt_id in pulse_seen:
+            assert pulse_seen[attempt_id].wait(5), "worker did not send its heartbeat"
+        return run_branch(*args, attempt_id=attempt_id, **kwargs)
+
+    monkeypatch.setattr(distributed, "WorkerRPC", IdleHeartbeatRPC)
+    monkeypatch.setattr(distributed, "run_branch", wait_for_heartbeat)
+    with _loopback_worker_settings(run, tmp_path) as (settings, cert):
+        summary = work(settings, cert, scratch)
+
+    assert idle_elapsed and len(pulse_seen) == 2
+    assert pulse_seen.keys() <= acknowledged
+    assert (summary.completed, summary.interrupted) == (8, 0)
+    status = JobRegistry(run).status()
+    assert (status.attempts, status.unresolved_actions) == (8, 0)
+    _report(run)
 
 
 def test_remote_claims_race_for_last_budget_and_cancel(tmp_path):
