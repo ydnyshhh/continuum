@@ -25,8 +25,15 @@ from continuum.exports import (
     read_rows,
 )
 from continuum.exports import r0 as r0_export
+from continuum.exports import storage as export_storage
 from continuum.exports.__main__ import main
-from continuum.exports.models import CriticRecord, InterventionLabel, PreferenceRecord, RawRecord
+from continuum.exports.models import (
+    CriticRecord,
+    ExportSource,
+    InterventionLabel,
+    PreferenceRecord,
+    RawRecord,
+)
 from continuum.fixture import ReportEvaluator, ScriptedPolicy
 from continuum.integrations.verifiers_adapter import evaluate_verifiers
 from continuum.run import run_demo
@@ -140,6 +147,22 @@ def test_r0_full_export_has_confirmation_values_provenance_and_root_split(r0_bun
         assert not hasattr(critic.context, "reward_after_progress")
 
 
+def test_export_verification_computes_source_identity_once_per_dataset(r0_bundle, monkeypatch):
+    path, manifest = r0_bundle
+    assert len(manifest.datasets[0].shards) > 1
+    source_identity_calls = 0
+
+    def count_identity(record):
+        nonlocal source_identity_calls
+        if isinstance(record, ExportSource):
+            source_identity_calls += 1
+        return identity(record)
+
+    monkeypatch.setattr(export_storage, "identity", count_identity)
+    export_storage.verify_datasets(path, manifest)
+    assert source_identity_calls == len(manifest.datasets)
+
+
 @pytest.mark.parametrize(
     ("policy", "rejection"),
     [
@@ -216,7 +239,7 @@ def _rewrite_preference(path, update):
 
 
 @pytest.mark.parametrize(
-    "field", ["evaluator", "policy", "heldout", "hidden", "privileged", "mask"]
+    "field", ["evaluator", "policy", "heldout", "split_root_id", "hidden", "privileged", "mask"]
 )
 def test_derivative_rejects_unsafe_or_incompatible_rows_even_with_rehashed_shard(
     r0_bundle,
@@ -233,6 +256,8 @@ def test_derivative_rejects_unsafe_or_incompatible_rows_even_with_rehashed_shard
                 row["lineage"][field]["version"] = 2
             case "heldout":
                 row["lineage"]["root"] = manifest.source.roots[-1].model_dump(mode="json")
+            case "split_root_id":
+                row["lineage"]["root"]["split_root_id"] = digest(b"wrong split root")
             case "hidden":
                 row["context"]["expected_reward"] = 1
             case "privileged":
