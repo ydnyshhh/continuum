@@ -388,12 +388,13 @@ def _root_totals(rows: list[RootResult]) -> tuple[tuple[float, int, int], ...]:
     )
 
 
-def _aggregate(
+def summarize_policy(
     rows: list[RootResult],
     costs: list[TrialCost],
     uniform: list[RootResult],
     protocol: R3Protocol,
 ) -> PolicyResult:
+    """Summarize one phase and policy over its registered root and trial records."""
     totals = _root_totals(rows)
     baseline = _root_totals(uniform)
     random = Random(protocol.seed)
@@ -611,7 +612,7 @@ def _run_study(
                     _write(cost, costs_file)
                     cost_rows[policy].append(cost)
             summaries.extend(
-                _aggregate(root_rows[p], cost_rows[p], root_rows["uniform"], protocol)
+                summarize_policy(root_rows[p], cost_rows[p], root_rows["uniform"], protocol)
                 for p in POLICIES
             )
     return tuple(summaries)

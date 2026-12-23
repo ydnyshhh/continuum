@@ -5,10 +5,11 @@ from pathlib import Path
 import pytest
 
 from continuum.analysis.r0 import R0Protocol, run_r0
+from continuum.analysis.r3 import R3Protocol, run_r3
 from continuum.core.canonical import digest, encode, json_bytes
 from continuum.core.errors import ArtifactIntegrityError
 from continuum.research import r0, r1
-from continuum.research.existing import WorkspaceJob, audit_workspace
+from continuum.research.existing import WorkspaceJob, audit_allocation, audit_workspace
 
 
 def test_r0_prefix_audit_reproduces_raw_and_refuses_changed_reward(tmp_path: Path) -> None:
@@ -73,6 +74,30 @@ def test_r1_real_workspace_cuts_and_usage_are_auditable(tmp_path: Path) -> None:
     usage.write_bytes(usage.read_bytes().replace(b'"charged_actions":2', b'"charged_actions":1', 1))
     with pytest.raises(ArtifactIntegrityError, match="usage does not match"):
         r1.audit(output, r1.load_fixtures(fixtures))
+
+
+def test_r3_allocation_audit_rebuilds_policy_summaries(tmp_path: Path) -> None:
+    output = tmp_path / "r3"
+    report = run_r3(output, R3Protocol(roots=8, allocation_seeds=20, fresh_seeds=4))
+    audited = audit_allocation(output, report.protocol_id, report.reference_id)
+    assert audited["comparisons"] == [row.model_dump(mode="json") for row in report.report]
+
+    first, *remaining = report.report
+    assert first.discovery_attempts > 0
+    stale = first.model_copy(update={"discovery_attempts": 0})
+    report_path = output / "report.json"
+    report_path.write_bytes(encode(report.model_copy(update={"report": (stale, *remaining)})))
+    with pytest.raises(ArtifactIntegrityError, match="R3 policy summaries"):
+        audit_allocation(output, report.protocol_id, report.reference_id)
+
+    roots_path = output / "roots.jsonl"
+    first_root, _, *remaining_roots = roots_path.read_bytes().splitlines(keepends=True)
+    duplicate_roster = b"".join((first_root, first_root, *remaining_roots))
+    roots_path.write_bytes(duplicate_roster)
+    evidence = {**report.evidence, "roots.jsonl": digest(duplicate_roster)}
+    report_path.write_bytes(encode(report.model_copy(update={"evidence": evidence})))
+    with pytest.raises(ArtifactIntegrityError, match="registered root roster"):
+        audit_allocation(output, report.protocol_id, report.reference_id)
 
 
 def test_r6_workspace_stream_binds_slot_count_charge_and_percentiles(tmp_path: Path) -> None:

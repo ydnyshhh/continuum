@@ -31,3 +31,5 @@ The exact-value execution and independent re-analysis checked 76,800 R0 outcomes
 ## Compatibility
 
 The research schemas version independently of the branch runtime. Portable synthesis consumes existing audited artifacts without modifying their declared formats. Keep the original evidence with its manifest when registering a new study version.
+
+The R3 audit uses the study runner's reducer to rebuild policy summaries from audited trial costs and digest-checked root results. Every registered trial must include exactly one result per frozen root with the reference's state count. Synthesis rejects a stored summary that disagrees with the rebuilt results. Conforming bundles retain their canonical output under the existing R3 schema.
