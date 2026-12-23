@@ -16,6 +16,8 @@ Freeze the synthetic protocol, fixture roots, comparisons, control rules and acc
 
 R0 replay applies the writer's gate rule to replayed Q error, verified negative controls, invalid outcomes, and null confirmations. The audit requires both the replayed decision and the stored decision to pass.
 
+R1 binds each early and late label to the registered experiment identity, checkpoint policy, recorded action prefix and original proposal before grouping outcomes. The evidence format and experiment identity inputs remain compatible with retained runs.
+
 Synthesis requires the complete named evidence roots and writes its canonical plans, source digests, measurements and usage to a fresh staged directory. The repository keeps a compact reproducible subset, complete workspace sweep raw rows, exemplary invalid arms, and immutable manifests for both the full source streams and the published file set.
 
 ## Rejected alternatives

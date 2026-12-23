@@ -46,6 +46,11 @@ Phase = Literal["discovery", "reference"]
 Partition = Literal["development", "held_out"]
 Cut = Literal["before_write", "before_submit"]
 SUM = Action(kind="write_report", method="sum")
+_INSPECT = Action(kind="inspect")
+_CUT_PREFIXES: dict[Cut, tuple[Action, ...]] = {
+    "before_write": (_INSPECT,),
+    "before_submit": (_INSPECT, SUM),
+}
 
 
 class Fixture(Record):
@@ -133,6 +138,10 @@ def root_identity(fixture: Fixture) -> str:
     return digest(json_bytes(("r1-workspace-inventory-v1", fixture.name, fixture.quantities)))
 
 
+def _cut_experiment_id(protocol_id: str, root: str, cut: Cut) -> str:
+    return "exp_" + digest(json_bytes((protocol_id, root, cut)))[7:39]
+
+
 def _arms(action: Action) -> tuple[Arm, ...]:
     return (
         Arm(name="original", kind="original", action=action, candidate_source="recorded_proposal"),
@@ -155,19 +164,19 @@ def _capture_cut(
     backend: WorkspaceBackend,
     store: CheckpointStore,
 ) -> tuple[Ledger, tuple[PlanRow, PlanRow]]:
-    experiment = "exp_" + digest(json_bytes((identity(protocol), root, cut)))[7:39]
+    protocol_id = identity(protocol)
+    experiment = _cut_experiment_id(protocol_id, root, cut)
     ledger = Ledger(experiment)
-    ledger.append("experiment.started", identity(protocol))
-    late = cut == "before_submit"
+    ledger.append("experiment.started", protocol_id)
+    prefix_actions = _CUT_PREFIXES[cut]
     view = PolicyView(
-        transcript=Transcript(instruction=TASK), budget=Budget(remaining_actions=4 if late else 3)
+        transcript=Transcript(instruction=TASK),
+        budget=Budget(remaining_actions=2 + len(prefix_actions)),
     )
     with Session(backend.prepare(), InventoryPolicy(cut), view) as session:
-        inspected = session.step(session.propose())
-        ledger.append("action.committed", identity(inspected))
-        if late:
-            prepared = session.step(session.propose())
-            ledger.append("action.committed", identity(prepared))
+        for _ in prefix_actions:
+            receipt = session.step(session.propose())
+            ledger.append("action.committed", identity(receipt))
         decision = session.propose()
         proposed = ledger.append("decision.proposed", identity(decision))
         manifest = capture(
@@ -178,7 +187,7 @@ def _capture_cut(
             CaptureRequest(required=("workspace", "agent_context", "budget")),
             experiment_id=experiment,
             proposal_event=proposed,
-            config_digest=identity(protocol),
+            config_digest=protocol_id,
             evaluator=InventoryReportEvaluator.identity,
         )
     checkpoint = identity(manifest)
@@ -297,6 +306,7 @@ def encode_fixtures(fixtures: tuple[Fixture, ...]) -> bytes:
 def audit(root: Path, fixtures: tuple[Fixture, ...]) -> dict[str, object]:
     store = CheckpointStore(root)
     plan = decode(Plan, (root / "plan.json").read_bytes())
+    protocol_id = identity(plan.protocol)
     if (root / "data_manifest.json").read_bytes() != encode_fixtures(fixtures):
         raise ArtifactIntegrityError("R1 root split or fixture identity changed")
     expected = {root_identity(fixture): fixture for fixture in fixtures}
@@ -320,6 +330,17 @@ def audit(root: Path, fixtures: tuple[Fixture, ...]) -> dict[str, object]:
         verify_plan(store, checkpoint, row.plan)
         prefix = store.get(Transcript, checkpoint.transcript)
         budget = store.get(Budget, checkpoint.budget)
+        policy = InventoryPolicy(row.cut)
+        if (
+            checkpoint.experiment_id != _cut_experiment_id(protocol_id, row.root_id, row.cut)
+            or checkpoint.policy != policy.identity
+            or prefix.instruction != TASK
+            or tuple(receipt.action for receipt in prefix.receipts) != _CUT_PREFIXES[row.cut]
+            or any(receipt.origin != "policy_selected" for receipt in prefix.receipts)
+            or row.plan.arms[0].action
+            != policy.propose(PolicyView(transcript=prefix, budget=budget))
+        ):
+            raise ArtifactIntegrityError("R1 cut label differs from its checkpoint")
         expected_repeats = (
             plan.protocol.discovery_repeats
             if row.phase == "discovery"
@@ -327,13 +348,13 @@ def audit(root: Path, fixtures: tuple[Fixture, ...]) -> dict[str, object]:
         )
         if (
             budget.remaining_actions != 2
-            or checkpoint.config_digest != identity(plan.protocol)
+            or checkpoint.config_digest != protocol_id
             or row.plan.repeats != expected_repeats
             or not any(
                 event.kind == "decision.proposed"
                 and event.subject == checkpoint.decision.digest
                 and identity(event) == checkpoint.proposal_event
-                for event in events[row.plan.experiment_id]
+                for event in events.get(row.plan.experiment_id, ())
             )
         ):
             raise ArtifactIntegrityError("R1 restored budget or proposal differs from plan")

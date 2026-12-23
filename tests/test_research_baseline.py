@@ -6,7 +6,7 @@ import pytest
 
 from continuum.analysis.r0 import R0Protocol, run_r0
 from continuum.analysis.r3 import R3Protocol, run_r3
-from continuum.core.canonical import digest, encode, json_bytes
+from continuum.core.canonical import decode, digest, encode, json_bytes
 from continuum.core.errors import ArtifactIntegrityError
 from continuum.research import r0, r1
 from continuum.research.existing import WorkspaceJob, audit_allocation, audit_workspace
@@ -62,7 +62,8 @@ def test_r0_audit_rejects_stale_pass_flag_for_failed_gate(tmp_path: Path) -> Non
         r0.audit(output, settings)
 
 
-def test_r1_real_workspace_cuts_and_usage_are_auditable(tmp_path: Path) -> None:
+@pytest.fixture
+def r1_bundle(tmp_path: Path) -> tuple[Path, tuple[r1.Fixture, ...], dict[str, object]]:
     fixtures = tmp_path / "fixtures.json"
     fixtures.write_bytes(
         json_bytes(
@@ -88,17 +89,45 @@ def test_r1_real_workspace_cuts_and_usage_are_auditable(tmp_path: Path) -> None:
     )
     output = tmp_path / "r1"
     report = r1.run(output, fixtures, config)
+    return output, r1.load_fixtures(fixtures), report
+
+
+def test_r1_real_workspace_cuts_and_usage_are_auditable(r1_bundle) -> None:
+    output, fixtures, report = r1_bundle
     assert (report["roots"], report["cut_count"], report["outcomes"]) == (2, 4, 80)
     assert report["held_out_early_minus_late_mean"] == 1.0
     assert report["held_out_early_minus_late_root_interval"] is None
     assert (
         report["ref_disagreements"] == report["invalid_outcomes"] == report["provider_calls"] == 0
     )
-    assert r1.audit(output, r1.load_fixtures(fixtures)) == report
+    assert r1.audit(output, fixtures) == report
     usage = output / "usage.jsonl"
     usage.write_bytes(usage.read_bytes().replace(b'"charged_actions":2', b'"charged_actions":1', 1))
     with pytest.raises(ArtifactIntegrityError, match="usage does not match"):
-        r1.audit(output, r1.load_fixtures(fixtures))
+        r1.audit(output, fixtures)
+
+
+def test_r1_audit_rejects_swapped_cut_labels(r1_bundle) -> None:
+    output, fixtures, report = r1_bundle
+    assert report["held_out_early_minus_late_mean"] == 1.0
+    swapped = {"before_write": "before_submit", "before_submit": "before_write"}
+    plan_path = output / "plan.json"
+    plan = decode(r1.Plan, plan_path.read_bytes())
+    rows = tuple(row.model_copy(update={"cut": swapped[row.cut]}) for row in plan.rows)
+    plan_path.write_bytes(encode(plan.model_copy(update={"rows": rows})))
+
+    outcomes_path = output / "outcomes.jsonl"
+    outcomes = [
+        decode(r1.WorkspaceOutcome, line) for line in outcomes_path.read_bytes().splitlines()
+    ]
+    outcomes_path.write_bytes(
+        b"".join(
+            encode(row.model_copy(update={"cut": swapped[row.cut]})) + b"\n" for row in outcomes
+        )
+    )
+
+    with pytest.raises(ArtifactIntegrityError, match="R1 cut label differs from its checkpoint"):
+        r1.audit(output, fixtures)
 
 
 def test_r3_allocation_audit_rebuilds_policy_summaries(tmp_path: Path) -> None:
