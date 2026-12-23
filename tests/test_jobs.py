@@ -212,6 +212,21 @@ def test_real_fixture_jobs_through_cli(tmp_path, capsys, backend):
     assert report["tested_regret"] == 1.0
 
 
+def test_schedule_reopens_normalized_run_path(tmp_path, capsys):
+    missing = tmp_path / "missing-parent"
+    run = missing / ".." / "scheduled"
+
+    result = main(["jobs", "schedule", "--run", str(run), "--backend", "logical"])
+    captured = capsys.readouterr()
+
+    assert result == 0, captured.err
+    assert captured.err == ""
+    registry_status = JobRegistry(tmp_path / "scheduled").status()
+    assert registry_status.queued == 8
+    assert json.loads(captured.out) == registry_status.model_dump(mode="json")
+    assert not missing.exists()
+
+
 def test_cancel_works_when_frozen_source_cannot_be_verified(tmp_path):
     run = tmp_path / "scheduled"
     schedule(run, RunConfig(backend="logical"), QueueOptions())
