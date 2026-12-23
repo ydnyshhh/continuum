@@ -24,6 +24,8 @@ An attempt interrupted by a local artifact write failure uses the existing opera
 
 The worker closes its artifact TLS connection when each attempt ends and opens a fresh connection on the next artifact transfer. A worker can wait longer for an expired lease than the artifact service keeps an idle connection open. Closing at the attempt boundary prevents that idle socket from consuming a replacement attempt. The verified checkpoint cache is reused across connections.
 
+The worker also closes the heartbeat TLS connection at the attempt boundary, after the heartbeat thread has joined. The next attempt establishes a fresh heartbeat connection on its first renewal.
+
 ## Consequences
 
 - The network worker and coordinator share job semantics and audit formats with M4. The existing SQLite and outcome schemas retain compatibility. The versioned network messages and dispatch receipts are new.
