@@ -9,7 +9,12 @@ from continuum.checkpoints import CheckpointStore, EnvironmentSnapshot
 from continuum.comparison import ComparisonPlan
 from continuum.config import RunConfig
 from continuum.core.canonical import decode, digest, encode, identity
-from continuum.core.errors import ArtifactIntegrityError, CapabilityError, ExecutionError
+from continuum.core.errors import (
+    ArtifactIntegrityError,
+    CapabilityError,
+    ExecutionError,
+    RestoreMismatchError,
+)
 from continuum.core.models import Action
 from continuum.events import Ledger
 from continuum.fixture import ReportEvaluator, ScriptedPolicy
@@ -199,6 +204,26 @@ def test_unsupported_requirements_and_policy_fail_before_materialization(logical
     with pytest.raises(CapabilityError):
         probe_restore(store, plan, backend, ExternalPolicy())
     assert backend.materializations == 0
+
+
+def test_anchored_probe_reports_clone_restore_failure_before_action(logical_run):
+    store, _, _, plan = _inputs(logical_run)
+    assert plan.transition is not None
+
+    class BrokenRestore(LogicalBackend):
+        def restore(self, fragment):
+            raise RestoreMismatchError("injected clone restore failure")
+
+    backend = _RecordedBackend(BrokenRestore())
+    evidence = probe_restore(store, plan, backend, ScriptedPolicy())
+
+    assert not evidence.passed
+    assert evidence.first_failure == "environment"
+    assert evidence.failure == "restore"
+    assert evidence.probe_actions_started == 0
+    assert evidence.transition_observed is None
+    assert backend.materializations == 1
+    assert backend.actions == []
 
 
 def test_probe_execution_failure_disposes_clone(logical_run):

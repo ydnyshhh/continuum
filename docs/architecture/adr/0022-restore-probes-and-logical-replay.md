@@ -12,6 +12,8 @@ Use versioned probe plans that bind a checkpoint, fixture backend and policy ide
 
 Validate each required probe before restoring the treatment branch. The behavioral action runs on a dedicated disposable environment. A separate validation restore checks the ordinary context and budget, and closes before treatment restore. The gated comparison publishes an immutable receipt linking the plan, per-attempt probe records, and outcomes. A failed required probe prevents treatment and scoring. The original execution and scheduled formats remain readable. The opt-in gated path is serial.
 
+For an anchored probe, a failure while restoring or inspecting the disposable environment before action admission records the `environment` layer and the `restore` failure code, with zero probe actions started. Execution errors after action admission use the `transition` layer. Both classifications use the existing probe evidence schema.
+
 Logical historical replay verifies the source ledger and reexecutes the recorded fixture actions in a fresh logical restore. A recorded-input shim supplies each checked action while preserving the recorded origin in receipts. It calls neither the original policy nor the evaluator. The request, resulting receipt and final declared state are checked in order. The report carries the first observed divergence and the reference event sequence. Corrupt or unregistered sources fail before execution.
 
 ## Alternatives

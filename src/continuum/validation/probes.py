@@ -167,6 +167,8 @@ def probe_restore(
                 )
                 observed["transition"] = identity(transition_observed)
         except (ContinuumError, OSError):
+            if not started:
+                return evidence("environment", "restore")
             return evidence("transition", "execution")
         if observed["transition"] != expected["transition"]:
             return evidence("transition", "declared_mismatch")
