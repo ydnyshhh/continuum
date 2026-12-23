@@ -184,6 +184,11 @@ class TokenUsage(Record):
     def complete(self) -> bool:
         return None not in (self.prompt_tokens, self.completion_tokens, self.total_tokens)
 
+    @property
+    def underreported_total(self) -> bool:
+        known_tokens = (self.prompt_tokens or 0) + (self.completion_tokens or 0)
+        return self.total_tokens is not None and self.total_tokens < known_tokens
+
 
 class ChatResult(VersionedRecord):
     response_id: _ID
@@ -493,6 +498,11 @@ class ProviderGateway:
             raise ArtifactIntegrityError(
                 "provider usage ledger disagrees with its canonical record"
             )
+        if record.status == "missing" and record.result is not None:
+            usage = record.result.usage
+            if usage is not None and usage.underreported_total:
+                # Older ledgers accepted these partial totals. Keep their exposure and fence replay.
+                return record.model_copy(update={"status": "unknown", "result": None})
         return record
 
     def prior(self, operation: str) -> RequestRecord:
@@ -581,6 +591,8 @@ class ProviderGateway:
                 if wire_result.usage is not None
                 else None
             )
+            if usage is not None and usage.underreported_total:
+                raise ValueError("provider token totals do not add up")
             if message.tool_calls[0].id in {
                 call.id for prior in request.messages for call in prior.tool_calls
             }:

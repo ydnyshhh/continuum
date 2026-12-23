@@ -129,6 +129,10 @@ Windows CPython 3.12.11 passed `python -B -m pytest -p no:cacheprovider -q tests
 
 Provider-context checkpointing, hosted-provider certification and monetary billing guarantees remain outside the verified surface. The SWG importer handles data and the registered report-fixture projection. [ADR 0020](adr/0020-provider-and-swg-interfaces.md)
 
+### M5 partial token total follow-up
+
+A partially reported total below a known prompt or completion count now leaves the request uncertain with its full reservation. Existing ledger rows remain unchanged when read. On Windows with CPython 3.12.11, the focused offline gate passed six cases using `python -IB -m pytest -p no:cacheprovider -q tests/test_m5.py -k 'partial_usage or malformed_result'`. [ADR 0020](adr/0020-provider-and-swg-interfaces.md)
+
 ## M6 verification on 2026-12-12
 
 - Windows 11 AMD64 with CPython 3.12.11. The isolated `inspect` and `verifiers` extras used Inspect AI **0.3.167**, Verifiers **0.1.4**, and the unchanged base Pydantic **2.11.7**. Locked dependency verification reported 125 compatible installed packages with the development group and both extras.

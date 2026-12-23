@@ -3,6 +3,7 @@ import sqlite3
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from threading import Event, Thread
 
@@ -11,7 +12,7 @@ from pydantic import SecretStr, ValidationError
 
 from continuum.backends.workspace import WorkspaceBackend
 from continuum.checkpoints import CheckpointStore, capture, restore
-from continuum.core.canonical import digest, json_bytes
+from continuum.core.canonical import digest, encode, json_bytes
 from continuum.core.errors import (
     ArtifactIntegrityError,
     BudgetExceeded,
@@ -193,10 +194,14 @@ def test_retries_bound_dispatch_and_reopened_operation_reuses_its_own_receipt(tm
     assert len(transport.requests) == 2
 
 
-def test_partial_usage_retains_reservation_and_overreport_blocks_admission(tmp_path):
+@pytest.mark.parametrize("total_tokens", (None, 46))
+def test_partial_usage_retains_reservation_and_overreport_blocks_admission(tmp_path, total_tokens):
+    usage = {"prompt_tokens": 45}
+    if total_tokens is not None:
+        usage["total_tokens"] = total_tokens
     transport = MockChatTransport(
         [
-            mock_completion(Action(kind="inspect"), 1, usage={"prompt_tokens": 45}),
+            mock_completion(Action(kind="inspect"), 1, usage=usage),
             mock_completion(
                 Action(kind="inspect"),
                 2,
@@ -212,6 +217,7 @@ def test_partial_usage_retains_reservation_and_overreport_blocks_admission(tmp_p
     partial = gateway.infer(operation("partial"), REQUEST)
     assert partial.status == "missing"
     assert partial.result.usage.prompt_tokens == 45
+    assert partial.result.usage.total_tokens == total_tokens
     assert partial.token_exposure == 110
     with pytest.raises(BudgetExceeded, match="exceeded"):
         gateway.infer(operation("over"), REQUEST)
@@ -219,6 +225,64 @@ def test_partial_usage_retains_reservation_and_overreport_blocks_admission(tmp_p
     with pytest.raises(BudgetExceeded):
         gateway.infer(operation("later"), REQUEST)
     assert len(transport.requests) == 2
+
+
+@pytest.mark.parametrize("known_count", ("prompt_tokens", "completion_tokens"))
+def test_partial_usage_cannot_report_less_than_known_tokens(tmp_path, known_count):
+    reply = mock_completion(Action(kind="inspect"), 1, usage={known_count: 9, "total_tokens": 4})
+    transport = MockChatTransport([reply])
+    path = tmp_path / "meter.sqlite"
+    query = operation("invalid-partial-total")
+    gateway = ProviderGateway(path, transport, limits(cap=110))
+
+    with pytest.raises(UncertainProviderResult, match="lacks a valid settled response"):
+        gateway.infer(query, REQUEST)
+
+    restarted_transport = MockChatTransport([])
+    restarted = ProviderGateway(path, restarted_transport, limits(cap=110))
+    (record,) = restarted.records(query)
+    assert record.status == "unknown"
+    assert record.result is None
+    assert record.provider_request_id == reply.provider_request_id
+    assert record.token_exposure == record.token_reservation == 110
+    with pytest.raises(UncertainProviderResult, match="cannot be safely retried"):
+        restarted.infer(query, REQUEST)
+    with pytest.raises(BudgetExceeded, match="token exposure budget exhausted"):
+        restarted.infer(operation("another"), REQUEST)
+    assert len(transport.requests) == 1
+    assert restarted_transport.requests == []
+
+
+def test_legacy_underreported_partial_usage_keeps_reservation_without_replay(tmp_path):
+    reply = mock_completion(Action(kind="inspect"), 1, usage={"prompt_tokens": 9})
+    transport = MockChatTransport([reply])
+    path = tmp_path / "meter.sqlite"
+    query = operation("legacy-partial-total")
+    gateway = ProviderGateway(path, transport, limits(cap=110))
+    record = gateway.infer(query, REQUEST)
+    result = record.result
+    assert result is not None and result.usage is not None
+    legacy_usage = result.usage.model_copy(update={"total_tokens": 4})
+    legacy_result = result.model_copy(update={"usage": legacy_usage})
+    legacy_record = encode(record.model_copy(update={"result": legacy_result}))
+    with closing(sqlite3.connect(path)) as db, db:
+        db.execute("UPDATE provider_requests SET record=?", (legacy_record,))
+
+    restarted = ProviderGateway(path, transport, limits(cap=110))
+    (restored,) = restarted.records()
+    assert restored.status == "unknown"
+    assert restored.result is None
+    assert restored.provider_request_id == reply.provider_request_id
+    assert restored.token_exposure == restored.token_reservation == 110
+    with pytest.raises(ArtifactIntegrityError, match="lacks its settled tool call"):
+        restarted.prior(query)
+    with pytest.raises(UncertainProviderResult, match="cannot be safely retried"):
+        restarted.infer(query, REQUEST)
+    with pytest.raises(BudgetExceeded, match="token exposure budget exhausted"):
+        restarted.infer(operation("another"), REQUEST)
+    assert len(transport.requests) == 1
+    with closing(sqlite3.connect(path)) as db:
+        assert db.execute("SELECT record FROM provider_requests").fetchone() == (legacy_record,)
 
 
 def test_malformed_result_keeps_provider_request_id_and_is_never_retried(tmp_path):
