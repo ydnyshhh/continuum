@@ -347,14 +347,22 @@ def test_schedule_reopens_normalized_run_path(tmp_path, capsys):
     missing = tmp_path / "missing-parent"
     run = missing / ".." / "scheduled"
 
-    result = main(["jobs", "schedule", "--run", str(run), "--backend", "logical"])
-    captured = capsys.readouterr()
+    def call(command, *options):
+        result = main(["jobs", command, "--run", str(run), *options])
+        captured = capsys.readouterr()
+        assert result == 0, captured.err
+        assert captured.err == ""
+        return json.loads(captured.out)
 
-    assert result == 0, captured.err
-    assert captured.err == ""
+    scheduled = call("schedule", "--backend", "logical")
     registry_status = JobRegistry(tmp_path / "scheduled").status()
     assert registry_status.queued == 8
-    assert json.loads(captured.out) == registry_status.model_dump(mode="json")
+    assert scheduled == registry_status.model_dump(mode="json")
+    assert call("status") == scheduled
+    assert call("resume")["completed"] == 8
+    assert call("report")["n_valid"] == 8
+    cancelled = call("cancel")
+    assert cancelled["cancelled"] and cancelled["completed"] == 8
     assert not missing.exists()
 
 

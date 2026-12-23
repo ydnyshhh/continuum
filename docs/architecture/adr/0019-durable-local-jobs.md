@@ -20,7 +20,7 @@ Store result bytes outside the job database. Workspace promotions write an attem
 
 Reserve the restored branch's full action allowance in the same transaction as claim. Settle observed usage with the result or graceful stop. Charge unresolved exposure against capacity after a hard interruption. The fixture has zero model calls and no billing.
 
-Schedule uses the artifact store’s lexical absolute path for both publication and reopening the registry.
+Schedule uses the artifact store’s lexical absolute path for publication. The registry uses the same path policy for all job operations, including when reopening the scheduled directory.
 
 The scheduled report checks a committed terminal’s retention pin in the same catalog transaction that loads the terminal.
 

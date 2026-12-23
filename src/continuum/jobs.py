@@ -1,5 +1,6 @@
 """Fenced, durable jobs and action reservations for an offline comparison."""
 
+import os
 import sqlite3
 import time
 from collections.abc import Callable, Iterator
@@ -164,7 +165,7 @@ class JobRegistry:
         wall_clock_ns: Callable[[], int] = time.time_ns,
         boot_id: str | None = None,
     ) -> None:
-        self.path = directory.absolute() / "jobs.sqlite3"
+        self.path = Path(os.path.abspath(directory)) / "jobs.sqlite3"
         self._clock = clock_ns
         self._wall_clock = wall_clock_ns
         self._boot_id = boot_id
