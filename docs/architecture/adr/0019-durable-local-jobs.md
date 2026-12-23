@@ -22,6 +22,10 @@ Reserve the restored branch's full action allowance in the same transaction as c
 
 Schedule uses the artifact store’s lexical absolute path for both publication and reopening the registry.
 
+Lease expiry and retry readiness use the host's monotonic clock. Attempt and event timestamps use the wall clock for audit. The registry records the boot identity alongside deadlines so processes sharing that clock can reopen a campaign during the same boot. Linux uses the kernel boot UUID and Windows uses the kernel boot sequence. [Windows boot sequence](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/ntddk/ns-ntddk-kuser_shared_data)
+
+On the first claim or cancellation in a new boot, a registry writer retires prior-boot leases inside the same SQLite transaction as recovery. It records each abandoned reservation as unresolved once. Eligible attempts can retry immediately under existing generation and action-cap limits. Pending retries from the old boot are also eligible immediately. An old lease is fenced before recovery, and completed outcomes and events remain available for audit. The supported execution scope is a trusted host with one shared monotonic clock namespace and an available boot identity.
+
 ## Consequences
 
 Short-lived SQLite connections disable automatic WAL checkpoints. SQLite's exclusive last-close checkpoint compacts the log after overlapping readers and writers quiesce. Scope is one local filesystem and one host. The registry and CAS need a quiescent, complete backup to preserve cross-store references. A crash before a registry commit may leave unreferenced immutable record metadata. Recovery reclaims private scratch for settled attempts only after the operating system releases their advisory ownership locks. The replacement attempt uses an independent path.
@@ -35,3 +39,5 @@ Test lease expiry and post-promotion fencing, duplicate completion and final bud
 ## Compatibility
 
 The serial fixture and comparison audit keep their legacy artifact contracts. Scheduled runs use a separate prepared header and job ledger. Existing published runs remain readable through their original audit route.
+
+Job registry version 2 stores the monotonic clock's boot identity. Status and audit can read version 1 without upgrading it. The first claim or cancellation migrates a version 1 registry transactionally, treating its wall-clock leases and retry waits like deadlines from a prior boot. Migration preserves committed results and the existing event chain. Version 2 registries require the updated registry reader.

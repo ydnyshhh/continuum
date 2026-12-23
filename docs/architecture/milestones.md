@@ -116,6 +116,10 @@ The added M8 integration test surfaced an intermittent Windows failure while the
 
 Windows CPython 3.12.11 passed `python -B -m pytest -p no:cacheprovider -q tests/test_jobs.py::test_schedule_reopens_normalized_run_path` with `UV_OFFLINE=1`, `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1`, and the checkout's `src` on `PYTHONPATH` (1 passed in 4.31 s). The CLI publishes under the normalized directory and returns the status of its actual registry.
 
+### Lease clock and reboot recovery
+
+Windows CPython 3.12.11 passed `python -B -m pytest -p no:cacheprovider -q tests/test_jobs.py tests/test_research_benchmark_driver.py` with `UV_OFFLINE=1`, `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1`, and the checkout's `src` on `PYTHONPATH` (25 passed in 54.73 s). The tests cover wall-clock jumps, simulated reboot, version 1 migration, real process termination with a deterministic lease deadline, and the benchmark's separate audit timestamp projection.
+
 ## M5 verification on 2026-12-12
 
 - Windows 11 AMD64, CPython 3.12.11 and uv 0.7.15. The focused `pytest -q tests/test_m5.py tests/test_checkpoints.py tests/test_offline_run.py` gate passed **43 tests in 15.24 s**, including 23 new adapter cases. Native full `pytest -q` passed **251 tests in 44.82 s with zero skips**. Ruff lint and format checks and strict Pyright passed.

@@ -177,14 +177,14 @@ def json_object(data: bytes) -> dict[str, Any]:
 
 
 def measure_workspace_trial(output: Path, settings: RunConfig, workers: int) -> dict[str, object]:
-    """Use one epoch projection for every registry in this CLI workspace trial."""
+    """Use one audit timestamp projection in this CLI workspace trial."""
     realtime_anchor = time_ns()
     monotonic_origin = monotonic_ns()
 
-    def clock_ns() -> int:
+    def wall_clock_ns() -> int:
         return realtime_anchor + (monotonic_ns() - monotonic_origin)
 
-    factory = partial(JobRegistry, clock_ns=clock_ns)
+    factory = partial(JobRegistry, wall_clock_ns=wall_clock_ns)
     with patch.object(orchestration, "JobRegistry", factory):
         return measure_workspace.measure(output, settings, workers)
 

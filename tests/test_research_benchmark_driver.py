@@ -76,8 +76,8 @@ def test_workspace_registry_uses_one_anchor_and_ignores_realtime_steps(tmp_path,
         clock_reads += 1
         return timestamp
 
-    def registry_with_realtime_step(directory, *, clock_ns=regressing_realtime_ns):
-        return JobRegistry(directory, clock_ns=clock_ns)
+    def registry_with_realtime_step(directory, *, wall_clock_ns=regressing_realtime_ns):
+        return JobRegistry(directory, wall_clock_ns=wall_clock_ns)
 
     monkeypatch.setattr(driver, "time_ns", regressing_realtime_ns)
     monkeypatch.setattr(driver, "JobRegistry", registry_with_realtime_step)
