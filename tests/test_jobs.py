@@ -12,6 +12,7 @@ from threading import Barrier
 import pytest
 
 from continuum.artifacts import ArtifactStore, digest_leaf
+from continuum.cas import WorkspaceCAS
 from continuum.checkpoints import CheckpointStore
 from continuum.cli import main
 from continuum.comparison import Outcome
@@ -517,6 +518,41 @@ def test_audit_detects_corrupted_committed_terminal(tmp_path):
     leaf = digest_leaf(terminal.digest)
     (run / "artifacts" / "sha256" / leaf[:2] / leaf).write_bytes(b"corrupted")
     with pytest.raises(ArtifactIntegrityError):
+        audit(run)
+
+
+def test_workspace_audit_reads_committed_terminals_once_with_retention_pins(tmp_path, monkeypatch):
+    run = tmp_path / "scheduled"
+    schedule(run, RunConfig(backend="workspace"), QueueOptions(workers=1))
+    assert resume(run).completed == 8
+    store = CheckpointStore(run)
+    terminals = []
+    for entry in JobRegistry(run).committed():
+        terminal = store.get(Outcome, entry.result).terminal
+        assert terminal is not None
+        terminals.append((terminal, "pin_" + entry.attempt_id.removeprefix("att_")))
+
+    get_terminal = WorkspaceCAS.get_terminal
+    reads = []
+
+    def track_terminal(cas, ref, *, pin_id=None):
+        reads.append((ref, pin_id))
+        return get_terminal(cas, ref, pin_id=pin_id)
+
+    monkeypatch.setattr(WorkspaceCAS, "get_terminal", track_terminal)
+    assert audit(run).n_valid == 8
+    assert reads[0][1] is None  # Historical terminal.
+    assert reads[1:] == terminals
+
+    terminal, pin = terminals[0]
+    store.cas.release_pin(pin)
+    get_terminal(store.cas, terminal)
+    with pytest.raises(ArtifactIntegrityError, match="missing its CAS pin"):
+        audit(run)
+
+    other = next(ref for ref, _ in terminals if ref != terminal)
+    assert store.cas.put_terminal(get_terminal(store.cas, other), pin_id=pin) == other
+    with pytest.raises(ArtifactIntegrityError, match="missing its CAS pin"):
         audit(run)
 
 

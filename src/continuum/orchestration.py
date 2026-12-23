@@ -376,9 +376,9 @@ def audit(root: Path) -> Report:
             or (outcome.invalid_reason is None) != (entry.disposition == "COMPLETED")
         ):
             raise ArtifactIntegrityError("outcome lifetime or charges differ from its registry row")
+        pin = None
         if outcome.terminal is not None and campaign.snapshot.backend.components == ("workspace",):
             pin = "pin_" + outcome.attempt_id.removeprefix("att_")
-            campaign.store.cas.get_terminal(outcome.terminal, pin_id=pin)
         verify_fixture_outcome(
             campaign.store,
             campaign.snapshot,
@@ -387,6 +387,7 @@ def audit(root: Path) -> Report:
             campaign.prefix,
             campaign.budget,
             evaluator,
+            terminal_pin=pin,
         )
         outcomes.append(outcome)
     return summarize(campaign.plan, tuple(outcomes), campaign.historical.reward)

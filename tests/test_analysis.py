@@ -1,8 +1,10 @@
+from collections import Counter
 from fractions import Fraction
 from pathlib import Path
 
 import pytest
 
+from continuum import run as fixture_run
 from continuum.analysis import (
     FixedDesign,
     FixedSample,
@@ -14,6 +16,7 @@ from continuum.analysis import (
     confirmation_design,
     freeze_selection,
     load_audited_sample,
+    loaders,
 )
 from continuum.analysis.__main__ import main
 from continuum.analysis.models import Cohort, Sampling
@@ -26,6 +29,7 @@ from continuum.analysis.r0 import (
     run_r0,
     simulate,
 )
+from continuum.checkpoints import CheckpointStore
 from continuum.config import RunConfig
 from continuum.core.canonical import digest, encode, identity, json_bytes
 from continuum.core.errors import ArtifactIntegrityError
@@ -273,6 +277,56 @@ def test_raw_fixture_projection_reuses_actual_artifact_audit(tmp_path: Path, sou
         target.write(b"corrupt\n")
     with pytest.raises(ArtifactIntegrityError):
         load_audited_sample(run, source=source)
+
+
+def test_serial_analysis_reuses_verified_run_inputs(tmp_path: Path, monkeypatch):
+    run = tmp_path / "run"
+    expected = run_demo(run, RunConfig(backend="logical"))
+    read_named = CheckpointStore.read_named
+    summarize = fixture_run.summarize
+    reads = Counter()
+    summaries = 0
+
+    def count_read(store, *path, **kwargs):
+        reads[path] += 1
+        return read_named(store, *path, **kwargs)
+
+    def count_summary(*args, **kwargs):
+        nonlocal summaries
+        summaries += 1
+        return summarize(*args, **kwargs)
+
+    monkeypatch.setattr(CheckpointStore, "read_named", count_read)
+    monkeypatch.setattr(fixture_run, "summarize", count_summary)
+
+    execution = loaders.load_audited_execution(run, experiment_id=expected.experiment_id)
+
+    assert execution.report == expected
+    assert execution.source_id == digest((run / "experiment.json").read_bytes())
+    assert len(execution.outcomes) == 8
+    assert reads[("experiment.json",)] == 2  # Initial header and inventory stability check.
+    assert reads[("plans", "comparison.json")] == 1
+    assert reads[("resolved_config.json",)] == 1
+    assert reads[("outcomes.jsonl",)] == 1
+    assert reads[("checkpoints", execution.plan.checkpoint_id.split(":")[1], "manifest.json")] == 1
+    assert summaries == 1
+
+
+def test_serial_analysis_rejects_an_inventory_change_during_audit(tmp_path: Path, monkeypatch):
+    run = tmp_path / "run"
+    run_demo(run, RunConfig(backend="logical"))
+    header = run / "experiment.json"
+    summarize = fixture_run.summarize
+
+    def change_header(*args, **kwargs):
+        report = summarize(*args, **kwargs)
+        header.write_bytes(header.read_bytes() + b"\n")
+        return report
+
+    monkeypatch.setattr(fixture_run, "summarize", change_header)
+
+    with pytest.raises(ArtifactIntegrityError, match="experiment inventory changed"):
+        loaders.load_audited_execution(run)
 
 
 def test_r0_path_enumeration_and_restoration_have_independent_expected_values():
