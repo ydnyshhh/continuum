@@ -22,6 +22,8 @@ Reusing the execution report as an inferential record would leave pairing and co
 
 Serial analysis takes its parsed inputs and rebuilt report from the verified execution. It rereads the experiment header to detect changes during the audit.
 
+Scheduled analysis likewise projects the already verified campaign and outcome inventory. It rereads the prepared header and committed entries before returning and keeps the existing source identity.
+
 ## Consequences
 
 The implementation is dependency-free beyond the existing runtime. Its reward domain is binary and the plan is fixed. Uncertainty for continuous rewards, adaptive stopping, cross-checkpoint multiplicity and population inference needs a separate registered design. A supplied sampling declaration determines the target for inference. Namespace and lineage disjointness check the declared split, while the producer remains responsible for independent random stream generation.

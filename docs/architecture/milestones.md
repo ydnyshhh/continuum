@@ -172,6 +172,10 @@ The analysis scope covers fixed binary rewards, explicit sampled designs and com
 
 Windows CPython 3.12.11 passed `python -B -m pytest -p no:cacheprovider -q tests/test_analysis.py tests/test_jobs.py::test_workspace_audit_reads_committed_terminals_once_with_retention_pins` with `UV_OFFLINE=1`, `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1`, and the checkout's `src` on `PYTHONPATH` (15 passed in 20.11 s). The fixtures verify that analysis reuses the serial inputs and that a single workspace terminal read checks the committed pin.
 
+### Scheduled analysis reuses verified inputs
+
+Windows CPython 3.12.11 passed `python -B -m pytest -p no:cacheprovider -q tests/test_analysis.py tests/test_viewer.py tests/test_jobs.py::test_workspace_audit_reads_committed_terminals_once_with_retention_pins` with `UV_OFFLINE=1`, `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1`, and the checkout's `src` on `PYTHONPATH` (26 passed in 73.97 s). The scheduled fixture verifies the outcome read count, preserved source identity, and rejection of a changed prepared header or committed entry inventory.
+
 ## M9 verification on 2026-12-12
 
 - Windows 11 AMD64, CPython 3.12.11 and uv 0.7.15. The focused validation, checkpoint, offline-run, job and provider suites passed **73 tests in 62.43 s**, including 16 new validation cases. The complete native Windows suite through M9 passed **267 tests in 62.85 s**, with zero skips. Ruff, strict Pyright on the changed runtime and validation modules, and the whitespace check passed.

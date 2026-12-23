@@ -29,7 +29,7 @@ from .core.errors import (
 from .core.models import Budget, Digest, FrozenTerminalState, Transcript, VersionedRecord
 from .core.protocols import StateBackend
 from .fixture import ReportEvaluator, ScriptedPolicy
-from .jobs import JobRegistry, JobSpec, Lease, QueuePolicy, QueueStatus
+from .jobs import CommittedJob, JobRegistry, JobSpec, Lease, QueuePolicy, QueueStatus
 from .report import Report, summarize
 from .run import (
     HistoricalResult,
@@ -66,6 +66,8 @@ class Campaign:
     store: CheckpointStore
     registry: JobRegistry
     prepared: PreparedComparison
+    prepared_bytes: bytes
+    config: ResolvedConfig
     plan: ComparisonPlan
     snapshot: CheckpointManifest
     historical: HistoricalResult
@@ -130,7 +132,8 @@ def schedule(output: Path, settings: RunConfig, options: QueueOptions) -> QueueS
 
 def _load(root: Path) -> Campaign:
     store = CheckpointStore(root)
-    prepared = decode(PreparedComparison, store.read_named("prepared.json"))
+    prepared_bytes = store.read_named("prepared.json")
+    prepared = decode(PreparedComparison, prepared_bytes)
     config = store.get(ResolvedConfig, prepared.config)
     plan = store.get(ComparisonPlan, prepared.plan)
     if store.read_named("plans", "comparison.json") != encode(plan):
@@ -149,7 +152,17 @@ def _load(root: Path) -> Campaign:
     if registry.policy(identity(prepared)) != prepared.queue_policy:
         raise ArtifactIntegrityError("registry policy differs from the prepared run")
     return Campaign(
-        store, registry, prepared, plan, manifest, historical, budget, prefix, _jobs(plan, budget)
+        store=store,
+        registry=registry,
+        prepared=prepared,
+        prepared_bytes=prepared_bytes,
+        config=config,
+        plan=plan,
+        snapshot=manifest,
+        historical=historical,
+        budget=budget,
+        prefix=prefix,
+        jobs=_jobs(plan, budget),
     )
 
 
@@ -331,8 +344,21 @@ def status(root: Path) -> QueueStatus:
     return JobRegistry(root).status()
 
 
+@dataclass(frozen=True, slots=True)
+class VerifiedScheduledRun:
+    campaign: Campaign
+    entries: tuple[CommittedJob, ...]
+    outcomes: tuple[Outcome, ...]
+    report: Report
+
+
 def audit(root: Path) -> Report:
     """Rebuild scores from independently verified committed attempts and frozen state."""
+    return verify_scheduled_run(root).report
+
+
+def verify_scheduled_run(root: Path) -> VerifiedScheduledRun:
+    """Return the verified scheduled inputs and the report rebuilt from them."""
     campaign = _load(root)
     status = campaign.registry.status()
     if status.completed + status.invalid != len(campaign.jobs):
@@ -390,4 +416,6 @@ def audit(root: Path) -> Report:
             terminal_pin=pin,
         )
         outcomes.append(outcome)
-    return summarize(campaign.plan, tuple(outcomes), campaign.historical.reward)
+    verified_outcomes = tuple(outcomes)
+    report = summarize(campaign.plan, verified_outcomes, campaign.historical.reward)
+    return VerifiedScheduledRun(campaign, entries, verified_outcomes, report)

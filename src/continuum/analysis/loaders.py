@@ -7,11 +7,10 @@ from typing import Literal
 from ..artifacts import ArtifactRef
 from ..checkpoints import CheckpointManifest, CheckpointStore, EnvironmentSnapshot
 from ..comparison import ComparisonPlan, Outcome
-from ..core.canonical import decode, digest, identity, json_bytes
+from ..core.canonical import digest, identity, json_bytes
 from ..core.errors import ArtifactIntegrityError
-from ..jobs import JobRegistry
-from ..orchestration import PreparedComparison, audit
-from ..report import Report, summarize
+from ..orchestration import verify_scheduled_run
+from ..report import Report
 from ..run import ResolvedConfig, verify_serial_run
 from .models import FixedDesign, FixedSample, RawOutcome, Treatment
 
@@ -44,27 +43,26 @@ def _read_serial(store: CheckpointStore, experiment_id: str | None) -> AuditedEx
     )
 
 
-def _read_scheduled(store: CheckpointStore, experiment_id: str | None) -> AuditedExecution:
-    data = store.read_named("prepared.json")
-    prepared = decode(PreparedComparison, data)
-    plan = store.get(ComparisonPlan, prepared.plan)
-    config = store.get(ResolvedConfig, prepared.config)
-    registry = JobRegistry(store.root)
-    entries = registry.committed()
-    report = audit(store.root)
-    if experiment_id is not None and experiment_id != report.experiment_id:
+def _read_scheduled(root: Path, experiment_id: str | None) -> AuditedExecution:
+    verified = verify_scheduled_run(root)
+    campaign = verified.campaign
+    if experiment_id is not None and experiment_id != verified.report.experiment_id:
         raise ArtifactIntegrityError("requested experiment differs from the audited scheduled run")
-    if data != store.read_named("prepared.json") or entries != registry.committed():
+    if (
+        campaign.prepared_bytes != campaign.store.read_named("prepared.json")
+        or verified.entries != campaign.registry.committed()
+    ):
         raise ArtifactIntegrityError("scheduled result inventory changed during analysis audit")
+    result_digests = tuple(entry.result.digest for entry in verified.entries)
     return AuditedExecution(
-        store,
-        store.read_checkpoint(plan.checkpoint_id),
-        plan,
-        tuple(store.get(Outcome, entry.result) for entry in entries),
-        report,
-        config,
-        prepared.historical,
-        digest(json_bytes((digest(data), tuple(entry.result.digest for entry in entries)))),
+        store=campaign.store,
+        checkpoint=campaign.snapshot,
+        plan=campaign.plan,
+        outcomes=verified.outcomes,
+        report=verified.report,
+        config=campaign.config,
+        historical=campaign.prepared.historical,
+        source_id=digest(json_bytes((digest(campaign.prepared_bytes), result_digests))),
     )
 
 
@@ -75,20 +73,13 @@ def load_audited_execution(
     experiment_id: str | None = None,
 ) -> AuditedExecution:
     """Audit a finished fixed execution and bind its raw outcome inventory."""
-    store = CheckpointStore(root)
     match source:
         case "serial":
-            return _read_serial(store, experiment_id)
+            return _read_serial(CheckpointStore(root), experiment_id)
         case "scheduled":
-            execution = _read_scheduled(store, experiment_id)
+            return _read_scheduled(root, experiment_id)
         case _:
             raise ValueError("unsupported analysis source")
-    if (
-        summarize(execution.plan, execution.outcomes, execution.report.historical_original_score)
-        != execution.report
-    ):
-        raise ArtifactIntegrityError("raw analysis outcomes differ from the audited report")
-    return execution
 
 
 def load_audited_sample(

@@ -4,6 +4,7 @@ from pathlib import Path
 
 import pytest
 
+from continuum import orchestration
 from continuum import run as fixture_run
 from continuum.analysis import (
     FixedDesign,
@@ -34,6 +35,7 @@ from continuum.config import RunConfig
 from continuum.core.canonical import digest, encode, identity, json_bytes
 from continuum.core.errors import ArtifactIntegrityError
 from continuum.core.models import Reward
+from continuum.jobs import JobRegistry
 from continuum.orchestration import QueueOptions, resume, schedule
 from continuum.run import run_demo
 
@@ -327,6 +329,92 @@ def test_serial_analysis_rejects_an_inventory_change_during_audit(tmp_path: Path
 
     with pytest.raises(ArtifactIntegrityError, match="experiment inventory changed"):
         loaders.load_audited_execution(run)
+
+
+def test_scheduled_analysis_reuses_verified_run_inputs(tmp_path: Path, monkeypatch):
+    run = tmp_path / "run"
+    schedule(run, RunConfig(backend="logical"), QueueOptions(workers=1))
+    assert resume(run).completed == 8
+    expected = orchestration.audit(run)
+    prepared_bytes = (run / "prepared.json").read_bytes()
+    result_digests = tuple(entry.result.digest for entry in JobRegistry(run).committed())
+    read_named = CheckpointStore.read_named
+    get = CheckpointStore.get
+    committed = JobRegistry.committed
+    summarize = orchestration.summarize
+    reads = Counter()
+
+    def count_read(store, *path, **kwargs):
+        reads[path[0]] += 1
+        return read_named(store, *path, **kwargs)
+
+    def count_get(store, schema, ref):
+        reads[schema.__name__] += 1
+        return get(store, schema, ref)
+
+    def count_committed(registry):
+        reads["committed"] += 1
+        return committed(registry)
+
+    def count_summary(*args, **kwargs):
+        reads["summary"] += 1
+        return summarize(*args, **kwargs)
+
+    monkeypatch.setattr(CheckpointStore, "read_named", count_read)
+    monkeypatch.setattr(CheckpointStore, "get", count_get)
+    monkeypatch.setattr(JobRegistry, "committed", count_committed)
+    monkeypatch.setattr(orchestration, "summarize", count_summary)
+
+    execution = loaders.load_audited_execution(
+        run, source="scheduled", experiment_id=expected.experiment_id
+    )
+
+    assert execution.report == expected
+    assert tuple(map(identity, execution.outcomes)) == result_digests
+    assert execution.source_id == digest(json_bytes((digest(prepared_bytes), result_digests)))
+    expected_reads = {
+        "prepared.json": 2,
+        "ComparisonPlan": 1,
+        "ResolvedConfig": 1,
+        "Outcome": 8,
+        "checkpoints": 1,
+        "committed": 2,
+        "summary": 1,
+    }
+    assert {name: reads[name] for name in expected_reads} == expected_reads
+
+
+@pytest.mark.parametrize("changed", ["prepared", "committed"])
+def test_scheduled_analysis_rejects_an_inventory_change_during_audit(
+    tmp_path: Path, monkeypatch, changed
+):
+    run = tmp_path / "run"
+    schedule(run, RunConfig(backend="logical"), QueueOptions(workers=1))
+    assert resume(run).completed == 8
+    header = run / "prepared.json"
+    committed = JobRegistry.committed
+    summarize = orchestration.summarize
+    audited = False
+
+    def change_inventory(*args, **kwargs):
+        nonlocal audited
+        report = summarize(*args, **kwargs)
+        audited = True
+        if changed == "prepared":
+            header.write_bytes(header.read_bytes() + b"\n")
+        return report
+
+    def read_committed(registry):
+        entries = committed(registry)
+        if audited and changed == "committed":
+            return entries[:-1]
+        return entries
+
+    monkeypatch.setattr(orchestration, "summarize", change_inventory)
+    monkeypatch.setattr(JobRegistry, "committed", read_committed)
+
+    with pytest.raises(ArtifactIntegrityError, match="scheduled result inventory changed"):
+        loaders.load_audited_execution(run, source="scheduled")
 
 
 def test_r0_path_enumeration_and_restoration_have_independent_expected_values():
